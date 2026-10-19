@@ -39,7 +39,7 @@ function Say([string]$tag, [string]$app, [string]$msg) {
   $l = '[{0}] {1}' -f $tag, $app
   if ($msg) { $l += ': ' + $msg }
   $script:Count[$tag]++
-  Add-Content -LiteralPath $Log -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $l) -Encoding UTF8
+  if (-not $DryRun) { Add-Content -LiteralPath $Log -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $l) -Encoding UTF8 }
   Write-Host $l
 }
 function Done([string]$app, [string[]]$what, [string]$note) {

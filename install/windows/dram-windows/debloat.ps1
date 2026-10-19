@@ -17,7 +17,9 @@
 # signed-in user's desktop and reported. What no uninstaller removes (MSI Center's
 # services, its MsIo64 driver, Norton's remains after its restart) is declared under
 # $Leftovers and removed directly. What starts at sign-in is autostart.ps1's job.
-# Log: debloat.log beside this script.
+# Log: debloat.log beside this script (a dry run writes nothing to it).
+# Exit: 0 when nothing on the list is left, 1 when something is (or a step logged [!]) so
+# dram apply records it; a dry run exits 0.
 
 param([switch]$DryRun)
 $ErrorActionPreference = 'Continue'
@@ -82,7 +84,13 @@ $Leftovers = @(
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Log = Join-Path $Here 'debloat.log'
 $script:Left = @()
-function Say([string]$m) { $l = '{0:HH:mm:ss} {1}' -f (Get-Date), $m; Add-Content -Path $Log -Value $l -Encoding UTF8; Write-Output $l }
+$script:Bad = 0
+function Say([string]$m) {
+  $l = '{0:HH:mm:ss} {1}' -f (Get-Date), $m
+  if ($m.StartsWith('[!]')) { $script:Bad++ }
+  if (-not $DryRun) { Add-Content -Path $Log -Value $l -Encoding UTF8 }
+  Write-Output $l
+}
 Say "== debloat on $env:COMPUTERNAME$(if ($DryRun) { ' (dry run)' })"
 
 Say '-- apps (AppX): every user, and the image for new users'
@@ -223,3 +231,5 @@ if (-not $DryRun) {
   Say '[ok] DisableWpbtExecution = 1; OneDrive kept off new accounts'
 }
 if ($script:Left) { Say "== done; still there: $($script:Left -join ', ')" } else { Say '== done: nothing on the list is left' }
+if ($script:Left -or $script:Bad -gt 0) { exit 1 }
+exit 0

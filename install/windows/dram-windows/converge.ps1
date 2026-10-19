@@ -19,7 +19,8 @@
 # and every script's own dry run; nothing applied, nothing on the desktop.
 #   powershell -ExecutionPolicy Bypass -File C:\ProgramData\dram\converge.ps1 [-Debloat] [-DryRun]
 # Exit: 0 when every step converged (a dry run: when nothing would change), 1 when the staged
-# files are not the build's, otherwise the first failing step's code. Logs: configure-<document>.log
+# files are not the build's or a step failed (each step's own code is printed; ssh hands the
+# caller only the low byte, and winget's codes can end in 00). Logs: configure-<document>.log
 # beside it.
 
 param([switch]$Debloat, [switch]$DryRun)
@@ -101,4 +102,5 @@ else {
   }
 }
 Write-Output "== converge $($m.host)$(if ($DryRun) { ' (dry run)' }): exit $script:Rc"
-exit $script:Rc
+if ($script:Rc -ne 0) { exit 1 }
+exit 0

@@ -32,7 +32,8 @@ Kept: the Store, winget, Terminal, Notepad, Paint, Photos, Snipping Tool, Calcul
 A Win32 uninstaller that only works with clicks, Norton's, opens on the signed-in user's desktop and is reported.
 An NSIS uninstaller runs in place and silent, for at most two minutes: winget hands it to a copy in `%TEMP%` that returns at once, which left qBittorrent installed on 2026-10-12.
 `DisableWpbtExecution`, in cabin-win's host file, stops Windows running anything a firmware table hands it, whatever the BIOS says; turn off "MSI Driver Utility Installer" in the BIOS too.
-The log is `debloat.log` beside the script.
+The log is `debloat.log` beside the script; a dry run (the doctor's) writes nothing to it.
+The script exits 1 when something on its list is still there, so `dram apply` records it.
 
 ### What may start by itself
 

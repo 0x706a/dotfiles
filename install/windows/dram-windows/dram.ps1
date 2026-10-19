@@ -102,8 +102,21 @@ function Show-Usage([string]$why) {
   [Console]::Error.WriteLine($Help)
   exit 2
 }
+# a log over 1 MB keeps its last 500 lines (dram.log here; dram tidy does it for every log)
+function Limit-Log([string]$path) {
+  $fi = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+  if (-not $fi -or $fi.Length -le 1MB) { return $false }
+  $lines = @([IO.File]::ReadAllLines($path))
+  if ($lines.Count -gt 500) { $lines = @($lines | Select-Object -Last 500) }
+  [IO.File]::WriteAllLines($path, [string[]]$lines, $Utf8)
+  return $true
+}
 function Write-Log([string]$m) {
-  try { Add-Content -LiteralPath $LogFile -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $m) -Encoding UTF8 } catch { }
+  try {
+    [void](Limit-Log $LogFile)
+    Add-Content -LiteralPath $LogFile -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $m) -Encoding UTF8
+  }
+  catch { }
 }
 
 # --- small readers ----------------------------------------------------------------------------

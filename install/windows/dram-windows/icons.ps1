@@ -18,6 +18,8 @@
 # (decisions/log.md#d135). Run as the user it themes, elevated (converge.ps1 does):
 #   powershell -ExecutionPolicy Bypass -File icons.ps1 [-DryRun] [-Revert] [-Sample <exe>]
 # -Sample writes one icon's 256 px PNG to icons\sample.png and changes nothing else.
+# Exit: 0, or 1 when a shortcut's tint failed with an error (a link without an icon, or an
+# advertised MSI link whose program is unknown, is skipped, not failed) so dram apply records it.
 
 param([switch]$DryRun, [switch]$Revert, [string]$Sample)
 $ErrorActionPreference = 'Continue'
@@ -216,7 +218,7 @@ New-Item -ItemType Directory -Path $Dir -Force | Out-Null
 $manifest = @{}
 if (Test-Path $ManifestPath) { (Get-Content $ManifestPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $manifest[$_.Name] = $_.Value } }
 $shell = New-Object -ComObject WScript.Shell
-$n = @{ tinted = 0; ok = 0; skip = 0; reverted = 0; tidied = 0; protected = 0 }
+$n = @{ tinted = 0; ok = 0; skip = 0; reverted = 0; tidied = 0; protected = 0; failed = 0 }
 
 # --- the Start menu holds apps: document, folder and web links move out -------------------------
 # Installers add manuals, sample folders and websites (OpenVPN, VLC, calibre, Steam's support
@@ -308,7 +310,7 @@ foreach ($lnk in @($roots | Where-Object { Test-Path $_ } | ForEach-Object { Get
       Move-Item -LiteralPath $tmp -Destination $lnk.FullName -Force
       $manifest["advertised|$k"] = $adv
     } else { $sc.IconLocation = "$ico,0"; $sc.Save() }
-  } catch { $n.skip++; Say 'cannot' $name $_.Exception.Message; continue }
+  } catch { $n.failed++; Say 'cannot' $name $_.Exception.Message; continue }
   $manifest[$k] = $orig
   $n.tinted++; Say 'tinted' $name
 }
@@ -451,4 +453,6 @@ if (-not $DryRun) {
     Start-ScheduledTask -TaskName 'dram-icons-refresh'
   }
 }
-Write-Output ('== icons{0}: {1} tinted, {2} ok, {3} reverted, {4} skipped, {5} Start links tidied, {6} left alone as system files (WRP)' -f $(if ($DryRun) { ' (dry run)' } else { '' }), $n.tinted, $n.ok, $n.reverted, $n.skip, $n.tidied, $n.protected)
+Write-Output ('== icons{0}: {1} tinted, {2} ok, {3} reverted, {4} skipped, {5} failed, {6} Start links tidied, {7} left alone as system files (WRP)' -f $(if ($DryRun) { ' (dry run)' } else { '' }), $n.tinted, $n.ok, $n.reverted, $n.skip, $n.failed, $n.tidied, $n.protected)
+if ($n.failed -gt 0) { exit 1 }
+exit 0

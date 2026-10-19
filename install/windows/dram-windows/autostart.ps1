@@ -14,7 +14,9 @@
 # (everything that can start by itself, and its state). Run as administrator, as the user
 # whose sign-in it governs (apply-windows.sh logs in as pj):
 #   powershell -ExecutionPolicy Bypass -File autostart.ps1 [-DryRun]
-# Log: autostart.log beside this script.
+# Log: autostart.log beside this script (a dry run writes neither it nor the CSV).
+# Exit: 0 when every change took, 1 when a step logged [!] (a task or service it could not
+# change) so dram apply records it; a dry run exits 0.
 
 param([switch]$DryRun)
 $ErrorActionPreference = 'Continue'
@@ -46,7 +48,13 @@ $AllowTasks = @('MicrosoftEdgeUpdateTask.*', 'NVIDIA App SelfUpdate.*', 'dram-.*
 
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Log = Join-Path $Here 'autostart.log'
-function Say([string]$m) { $l = '{0:HH:mm:ss} {1}' -f (Get-Date), $m; Add-Content -Path $Log -Value $l -Encoding UTF8; Write-Output $l }
+$script:Bad = 0
+function Say([string]$m) {
+  $l = '{0:HH:mm:ss} {1}' -f (Get-Date), $m
+  if ($m.StartsWith('[!]')) { $script:Bad++ }
+  if (-not $DryRun) { Add-Content -Path $Log -Value $l -Encoding UTF8 }
+  Write-Output $l
+}
 function Allowed([string]$name, [string[]]$list) { foreach ($a in $list) { if ($name -match "^(?:$a)$") { return $true } }; return $false }
 $Changed = 0
 $Rows = New-Object System.Collections.ArrayList   # autostart-report.csv: what can start by itself, and its state
@@ -134,5 +142,7 @@ foreach ($s in Get-CimInstance Win32_Service | Where-Object { $_.StartMode -eq '
   catch { Say "[!] $($s.Name): $($_.Exception.Message)" }
 }
 
-$Rows | Export-Csv -Path (Join-Path $Here 'autostart-report.csv') -NoTypeInformation -Encoding UTF8
+if (-not $DryRun) { $Rows | Export-Csv -Path (Join-Path $Here 'autostart-report.csv') -NoTypeInformation -Encoding UTF8 }
 Say "== done: $Changed change(s); report: autostart-report.csv"
+if ($script:Bad -gt 0) { exit 1 }
+exit 0

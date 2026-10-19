@@ -161,7 +161,7 @@ On the PC, a dry run lists what `look.ps1` would write, one line per app, and ch
 powershell -ExecutionPolicy Bypass -File C:\ProgramData\dram\look.ps1 -DryRun
 ```
 
-`look.log` beside the script keeps each line with its time.
+`look.log` beside the script keeps each line with its time; a dry run writes nothing to it.
 
 ## When it breaks
 

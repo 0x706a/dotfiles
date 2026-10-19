@@ -69,6 +69,10 @@ A font dropped from `install/windows/fonts.pin` leaves the folder, so the fonts 
 - Every `.ps1` of a release parses before the receive switches to it, and every script an apply starts parses before the first one runs: a merge once left `look.ps1` a brace short.
 - The PC stays awake while `apply` runs (`SetThreadExecutionState`): a sleep cut an SSH session mid-install on 2026-10-12.
 - `apply` exits 0 or 1, never winget's own code, since ssh hands the Mac only the exit code's low byte.
+- A dry run writes nothing to a script's log (`debloat.log`, `autostart.log`, `look.log`, the autostart CSV), so a doctor leaves no trace but its own `doctor-*.log`.
+  `dram.log` keeps its last 500 lines once it passes 1 MB.
+- The phase scripts exit 1 when the work is not done: `debloat.ps1` with something still installed, `autostart.ps1` with a task or service it could not change, `icons.ps1` with a tint that failed, `look.ps1` with a `[!]`; an expected skip (a link without an icon, Norton's remains waiting for a restart) is not a failure.
+  `apply` and `converge.ps1` fold a failing step's code to 1.
 - A `-Phase` apply is recorded as partial: `status` and `doctor` warn `the last apply ran phases 10 only; 00 20 30 40 never ran for this release` until a full `dram apply` runs.
   The apply also records Windows' build (`CurrentBuild.UBR`), and the doctor warns when it moved: a Windows update brings defaults back.
 - winget changed its wording in 1.29: a unit is "in the described configuration state", where 1.28 said "in the desired state".
