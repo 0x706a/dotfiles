@@ -28,7 +28,7 @@
     "install/windows/dram-windows/autostart.ps1": "b26df46fdf4cf261e0744584b360644d6ca0cab0db5eaf4d5da3c7993e7d95ef",
     "install/windows/dram-windows/boot-guard.ps1": "f32188d416ca15e72a01e2c79d2e2907e08cf3c4cebdccf73d49212268bfdbe4",
     "install/windows/dram-windows/case-display.ps1": "301147f76c520aa9a597f5cc8ffeceba0ef44a86c41bf97296f9cc220828a534",
-    "install/windows/dram-windows/converge.ps1": "59c70efc5ae5db718ff1c6e14d8a687baed6f41d6a0332ff125f590707d77b46",
+    "install/windows/dram-windows/converge.ps1": "9fefa1dc5ce1921919d9f1385c3544351d59477a3634dbbf39900b5a6a256b12",
     "install/windows/dram-windows/debloat.ps1": "c85767da431eb2ab542a44bf35005542da6772fefa5d2d4020cc2075640666de",
     "install/windows/dram-windows/icons.ps1": "b37f4f836cf69ffd63a8ecb2ad33d8295169eb3e4d0fda7870bfbf963f71ad24",
     "install/windows/dram-windows/look.ps1": "7488322b1bac7b879916c820ec91914dae5a2e41841f48226ceabdf3d692132f",

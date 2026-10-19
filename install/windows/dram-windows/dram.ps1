@@ -55,8 +55,9 @@ $LogFile = Join-Path $Root 'dram.log'
 $PSExe = Join-Path $env:windir 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $PhaseNames = [ordered]@{ '00' = 'debloat'; '10' = 'system'; '20' = 'user'; '30' = 'apps'; '40' = 'autostart'; '50' = 'ask' }
 $StateKeys = 'host', 'channel', 'version', 'tagged', 'ahead', 'build', 'commit', 'branch', 'date', 'pushed_at', 'received_at', 'render', 'applied', 'previous', 'doctor'
-# what winget configure prints that says something (converge.ps1's filter)
-$WingetLines = '^\S.*\[|^\s+(Unit |The |System\.)|successfully|not in the desired|is in the desired|was not'
+# what winget configure prints that says something (converge.ps1's filter); a unit's state is
+# "in the desired state" up to winget 1.28 and "in the described configuration state" from 1.29
+$WingetLines = '^\S.*\[|^\s+(Unit |The |System\.)|successfully|not in the (desired|described)|is in the (desired|described)|was not'
 # a -DryRun line that would change something: "[would] app: ..." (look, icons), or "would ..."
 # after an optional date and time (debloat, autostart, account-picture, boot-guard); never the
 # summary lines, which start with "=="
@@ -613,7 +614,7 @@ function Get-DriftedUnits([string]$log) {
   if ([IO.File]::Exists($log)) {
     foreach ($l in (Get-Content -LiteralPath $log -Encoding UTF8)) {
       if ($l -match '^\S.*\[([^\]]+)\]\s*$') { $unit = $Matches[1] }
-      elseif ($unit -and $l -match 'not in the desired state' -and -not $units.Contains($unit)) { [void]$units.Add($unit) }
+      elseif ($unit -and $l -match 'not in the (desired|described)' -and -not $units.Contains($unit)) { [void]$units.Add($unit) }
     }
   }
   if ($units.Count -eq 0) { return '' }

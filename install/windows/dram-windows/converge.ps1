@@ -63,7 +63,8 @@ foreach ($phase in '00', '10', '20', '30', '40', '50') {
     & $w @cargs *> $log
     $code = $LASTEXITCODE
     Note $code
-    Get-Content $log -Encoding UTF8 | Where-Object { $_ -match '^\S.*\[|^\s+(Unit |The |System\.)|successfully|not in the desired|is in the desired|was not' }
+    # a unit's state: "in the desired state" up to winget 1.28, "in the described configuration state" from 1.29
+    Get-Content $log -Encoding UTF8 | Where-Object { $_ -match '^\S.*\[|^\s+(Unit |The |System\.)|successfully|not in the (desired|described)|is in the (desired|described)|was not' }
     Write-Output "== winget configure $(if ($DryRun) { 'test ' })$($d.file) (phase $phase, $($d.scope), $(@($d.units).Count) units): exit $code"
   }
   foreach ($s in @($m.scripts | Where-Object { $_.phase -eq $phase })) {

@@ -69,6 +69,8 @@ A font dropped from `install/windows/fonts.pin` leaves the folder, so the fonts 
 - Every `.ps1` of a release parses before the receive switches to it, and every script an apply starts parses before the first one runs: a merge once left `look.ps1` a brace short.
 - The PC stays awake while `apply` runs (`SetThreadExecutionState`): a sleep cut an SSH session mid-install on 2026-10-12.
 - `apply` exits 0 or 1, never winget's own code, since ssh hands the Mac only the exit code's low byte.
+- winget changed its wording in 1.29: a unit is "in the described configuration state", where 1.28 said "in the desired state".
+  `apply` and `doctor` read both, so the doctor names the drifted unit and `apply` prints each unit's result line.
 
 ## Use it
 
