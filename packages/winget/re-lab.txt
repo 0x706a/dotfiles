@@ -13,3 +13,12 @@ winget:dorssel.usbipd-win
 winget:x64dbg.x64dbg
 # System Informer for Sysinternals' Process Explorer and TCPView (decisions/log.md#d111)
 winget:WinsiderSS.SystemInformer
+# the hex editor, natively, as packages/wsl-skip.tsv says (its theme later)
+winget:WerWolv.ImHex
+# WinUSB for the FX2 analyzer and the Tigard before usbipd hands them to the clone (Rufus'
+# author; a portable exe, on PATH)
+winget:akeo.ie.Zadig
+# waveforms with a window; sigrok-cli stays in the clone (packages/wsl-skip.tsv). winget's
+# stable id is the 0.4.2 installer of 2020, the last release; Sigrok.PulseView.Nightly tracks
+# the current nightlies but cannot be pinned
+winget:Sigrok.PulseView

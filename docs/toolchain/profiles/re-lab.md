@@ -82,4 +82,6 @@ Malware samples belong in a homelab VM, never on cabin.
 ## Limits
 
 - On Windows the lab lives in thermos' WSL clone, which reaches the USB programmers through usbipd-win; that waits for a Community waiver ([D118](../../../decisions/log.md#d118)).
+  Natively, `packages/winget/re-lab.txt` lists x64dbg, System Informer, ImHex, Zadig (WinUSB for the FX2 analyzer and the Tigard before usbipd attaches them) and PulseView, whose winget package is the 0.4.2 installer of 2020, the last release.
+  Ghidra's GUI is not in winget: a unit that pins its release zip, with Temurin 21, is later work.
 - System Informer stands in for Sysinternals' Process Explorer and TCPView on Windows ([D111](../../../decisions/log.md#d111)).

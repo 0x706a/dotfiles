@@ -136,6 +136,7 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 | MediaInfo | follows Windows' dark mode in part | a plain Win32 window, no hook |
 | WinSCP | cannot: it stays light; `look.ps1` switches its update check and anonymous usage statistics off instead, in `HKCU\Software\Martin Prikryl\WinSCP 2`, while it is closed | `Interface\Updates\Period` 0, `Interface\Updates\BetaVersions` 1 (off), `Interface\CollectUsage` 0; the replaced values go to `winscp.before-dram.json` |
 | CrystalDiskInfo | skipped: theme later | its Dark theme is a pick in its Theme menu, kept in `DiskInfo.ini` beside the exe |
+| thermos' re-lab apps: ImHex, Zadig, PulseView | no line yet: thermos is not rendered | ImHex has a theme json format, a generator output later; Zadig and PulseView (Qt) have no hook |
 
 Two outputs serve apps that no list installs.
 qBittorrent gave way to Transmission ([Transmission in its place](../../../decisions/log.md#d104)), and `look.ps1` keeps its qBittorrent step for a host that keeps the app, without running it.

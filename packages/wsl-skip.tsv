@@ -15,9 +15,9 @@ mtools	the VM kit stays on Arch
 libvirt	the VM kit stays on Arch (system/virt-setup.sh skips in WSL)
 virt-manager	the VM kit stays on Arch (a GUI as well)
 dnsmasq	the VM kit stays on Arch (libvirt's NAT network)
-imhex-bin	a GUI, and [dram]: on Arch, or ImHex natively on Windows
+imhex-bin	a GUI, and [dram]: on Arch, or ImHex natively on Windows (packages/winget/re-lab.txt)
 uefitool-ng	a GUI, and [dram]: on Arch
-pulseview	a GUI (WSLg is off): sigrok-cli stays in the clone
+pulseview	a GUI (WSLg is off): PulseView runs natively on Windows (packages/winget/re-lab.txt); sigrok-cli stays in the clone
 ggml-vulkan	ml in a clone is optional (CPU on thermos): Vulkan in WSL is Mesa's experimental dzn; CUDA would come through Windows' libcuda
 zettlr	a GUI (WSLg is off, decisions/log.md#d80): Zettlr runs natively on Windows (packages/winget/office.txt); zk and marksman stay in the clone
 libreoffice-still	a GUI: LibreOffice runs natively on Windows (packages/winget/office.txt)

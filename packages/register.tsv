@@ -457,6 +457,7 @@ manual:ubisoft-connect	pass-flag	-	ruled 2026-10-12 (D96): accepted with the Ori
 manual:wch-ch34x-driver	fail	-	D142 (2026-10-12): WCH's CH340/CH341/CH9102 Windows driver (Nanjing Qinheng, China), which Windows Update installs when such a board is plugged in; cabin.winget denies its device ids; on Arch the kernel's ch341 serves them
 msstore:9NCBCSZSJRSB	waiver	2027-10-10	= spotify-launcher (Arch): the Spotify client itself (the Store build); extended to Windows 2026-10-12 (D102)
 winget:AdrienAllard.FileConverter	fail	-	dropped from Windows 2026-10-12 (D106): Community: one maintainer, a tracker barely answered; HandBrake, PowerToys' Image Resizer and the clone's tools instead; re-adding needs a new decision
+winget:akeo.ie.Zadig	pass	-	GPL-3.0-or-later (libwdi); Pete Batard, Akeo Consulting (Ireland), as Rufus; 2.9 2024-06-13 (winget 2.9.788); Community 2 of 4 (one maintainer, an answered tracker); binds WinUSB to the analyzers and programmers thermos hands to the clone through usbipd (D118); a portable exe, nothing to silence
 winget:Anki.Anki	pass-flag	-	= anki (Arch)
 winget:AntibodySoftware.WizTree	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; WinDirStat instead; re-adding needs a new decision
 winget:ArduinoSA.CLI	pass	-	= arduino-cli (Arch)
@@ -503,6 +504,7 @@ winget:qBittorrent.qBittorrent	fail	-	swapped out on Windows 2026-10-12 (D104): 
 winget:QPDF.QPDF	pass	-	= qpdf (Arch)
 winget:Rufus.Rufus	pass	-	GPL-3.0; Pete Batard (Ireland)
 winget:RuneLite.RuneLite	pass-flag	-	ruled 2026-10-12 (D103): accepted with the Origin flag; BSD-2-Clause; leads Adam- and abextm publish no location
+winget:Sigrok.PulseView	pass	-	= pulseview (Arch): the 0.4.2 installer (2020-03-31), the last release; sigrok's nightlies (Sigrok.PulseView.Nightly) are current but cannot be pinned; GPL-3.0-or-later
 winget:simonmichael.hledger	pass	-	= hledger (Arch)
 winget:SplitmediaLabs.VCam	fail	-	swapped out on Windows 2026-10-12 (D93): Origin: SplitmediaLabs Limited, Hong Kong, and FOSS; OBS's virtual camera and obs-backgroundremoval instead; re-adding needs a new decision
 winget:squidowl.halloy	pass	-	D45, D122: GPL-3.0; leads in Denmark, Genoa, Seattle and Vancouver (the top committer publishes no location); the chat role, every build
@@ -517,6 +519,7 @@ winget:Valve.Steam	waiver	2027-10-10	= steam (Arch): extended to Windows 2026-10
 winget:Vencord.Vesktop	pass-flag	-	= dev.vencord.Vesktop (Arch): the Flatpak there; the Discord service is waived (D6)
 winget:VideoLAN.VLC	pass-flag	-	ruled 2026-10-12 (D105): accepted with the Origin flag; GPL-2.0-or-later; VideoLAN (France); one 12-month lead lists Hong Kong (the SageMath precedent)
 winget:VSCodium.VSCodium	pass-flag	-	= vscodium-bin (Arch): with Open Remote - SSH into the clone (D55)
+winget:WerWolv.ImHex	pass	-	= imhex-bin (Arch): the MSI from its GitHub release; 1.38.1 2025-12-21; thermos' re-lab list
 winget:WinDirStat.WinDirStat	pass	-	GPL-3.0; Bryan Berns (Clifton Park, NY) and harryytm (Southampton, UK); replaced WizTree (D61)
 winget:WinSCP.WinSCP	pass	-	GPL-3.0-or-later; Martin Prikryl (Prague, Czechia), one maintainer; 6.7 2026-10-14; Community 2 of 4 (a release in the year, an answered tracker); no bundled offers since 5.5.5; its update check and usage statistics are switched off (look.ps1); the twin of Thunar's sftp mounts
 winget:WinsiderSS.SystemInformer	pass	-	MIT; Winsider Seminars & Solutions (Canada), lead dmex (Australia); for Sysinternals' Process Explorer and TCPView (D111)

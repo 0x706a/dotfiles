@@ -47,7 +47,7 @@ The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast S
 | work | office, college | LibreOffice, Zettlr, PDF Arranger, QPDF, calibre; KiCad, Octave, Typst, draw.io, Xournal++, Anki, Arduino CLI, Zotero, PuTTY, Rufus | Taskwarrior, zk, hledger, TeX Live, the HDL toolchains |
 | coding | dev | VSCodium with Open Remote - SSH; Windows Sandbox, a throwaway desktop to try an installer in before it gets a register row; Bruno, Postman's swap, held on cabin-win for thermos | Arch's dev list: Podman, rustup, Go, Node LTS, npm, pnpm, uv, clang |
 | homelab | sysadmin | Wireshark without Npcap, WireGuard, PuTTY, Rufus, WinSCP for SFTP and SCP, CrystalDiskInfo for the disks' SMART data | nmap, tcpdump, mtr, iperf3, kubectl, helm, k9s, kind, talosctl |
-| re-lab (thermos) | re-lab | usbipd-win, x64dbg, System Informer | Ghidra, radare2, pwntools, flashrom, openocd |
+| re-lab (thermos) | re-lab | usbipd-win, x64dbg, System Informer, ImHex, Zadig, PulseView | Ghidra, radare2, pwntools, flashrom, openocd |
 | chat | chat | Mumble, Halloy, TeamSpeak 3, Vesktop | none |
 
 Never on Windows: the docker, builder, dump-kit, telephony and ml-cuda roles, and emulation ([decision log](../../../decisions/log.md#d62)).
