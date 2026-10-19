@@ -2,7 +2,8 @@
 
 # base - every Windows PC of the repo (docs/platforms/windows/renderer.md; its apps are
 # packages/winget/base.txt): Microsoft's own privacy switches (Windows AI, activity history,
-# peer downloads, typing and speech data, Edge's nags; Edge itself stays),
+# peer downloads, typing and speech data, feedback and error reports, Settings' nags, offline
+# maps, OneDrive, Edge's nags; Edge itself stays),
 # the hardening beside Arch's harden.sh (sshd keys only, Smart App Control off, Defender, the
 # firewall, the credential, logging and network baselines), a few comforts, the shell (PowerShell
 # 7, starship, the CLI staples eza/bat/fd/ripgrep/fzf/zoxide/dust and PSFzf, the inbox sudo) and
@@ -53,6 +54,11 @@
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
         name = "UploadUserActivities"; type = "Dword"; data = "0";
       };
+      activity-feed-off = {
+        description = "no activity feed (the third of Microsoft's three activity-history switches)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "EnableActivityFeed"; type = "Dword"; data = "0";
+      };
       delivery-optimization-http-only = {
         description = "updates and Store apps download from Microsoft alone, never from or for other PCs (Delivery Optimization over HTTP only)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'';
@@ -72,6 +78,68 @@
         description = "no Click to Do for this user either (the policy's per-user half)";
         key = ''HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\WindowsAI'';
         name = "DisableClickToDo"; type = "Dword"; data = "1";
+      };
+      # --- the rest of Microsoft's switches a desktop with a local account needs, each documented to
+      # act on Pro (Policy CSP's edition tables, or an ADMX with no edition limit): feedback
+      # prompts, Find My Device, the advertising ID and online speech for every account, search
+      # highlights, the Settings home page and its online tips, Windows Error Reporting, offline
+      # maps and OneDrive. Their Enterprise-only neighbors (the CloudContent consumer-feature and
+      # Spotlight policies, DisableConsumerAccountStateContent, ConnectedSearchUseWeb,
+      # AllowTelemetry 0) do nothing on Pro and stay out ---
+      feedback-notifications-off = {
+        description = "Windows asks for no feedback (the machine half of privacy-user's feedback rule)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection'';
+        name = "DoNotShowFeedbackNotifications"; type = "Dword"; data = "1";
+      };
+      find-my-device-off = {
+        description = "Find My Device off (a local account has nothing to find the PC with)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FindMyDevice'';
+        name = "AllowFindMyDevice"; type = "Dword"; data = "0";
+      };
+      advertising-id-policy = {
+        description = "no advertising ID for any account (privacy-user turns pj's off; this is the machine policy)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo'';
+        name = "DisabledByGroupPolicy"; type = "Dword"; data = "1";
+      };
+      input-personalization-off = {
+        description = "online speech recognition off for every account, and nobody can turn it on (privacy-user turns pj's off; this is the machine policy)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\InputPersonalization'';
+        name = "AllowInputPersonalization"; type = "Dword"; data = "0";
+      };
+      search-highlights-off = {
+        description = "no search highlights in Start's search box or search home";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search'';
+        name = "EnableDynamicContentInWSB"; type = "Dword"; data = "0";
+      };
+      settings-no-home = {
+        description = "Settings has no Home page with its account and Microsoft 365 cards, and opens on System";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'';
+        name = "SettingsPageVisibility"; type = "String"; data = "hide:home";
+      };
+      settings-no-online-tips = {
+        description = "Settings fetches no online tips or help content";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'';
+        name = "AllowOnlineTips"; type = "Dword"; data = "0";
+      };
+      wer-off = {
+        description = "Windows Error Reporting off: no problem reports collected or sent, no solutions looked up (a stop error's memory dump is still written)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting'';
+        name = "Disabled"; type = "Dword"; data = "1";
+      };
+      maps-no-download = {
+        description = "no offline maps downloaded or updated (the Maps app is gone)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Maps'';
+        name = "AutoDownloadAndUpdateMapData"; type = "Dword"; data = "0";
+      };
+      maps-no-settings-traffic = {
+        description = "the Offline maps page in Settings makes no network calls of its own";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Maps'';
+        name = "AllowUntriggeredNetworkTrafficOnSettingsPage"; type = "Dword"; data = "0";
+      };
+      onedrive-off = {
+        description = "OneDrive kept off: no file sync, no OneDrive in Explorer or the file pickers, whatever a new account or a feature update sets up (debloat.ps1 uninstalls the app)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive'';
+        name = "DisableFileSyncNGSC"; type = "Dword"; data = "1";
       };
       # --- the network and Defender ---
       llmnr-off = {

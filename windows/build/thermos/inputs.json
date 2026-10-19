@@ -100,7 +100,7 @@
     "windows/packages.nix": "134bc457e8efd368228be9d0b495d295a9064beae59c0f0c04ff94782c3eeac2",
     "windows/render-v3.nix": "47f3b76ef4559d547cd7bf635d83c1fb73813471c8bfeafb1c54af41fcdf61de",
     "windows/render.nix": "88c43b35ceecbbc95ea2128615fa92f6a8daf23d6308daa49b902e4628400af1",
-    "windows/roles/base.nix": "85b96cef4f20a3b56eab2aa2aa265e856eacb106fed62184d4eaf43c89c20fed",
+    "windows/roles/base.nix": "847177cde6725da6369c7aac34ad67e04b96a9c0eec8ba3940ec81e9f0cc6c3d",
     "windows/roles/chat.nix": "b8890025bc7f2f9498a9b554ffd939bb8c8e68bdfc671add49bb3ad6d059708d",
     "windows/roles/creator.nix": "91816db5c5572868d5dbfaaa568369fae1cfb81073955862db03a89bdc5044e5",
     "windows/roles/desktop.nix": "2e66ae5a4458b51f66ad0a02f58b242e88dc8f87169e1bba69ad8f9b92cf2d93",

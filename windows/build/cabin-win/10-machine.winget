@@ -20,6 +20,18 @@ properties:
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\account-password-required.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\account-password-required.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
+      id: "activity-feed-off"
+      directives:
+        description: "no activity feed (the third of Microsoft's three activity-history switches)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "EnableActivityFeed"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "activity-history-off"
       directives:
         description: "no activity history published (the record Windows keeps of the apps and files used)"
@@ -52,6 +64,18 @@ properties:
       settings:
         Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
         ValueName: "TypeOfAdminApprovalMode"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "advertising-id-policy"
+      directives:
+        description: "no advertising ID for any account (privacy-user turns pj's off; this is the machine policy)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo"
+        ValueName: "DisabledByGroupPolicy"
         ValueType: "Dword"
         ValueData: "1"
         Force: true
@@ -217,6 +241,30 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "feedback-notifications-off"
+      directives:
+        description: "Windows asks for no feedback (the machine half of privacy-user's feedback rule)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection"
+        ValueName: "DoNotShowFeedbackNotifications"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "find-my-device-off"
+      directives:
+        description: "Find My Device off (a local account has nothing to find the PC with)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice"
+        ValueName: "AllowFindMyDevice"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     - resource: "PSDscResources/Script"
       id: "firewall-lan"
       directives:
@@ -227,6 +275,18 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "input-personalization-off"
+      directives:
+        description: "online speech recognition off for every account, and nobody can turn it on (privacy-user turns pj's off; this is the machine policy)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization"
+        ValueName: "AllowInputPersonalization"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     - resource: "PSDscResources/Registry"
       id: "kernel-shadow-stacks-audit"
       directives:
@@ -298,6 +358,30 @@ properties:
         ValueName: "RunAsPPL"
         ValueType: "Dword"
         ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "maps-no-download"
+      directives:
+        description: "no offline maps downloaded or updated (the Maps app is gone)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps"
+        ValueName: "AutoDownloadAndUpdateMapData"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "maps-no-settings-traffic"
+      directives:
+        description: "the Offline maps page in Settings makes no network calls of its own"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps"
+        ValueName: "AllowUntriggeredNetworkTrafficOnSettingsPage"
+        ValueType: "Dword"
+        ValueData: "0"
         Force: true
     - resource: "PSDscResources/Registry"
       id: "mdns-off"
@@ -430,6 +514,18 @@ properties:
         ValueData: "537395200"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "onedrive-off"
+      directives:
+        description: "OneDrive kept off: no file sync, no OneDrive in Explorer or the file pickers, whatever a new account or a feature update sets up (debloat.ps1 uninstalls the app)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive"
+        ValueName: "DisableFileSyncNGSC"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "powershell-script-block-logging"
       directives:
         description: "PowerShell logs each script block it runs (event 4104); no invocation logging, no transcription, no Constrained Language Mode"
@@ -550,6 +646,18 @@ properties:
         ValueData: "1"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "search-highlights-off"
+      directives:
+        description: "no search highlights in Start's search box or search home"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search"
+        ValueName: "EnableDynamicContentInWSB"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "security-log-size"
       directives:
         description: "the Security log holds 192 MB (Windows ships 20)"
@@ -560,6 +668,30 @@ properties:
         ValueName: "MaxSize"
         ValueType: "Dword"
         ValueData: "196608"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "settings-no-home"
+      directives:
+        description: "Settings has no Home page with its account and Microsoft 365 cards, and opens on System"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "SettingsPageVisibility"
+        ValueType: "String"
+        ValueData: "hide:home"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "settings-no-online-tips"
+      directives:
+        description: "Settings fetches no online tips or help content"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "AllowOnlineTips"
+        ValueType: "Dword"
+        ValueData: "0"
         Force: true
     - resource: "PSDscResources/Script"
       id: "smart-app-control-off"
@@ -744,6 +876,18 @@ properties:
         ValueName: "UseLogonCredential"
         ValueType: "Dword"
         ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wer-off"
+      directives:
+        description: "Windows Error Reporting off: no problem reports collected or sent, no solutions looked up (a stop error's memory dump is still written)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting"
+        ValueName: "Disabled"
+        ValueType: "Dword"
+        ValueData: "1"
         Force: true
     - resource: "PSDscResources/Script"
       id: "windows-ai-fabric-manual"
