@@ -17,7 +17,8 @@
 #                            documents declare) and push.json (the version, build and commit it
 #                            pushed); and files.sha256, every file the release put here
 #   build.previous\          the render before it (rollback reads it)
-#   state.json               version, build, commit, received, applied, previous, channel, doctor
+#   state.json               version, build, commit, received, applied (its phases and Windows'
+#                            build: a -Phase apply is recorded as partial), previous, channel, doctor
 #   incoming\                what push-windows.sh staged, until a receive takes it
 #   the release's files      scripts at the top (their tasks name them there), fonts\, cursors\,
 #                            letterpress\, avatar\ ...
@@ -210,6 +211,28 @@ function Assert-Admin([string]$what) {
 function Get-Channel($st) {
   if ($st.channel -eq 'stable' -or $st.channel -eq 'main') { return [string]$st.channel }
   return 'main'
+}
+# Windows' build as "<CurrentBuild>.<UBR>" (26300.9711): apply records it, so the doctor sees a
+# Windows update that brought defaults back
+function Get-WindowsBuild {
+  $cv = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
+  if (-not $cv) { return '' }
+  return ('{0}.{1}' -f $cv.CurrentBuild, $cv.UBR)
+}
+# the default phases an apply without -Phase runs (50, ask, only when named)
+$DefaultPhases = @('00', '10', '20', '30', '40')
+# the default phases the last apply left out: a -Phase apply is recorded as partial
+function Get-SkippedPhases($ap) {
+  if (-not $ap) { return @() }
+  $ran = @(([string]$ap.phases) -split '\s+' | Where-Object { $_ })
+  return @($DefaultPhases | Where-Object { $ran -notcontains $_ })
+}
+# what asks for a restart: Component Based Servicing (a Windows update's pending work) or
+# Windows Update's own flag; '' when nothing does
+function Get-PendingRestart {
+  if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { return 'Component Based Servicing' }
+  if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { return 'Windows Update' }
+  return ''
 }
 # the first parse error of a .ps1, '' when it parses: a merge once left look.ps1 a brace short,
 # so nothing runs from a release before its scripts parse
@@ -531,7 +554,7 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
     if (-not $code) { Show-Usage "-Phase ${word}: one of 00 10 20 30 40 50 (debloat system user apps autostart ask)" }
     $run += $code
   }
-  if ($run.Count -eq 0) { $run = @('00', '10', '20', '30', '40') }
+  if ($run.Count -eq 0) { $run = $DefaultPhases }
   $plan = (Get-Plan $man $Build).items
   $missing = @($plan | Where-Object { -not $_.path } | ForEach-Object { $_.file })
   if ($missing.Count -gt 0) { Die ('not in the release: {0} - push again (bin/push-windows.sh)' -f ($missing -join ', ')) }
@@ -571,7 +594,7 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
   if (-not $dry) {
     Invoke-DesktopStep
     $st = Get-State
-    $st['applied'] = [ordered]@{ version = $st.version; build = $st.build; commit = $st.commit; at = (Get-Now); rc = $script:Rc; user = $env:USERNAME; phases = ($run -join ' ') }
+    $st['applied'] = [ordered]@{ version = $st.version; build = $st.build; commit = $st.commit; at = (Get-Now); rc = $script:Rc; user = $env:USERNAME; phases = ($run -join ' '); windows = (Get-WindowsBuild) }
     Save-State $st
     Write-Log ('apply {0} (build {1}) phases {2}: exit {3}' -f $st.version, $st.build, ($run -join ' '), $script:Rc)
   }
@@ -657,8 +680,16 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   elseif ($ap.commit -ne $st.commit) { Check 'release' 'warn' ('{0} is received; the last apply was of {1} ({2})' -f $st.version, $ap.version, (Show-Date $ap.at)) 'dram apply' $true }
   elseif ([int]$ap.rc -ne 0) { Check 'release' 'warn' ('the last apply ({0}) exited {1}' -f (Show-Date $ap.at), $ap.rc) 'dram apply: its lines name the step' $false }
   else { Check 'release' 'ok' ('{0} applied {1} (phases {2})' -f $ap.version, (Show-Date $ap.at), $ap.phases) '' $false }
+  $skipped = @(Get-SkippedPhases $ap)
+  if ($ap -and $ap.commit -eq $st.commit -and $skipped.Count -gt 0) {
+    Check 'release' 'warn' ('the last apply ran phases {0} only; {1} never ran for this release' -f $ap.phases, ($skipped -join ' ')) 'dram apply' $true
+  }
   if ($ap -and $ap.user -and $ap.user -ne $env:USERNAME) {
     Check 'release' 'info' ('the last apply ran as {0}: the user-scope documents test the settings of {1} here' -f $ap.user, $env:USERNAME) '' $false
+  }
+  $winNow = Get-WindowsBuild
+  if ($ap -and $ap.windows -and $winNow -and [string]$ap.windows -ne $winNow) {
+    Check 'release' 'warn' ('Windows moved from {0} to {1} since the last apply' -f $ap.windows, $winNow) 'dram apply' $false
   }
 
   Section 'engine'
@@ -671,6 +702,8 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   if ($w) { Check 'engine' 'info' ('winget {0}' -f (@(& $w --version) -join ' ')) '' $false }
   else { Check 'engine' 'warn' 'winget missing' 'App Installer, from the Store' $false }
   if (-not $admin) { Check 'engine' 'info' 'not elevated: the document, script and boot checks are skipped (an administrator''s ssh login is elevated)' '' $false }
+  $pending = Get-PendingRestart
+  if ($pending) { Check 'engine' 'info' ('a restart is pending ({0}): a document may test differently after it' -f $pending) '' $false }
 
   Section 'files'
   $live = Read-Sums (Join-Path $Build 'files.sha256')
@@ -771,6 +804,10 @@ function Invoke-Status {
   elseif ($ap.commit -ne $st.commit) { Warn ('the last apply was of {0} ({1}), not of {2}: dram apply' -f $ap.version, (Show-Date $ap.at), $st.version) }
   elseif ([int]$ap.rc -ne 0) { Warn ('applied {0}, exit {1}: dram apply again (its lines name the step)' -f (Show-Date $ap.at), $ap.rc) }
   else { Write-Host ('  {0,-10} {1}, exit 0 (phases {2})' -f 'applied', (Show-Date $ap.at), $ap.phases) }
+  $skipped = @(Get-SkippedPhases $ap)
+  if ($ap -and $ap.commit -eq $st.commit -and $skipped.Count -gt 0) { Warn ('the last apply ran phases {0} only; {1} never ran for this release: dram apply' -f $ap.phases, ($skipped -join ' ')) }
+  $pending = Get-PendingRestart
+  if ($pending) { Write-Host ('  {0,-10} pending ({1})' -f 'restart', $pending) } else { Write-Host ('  {0,-10} none' -f 'restart') }
   $live = Read-Sums (Join-Path $Build 'files.sha256')
   $n = 0
   foreach ($p in $live.order) {
@@ -792,7 +829,7 @@ function Invoke-Version([bool]$json) {
   if (-not $st.commit) { Die 'no release received yet - from the Mac: bin/push-windows.sh <host>' }
   $cv = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
   $win = ''
-  if ($cv) { $win = ('{0} {1}.{2}' -f $cv.DisplayVersion, $cv.CurrentBuild, $cv.UBR) }
+  if ($cv) { $win = ('{0} {1}' -f $cv.DisplayVersion, (Get-WindowsBuild)) }
   $ap = $st.applied
   if ($json) {
     $o = [ordered]@{ id = 'dram'; platform = 'windows'; version = $st.version; tagged = $st.tagged; ahead = $st.ahead; build = $st.build; commit = $st.commit; branch = $st.branch; channel = (Get-Channel $st); host = $st.host; computer = $env:COMPUTERNAME; received = $st.received_at; applied = $null; applied_version = $null; applied_rc = $null; render_version = $null; render_commit = $null; windows = $win }

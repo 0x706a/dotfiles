@@ -32,13 +32,13 @@ What differs from Arch:
 
 | Command | Does |
 |---|---|
-| `dram status` | the live release, its last apply, what the last doctor saw, the files against their sha256 |
+| `dram status` | the live release, its last apply (partial when it ran with `-Phase`), a pending restart, what the last doctor saw, the files against their sha256 |
 | `dram version [-Json]` | version, build, commit, channel, received, applied, the render's own release and commit, Windows' build |
 | `dram channel [stable\|main]` | which pushes `receive` takes: `stable` takes tagged releases only, `main` any commit; `main` is the default ([D64](../../../decisions/log.md#d64)) |
 | `dram receive [-DryRun] [-Force]` | checks what the push staged and switches to it; `-Force` takes a push the channel or the computer name would refuse |
 | `dram update [-Force]` | receives what is staged, then applies |
 | `dram apply [-DryRun] [-Phase <list>]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart; 50 ask runs only when named |
-| `dram doctor [-Json] [-Brief]` | drift: `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
+| `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
 | `dram harvest` | installed winget and Store packages that no document of the release declares; read-only |
 | `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
 
@@ -56,7 +56,7 @@ Options are spelled `-Name` or `--name`.
 | `dram.ps1`, `bin\dram.cmd` | the engine and its shim; `bin` is on the machine `PATH`, where cmd.exe, which Windows' OpenSSH runs, finds `dram` |
 | `build\` | the live render: `manifest.json` and the documents, plus `packages.tsv` and `push.json` from the push, and `files.sha256` |
 | `build.previous\` | the render before, which `rollback` reads; a second push of the same commit keeps it |
-| `state.json` | the release's version, build and commit, when it was received and applied, the channel, the last doctor's result |
+| `state.json` | the release's version, build and commit, when it was received and applied (with the phases that ran and Windows' build), the channel, the last doctor's result |
 | `incoming\` | what a push staged, until a receive takes it |
 | the release's files | scripts at the top, `units\`, `fonts\`, `cursors\`, `letterpress\`, `avatar\`, the files Arch shares |
 | everything else | the scripts' own state (logs, `icons\`, `start-tidy\`, `cache\`, the WSL bundle), which a receive leaves alone |

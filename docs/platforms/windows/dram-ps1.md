@@ -27,13 +27,13 @@ The phases and what each holds are on the [renderer](renderer.md#the-build) page
 
 | Command | Does |
 |---|---|
-| `dram status` | the live release, its last apply, what the last doctor saw, the files against their sha256 |
+| `dram status` | the live release, its last apply (a `-Phase` apply is partial, and says so), whether a restart is pending, what the last doctor saw, the files against their sha256 |
 | `dram version [-Json]` | version, build, commit, channel, received, applied, the render's own release and commit, Windows' build |
 | `dram channel [stable\|main]` | which pushes `receive` takes: `stable` tagged releases only, `main` any commit pushed from the Mac (the default) |
 | `dram receive [-DryRun] [-Force]` | checks what the push staged and switches to it; `-Force` takes a push the channel or the PC's name would refuse |
 | `dram update [-Force]` | receives what is staged, after a `--dry-run` push, then applies |
 | `dram apply [-DryRun] [-Phase <list>]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart; 50 ask only when named; `-DryRun` runs `winget configure test` and the scripts' own dry runs |
-| `dram doctor [-Json] [-Brief]` | drift: `winget configure test` per document, the scripts' dry-run lines that would change something, every file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the signed-in desktop; exit 1 on a warning |
+| `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran; Windows' build has not moved since), `winget configure test` per document, the scripts' dry-run lines that would change something, every file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the signed-in desktop; a pending restart as `[i]`; exit 1 on a warning |
 | `dram harvest` | installed winget and Store packages that no document of the release declares, minus the host's `unmanaged` list; read-only |
 | `dram rollback` | the release before: its apply plan, what going back would undo (the `winget uninstall` lines printed, never run), and the way back from the Mac |
 
@@ -52,7 +52,7 @@ What differs from Arch: a release arrives as the flake's render plus the files i
 | `dram.ps1`, `bin\dram.cmd` | the engine and its shim; `bin` is on the machine PATH, so cmd.exe, which Windows' OpenSSH runs, finds `dram` |
 | `build\` | the live render: `manifest.json` and the documents, plus what the push adds: `packages.tsv` (the winget and Store ids the documents declare) and `push.json` (the commit pushed); `files.sha256`, every file the release put here |
 | `build.previous\` | the render before, which `rollback` reads; a push of the same commit again keeps it |
-| `state.json` | version, build, commit, tagged, received; the last apply (version, commit, time, exit code, user, phases); the previous release; the channel; the last doctor's warnings and drift; the render's own release and commit |
+| `state.json` | version, build, commit, tagged, received; the last apply (version, commit, time, exit code, user, phases, Windows' build); the previous release; the channel; the last doctor's warnings and drift; the render's own release and commit |
 | `incoming\` | what the push staged, until a receive takes it |
 | the release's files | scripts at the top, where their scheduled tasks find them; `units\`, `fonts\`, `cursors\`, `letterpress\`, `avatar\`, the files Arch shares |
 | everything else | the scripts' own state: logs, `icons\`, `start-tidy\`, `cache\`, `fonts.installed`, the WSL bundle; a receive never touches it |
@@ -69,6 +69,8 @@ A font dropped from `install/windows/fonts.pin` leaves the folder, so the fonts 
 - Every `.ps1` of a release parses before the receive switches to it, and every script an apply starts parses before the first one runs: a merge once left `look.ps1` a brace short.
 - The PC stays awake while `apply` runs (`SetThreadExecutionState`): a sleep cut an SSH session mid-install on 2026-10-12.
 - `apply` exits 0 or 1, never winget's own code, since ssh hands the Mac only the exit code's low byte.
+- A `-Phase` apply is recorded as partial: `status` and `doctor` warn `the last apply ran phases 10 only; 00 20 30 40 never ran for this release` until a full `dram apply` runs.
+  The apply also records Windows' build (`CurrentBuild.UBR`), and the doctor warns when it moved: a Windows update brings defaults back.
 - winget changed its wording in 1.29: a unit is "in the described configuration state", where 1.28 said "in the desired state".
   `apply` and `doctor` read both, so the doctor names the drifted unit and `apply` prints each unit's result line.
 
