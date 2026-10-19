@@ -91,9 +91,9 @@ let
   # the documents, the unit scripts, the rice (letterpress, the Zebar pack, fonts, cursors,
   # the art) and the converge's own scripts. The contract dram.ps1 is built against.
   manifest = {
-    _order = [ "format" "host" "release" "commit" "roles" "documents" "scripts" "files" "byHand" "unmanaged" ];
+    _order = [ "format" "host" "release" "commit" "roles" "documents" "scripts" "files" "byHand" "unmanaged" "claims" ];
     format = 1;
-    inherit (w) host roles unmanaged;
+    inherit (w) host roles unmanaged claims;
     release = "unstaged";
     commit = "unstaged";
     documents = map (n: let us = sortUnits docs.${n}; in { file = n; inherit (lib.head us) phase; scope = scope (lib.head us); units = map (u: u.id) us; }) docNames;

@@ -362,11 +362,12 @@ expect "stage.sha256: each files[] path with the manifest's sha256, each file as
 expect "stage.sha256: beyond files[], only the render's manifest, push.json, packages.tsv and the engine" 'grep -qx "extra: build/manifest.json build/packages.tsv build/push.json dram.ps1" "$T/py.out"'
 P="$D/build/packages.tsv"
 units="$(cat "$SB"/windows/build/cabin-win/*.winget | grep -c 'resource: "Microsoft.WinGet.DSC/WinGetPackage"')"
-expect_eq "packages.tsv: each WinGetPackage unit, and the id in battle-net's unit file" "$(grep -vc '^#' "$P")" "$((units + 1))"
+expect_eq "packages.tsv: each WinGetPackage unit, the id in battle-net's unit file, the claimed id" "$(grep -vc '^#' "$P")" "$((units + 2))"
 TAB=$'\t'
 # id, source, ensure, document, version (a pinned version only where the unit has one)
 for row in "Valve.Steam${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}" "9NCBCSZSJRSB${TAB}msstore${TAB}Present${TAB}30-user.winget${TAB}" \
-  "glzr-io.zebar${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}3.3.1" "Blizzard.BattleNet${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}"; do
+  "glzr-io.zebar${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}3.3.1" "Blizzard.BattleNet${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}" \
+  "Ubisoft.Connect${TAB}winget${TAB}Present${TAB}unit:ubisoft-connect${TAB}"; do
   id="${row%%"$TAB"*}"
   if grep -qxF "$row" "$P"; then ok "packages.tsv: $id"; else bad "packages.tsv: $id" "$(grep -F "$id" "$P")"; fi
 done

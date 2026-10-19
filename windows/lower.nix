@@ -20,7 +20,7 @@ let
   installed = lib.filter (p: !lib.elem p.name w.hold) listed;
   installedNames = map (p: p.name) installed;
   kindOf = name: lib.head (lib.splitString ":" name);
-  noMeta = { id = null; description = null; elevated = null; version = null; byHand = null; };
+  noMeta = { id = null; description = null; elevated = null; version = null; byHand = null; claims = [ ]; };
   meta = name: w.packages.${name} or noMeta;
   # a unit id from a package id: lowercase, anything else a dash ("Proton.ProtonPass.CLI" ->
   # "proton-protonpass-cli"); winget ids are unique, so these are too
@@ -78,6 +78,8 @@ let
   docOf = u: "${u.phase}-${if u.elevated then "machine" else "user"}";
 
   claimed = lib.unique (lib.filter (x: x != null) (map (v: v.package) scripts));
+  # the winget ids a kept Script unit's app is seen as (windows.packages.<name>.claims)
+  claims = lib.concatMap (v: map (id: { inherit id; unit = v.id; }) (meta v.package).claims) (lib.filter (v: v.package != null) kept);
   byHand = map (p: { inherit (p) name role; how = (meta p.name).byHand; })
     (lib.filter (p: kindOf p.name == "manual" && !lib.elem p.name claimed) installed);
 
@@ -109,7 +111,7 @@ in
 {
   config = {
     windows = {
-      inherit units byHand;
+      inherit units byHand claims;
       steps = lib.sort (a: b: if a.phase != b.phase then a.phase < b.phase else a.file < b.file) steps;
       inherit staged;
       inputs = wlib.pinFiles ++ lib.concatMap (f: lib.optional (f.source != null) f.source) fileDefs;
@@ -143,6 +145,10 @@ in
       {
         assertion = lib.all (b: b.how != null) byHand;
         message = "manual names no unit installs and windows/packages.nix gives no byHand for: ${toString (map (b: b.name) (lib.filter (b: b.how == null) byHand))}";
+      }
+      {
+        assertion = lib.all (n: (meta n).claims == [ ] || kindOf n == "manual") (lib.attrNames w.packages);
+        message = "windows/packages.nix claims winget ids for a name that is not manual: (a winget: or msstore: line declares its own id): ${toString (lib.filter (n: (meta n).claims != [ ] && kindOf n != "manual") (lib.attrNames w.packages))}";
       }
       {
         assertion = lib.subtractLists allListed (lib.attrNames w.packages) == [ ];

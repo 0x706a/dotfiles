@@ -305,9 +305,16 @@ def extras(path, render, tree, out, version, tagged, ahead, build, commit, branc
                 if os.path.isfile(c):
                     docs.append((f, c))
                     break
+        rows = packages(docs, tree)
+        # a Script unit's app that winget sees under an id of its own (manifest claims[]): declared too
+        seen = {r.split("\t")[0].lower() for r in rows}
+        for c in m.get("claims", []):
+            if isinstance(c, dict) and isinstance(c.get("id"), str) and c["id"].lower() not in seen:
+                seen.add(c["id"].lower())
+                rows.append("\t".join((c["id"], "winget", "Present", "unit:%s" % c.get("unit", ""), "")))
         with open(os.path.join(out, "packages.tsv"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("# id\tsource\tensure\tdocument\tversion - the winget and Store ids the documents declare, a pinned version when the unit has one (bin/push-windows.sh)\n")
-            for r in packages(docs, tree):
+            for r in rows:
                 fh.write(r + "\n")
     push = {"host": host, "version": version, "tagged": tagged == "true", "ahead": int(ahead), "build": build,
             "commit": commit, "branch": branch, "date": date, "pushed_at": pushed}

@@ -912,6 +912,15 @@ function Invoke-Channel([object[]]$words) {
 }
 
 # --- harvest, rollback --------------------------------------------------------------------------------
+# what winget lists that no list ever names: the runtimes the apps bring (VC++, VCLibs, UI.Xaml,
+# the Windows App Runtime, .NET, PhysX), Windows' own inbox apps (App Installer, Edge, GameInput,
+# WSL, Terminal). Counted, not shown.
+$RuntimePackages = @('Microsoft.VCRedist.*', 'Microsoft.VCLibs.*', 'Microsoft.UI.Xaml.*', 'Microsoft.WindowsAppRuntime.*', 'Microsoft.DotNet.*',
+  'Microsoft.AppInstaller', 'Microsoft.Edge', 'Microsoft.GameInput', 'Microsoft.WSL', 'Microsoft.WindowsTerminal', 'Nvidia.PhysXLegacy')
+function Test-RuntimePackage([string]$id) {
+  foreach ($p in $RuntimePackages) { if ($id -like $p) { return $true } }
+  return $false
+}
 function Invoke-Harvest {
   $st = Get-State
   $w = Get-Winget
@@ -930,6 +939,7 @@ function Invoke-Harvest {
   if (-not $ex) { Die 'winget export wrote nothing readable' }
   $extra = New-Object System.Collections.ArrayList
   $absent = New-Object System.Collections.ArrayList
+  $runtime = 0
   $n = 0
   foreach ($src in $ex.Sources) {
     $sn = [string]$src.SourceDetails.Name
@@ -939,19 +949,23 @@ function Invoke-Harvest {
       $n++
       if ($um.ContainsKey($id.ToLower())) { $left++; continue }
       $d = $decl[$id.ToLower()]
-      if (-not $d) { [void]$extra.Add(('{0,-9} {1}' -f $sn, $id)) }
-      elseif ($d.ensure -eq 'Absent') { [void]$absent.Add($id) }
+      if ($d) { if ($d.ensure -eq 'Absent') { [void]$absent.Add($id) }; continue }
+      if (Test-RuntimePackage $id) { $runtime++; continue }
+      # as a packages/winget line reads: winget:<id>, msstore:<id>
+      [void]$extra.Add(('{0}:{1}' -f $sn, $id))
     }
   }
   Say ('Installed from winget and the Store, declared by no document of {0} (winget export; read-only)' -f $st.version)
-  foreach ($x in @($extra | Sort-Object)) { Write-Host "    $x" }
-  Ok ('{0} installed from a source: {1} declared, {2} not, {3} left alone (unmanaged)' -f $n, ($n - $extra.Count - $left), $extra.Count, $left)
+  Ok ('{0} installed from a source: {1} declared, {2} runtimes or inbox packages, {3} not declared, {4} left alone (unmanaged)' -f $n, ($n - $extra.Count - $runtime - $left), $runtime, $extra.Count, $left)
+  if ($runtime -gt 0) { Write-Host ('    {0} runtime or inbox package(s) no list names, left out: {1}' -f $runtime, ($RuntimePackages -join ', ')) }
   if ($absent.Count -gt 0) { Warn ('declared Absent and still installed: {0} - dram apply removes them' -f ($absent -join ', ')) }
   if ($extra.Count -gt 0) {
-    Write-Host '    keep one: a winget:<id> (or msstore:<id>) line in packages/winget/<role>.txt and a register row'
-    Write-Host '    (bin/check-register.py), then render and push; drop one: winget uninstall --id <id> --exact'
+    Write-Host '  to adopt: a line in packages/winget/<role>.txt and a register row (bin/check-register.py), then render and push'
+    foreach ($x in @($extra | Sort-Object)) { Write-Host "    $x" }
+    Write-Host '  to drop: winget uninstall --id <id> --exact'
   }
-  Write-Host '    (a manual: entry - a Script unit, a launcher installed by hand - can show here under the id winget matched it to)'
+  Write-Host '    (an app a Script unit installs with its own installer shows under the id winget sees it as, unless'
+  Write-Host '    windows/packages.nix claims that id for the manual: name)'
   exit 0
 }
 function Invoke-Rollback {

@@ -1728,7 +1728,7 @@ and the full list always are. They land in C:\ProgramData\dram\incoming, and the
 dram.ps1 runs the receive, so the first push installs dram (dram.cmd on the machine PATH)
 and a release can change dram itself. Also staged: build\push.json (this commit's version,
 build and commit) and build\packages.tsv (the winget and Store ids the documents declare,
-for dram harvest and rollback). Windows' OpenSSH runs cmd.exe: every remote command here is
+each with its pinned version when the unit has one, for dram harvest, rollback and upgrade). Windows' OpenSSH runs cmd.exe: every remote command here is
 one plain cmd line, or one `powershell -File` with nothing after it.
 
 Address: --to, else address (and user) in windows/hosts/<host>.nix, else that of the WSL

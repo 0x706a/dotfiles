@@ -93,6 +93,10 @@ let
       elevated = mkOption { type = types.nullOr types.bool; default = null; description = "null: winget packages machine-wide (elevated), Store apps in pj's context."; };
       version = mkOption { type = types.nullOr types.str; default = null; description = "A pinned version."; };
       byHand = mkOption { type = types.nullOr types.str; default = null; description = "For a manual:<name> no unit installs: how it gets there."; };
+      # a Script unit that installs its app with the vendor's own installer leaves winget an
+      # id it never installed (Ubisoft.Connect); naming it here lets dram harvest count it as
+      # declared, and rollback print its uninstall line
+      claims = mkOption { type = types.listOf types.str; default = [ ]; description = "For a manual:<name> a Script unit installs: the winget ids winget sees it as."; };
     };
   };
 in
@@ -139,6 +143,7 @@ in
       steps = mkOption { type = types.listOf types.attrs; internal = true; description = "The converge's scripts, in order."; };
       staged = mkOption { type = types.attrsOf types.attrs; internal = true; description = "Every staged file: path -> { sha256, source }."; };
       byHand = mkOption { type = types.listOf types.attrs; internal = true; description = "Listed names no unit installs."; };
+      claims = mkOption { type = types.listOf types.attrs; internal = true; description = "The winget ids the Script units' apps are seen as: { id, unit }."; };
       inputs = mkOption { type = types.listOf types.path; internal = true; description = "Repo files the render reads, besides windows/ and packages/winget/."; };
       build = mkOption { type = types.attrsOf types.str; internal = true; description = "The build: file name under windows/build/<host>/ -> its text."; };
     };

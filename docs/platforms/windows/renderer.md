@@ -20,7 +20,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 | the host: its roles on one line, its address, apps held back, its own settings beside Arch | `windows/hosts/cabin-win.nix` |
 | a role's settings: registry values, Script units, staged files, the converge's scripts | `windows/roles/<role>.nix`; base is implicit |
 | a role's apps, one `winget:`, `msstore:` or `manual:` name per line, each with a register row | `packages/winget/<role>.txt`, `packages/winget/host-cabin-win.txt` |
-| what a list line can't say: unit id, description, pinned version, how a manual app arrives | `windows/packages.nix` |
+| what a list line can't say: unit id, description, pinned version, the winget id a unit's app is seen as (`claims`), how a manual app arrives | `windows/packages.nix` |
 | each Script unit's PowerShell: Get, Test and Set | `windows/units/<id>.ps1` |
 | a text file the render fills from the repo's data and stages like a document (the WSL clone's `.wslconfig`, `wsl.conf`, ssh stanza and facts) | `windows.role.<role>.generated.<path>`, written to `windows/build/<host>/<path>` |
 | the build, committed: six documents, `manifest.json`, `inputs.json` | `windows/build/cabin-win/` |
@@ -104,10 +104,13 @@ A machine document's units all run elevated and none writes HKCU; a user documen
   "scripts":   [ { "file": "look.ps1", "phase": "30", "args": [], "dryRun": "-DryRun", "when": "always" } ],
   "files":     [ { "path": "fonts/MonaspaceXenon-Regular.otf", "sha256": "...", "source": "pin:install/windows/fonts.pin#monaspace" },
                  { "path": "build/10-machine.winget", "sha256": "...", "source": "render:windows/build/cabin-win/10-machine.winget" } ],
-  "byHand":    [ { "name": "manual:nvidia-app", "role": "host-cabin-win", "how": "..." } ] }
+  "byHand":    [ { "name": "manual:nvidia-app", "role": "host-cabin-win", "how": "..." } ],
+  "unmanaged": [],
+  "claims":    [ { "id": "Ubisoft.Connect", "unit": "ubisoft-connect" } ] }
 ```
 
 `files[].path` is relative to `C:\ProgramData\dram`, and `source` is `repo:<path>`, `render:<path>` or `pin:<pin file>#<line>`.
+`claims[]` names the winget ids a Script unit's app is seen as (`windows.packages."manual:<name>".claims`), so the push lists them in `packages.tsv` and `dram harvest` counts them as declared.
 The documents and the manifest live in `build\`, the scripts at the top; a document's or script's `file` is looked up in `build\` first.
 One render is the whole setup: the documents, the unit scripts, the generated look and Zebar pack, the fonts, the cursors, the art, the seal and the files Arch shares, each by sha256.
 `release` and `commit` are filled in when a build is staged (`git describe` and the commit), and say `unstaged` in the repo.

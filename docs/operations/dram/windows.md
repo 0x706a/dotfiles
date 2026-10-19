@@ -39,7 +39,7 @@ What differs from Arch:
 | `dram update [-Force]` | receives what is staged, then applies |
 | `dram apply [-DryRun] [-Phase <list>]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart; 50 ask runs only when named |
 | `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
-| `dram harvest` | installed winget and Store packages that no document of the release declares; read-only |
+| `dram harvest` | installed winget and Store packages that no document of the release declares, as `winget:<id>` lines to paste; the runtimes and inbox packages are one count; read-only |
 | `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
 | `dram upgrade [-DryRun]` | `winget upgrade --all` for what the release declares, after `winget pin add` for the declared pins (a version in `windows/packages.nix`; Battle.net blocking); then `dram doctor -Brief`; `-DryRun` lists what would move |
 | `dram tidy [-DryRun]` | removes the stray files at the top of `C:\ProgramData\dram` (neither the release's nor `dram`'s state), trims logs over 1 MB, deletes winget's logs older than 30 days; `-DryRun` lists |

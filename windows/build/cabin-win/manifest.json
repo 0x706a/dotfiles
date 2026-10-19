@@ -226,5 +226,8 @@
     {"how":"nothing by hand: PSFzf 2.7.12 is pinned by sha256 in install/windows/modules.pin, staged as modules\\PSFzf.2.7.12.nupkg and expanded into psmodules\\ by look.ps1","name":"manual:psfzf","role":"base"},
     {"how":"by hand from nvidia.com (not in winget); the driver itself comes from Windows Update (decisions/log.md#d102)","name":"manual:nvidia-app","role":"host-cabin-win"}
   ],
-  "unmanaged": []
+  "unmanaged": [],
+  "claims": [
+    {"id":"Ubisoft.Connect","unit":"ubisoft-connect"}
+  ]
 }
