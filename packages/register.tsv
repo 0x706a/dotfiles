@@ -503,7 +503,6 @@ winget:Playnite.Playnite	pass	-	MIT; Josef Nemec (Czech Republic), one maintaine
 winget:PrismLauncher.PrismLauncher	pass	-	= prismlauncher (Arch)
 winget:sharkdp.bat	pass	-	= bat (Arch): winget installs the VC++ runtime it needs
 winget:sharkdp.fd	pass	-	= fd (Arch)
-winget:WowUp.Wowup	pass	-	ruled 2026-10-19 (D150): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry is a switch, off here; the WowUp.CF build (Overwolf's ad kit for CurseForge) is not it
 winget:Proton.ProtonMailBridge	pass	-	= protonmail-bridge (Arch)
 winget:Proton.ProtonPass	pass	-	= proton-pass-bin (Arch)
 winget:Proton.ProtonPass.CLI	pass	-	= proton-pass-cli (Arch)
