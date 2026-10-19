@@ -27,7 +27,9 @@ $AllowStart = @(
   'SecurityHealth',   # Windows Security's tray icon
   'RtkAudUService',   # Realtek audio: jack detection and its console
   'Autorun for .*',   # PowerToys (its logon task): its shortcuts and FancyZones need it running
-  'Zebar'             # the masthead across the top of each monitor (the desktop role's zebar-autostart)
+  'Zebar',            # the masthead across the top of each monitor (the desktop role's zebar-autostart)
+  'Monitorian'        # the brightness slider (desktop role): its own "Start on sign in" switch writes this
+                      # Run entry (its exe with /startup); off until that switch is turned on by hand
 )
 # not Steam: switched off in Task Manager on 2026-10-12 (on Arch it starts silently for
 # shader pre-caching; on Windows it starts when a game does).

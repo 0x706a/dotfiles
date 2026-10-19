@@ -42,7 +42,7 @@ The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast S
 | Profile | Role on Windows | Native on Windows | In the WSL clone |
 |---|---|---|---|
 | every PC | base | privacy policies, the firewall, sshd, PowerShell 7, Windows Terminal, WireGuard, Proton Pass, the YubiKey tools, WSL | Arch's base userland |
-| desktop | desktop | the Letterpress look, LibreWolf, Thunderbird with Proton Mail Bridge, Spotify, LocalSend, PowerToys, Notepad++, VLC, nomacs, SumatraPDF, Qalculate, WinDirStat | none |
+| desktop | desktop | the Letterpress look, LibreWolf, Thunderbird with Proton Mail Bridge, Spotify, LocalSend, PowerToys, Notepad++, VLC, nomacs, SumatraPDF, Qalculate, WinDirStat, Monitorian for the monitors' brightness | none |
 | gaming | gaming, creator | Steam, Battle.net, the Epic and Ubisoft launchers, the EA app, PrismLauncher, the Jagex Launcher, WowUp; OBS with its virtual camera and background removal | none |
 | work | office, college | LibreOffice, Zettlr, PDF Arranger, QPDF, calibre; KiCad, Octave, Typst, draw.io, Xournal++, Anki, Arduino CLI, PuTTY, Rufus | Taskwarrior, zk, hledger, TeX Live, the HDL toolchains |
 | coding | dev | VSCodium with Open Remote - SSH | Arch's dev list: Podman, rustup, Go, Node LTS, npm, pnpm, uv, clang |

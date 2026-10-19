@@ -45,6 +45,7 @@ Every entry in the Run keys and the Startup folders, every packaged app's startu
 | `RtkAudUService` | Realtek audio: jack detection and its console |
 | PowerToys' logon task | its shortcuts and FancyZones need it running |
 | `Zebar` | the masthead across the top of each monitor |
+| `Monitorian` | the brightness slider, when its own "Start on sign in" switch has been turned on; off until then |
 | services: the NVIDIA driver's, Realtek's, AMD's chipset drivers, `sshd` | the drivers; how the Mac converges the PC |
 | tasks: Edge's and the NVIDIA App's updaters, `dram-*` | updaters, and this repo's own jobs |
 

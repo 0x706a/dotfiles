@@ -127,7 +127,7 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 | Zebar | themed | the [Zebar masthead](../shell-and-bars/zebar.md) pack |
 | VLC | its dark palette, whose highlight is the Windows accent | `qt-dark-palette` in `vlcrc` |
 | LocalSend | follows the Windows accent | its color setting, `system` |
-| Proton Pass, Proton Mail Bridge, Transmission | follow Windows' dark mode | no file to write |
+| Proton Pass, Proton Mail Bridge, Transmission, Monitorian | follow Windows' dark mode | no file to write |
 | the work apps: LibreOffice, Zettlr, KiCad, Octave, draw.io, Xournal++, Anki, PDF Arranger, PuTTY, Rufus | not themed on 2026-10-12; an app among them that follows Windows' dark mode does so by itself | nothing yet |
 | WireGuard, OpenVPN GUI | cannot: they stay light | no hook for a theme |
 | Steam, Spotify, Battle.net, EA app, Epic Games, Ubisoft Connect, Hytale, Jagex Launcher, NVIDIA App | left alone | each has its own dark interface, and skins and patchers stay out |

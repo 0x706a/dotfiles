@@ -65,6 +65,15 @@ properties:
         id: "LocalSend.LocalSend"
         source: "winget"
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "monitorian"
+      directives:
+        description: "Monitorian (brightness over DDC/CI for the monitors, as brightnessctl; its MSI comes zipped)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "emoacht.Monitorian"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "nomacs"
       directives:
         description: "nomacs (image viewer)"

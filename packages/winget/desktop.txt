@@ -31,6 +31,10 @@ winget:WinDirStat.WinDirStat
 winget:Transmission.Transmission
 # the masthead: Waybar's bar across the top of every monitor (windows/packages.nix pins 3.3.1)
 winget:glzr-io.zebar
+# monitor brightness over DDC/CI, as brightnessctl on Arch: a slider in the tray (the masthead
+# has no brightness module yet); it starts at sign-in only through its own switch, whose Run
+# entry autostart.ps1 allows
+winget:emoacht.Monitorian
 # not installed anywhere yet: the PDF reader and the calculator
 winget:SumatraPDF.SumatraPDF
 winget:Qalculate.Qalculate

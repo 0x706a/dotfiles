@@ -43,6 +43,7 @@
     # re-checks it; a later Zebar is put back (its MSI allows downgrades). No GlazeWM, so no
     # workspace numeral: it is held for its IPC (glzr-io/glazewm#1443).
     "winget:glzr-io.zebar" = { id = "zebar"; description = "Zebar 3.3.1, the masthead's bar (a machine-wide MSI)"; version = "3.3.1"; };
+    "winget:emoacht.Monitorian" = { id = "monitorian"; description = "Monitorian (brightness over DDC/CI for the monitors, as brightnessctl; its MSI comes zipped)"; };
 
     # --- dev ---
     "winget:VSCodium.VSCodium" = { id = "vscodium"; description = "VSCodium"; };
