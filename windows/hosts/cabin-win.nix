@@ -56,6 +56,103 @@
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\BitLocker'';
         name = "PreventDeviceEncryption"; type = "Dword"; data = "1";
       };
+      # --- BitLocker's policy, ready for the day it is turned on by hand (decisions/log.md#d75;
+      # docs/security/boot-trust/bitlocker-windows.md): TPM and a startup PIN required (no
+      # TPM-only, no USB key), XTS-AES-256 on every drive, a 48-digit recovery password as the
+      # one recovery method (it goes to Proton Pass), and external DMA ports blocked while
+      # locked, since this board has no Kernel DMA Protection. The PCR profile is not pinned:
+      # Windows picks 7,11 where it can and 0,2,4,11 here, where the GPU's option ROM is signed
+      # by the UEFI CA. Nothing here encrypts anything ---
+      bitlocker-advanced-startup = {
+        description = "BitLocker requires additional authentication at startup";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseAdvancedStartup"; type = "Dword"; data = "1";
+      };
+      bitlocker-tpm-required = {
+        description = "no BitLocker without a TPM";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "EnableBDEWithNoTPM"; type = "Dword"; data = "0";
+      };
+      bitlocker-no-tpm-only = {
+        description = "the TPM alone is not allowed as the protector (0: do not allow)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseTPM"; type = "Dword"; data = "0";
+      };
+      bitlocker-tpm-pin = {
+        description = "a startup PIN with the TPM is required (1: require)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseTPMPIN"; type = "Dword"; data = "1";
+      };
+      bitlocker-no-tpm-key = {
+        description = "no USB startup key with the TPM";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseTPMKey"; type = "Dword"; data = "0";
+      };
+      bitlocker-no-tpm-key-pin = {
+        description = "no USB startup key and PIN with the TPM";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseTPMKeyPIN"; type = "Dword"; data = "0";
+      };
+      bitlocker-enhanced-pin = {
+        description = "the startup PIN may hold letters and symbols (typed on a US layout at boot)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "UseEnhancedPin"; type = "Dword"; data = "1";
+      };
+      bitlocker-min-pin = {
+        description = "the startup PIN has at least 8 characters";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "MinimumPIN"; type = "Dword"; data = "8";
+      };
+      bitlocker-os-xts-256 = {
+        description = "the OS drive encrypts with XTS-AES-256 (7)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "EncryptionMethodWithXtsOs"; type = "Dword"; data = "7";
+      };
+      bitlocker-fixed-xts-256 = {
+        description = "fixed data drives encrypt with XTS-AES-256 (7)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "EncryptionMethodWithXtsFdv"; type = "Dword"; data = "7";
+      };
+      bitlocker-os-recovery = {
+        description = "how the OS drive is recovered is set by policy";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSRecovery"; type = "Dword"; data = "1";
+      };
+      bitlocker-os-recovery-password = {
+        description = "a 48-digit recovery password is required (2); it goes to Proton Pass";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSRecoveryPassword"; type = "Dword"; data = "2";
+      };
+      bitlocker-os-no-recovery-key = {
+        description = "no recovery key on a USB drive (0: do not allow)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSRecoveryKey"; type = "Dword"; data = "0";
+      };
+      bitlocker-os-no-dra = {
+        description = "no data recovery certificate (a DRA; there is no domain to issue one)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSManageDRA"; type = "Dword"; data = "0";
+      };
+      bitlocker-os-no-ad-backup = {
+        description = "no recovery information backed up to Active Directory (there is none)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSActiveDirectoryBackup"; type = "Dword"; data = "0";
+      };
+      bitlocker-os-no-ad-backup-required = {
+        description = "BitLocker does not wait for an Active Directory backup";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSRequireActiveDirectoryBackup"; type = "Dword"; data = "0";
+      };
+      bitlocker-os-recovery-page = {
+        description = "the recovery options page is shown when BitLocker is turned on (0: not hidden)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "OSHideRecoveryPage"; type = "Dword"; data = "0";
+      };
+      bitlocker-no-dma-under-lock = {
+        description = "new external DMA devices get no access while the PC is locked (this board has no Kernel DMA Protection)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FVE'';
+        name = "DisableExternalDMAUnderLock"; type = "Dword"; data = "1";
+      };
       no-firmware-installers = {
         description = "Windows runs nothing a firmware table hands it (MSI's bundle comes that way)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager'';

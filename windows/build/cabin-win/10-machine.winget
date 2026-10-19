@@ -1251,6 +1251,222 @@ properties:
         ValueData: "0"
         Force: true
     # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-advanced-startup"
+      directives:
+        description: "BitLocker requires additional authentication at startup"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseAdvancedStartup"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-enhanced-pin"
+      directives:
+        description: "the startup PIN may hold letters and symbols (typed on a US layout at boot)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseEnhancedPin"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-fixed-xts-256"
+      directives:
+        description: "fixed data drives encrypt with XTS-AES-256 (7)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EncryptionMethodWithXtsFdv"
+        ValueType: "Dword"
+        ValueData: "7"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-min-pin"
+      directives:
+        description: "the startup PIN has at least 8 characters"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "MinimumPIN"
+        ValueType: "Dword"
+        ValueData: "8"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-dma-under-lock"
+      directives:
+        description: "new external DMA devices get no access while the PC is locked (this board has no Kernel DMA Protection)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "DisableExternalDMAUnderLock"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-key"
+      directives:
+        description: "no USB startup key with the TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMKey"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-key-pin"
+      directives:
+        description: "no USB startup key and PIN with the TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMKeyPIN"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-only"
+      directives:
+        description: "the TPM alone is not allowed as the protector (0: do not allow)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPM"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-ad-backup"
+      directives:
+        description: "no recovery information backed up to Active Directory (there is none)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSActiveDirectoryBackup"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-ad-backup-required"
+      directives:
+        description: "BitLocker does not wait for an Active Directory backup"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRequireActiveDirectoryBackup"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-dra"
+      directives:
+        description: "no data recovery certificate (a DRA; there is no domain to issue one)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSManageDRA"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-recovery-key"
+      directives:
+        description: "no recovery key on a USB drive (0: do not allow)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecoveryKey"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery"
+      directives:
+        description: "how the OS drive is recovered is set by policy"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecovery"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery-page"
+      directives:
+        description: "the recovery options page is shown when BitLocker is turned on (0: not hidden)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSHideRecoveryPage"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery-password"
+      directives:
+        description: "a 48-digit recovery password is required (2); it goes to Proton Pass"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecoveryPassword"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-xts-256"
+      directives:
+        description: "the OS drive encrypts with XTS-AES-256 (7)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EncryptionMethodWithXtsOs"
+        ValueType: "Dword"
+        ValueData: "7"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-tpm-pin"
+      directives:
+        description: "a startup PIN with the TPM is required (1: require)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMPIN"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-tpm-required"
+      directives:
+        description: "no BitLocker without a TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EnableBDEWithNoTPM"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     - resource: "PSDscResources/Script"
       id: "boot-guard-task"
       directives:

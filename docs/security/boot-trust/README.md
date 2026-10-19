@@ -14,6 +14,7 @@ The WSL clones have no boot of their own and are out of scope.
 | TPM2 unlock | binds lantern's LUKS2 volume to PCR 7 and a PIN, adds a recovery key, rebuilds the UKIs | `system/tpm2-enroll.sh` | yes, with `install/lib/luks.sh` and a LUKS2 volume |
 | [Windows beside Arch](secure-boot.md#windows-on-cabin) | Windows queues no Secure Boot revocation, installs no firmware from Windows Update, and puts rEFInd back first at every start | `windows/units/secureboot-no-revocations.ps1`, cabin-win's registry values in `windows/hosts/cabin-win.nix`, `install/windows/dram-windows/boot-guard.ps1` | no: it assumes the dual boot |
 | Windows' ESP | takes Windows' boot files off Arch's ESP once Windows boots from its own | `system/windows-esp-retire.sh` | only where Windows has its own ESP labeled `WIN-ESP` |
+| [BitLocker on Windows](bitlocker-windows.md) | declares BitLocker's policy (TPM and PIN, XTS-AES-256, a recovery password only, DMA blocked while locked); turning it on is a step by hand | the `bitlocker-*` registry values in `windows/hosts/cabin-win.nix` | yes, on a Windows PC rendered by this repo |
 | cabin's baseline | the key and servicing state read from Windows on 2026-10-12, the reference for every later change | `hosts/cabin/secureboot-baseline-2026-10-12.txt` | no: cabin's own |
 
 The TPM2 unlock's other half, a YubiKey as the backup unlock, is on the [YubiKeys](../identity/yubikeys.md#lanterns-disk) page.

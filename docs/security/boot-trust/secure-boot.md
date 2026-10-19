@@ -80,8 +80,9 @@ The Secure-Boot-Update task stays, because Microsoft requires it and its writes 
 The TPM's auto-provisioning stays.
 The storage policy that would take every other disk offline stays off, since it would also take USB disks such as eva offline.
 BitLocker cannot bind to PCR 7 on cabin, because the GPU's option ROM and rEFInd's extra certificate change it.
-Its profile is PCR 0, 2, 4 and 11, so key and dbx changes on Arch's side never prompt while Windows starts from its firmware entry.
-BitLocker comes last ([D75](../../../decisions/log.md#d75)).
+Its profile is PCR 0, 2, 4 and 11, so key and dbx changes on Arch's side never prompt while Windows starts from its firmware entry; Microsoft calls the two profiles equally protected.
+A BIOS flash, a GPU VBIOS update or a boot-manager update can prompt, so BitLocker is suspended before firmware work.
+Its policy is declared in cabin-win's host file and turning it on comes last ([BitLocker on Windows](bitlocker-windows.md), [D75](../../../decisions/log.md#d75)).
 
 ## Firmware rules
 

@@ -9,7 +9,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual}.ps1` |
+| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
 | Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey) |
@@ -26,7 +26,7 @@ It removes what it declares for every user and from the image new users get:
 | Windows' consumer apps | Clipchamp, the Bing apps, Copilot, Dev Home, Feedback Hub, Family, Maps, Movies & TV, Office Hub, Outlook, Phone Link, Power Automate, Quick Assist, Solitaire, Sticky Notes, Teams, To Do, the widgets board, Cross Device; and Clock, Sound Recorder, Media Player and Camera, unused here, whose Store icons can't take the Letterpress tint |
 | MSI's bundle | MSI Center and its game bar, Norton 360, AiPPT, Dropbox, Chrome, Google Play Games, AIDA64, CPU-Z: the firmware hands them to a fresh install through WPBT |
 | swapped or dropped apps | XSplit VCam (replaced by OBS's virtual camera), qBittorrent (Transmission), File Converter, GeForce NOW, EVGA Precision X1, Antec's iUnity (`case-display.ps1` drives the panel instead), AutoHotkey |
-| what no uninstaller removes | MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access; EVGA's kernel driver; Norton's remains after its restart |
+| what no uninstaller removes | MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access; EVGA's kernel driver; XSplit VCam's camera driver; Norton's remains after its restart |
 
 Kept: the Store, winget, Terminal, Notepad, Paint, Photos, Snipping Tool, Calculator, Game Bar and the Xbox sign-in pieces games use, the codecs, Edge, the drivers and their consoles.
 A Win32 uninstaller that only works with clicks, Norton's, opens on the signed-in user's desktop and is reported.
@@ -70,16 +70,20 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 | delivery | updates and Store apps from Microsoft alone, never from or for other PCs |
 | device metadata | no companion apps fetched for new hardware, the way MSI's and Lenovo's helpers arrive; drivers still come from Windows Update |
 | Edge | stays; only its preload, nags and data sharing go |
-| network | LLMNR and NetBIOS over TCP/IP off, as on Arch; the Ethernet connection is Private, sshd is reached through its own Private-only rule, the firewall logs what it blocks, and rules left by uninstalled apps go (`firewall-lan`) |
-| Defender | blocks potentially unwanted apps; cloud block level High, Network Protection, no exclusions, scans only when the PC is idle, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit (`defender-hardening`, [D152](../../../decisions/log.md#d152)) |
-| the kernel | Memory Integrity, the vulnerable-driver blocklist and protected LSA, declared so they stay |
-| the account | pj's account requires a password |
+| sshd | Windows' OpenSSH takes keys only: `sshd_config` is declared whole, never written while the keys file is empty, checked with `sshd -t`, and sshd restarts after the converge (`sshd-keys-only`, [SSH](../../security/identity/ssh.md#windows-and-the-wsl-clones)) |
+| Smart App Control | off, not in evaluation: on, it would block unsigned builds and put PowerShell in Constrained Language Mode (`smart-app-control-off`) |
+| network | LLMNR, mDNS and NetBIOS over TCP/IP off, as on Arch; the Ethernet connection is Private, inbound Block and outbound Allow declared, sshd is reached through its own Private-only rule, the discovery, casting, Remote Assistance, Connected Devices and Windows Backup transfer groups are off, the firewall logs what it blocks, and rules left by uninstalled apps and Store packages go (`firewall-lan`); WPAD, Remote Desktop, Remote Assistance, WinRM, anonymous RPC, the spooler's network endpoint, the network map, Windows Connect Now and the IPv6 transition tunnels are off by policy; WinRM, SSDP, UPnP and Remote Desktop Services are Disabled (`services-off`), and the SMB server is unbound from the physical adapters with no administrative shares (`smb-server-off`) |
+| credentials | NTLMv2 only, no anonymous enumeration or remote SAM reads, no WDigest plaintext; UAC asks at every elevation, Windows' own tools included, and Administrator protection stays off (it would deprivilege the ssh logon `dram apply` runs under); passwords from 14 characters, five wrong tries lock the account for 10 minutes (`account-password-required`) |
+| logging | the baseline's audit subcategories through auditpol (`audit-policy`), the command line in event 4688, a 192 MB Security log, PowerShell script block logging; never transcription or Constrained Language Mode |
+| Defender | blocks potentially unwanted apps; cloud block level High, Network Protection, no exclusions, scans only when the PC is idle (removable drives included), Controlled Folder Access guarding disk sectors only, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit (`defender-hardening`, [D152](../../../decisions/log.md#d152)) |
+| the kernel | Memory Integrity, the vulnerable-driver blocklist and protected LSA, declared so they stay; kernel shadow stacks in audit, enforce after a clean month |
+| what runs | AutoRun and AutoPlay off for every drive; SmartScreen pinned on (Warn) for Windows and on for Edge, with no way past its warnings; winget's hash override, local manifests, protocol links and experimental features shut |
 | PowerShell 7 | no telemetry |
 
 The desktop role adds the quiet: no event sounds (`sounds-off`), and Start and Explorer without suggestions or news (`explorer-quiet`).
 
 Nothing is uninstalled for these, and Windows AI goes by policy instead of by removing its packages: Click to Do lives in the CoreAI package, and removing that has left Explorer on its old ribbon.
-No service is touched except the AI Fabric's. Defender stays the only antivirus: no open-source scanner on Windows has on-access protection, and the labs place Defender with the paid suites, so the free hardening above is the whole of it ([D152](../../../decisions/log.md#d152)). Controlled Folder Access stays off: games save under Documents.
+No service is touched except the AI Fabric's and the four `services-off` disables. Defender stays the only antivirus: no open-source scanner on Windows has on-access protection, and the labs place Defender with the paid suites, so the free hardening above is the whole of it ([D152](../../../decisions/log.md#d152)). Controlled Folder Access guards disk sectors only, never a folder, so games keep saving under Documents.
 
 ## Use it
 

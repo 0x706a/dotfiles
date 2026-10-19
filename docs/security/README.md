@@ -24,7 +24,8 @@ cabin is a desktop at home, and its disks stay unencrypted ([D3](../../decisions
 ## Rules
 
 - sshd accepts keys only, and nftables admits SSH from the LAN only (`system/harden.sh`). `dram doctor --supply` warns when either drifts.
-- On Windows, Defender is the only antivirus, hardened by the `defender-hardening` unit, the firewall is Private-only for sshd, and Memory Integrity, the driver blocklist and protected LSA are declared ([debloat](../platforms/windows/debloat.md), [D152](../../decisions/log.md#d152)).
+- On Windows, sshd takes keys only (the unit `sshd-keys-only`, with harden.sh's guards), Defender is the only antivirus, hardened by the `defender-hardening` unit, the firewall is Private-only for sshd with the discovery groups off, Smart App Control is off rather than in evaluation, and Memory Integrity, the driver blocklist, protected LSA, the credential, logging and network baselines are declared ([debloat](../platforms/windows/debloat.md), [SSH](identity/ssh.md#windows-and-the-wsl-clones), [D152](../../decisions/log.md#d152)).
+- Not on Windows Pro: Credential Guard (not licensed on Pro, and it protects domain credentials only) and Administrator protection (it deprivileges remote logons, so `dram apply` over ssh could not elevate; declared off).
 - Every installed package has a verdict in `packages/register.tsv` ([0013](../../decisions/0013-software-rules-and-waivers.md)). `bin/check.sh` §15 fails on a name without one, an expired waiver or a forbidden name.
 - Secure Boot keeps Microsoft's keys next to mine: cabin's GPU option ROM and Windows' boot manager are signed by Microsoft ([0011](../../decisions/0011-disk-boot-secure-boot-snapshots.md)).
 - Both YubiKeys are enrolled for every job, so losing one is a revocation and not a lockout ([0019](../../decisions/0019-yubikeys.md)). `bin/check.sh` §18 checks the public halves in `keys/` and `.sops.yaml`.
@@ -41,6 +42,8 @@ The smaller decisions are rows of the [decision log](../../decisions/log.md), ea
 
 ## Open
 
+- 2026-10-19: cabin-win's sshd took passwords from its install until now, with Windows' stock `sshd_config` behind the Private-only firewall rule alone; the unit `sshd-keys-only` now declares keys only, and the check after its converge is `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no pj@cabin` answering `Permission denied (publickey)`.
+- 2026-10-19: BitLocker's policy on cabin-win is declared ([BitLocker on Windows](boot-trust/bitlocker-windows.md)); turning it on is the step by hand of [D75](../../decisions/log.md#d75), after the `dbx` and KEK rulings.
 - 2026-10-13: on cabin, the primary YubiKey's pam-u2f line and the spare key are not enrolled yet (`hosts/cabin/README.md`).
 - 2026-10-12: Secure Boot custody on cabin is undecided: dbx from Arch, the KEK, `PK.key` and `KEK.key` offline, Memory Integrity, BitLocker on cabin-win, HackBGRT ([D70](../../decisions/log.md#d70) to [D76](../../decisions/log.md#d76), [D90](../../decisions/log.md#d90), [D117](../../decisions/log.md#d117)). [Boot trust](boot-trust/README.md) lists them.
 - 2026-10-12: the work-mandated waiver class ([D128](../../decisions/log.md#d128)) is open.
