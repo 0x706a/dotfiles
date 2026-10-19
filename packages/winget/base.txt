@@ -20,3 +20,14 @@ winget:Proton.ProtonPass.CLI
 winget:Yubico.YubiKeyManagerCLI
 # Windows' backup tool (borg has no Windows build); by hand to eva until the NAS; decisions/0014
 winget:restic.restic
+# the CLI staples, as modules/shell.nix gives bash (docs/design/shell-and-bars/terminal.md#windows):
+# ls/ll/la/tree, cat, fd, rg, Ctrl-T/Alt-C/Ctrl-R, z, du; PSFzf comes pinned (install/windows/modules.pin)
+winget:eza-community.eza
+winget:sharkdp.bat
+winget:sharkdp.fd
+winget:BurntSushi.ripgrep.MSVC
+winget:junegunn.fzf
+winget:ajeetdsouza.zoxide
+winget:bootandy.dust
+# PSFzf: not a winget package; pinned by sha256 in install/windows/modules.pin, expanded by look.ps1
+manual:psfzf

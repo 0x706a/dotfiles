@@ -14,6 +14,15 @@
     "winget:WireGuard.WireGuard" = { id = "wireguard"; description = "WireGuard"; };
     "winget:Proton.ProtonPass" = { id = "proton-pass"; description = "Proton Pass"; };
     "winget:restic.restic" = { id = "restic"; description = "restic (Windows' backup tool, borg's twin: a portable binary on PATH; by hand to eva until the NAS, then a scheduled task; decisions/0014)"; };
+    # the CLI staples of modules/shell.nix, wired by shell\profile.ps1 (decisions/log.md: the CLI staples on Windows, 2026-10-19)
+    "winget:eza-community.eza" = { id = "eza"; description = "eza (ls, ll, la and tree)"; };
+    "winget:sharkdp.bat" = { id = "bat"; description = "bat (cat with syntax colours; winget brings the VC++ runtime it needs)"; };
+    "winget:sharkdp.fd" = { id = "fd"; description = "fd (find; fzf's file lists)"; };
+    "winget:BurntSushi.ripgrep.MSVC" = { id = "ripgrep"; description = "ripgrep (rg)"; };
+    "winget:junegunn.fzf" = { id = "fzf"; description = "fzf (Ctrl-T, Alt-C and Ctrl-R through PSFzf; zi)"; };
+    "winget:ajeetdsouza.zoxide" = { id = "zoxide"; description = "zoxide (z and zi)"; };
+    "winget:bootandy.dust" = { id = "dust"; description = "dust (du as a tree)"; };
+    "manual:psfzf".byHand = "nothing by hand: PSFzf 2.7.12 is pinned by sha256 in install/windows/modules.pin, staged as modules\\PSFzf.2.7.12.nupkg and expanded into psmodules\\ by look.ps1";
 
     # --- chat, as on every build (Mumble, Halloy for IRC; TeamSpeak under a waiver) ---
     "winget:Mumble.Mumble.Client" = { id = "mumble"; description = "Mumble (voice)"; };
