@@ -22,6 +22,7 @@
 
     # --- creator ---
     "winget:OBSProject.OBSStudio" = { id = "obs-studio"; description = "OBS Studio"; };
+    "winget:MediaArea.MediaInfo.GUI" = { id = "mediainfo"; description = "MediaInfo (a take's tracks and codecs; the GUI build, as mediainfo on Arch)"; };
 
     # --- desktop ---
     "winget:LibreWolf.LibreWolf" = { id = "librewolf"; description = "LibreWolf"; };

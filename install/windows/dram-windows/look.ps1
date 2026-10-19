@@ -841,6 +841,7 @@ Say 'follows' 'windows shell' 'the desktop role: dark, the accent on title bars,
 foreach ($a in 'wireguard', 'openvpn gui') { Say 'cannot' $a 'no theming hook (it stays light)' }
 Say 'skip' 'playnite' 'theme later (its themes are yaml and xaml packs; a generator output once the trial stays)'
 Say 'follows' 'bruno' 'Windows dark mode once its Theme preference is System (thermos; held on cabin-win)'
+Say 'follows' 'mediainfo' 'Windows dark mode, in part (a plain Win32 window; no hook)'
 foreach ($a in 'steam', 'spotify', 'battle.net', 'ea app', 'epic games', 'ubisoft connect', 'hytale', 'jagex launcher', 'nvidia app') {
   Say 'cannot' $a 'its own dark UI; no skins or patchers'
 }

@@ -296,6 +296,15 @@ properties:
         id: "WowUp.Wowup"
         source: "winget"
     # --- creator (windows/roles/creator.nix, packages/winget/creator.txt) ---
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "mediainfo"
+      directives:
+        description: "MediaInfo (a take's tracks and codecs; the GUI build, as mediainfo on Arch)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "MediaArea.MediaInfo.GUI"
+        source: "winget"
     - resource: "PSDscResources/Script"
       id: "obs-background-removal"
       directives:

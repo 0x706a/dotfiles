@@ -478,6 +478,7 @@ winget:JGraph.Draw	pass	-	= drawio-desktop (Arch)
 winget:KiCad.KiCad	pass-flag	-	ruled 2026-10-12 (D139): accepted with the Origin flag, re-check 2027-10-12, as kicad (Arch), before college.txt was installed (cabin.winget's kicad unit)
 winget:LibreWolf.LibreWolf	pass-flag	-	= librewolf (Arch)
 winget:LocalSend.LocalSend	pass	-	= org.localsend.localsend_app (Arch): the Flatpak there
+winget:MediaArea.MediaInfo.GUI	pass-flag	-	= mediainfo (Arch): the GUI build (MediaArea.MediaInfo is the CLI); BSD-2-Clause; 26.10 2026-10-06
 winget:Microsoft.PowerShell	pass	-	MIT; Microsoft (US); PowerShell 7
 winget:Microsoft.PowerToys	pass	-	MIT; Microsoft (US); PowerRename replaced Advanced Renamer (D61)
 winget:Mozilla.Thunderbird	pass	-	= thunderbird (Arch)

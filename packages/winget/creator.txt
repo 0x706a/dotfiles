@@ -11,3 +11,5 @@ winget:OBSProject.OBSStudio
 # 1.4.1 from its GitHub release, pinned by SHA-256 (the creator role's obs-background-removal
 # unit; winget's RoyShilkrot.obs-backgroundremoval is the stale 1.1.13)
 manual:obs-backgroundremoval
+# a take's tracks and codecs (MediaInfo's GUI build, as mediainfo on Arch)
+winget:MediaArea.MediaInfo.GUI
