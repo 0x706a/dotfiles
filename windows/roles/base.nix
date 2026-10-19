@@ -80,6 +80,107 @@
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'';
         name = "EnableMDNS"; type = "Dword"; data = "0";
       };
+      # --- the network surfaces a desktop on one LAN never serves, declared off by policy (each
+      # on Pro): proxy auto-detection (WPAD; the per-user half is in privacy-user, Edge's in
+      # edge-policies), the Connected Devices Platform listener and the cross-device clipboard,
+      # Remote Desktop and Remote Assistance, WinRM's service and client, anonymous RPC, the
+      # print spooler's network endpoint and driver installs, the network map (LLTD) and Windows
+      # Connect Now. The services behind some of them are Disabled by the host unit services-off ---
+      wpad-off = {
+        description = "no proxy auto-detection (WPAD) for WinHTTP callers: a spoofed proxy on the LAN gets no traffic";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp'';
+        name = "DisableWpad"; type = "Dword"; data = "1";
+      };
+      cdp-off = {
+        description = "no Connected Devices Platform (Nearby Share, Phone Link, Continue on PC): its listener on port 5040 goes";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "EnableCdp"; type = "Dword"; data = "0";
+      };
+      cross-device-clipboard-off = {
+        description = "no clipboard shared across devices";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "AllowCrossDeviceClipboard"; type = "Dword"; data = "0";
+      };
+      rdp-off = {
+        description = "Remote Desktop off by policy (OpenSSH is the way in)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'';
+        name = "fDenyTSConnections"; type = "Dword"; data = "1";
+      };
+      remote-assistance-off = {
+        description = "no solicited Remote Assistance";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'';
+        name = "fAllowToGetHelp"; type = "Dword"; data = "0";
+      };
+      remote-assistance-no-unsolicited = {
+        description = "no unsolicited Remote Assistance offers";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'';
+        name = "fAllowUnsolicited"; type = "Dword"; data = "0";
+      };
+      winrm-service-no-autoconfig = {
+        description = "the WinRM service never configures its listener by itself";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'';
+        name = "AllowAutoConfig"; type = "Dword"; data = "0";
+      };
+      winrm-service-no-basic = {
+        description = "the WinRM service takes no Basic authentication";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'';
+        name = "AllowBasic"; type = "Dword"; data = "0";
+      };
+      winrm-service-no-unencrypted = {
+        description = "the WinRM service takes no unencrypted traffic";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'';
+        name = "AllowUnencryptedTraffic"; type = "Dword"; data = "0";
+      };
+      winrm-client-no-basic = {
+        description = "the WinRM client uses no Basic authentication";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client'';
+        name = "AllowBasic"; type = "Dword"; data = "0";
+      };
+      winrm-client-no-digest = {
+        description = "the WinRM client uses no Digest authentication";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client'';
+        name = "AllowDigest"; type = "Dword"; data = "0";
+      };
+      winrm-client-no-unencrypted = {
+        description = "the WinRM client sends no unencrypted traffic";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client'';
+        name = "AllowUnencryptedTraffic"; type = "Dword"; data = "0";
+      };
+      rpc-authenticated-only = {
+        description = "the RPC endpoint mapper (port 135) answers authenticated clients only";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Rpc'';
+        name = "RestrictRemoteClients"; type = "Dword"; data = "1";
+      };
+      spooler-no-remote-rpc = {
+        description = "the print spooler accepts no client connections over RPC (Print to PDF is local)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Printers'';
+        name = "RegisterSpoolerRemoteRpcEndPoint"; type = "Dword"; data = "2";
+      };
+      print-driver-install-admins-only = {
+        description = "only an administrator installs a print driver (Point and Print; the default, declared)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint'';
+        name = "RestrictDriverInstallationToAdministrators"; type = "Dword"; data = "1";
+      };
+      lltd-mapper-off = {
+        description = "no Link-Layer Topology Discovery mapping (the network map)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\LLTD'';
+        name = "EnableLLTDIO"; type = "Dword"; data = "0";
+      };
+      lltd-responder-off = {
+        description = "this PC answers no Link-Layer Topology Discovery mapper";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\LLTD'';
+        name = "EnableRspndr"; type = "Dword"; data = "0";
+      };
+      wcn-registrars-off = {
+        description = "no Windows Connect Now registrars (wireless setup over the network or USB)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars'';
+        name = "EnableRegistrars"; type = "Dword"; data = "0";
+      };
+      wcn-ui-off = {
+        description = "no Windows Connect Now wizards";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WCN\UI'';
+        name = "DisableWcnUi"; type = "Dword"; data = "1";
+      };
       defender-pua-block = {
         description = "Defender blocks potentially unwanted apps (bundlers, adware, miners) by its own policy; Protection history lists what it stopped";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender'';
@@ -399,6 +500,10 @@
       };
       netbios-off = {
         description = "NetBIOS over TCP/IP off on every interface, as LLMNR is";
+        elevated = true;
+      };
+      smb-server-off = {
+        description = "the SMB server unbound from every physical adapter (445 and 139 stop listening on the LAN) and no administrative shares; the Server service stays for WSL's and Hyper-V's adapters";
         elevated = true;
       };
       account-password-required = {

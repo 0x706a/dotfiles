@@ -61,6 +61,24 @@
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager'';
         name = "DisableWpbtExecution"; type = "Dword"; data = "1";
       };
+      # --- IPv6 transition tunnels off (tcpip.admx): Windows brings none of them up by itself.
+      # Xbox-network multiplayer on PC uses Teredo; none of the kept games does; re-check if an
+      # Xbox title arrives ---
+      teredo-off = {
+        description = "no Teredo tunnel";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'';
+        name = "Teredo_State"; type = "String"; data = "Disabled";
+      };
+      six-to-four-off = {
+        description = "no 6to4 tunnel";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'';
+        name = "6to4_State"; type = "String"; data = "Disabled";
+      };
+      isatap-off = {
+        description = "no ISATAP tunnel";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'';
+        name = "ISATAP_State"; type = "String"; data = "Disabled";
+      };
       # Windows Update beside Arch: this value, and the three Script units under script
       windows-update-drivers = {
         description = "drivers keep coming with Windows Update (the NVIDIA driver): the policy that would exclude them, declared off";
@@ -170,6 +188,12 @@
       };
       secureboot-no-revocations = {
         description = "Windows never queues the PCA 2011 revocation (0x80), SVN (0x200) or SBAT (0x400) updates; Arch decides those";
+        elevated = true;
+      };
+      # --- the services that listen for the LAN and that nothing here uses, Disabled and
+      # stopped; sshd, ssh-agent, SharedAccess (WSL 2's NAT), Spooler and iphlpsvc stay ---
+      services-off = {
+        description = "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled";
         elevated = true;
       };
       boot-guard-task = {

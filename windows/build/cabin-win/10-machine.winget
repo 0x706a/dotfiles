@@ -149,6 +149,30 @@ properties:
         ValueType: "Dword"
         ValueData: "1"
         Force: true
+    - resource: "PSDscResources/Registry"
+      id: "cdp-off"
+      directives:
+        description: "no Connected Devices Platform (Nearby Share, Phone Link, Continue on PC): its listener on port 5040 goes"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "EnableCdp"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "cross-device-clipboard-off"
+      directives:
+        description: "no clipboard shared across devices"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "AllowCrossDeviceClipboard"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     - resource: "PSDscResources/Script"
       id: "defender-hardening"
       directives:
@@ -224,6 +248,30 @@ properties:
       settings:
         Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient"
         ValueName: "EnableMulticast"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lltd-mapper-off"
+      directives:
+        description: "no Link-Layer Topology Discovery mapping (the network map)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LLTD"
+        ValueName: "EnableLLTDIO"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lltd-responder-off"
+      directives:
+        description: "this PC answers no Link-Layer Topology Discovery mapper"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LLTD"
+        ValueName: "EnableRspndr"
         ValueType: "Dword"
         ValueData: "0"
         Force: true
@@ -406,6 +454,18 @@ properties:
         ValueData: "1"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "print-driver-install-admins-only"
+      directives:
+        description: "only an administrator installs a print driver (Point and Print; the default, declared)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Printers\\PointAndPrint"
+        ValueName: "RestrictDriverInstallationToAdministrators"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "process-command-line-audit"
       directives:
         description: "event 4688 (process creation) carries the command line"
@@ -416,6 +476,42 @@ properties:
         ValueName: "ProcessCreationIncludeCmdLine_Enabled"
         ValueType: "Dword"
         ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "rdp-off"
+      directives:
+        description: "Remote Desktop off by policy (OpenSSH is the way in)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fDenyTSConnections"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "remote-assistance-no-unsolicited"
+      directives:
+        description: "no unsolicited Remote Assistance offers"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fAllowUnsolicited"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "remote-assistance-off"
+      directives:
+        description: "no solicited Remote Assistance"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fAllowToGetHelp"
+        ValueType: "Dword"
+        ValueData: "0"
         Force: true
     - resource: "PSDscResources/Registry"
       id: "restrict-anonymous"
@@ -440,6 +536,18 @@ properties:
         ValueName: "RestrictRemoteSAM"
         ValueType: "String"
         ValueData: "O:BAG:BAD:(A;;RC;;;BA)"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "rpc-authenticated-only"
+      directives:
+        description: "the RPC endpoint mapper (port 135) answers authenticated clients only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Rpc"
+        ValueName: "RestrictRemoteClients"
+        ValueType: "Dword"
+        ValueData: "1"
         Force: true
     - resource: "PSDscResources/Registry"
       id: "security-log-size"
@@ -486,6 +594,28 @@ properties:
         ValueName: "ShellSmartScreenLevel"
         ValueType: "String"
         ValueData: "Warn"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "smb-server-off"
+      directives:
+        description: "the SMB server unbound from every physical adapter (445 and 139 stop listening on the LAN) and no administrative shares; the Server service stays for WSL's and Hyper-V's adapters"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "spooler-no-remote-rpc"
+      directives:
+        description: "the print spooler accepts no client connections over RPC (Print to PDF is local)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Printers"
+        ValueName: "RegisterSpoolerRemoteRpcEndPoint"
+        ValueType: "Dword"
+        ValueData: "2"
         Force: true
     - resource: "PSDscResources/Script"
       id: "sshd-keys-only"
@@ -576,6 +706,30 @@ properties:
       settings:
         Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config"
         ValueName: "VulnerableDriverBlocklistEnable"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wcn-registrars-off"
+      directives:
+        description: "no Windows Connect Now registrars (wireless setup over the network or USB)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\Registrars"
+        ValueName: "EnableRegistrars"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wcn-ui-off"
+      directives:
+        description: "no Windows Connect Now wizards"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\UI"
+        ValueName: "DisableWcnUi"
         ValueType: "Dword"
         ValueData: "1"
         Force: true
@@ -682,6 +836,90 @@ properties:
         ValueName: "EnableBypassCertificatePinningForMicrosoftStore"
         ValueType: "Dword"
         ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-basic"
+      directives:
+        description: "the WinRM client uses no Basic authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowBasic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-digest"
+      directives:
+        description: "the WinRM client uses no Digest authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowDigest"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-unencrypted"
+      directives:
+        description: "the WinRM client sends no unencrypted traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowUnencryptedTraffic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-autoconfig"
+      directives:
+        description: "the WinRM service never configures its listener by itself"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowAutoConfig"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-basic"
+      directives:
+        description: "the WinRM service takes no Basic authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowBasic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-unencrypted"
+      directives:
+        description: "the WinRM service takes no unencrypted traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowUnencryptedTraffic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wpad-off"
+      directives:
+        description: "no proxy auto-detection (WPAD) for WinHTTP callers: a spoofed proxy on the LAN gets no traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\WinHttp"
+        ValueName: "DisableWpad"
+        ValueType: "Dword"
+        ValueData: "1"
         Force: true
     # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
     - resource: "PSDscResources/Script"
@@ -1034,6 +1272,18 @@ properties:
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\dns-quad9-doh.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\dns-quad9-doh.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
+      id: "isatap-off"
+      directives:
+        description: "no ISATAP tunnel"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
+        ValueName: "ISATAP_State"
+        ValueType: "String"
+        ValueData: "Disabled"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "no-auto-device-encryption"
       directives:
         description: "no automatic device encryption (BitLocker is turned on by hand)"
@@ -1221,6 +1471,40 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\secureboot-no-revocations.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\secureboot-no-revocations.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\secureboot-no-revocations.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "services-off"
+      directives:
+        description: "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\services-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\services-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\services-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "six-to-four-off"
+      directives:
+        description: "no 6to4 tunnel"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
+        ValueName: "6to4_State"
+        ValueType: "String"
+        ValueData: "Disabled"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "teredo-off"
+      directives:
+        description: "no Teredo tunnel"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
+        ValueName: "Teredo_State"
+        ValueType: "String"
+        ValueData: "Disabled"
+        Force: true
     - resource: "PSDscResources/Script"
       id: "time-zone-and-hibernation"
       directives:

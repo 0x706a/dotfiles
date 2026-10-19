@@ -1,15 +1,52 @@
 # privacy-user (windows/roles/base.nix): no advertising ID, tailored experiences, web search,
 # suggestions or silently installed apps; no online speech recognition, inking and typing data,
-# typing insights, feedback prompts or app-launch tracking.
+# typing insights, feedback prompts or app-launch tracking; and no proxy auto-detection (WPAD)
+# for this user's connections, the half that is not a documented policy: the flag byte of the
+# Internet Settings connection blob (byte 8, bit 0x08) is cleared and its change counter (bytes
+# 4 to 7) stepped, the way Internet Options writes it; a missing or short blob is written whole
+# as the direct-connection one (version 70, flags 0x01). The machine's half is DisableWpad in
+# base.nix; Edge's is ProxyMode direct. LibreWolf follows this setting as the system proxy.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what its document ran inline before. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
 
+$ConnKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Connections'
+$ConnName = 'DefaultConnectionSettings'
+
+function Get-Blob {
+  # the connection blob as bytes, or an empty array when it is missing or not a REG_BINARY
+  try { $v = (Get-ItemProperty -Path $ConnKey -Name $ConnName -ErrorAction Stop).$ConnName } catch { return @() }
+  if ($v -is [byte[]]) { return @($v) }
+  return @()
+}
+function Test-AutoDetectOff {
+  $b = @(Get-Blob)
+  if ($b.Count -lt 9) { return $false }   # missing or short: Windows' default, auto-detect on
+  return (($b[8] -band 0x08) -eq 0)
+}
+function Set-AutoDetectOff {
+  $b = @(Get-Blob)
+  if ($b.Count -lt 12) {
+    # version 70, counter 1, flags 0x01 (direct), three empty strings, 32 bytes of padding
+    $b = @([byte[]](70, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0) + [byte[]](@(0) * 44))
+  } else {
+    $b = [byte[]]$b
+    $b[8] = [byte]($b[8] -band (-bnot 0x08) -band 0xFF)
+    $n = [BitConverter]::ToUInt32($b, 4)
+    if ($n -ge [uint32]::MaxValue) { $n = [uint32]0 }
+    $c = [BitConverter]::GetBytes([uint32]($n + 1))
+    for ($i = 0; $i -lt 4; $i++) { $b[4 + $i] = $c[$i] }
+  }
+  if (-not (Test-Path $ConnKey)) { New-Item -Path $ConnKey -Force | Out-Null }
+  Set-ItemProperty -Path $ConnKey -Name $ConnName -Value ([byte[]]$b) -Type Binary
+}
+
 function Get-DramUnit {
-  @{ Result = "privacy" }
+  @{ Result = ('privacy; proxy auto-detect off: {0}' -f (Test-AutoDetectOff)) }
 }
 
 function Test-DramUnit {
+  if (-not (Test-AutoDetectOff)) { return $false }
   $v = @{
     'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' = @{ Enabled = 0 }
     'HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy' = @{ TailoredExperiencesWithDiagnosticDataEnabled = 0 }
@@ -49,6 +86,7 @@ function Set-DramUnit {
     if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
     foreach ($n in $v[$k].Keys) { New-ItemProperty -Path $k -Name $n -Value $v[$k][$n] -PropertyType DWord -Force | Out-Null }
   }
+  if (-not (Test-AutoDetectOff)) { Set-AutoDetectOff }
 }
 
 switch ($Mode) {
