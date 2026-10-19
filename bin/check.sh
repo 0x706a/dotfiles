@@ -47,7 +47,9 @@
 #      *.ps1, *.winget and build file under install/windows and windows is ASCII (Windows
 #      PowerShell 5.1 reads a BOM-less file as the ANSI code page); bin/push-windows.sh,
 #      install/windows/apply-windows.sh and install/lib/windows-stage.sh against a stand-in
-#      ssh/scp (tests/push-windows.sh, T0)
+#      ssh/scp (tests/push-windows.sh, T0); the PowerShell's own rules read off its text -
+#      no PowerShell 7 syntax, each unit's shape, -DryRun declared, the documents YAML, the
+#      manifests JSON, a pwsh parse when pwsh is here (tests/windows-units.sh, T0)
 #  20. the case display (pkgs/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
@@ -613,7 +615,7 @@ else
 fi
 
 # --- 19) Windows: the generated Letterpress files, the rendered builds, the push; ASCII ----
-sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1, *.winget and the builds are ASCII; tests/push-windows.sh (T0)"
+sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1, *.winget and the builds are ASCII; tests/push-windows.sh and tests/windows-units.sh (T0)"
 if out="$(python3 bin/gen-windows-look.py --check 2>&1)"; then
   ok "install/windows/letterpress matches the palettes (bin/gen-windows-look.py)"
 else
@@ -647,6 +649,13 @@ if out="$(bash tests/push-windows.sh 2>&1)"; then
   ok "$(tail -1 <<<"$out")"
 else
   fail "tests/push-windows.sh:"
+  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
+fi
+# the PowerShell itself, without a PC: 5.1-only syntax, the units' shape, -DryRun, YAML, JSON
+if out="$(bash tests/windows-units.sh 2>&1)"; then
+  ok "$(tail -1 <<<"$out")$(grep -q '^skip pwsh' <<<"$out" && echo ' (pwsh parse skipped: PowerShell 7 not installed)')"
+else
+  fail "tests/windows-units.sh:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
 

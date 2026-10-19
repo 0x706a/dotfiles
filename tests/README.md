@@ -27,7 +27,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 
 | Tier | Needs |
 |---|---|
-| T0 | bash, git and python3; bsdtar and curl for `push-windows.sh`; no network and no root |
+| T0 | bash, git and python3; bsdtar and curl for `push-windows.sh`; ruby for `windows-units.sh` (its YAML check, as `bin/winget-diff.rb`), and PowerShell 7 if present for its parse step; no network and no root |
 | T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` for `linux/amd64`; pacman's download sandbox does not run under Rosetta, so the T1 tests turn it off inside the container |
 | T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
 | `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, and a Windows 11 ISO |
@@ -42,7 +42,7 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 
 ## How it is wired here
 
-- `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-t0.sh`, §19 `push-windows.sh`, §20 `case-display.py`.
+- `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-t0.sh`, §19 `push-windows.sh` and `windows-units.sh`, §20 `case-display.py`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - `fixtures/` holds a small render for `push-windows.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
 - The later tests leave the T2 disk unwritten: `t2-bootstrap.sh`, `t3-vm.sh` and `gaming-vm.sh` work on a copy or an overlay.
@@ -54,7 +54,8 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 | `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgs/dram-gaming-mode`, `system/apply-ly.sh`) | `bin/check.sh` §16 |
 | `rec-websocket.py` | T0 | `rec` against a mock obs-websocket server | `bin/check.sh` §17 |
 | `yubikey-t0.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |
-| `push-windows.sh` | T0 | `bin/push-windows.sh`, `install/windows/apply-windows.sh` and `install/lib/windows-stage.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |
+| `push-windows.sh` | T0 | `bin/push-windows.sh`, `bin/win.sh`, `install/windows/apply-windows.sh`, `install/lib/windows-stage.sh` and `install/lib/windows-host.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |
+| `windows-units.sh` | T0 | the Windows PowerShell read off its text: ASCII, no BOM or CR, no PowerShell 7 syntax, each unit's shape (`-Mode`, one Get/Test/Set, the switch tail, a role or host naming it), `[switch]$DryRun` where a manifest passes `-DryRun`, the documents YAML and the manifests JSON; `pwsh`'s parser over every `.ps1` when installed | `bin/check.sh` §19 |
 | `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgs/dram-case-display`) | `bin/check.sh` §20 |
 | `yubikey-t1.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
 | `t2-vm.sh`, `vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
