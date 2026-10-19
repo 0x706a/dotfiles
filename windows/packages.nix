@@ -13,6 +13,7 @@
     "winget:Starship.Starship" = { id = "starship"; description = "starship, the prompt Arch uses (ISC)"; };
     "winget:WireGuard.WireGuard" = { id = "wireguard"; description = "WireGuard"; };
     "winget:Proton.ProtonPass" = { id = "proton-pass"; description = "Proton Pass"; };
+    "winget:restic.restic" = { id = "restic"; description = "restic (Windows' backup tool, borg's twin: a portable binary on PATH; by hand to eva until the NAS, then a scheduled task; decisions/0014)"; };
 
     # --- chat, as on every build (Mumble, Halloy for IRC; TeamSpeak under a waiver) ---
     "winget:Mumble.Mumble.Client" = { id = "mumble"; description = "Mumble (voice)"; };

@@ -28,6 +28,15 @@ properties:
         id: "Proton.ProtonPass"
         source: "winget"
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "restic"
+      directives:
+        description: "restic (Windows' backup tool, borg's twin: a portable binary on PATH; by hand to eva until the NAS, then a scheduled task; decisions/0014)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "restic.restic"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "starship"
       directives:
         description: "starship, the prompt Arch uses (ISC)"

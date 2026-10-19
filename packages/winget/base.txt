@@ -18,3 +18,5 @@ winget:Proton.ProtonPass
 # not installed anywhere yet: pass-cli and ykman, as on Arch
 winget:Proton.ProtonPass.CLI
 winget:Yubico.YubiKeyManagerCLI
+# Windows' backup tool (borg has no Windows build); by hand to eva until the NAS; decisions/0014
+winget:restic.restic

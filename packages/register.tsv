@@ -502,6 +502,7 @@ winget:PuTTY.PuTTY	pass	-	MIT; Simon Tatham and others (UK); serial consoles
 winget:Qalculate.Qalculate	pass	-	= libqalculate (Arch): Qalculate! (Hanna Knutsson, Gothenburg)
 winget:qBittorrent.qBittorrent	fail	-	swapped out on Windows 2026-10-12 (D104): Origin unclear: a lead with no location and only a yandex.ru address; Transmission instead; re-adding needs a new decision
 winget:QPDF.QPDF	pass	-	= qpdf (Arch)
+winget:restic.restic	pass	-	BSD-2-Clause; Michael Eischer (Erlangen) and Alexander Neumann (Aachen), Germany; 0.19.1 2026-07-05; Community 4 of 4; Windows' backup tool (borg has no Windows build): VSS snapshots with --use-fs-snapshot, a REST or sftp target on the NAS later; by hand to eva until then (decisions/0014); borg's twin for the Windows PCs
 winget:Rufus.Rufus	pass	-	GPL-3.0; Pete Batard (Ireland)
 winget:RuneLite.RuneLite	pass-flag	-	ruled 2026-10-12 (D103): accepted with the Origin flag; BSD-2-Clause; leads Adam- and abextm publish no location
 winget:Sigrok.PulseView	pass	-	= pulseview (Arch): the 0.4.2 installer (2020-03-31), the last release; sigrok's nightlies (Sigrok.PulseView.Nightly) are current but cannot be pinned; GPL-3.0-or-later
