@@ -479,7 +479,7 @@
       # takes keys only, as Arch's harden.sh makes sshd (the unit refuses to lock a PC out and
       # restarts sshd from a SYSTEM task once the converge is over), and Smart App Control is
       # off, not in evaluation (on, it would block this repo's own builds and put PowerShell in
-      # Constrained Language Mode, which breaks dram.ps1; decisions/log.md#d152) ---
+      # Constrained Language Mode, which breaks dram.ps1; decisions/log.md#d161 and #d162) ---
       sshd-keys-only = {
         description = "Windows' OpenSSH takes keys only: sshd_config declared whole (no password or empty-password login, three tries, administrators by administrators_authorized_keys), checked with sshd -t, never written while that file holds no key; sshd restarts after the converge";
         elevated = true;

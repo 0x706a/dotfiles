@@ -14,7 +14,7 @@
     "winget:WireGuard.WireGuard" = { id = "wireguard"; description = "WireGuard"; };
     "winget:Proton.ProtonPass" = { id = "proton-pass"; description = "Proton Pass"; };
     "winget:restic.restic" = { id = "restic"; description = "restic (Windows' backup tool, borg's twin: a portable binary on PATH; by hand to eva until the NAS, then a scheduled task; decisions/0014)"; };
-    # the CLI staples of modules/shell.nix, wired by shell\profile.ps1 (decisions/log.md: the CLI staples on Windows, 2026-10-19)
+    # the CLI staples of modules/shell.nix, wired by shell\profile.ps1 (decisions/log.md#d168)
     "winget:eza-community.eza" = { id = "eza"; description = "eza (ls, ll, la and tree)"; };
     "winget:sharkdp.bat" = { id = "bat"; description = "bat (cat with syntax colours; winget brings the VC++ runtime it needs)"; };
     "winget:sharkdp.fd" = { id = "fd"; description = "fd (find; fzf's file lists)"; };

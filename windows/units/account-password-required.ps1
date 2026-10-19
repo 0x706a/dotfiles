@@ -1,5 +1,5 @@
 # account-password-required (windows/roles/base.nix): pj's account requires a password
-# (decisions/log.md#d152), and the local account policy is Arch's: passwords of 14 characters or
+# (decisions/log.md#d152), and the local account policy (decisions/log.md#d164) is Arch's: passwords of 14 characters or
 # more (for the next password change; the one set stays), and five wrong tries lock the account
 # for 10 minutes, counted over a 10-minute window, as faillock does on Arch. The flag an OEM
 # image leaves on the first account would let a blank password through at sign-in and over the

@@ -1,6 +1,6 @@
 # 0014: Host-to-host backups are paused until the NAS
 
-[Operations › Backups](../docs/operations/backups/README.md) · accepted 2026-10-11 · amended 2026-10-12
+[Operations › Backups](../docs/operations/backups/README.md) · accepted 2026-10-11 · amended 2026-10-19
 
 borgmatic stays in the repo but off, and new work lives in git remotes and copies by hand until a NAS arrives in 2027; the cost is a gap with no scheduled backup.
 
@@ -24,6 +24,7 @@ has no Time Machine.
 - eva, the offline USB disk, is tidied and never wiped ([D47](log.md#d47)).
 - The old drives are wiped once everything is extracted: the old Crucial P2 becomes a local borg target, and the SSK a spare ([D50](log.md#d50)).
   The borg target needs a local-repository option in `modules/backup.nix` first.
+- The Windows PCs back up with restic, since borg has no Windows build ([D176](log.md#d176)): `restic backup --use-fs-snapshot C:\Users\pj` to eva by hand until the NAS, then a scheduled task to the NAS over REST or sftp, with the repository password in Proton Pass beside the borg passphrase.
 
 ## Consequences
 
@@ -42,3 +43,4 @@ has no Time Machine.
 - 2026-10-11: accepted: `dram.backup.enable` off by default; `dram backup`, `dram doctor` and the Mac's pull honour the pause.
 - 2026-10-11: the pre-wipe procedure dropped at the fresh start ([D12](log.md#d12) superseded by [D147](log.md#d147)).
 - 2026-10-12: amended: eva is never wiped ([D47](log.md#d47)); the SSK wiped as a spare and the old Crucial P2 to become a borg target ([D50](log.md#d50)).
+- 2026-10-19: amended: restic for the Windows PCs, by hand to eva until the NAS, then a scheduled task to it ([D176](log.md#d176)).

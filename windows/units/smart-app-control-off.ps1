@@ -1,5 +1,5 @@
 # smart-app-control-off (windows/roles/base.nix): Smart App Control is off, not in evaluation
-# (decisions/log.md#d152). A fresh Windows 11 ships it in evaluation (VerifiedAndReputable-
+# (decisions/log.md#d162). A fresh Windows 11 ships it in evaluation (VerifiedAndReputable-
 # PolicyState = 2), from which Windows may promote it to on by itself. On, it blocks every
 # binary Microsoft's cloud does not know (this repo's own builds among them) and puts
 # PowerShell into Constrained Language Mode whenever a user-mode code integrity policy is

@@ -245,7 +245,7 @@ The body gives the shell what `modules/shell.nix` gives bash, each part guarded 
 
 The seven tools are in `packages/winget/base.txt`, so every Windows PC has them; `k`, `kx`, `kn`, `t`, `vpn*`, `backup*` and `upgrade` stay Arch's.
 PSFzf is a PowerShell Gallery package pinned by sha256: the base role stages the `.nupkg` under `modules\`, `look.ps1` expands it into `psmodules\PSFzf\2.7.12\`, and the profile prepends `C:\ProgramData\dram\psmodules` to `PSModulePath`, so no converge calls the Gallery, which stays untrusted on the PC.
-yazi and btop stay in the WSL clone: yazi's only recommended file-type path on Windows is Git for Windows' `file.exe` ([no Git for Windows](../../../decisions/log.md#d108)), and btop4win's last release is past the Community window; oh-my-posh and gsudo are not needed beside starship and the inbox sudo ([the CLI staples on Windows, 2026-10-19](../../../decisions/log.md)).
+yazi and btop stay in the WSL clone: yazi's only recommended file-type path on Windows is Git for Windows' `file.exe` ([no Git for Windows](../../../decisions/log.md#d108)), and btop4win's last release is past the Community window; oh-my-posh and gsudo are not needed beside starship and the inbox sudo ([D168](../../../decisions/log.md#d168), [D170](../../../decisions/log.md#d170)).
 
 Windows Terminal makes a profile of its own for each WSL distribution, and the clone's profile takes the defaults above, so it opens in Washi and Monaspace.
 Inside, bash and starship run from Home Manager as on Arch, because `modules/shell.nix` and `modules/cli.nix` apply to the clones.

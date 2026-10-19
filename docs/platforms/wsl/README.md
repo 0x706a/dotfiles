@@ -159,7 +159,7 @@ The VHDX is disposable: what isn't in this repo or pushed somewhere else is lost
 Before a risky change, `wsl --terminate cabin-wsl`, then `wsl --export cabin-wsl C:\WSL\exports\cabin-wsl-<date>.tar.xz --format tar.xz` makes a whole-system copy, on C:'s space; the export is consistent only with the distro stopped.
 Then `wsl --unregister cabin-wsl` deletes the VHDX, and steps 1 to 6 build it again; `wsl --import cabin-wsl C:\WSL\cabin-wsl <export>` restores a copy instead.
 
-Planned, not built: a `wsl-export-task` unit of the `wsl` role, the task `dram-wsl-export` monthly at 03:00, which skips while the clone runs, terminates it, exports it as above and keeps the two newest files.
+Planned, not built ([D181](../../../decisions/log.md#d181)): a `wsl-export-task` unit of the `wsl` role, the task `dram-wsl-export` monthly at 03:00, which skips while the clone runs, terminates it, exports it as above and keeps the two newest files.
 The export carries `/etc/shadow` and, once backups run in the clone, the borg passphrase, so `C:\WSL\exports` needs BitLocker as much as the VHDX does; the task waits for it.
 The data-level copy is the clone's own borgmatic, as on metal, once the NAS exists ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)): a weekly Windows task would wake the clone for it.
 

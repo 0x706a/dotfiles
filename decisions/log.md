@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D152, one section each.
+Every numbered decision behind this repo, D1 to D181, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, and D152 its Defender and firewall.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, and D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -601,8 +601,9 @@ Decided 2026-10-12 · Design › Iconography · [ADR 0025](0025-one-look-on-ever
 ### D92
 
 Riot Client, League of Legends and Vanguard stay on cabin-win under a waiver of the Origin and FOSS rules, re-checked 2027-10-12.
+The waiver lapsed when they left cabin-win ([D149](#d149)).
 
-Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`manual:riot-client`), [ADR 0013](0013-software-rules-and-waivers.md)
+Superseded by [D149](#d149) on 2026-10-19 · Security › Software supply · `packages/register.tsv` (`manual:riot-client`), [ADR 0013](0013-software-rules-and-waivers.md)
 
 ### D93
 
@@ -747,6 +748,7 @@ Decided 2026-10-12 · Security › Software supply · no register rows: nothing 
 ### D116
 
 Proposed: RustDesk is dropped, Moonlight comes only with Sunshine, and the microphone is tested without the Fortemedia driver.
+RustDesk was dropped on 2026-10-19 ([D175](#d175)).
 
 Open since 2026-10-12 · Security › Software supply · no register rows yet
 
@@ -886,8 +888,9 @@ Decided 2026-10-12 · Design › Shell & bars · [ADR 0025](0025-one-look-on-eve
 ### D138
 
 Marvel Rivals stays on cabin-win under a waiver, as League does ([D92](#d92)), re-checked 2027-10-12.
+The waiver lapsed when it left cabin-win ([D151](#d151)).
 
-Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`manual:marvel-rivals`)
+Superseded by [D151](#d151) on 2026-10-19 · Security › Software supply · `packages/register.tsv` (`manual:marvel-rivals`)
 
 ### D139
 
@@ -977,8 +980,228 @@ Decided 2026-10-19 · Security › Software supply · `packages/register.tsv` (`
 
 ### D152
 
-Windows keeps Defender as its only antivirus, with the free protections Windows ships but leaves off: the cloud block level High with the longer cloud check, Network Protection, no exclusions, scans only when idle, and the attack surface reduction rules, twelve in Block, four heuristics in Warn until a month of their events stays clean, and the prevalence rule in Audit, since it would stop this repo's own fresh binaries; Controlled Folder Access stays off, because games save under Documents.
+Windows keeps Defender as its only antivirus, with the free protections Windows ships but leaves off: the cloud block level High with the longer cloud check, Network Protection, no exclusions, scans only when idle, and the attack surface reduction rules, twelve in Block, four heuristics in Warn until a month of their events stays clean, and the prevalence rule in Audit, since it would stop this repo's own fresh binaries; Controlled Folder Access blocks disk modification only and guards no folder, so games keep saving under Documents ([D162](#d162)).
 Memory Integrity, the vulnerable-driver blocklist and protected LSA are declared so they stay; the firewall keeps the Ethernet connection Private, reaches sshd through its own Private-only rule, drops the rules of uninstalled apps and logs what it blocks; NetBIOS over TCP/IP is off as LLMNR is; pj's account requires a password.
-No open-source scanner on Windows has on-access protection (ClamAV scans on demand only), and the labs place Defender with the paid suites, so a second antivirus would add nothing; Smart App Control stays off, as it would block unsigned tools and this repo's own builds.
+No open-source scanner on Windows has on-access protection (ClamAV scans on demand only), and the labs place Defender with the paid suites, so a second antivirus would add nothing; Smart App Control, which shipped in evaluation, is turned off, as it would block unsigned tools and this repo's own builds ([D162](#d162)).
 
-Decided 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/defender-hardening.ps1`, `windows/units/firewall-lan.ps1`, `windows/units/netbios-off.ps1`, `windows/units/account-password-required.ps1`
+Decided 2026-10-19, amended by [D162](#d162) on 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/defender-hardening.ps1`, `windows/units/firewall-lan.ps1`, `windows/units/netbios-off.ps1`, `windows/units/account-password-required.ps1`
+
+### D153
+
+A `dram apply -Phase` is recorded as a partial apply: `state.json` keeps the phases that ran and Windows' build, and `dram status` and `dram doctor` warn until a full apply runs, and when Windows' build has moved since the last apply.
+The apply and the doctor read both of winget's wordings for a drifted unit, the one up to 1.28 and the one from 1.29, so the unit is named again.
+`dram status` shows a pending restart, and the doctor notes it.
+
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `install/windows/dram-windows/converge.ps1`, `docs/platforms/windows/dram-ps1.md`
+
+### D154
+
+A phase script exits 1 when its work is not done, so the apply records it: `debloat.ps1` with a listed app still installed, `autostart.ps1` with a task or service it could not change, `icons.ps1` with a failed tint, and `look.ps1` with a `[!]`, while an expected skip is no failure.
+A dry run writes nothing to a script's log or CSV, so a doctor leaves only its own `doctor-*.log`, and `converge.ps1` turns a failing step's code into 1, as `dram.ps1` does.
+
+Decided 2026-10-19 · Platforms › Windows · `install/windows/dram-windows/` (`debloat.ps1`, `autostart.ps1`, `icons.ps1`, `look.ps1`, `converge.ps1`)
+
+### D155
+
+`dram tidy [-DryRun]` removes the files at the top of `C:\ProgramData\dram` that are neither the release's (`build\files.sha256`) nor kept there by `dram` and its scripts, and winget's own logs older than 30 days, but never a directory, since the scripts keep their state in them.
+`dram.log` trims itself to its last 500 lines once it passes 1 MB, and `dram tidy` trims each other log there the same way.
+`dram doctor` lists the same stray files, so nothing is removed unseen.
+
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/operations/dram/windows.md`
+
+### D156
+
+Declared packages carry no version, and `dram upgrade [-DryRun]` moves them with `winget upgrade --all`, never with `--include-unknown` or `--include-pinned`, while Store apps update through the Store.
+Pins hold the exceptions: a `version` in `windows/packages.nix`, such as Zebar's 3.3.1, whose IPC the masthead speaks, becomes a gating pin before the upgrade, and Battle.net gets a blocking pin when it is declared, since winget reads its version as Unknown.
+The upgrade ends in `dram doctor -Brief`, whose result is printed and does not set the exit code.
+
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `bin/push-windows.sh`, `windows/packages.nix`
+
+### D157
+
+`dram harvest` counts the runtimes the apps bring and Windows' inbox packages on one line without listing them, and prints the rest as `winget:<id>` lines to paste into a role's list.
+A `manual:` package whose unit runs the vendor's installer names the winget id it shows up as in `claims`, such as `Ubisoft.Connect` for `ubisoft-connect`, and harvest counts that id as declared; a claim on a `winget:` or `msstore:` name fails the render.
+
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `windows/options.nix`, `windows/lower.nix`, `windows/packages.nix`, `bin/push-windows.sh`
+
+### D158
+
+The render, `bin/push-windows.sh` and `dram.ps1` each refuse a release path into a directory the scripts keep state in (`cache`, `case-display`, `icons`, `repo`, `start-tidy`, `state`), so a release cannot overwrite that state.
+`build` stays open on the PC, since the render lists its own documents as `build/<name>`.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/lower.nix`, `bin/push-windows.sh`, `install/windows/dram-windows/dram.ps1`, `tests/push-windows.sh`
+
+### D159
+
+`bin/push-windows.sh` drives a Windows apply from the Mac: `--phase <list>` runs a partial apply ([D153](#d153)), `--doctor` runs `dram doctor -Brief` after it and exits 1 on drift, and once a receive switches the release, the PC's WSL clones get the same commit's bundle through `bin/push-host.sh --wsl`.
+`bin/win.sh <host> <cmd...>` runs one command on the PC with the push's options and address, so a `Host cabin-win` block in my ssh config is optional.
+The push, `install/windows/apply-windows.sh` and `bin/render-windows.sh` print color only to a terminal, and never under `NO_COLOR`.
+
+Decided 2026-10-19 · Operations › Releases & pushes · `bin/push-windows.sh`, `bin/win.sh`, `bin/push-host.sh`, `install/lib/windows-host.sh`, `docs/operations/releases/pushes.md`
+
+### D160
+
+`tests/windows-units.sh`, a T0 test that `bin/check.sh` §19 runs, checks the Windows PowerShell's rules from its text on the Mac: ASCII with no BOM or CR, no PowerShell 7 syntax outside strings, each unit's shape, `[switch]$DryRun` in each script a manifest runs with `-DryRun`, YAML and JSON that parse, and PowerShell 7's parser over each `.ps1` when `pwsh` is installed.
+It runs in under two seconds, so the PC's parse gate has a counterpart in every check.
+
+Decided 2026-10-19 · Operations › Quality · `tests/windows-units.sh`, `bin/check.sh`, `tests/README.md`
+
+### D161
+
+Windows' OpenSSH takes keys only, as Arch's sshd does: the unit `sshd-keys-only` declares the whole `sshd_config`, checks it with `sshd -t`, refuses to write while `administrators_authorized_keys` holds no key, and restarts sshd from a SYSTEM task after the converge, so the connection running it is not cut.
+cabin-win's sshd took passwords with Windows' stock file from its install on 2026-10-12 until this unit, and `dram doctor` on Windows warns when the file lacks `PasswordAuthentication no`.
+`PubkeyAuthOptions touch-required` waits until the YubiKeys' `sk-` keys are in the keys file and `sshd -t` accepts it.
+
+Decided 2026-10-19 · Security › Identity · `windows/units/sshd-keys-only.ps1`, `install/windows/dram-windows/sshd-restart.ps1`, `windows/roles/base.nix`, `docs/security/identity/ssh.md`
+
+### D162
+
+Smart App Control is turned off by the unit `smart-app-control-off`, which only a reinstall undoes: Windows shipped it in evaluation, from which it may turn itself on, and on it blocks this repo's own builds and puts PowerShell in Constrained Language Mode, which breaks `dram.ps1`.
+Controlled Folder Access blocks disk modification only and guards no folder, so games keep saving under Documents, and Defender's scheduled scans take in removable drives.
+This amends [D152](#d152), which took Smart App Control for off and left Controlled Folder Access off.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/smart-app-control-off.ps1`, `windows/units/defender-hardening.ps1`, `windows/roles/base.nix`
+
+### D163
+
+The Windows firewall declares inbound Block and outbound Allow on each profile and turns off the inbound groups a desktop on one LAN never serves, among them Remote Assistance, Cast to Device, Network Discovery, mDNS (Windows' multicast DNS is off by policy, as Arch's `MulticastDNS=no`), Wi-Fi Direct, the Connected Devices Platform, Wireless Display, Delivery Optimization and Windows Backup's PC-to-PC transfer.
+The rules of removed Store packages go as those of uninstalled programs do ([D152](#d152)), and the games' rules, the prompt that gives a new game its rule, and LocalSend's, Steam's and Spotify's rules stay.
+
+Decided 2026-10-19 · Security › Network · `windows/units/firewall-lan.ps1`, `windows/roles/base.nix`
+
+### D164
+
+Each Windows PC carries Microsoft's workstation baseline for credentials and UAC: NTLMv2 only, no anonymous enumeration, no WDigest plaintext, consent at every elevation with standard users denied, and passwords of at least 14 characters with a lockout of 10 minutes after five tries, as faillock has on Arch.
+Logging follows the baseline's audit subcategories (`audit-policy`), with the command line in event 4688, a 192 MB Security log and PowerShell's script block logging, but no transcription, module logging or Constrained Language Mode, which would write every run to disk or break `dram.ps1`.
+Administrator protection is declared off, since it would stop `dram apply` from elevating over ssh, and Credential Guard is left out: Pro does not license it, and it protects domain credentials only.
+
+Decided 2026-10-19 · Security › Identity · `windows/roles/base.nix`, `windows/units/audit-policy.ps1`, `windows/units/account-password-required.ps1`
+
+### D165
+
+AutoRun and AutoPlay are off for every drive, SmartScreen is on at Warn for Windows and on for Edge with no way past its warnings, and winget's ways around its own checks (hash override, the malware scan override, local manifests, protocol links, the Store pin bypass, experimental features) are shut by policy, leaving unset the three policies `dram` needs.
+Kernel-mode hardware-enforced stack protection runs in audit for a month, with play of each game that loads a kernel driver, before it is enforced.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/edge-policies.ps1`
+
+### D166
+
+Microsoft's policies turn off, on each Windows PC, the network surfaces a desktop on one LAN never serves: proxy auto-detection, the Connected Devices Platform and its cross-device clipboard, Remote Desktop and Remote Assistance, WinRM, anonymous RPC, the print spooler's network side, the network map and Windows Connect Now.
+`smb-server-off` unbinds the SMB server from the physical adapters and drops the administrative shares, and cabin-win also turns off the Teredo, 6to4 and ISATAP tunnels and, with `services-off`, the WinRM, SSDP Discovery, UPnP Device Host and Remote Desktop services.
+sshd, ssh-agent, Internet Connection Sharing for WSL 2's NAT, the spooler for Print to PDF and IP Helper keep running.
+
+Decided 2026-10-19 · Security › Network · `windows/roles/base.nix`, `windows/hosts/cabin-win.nix`, `windows/units/services-off.ps1`, `windows/units/smb-server-off.ps1`, `windows/units/privacy-user.ps1`
+
+### D167
+
+BitLocker's policy on cabin-win is declared and converges with the build: a TPM with a startup PIN of 8 or more characters, XTS-AES-256 on the system and fixed drives, a 48-digit recovery password as the one recovery method, and external DMA blocked while the PC is locked.
+The PCR profile is left to Windows, which binds to PCR 0, 2, 4 and 11 on cabin, where the GPU's option ROM, signed by the UEFI CA, and Arch's certificate in `db` rule out PCR 7: a firmware flash, a VBIOS update or a new boot manager can ask for the recovery password, and Arch's key, `db` and `dbx` changes do not.
+Turning it on stays the step by hand of [D75](#d75), at the console after the `dbx` and KEK rulings, with the recovery passwords in Proton Pass and BitLocker suspended before any firmware work.
+
+Decided 2026-10-19 · Security › Boot trust · `windows/hosts/cabin-win.nix`, `docs/security/boot-trust/bitlocker-windows.md`
+
+### D168
+
+The shell on Windows gets what `modules/shell.nix` gives bash: eza, bat, fd, ripgrep, fzf, zoxide and dust from winget on each Windows PC, wired by a staged profile, and PSFzf 2.7.12 for fzf's Ctrl-T, Alt-C and Ctrl-R, pinned by sha256 in `install/windows/modules.pin`, so no converge calls the PowerShell Gallery.
+fzf and zoxide carry the Origin flag of their Arch rows ([D13](#d13)), and oh-my-posh and gsudo are refused beside starship ([D86](#d86)) and the inbox sudo ([D170](#d170)).
+yazi and btop stay in the WSL clone: yazi on Windows detects file types with Git for Windows' `file.exe` ([D108](#d108)), and btop4win fails the Community rule.
+
+Decided 2026-10-19 · Design › Shell & bars · `packages/winget/base.txt`, `packages/register.tsv`, `install/windows/modules.pin`, `install/windows/dram-windows/shell/profile.ps1`, `windows/roles/base.nix`
+
+### D169
+
+Windows Terminal takes the rest of `kitty.conf`: its cell height, bold as a face, tabs as words without icons, no close confirmation or animations, the window frame in the accent, and kitty's split, focus, tab and clear keys, generated from one table in `bin/gen-windows-look.py`.
+The shell marks its prompts with OSC 133 and its directory with OSC 9;9, so a duplicated pane opens where the shell is, and `look.ps1` merges the keys by id, chord and GUID, keeping my own unless a chord is kitty's.
+`selectOutput` waits until it is seen working on Terminal 1.24.
+
+Decided 2026-10-19 · Design › Shell & bars · `bin/gen-windows-look.py`, `install/windows/letterpress/wt-settings.json`, `install/windows/dram-windows/look.ps1`
+
+### D170
+
+The base role turns on the Sudo for Windows that 24H2 and later ship off, in its default `forceNewWindow` mode (`sudo-inbox`), where the elevated command runs in a new window.
+The in-window modes stay off, since Microsoft's own page names them as an escalation path, and gsudo is refused beside it.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/sudo-inbox.ps1`, `windows/roles/base.nix`, `packages/register.tsv` (`winget:gerardog.gsudo`)
+
+### D171
+
+`explorer-quiet` keeps the desktop quiet: no Snap bar at the top edge, where it dropped under the masthead, no Snap flyout on the maximize button, since FancyZones arranges, Alt+Tab limited to windows, no Home node in Explorer's pane and no recent or frequent items in Quick access.
+Clipboard history is on, as cliphist is on Arch, with its cross-device sync off ([D166](#d166)), Print opens the Snipping Tool, as it opens satty on Arch, and the drag tray is off by a community-documented value not yet seen on cabin-win's Windows build.
+The desktop shows no icons, as Hyprland has none (`letterpress-look`), and `apply-live.ps1` hides them without a sign-out.
+
+Decided 2026-10-19 · Design › Themes · `windows/units/explorer-quiet.ps1`, `windows/units/letterpress-look.ps1`, `install/windows/dram-windows/apply-live.ps1`, `windows/roles/desktop.nix`
+
+### D172
+
+`look.ps1` sets four of PowerToys' module switches while PowerToys is closed, as it does the colors: Text Extractor on for Win+Shift+T, Arch's OCR bind, and Grab And Move on for Alt+drag, as Hyprland's Super+drag, but off under Game Mode.
+Keyboard Manager is off, since a game PC needs no low-level keyboard hook, PowerToys Run is off, since Command Palette is the launcher, and the other switches, the FancyZones layout and Workspaces are left to me.
+
+Decided 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`
+
+### D173
+
+Vortex, unused, left cabin-win's gaming list on 2026-10-19, and mintty comes only with Git for Windows ([D108](#d108)), so `look.ps1` runs neither step.
+Both functions and both generated theme folders stay, as qBittorrent's do, for a host that has the app.
+
+Decided 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`, `docs/design/themes/windows.md`
+
+### D174
+
+Seven apps fill gaps the Arch role lists left on Windows: Monitorian for the external monitors' brightness over DDC/CI, Zotero for citations, Playnite as a trial library over the launchers, Bruno as Postman's swap, held on cabin-win until thermos is rendered, MediaInfo's GUI, WinSCP with its update check and usage statistics off, and CrystalDiskInfo's plain edition for the disks' SMART data.
+ImHex, Zadig and PulseView join thermos' re-lab list.
+None starts at sign-in, and Monitorian's own switch for that is allowed by `autostart.ps1` but not declared.
+
+Decided 2026-10-19 · Security › Software supply · `packages/register.tsv`, `packages/winget/` (the desktop, college, gaming, dev, creator, sysadmin and re-lab lists), `windows/hosts/cabin-win.nix`, `install/windows/dram-windows/look.ps1`
+
+### D175
+
+Nine Windows candidates become `fail` rows, so no review scores them again: Everything, HWiNFO, GPU-Z and Fan Control are closed, Stellarium, Notepads and Microsoft PC Manager fail the Origin rule, Zoom is closed with much of its development in China, and RustDesk's origin is unresolved.
+A course that mandates Zoom gets a waiver for its term ([D6](#d6)), and RustDesk's row decides its half of [D116](#d116): it is dropped.
+
+Decided 2026-10-19 · Security › Software supply · `packages/register.tsv`, `docs/security/software-supply/register.md`
+
+### D176
+
+restic is the backup tool of each Windows PC, since borg has no Windows build: on PATH from the base list, it backs up `C:\Users\pj` with `--use-fs-snapshot` to eva by hand until the NAS, then from a scheduled task to a REST or sftp target on the NAS, with the repository password in Proton Pass beside the borg passphrase.
+Kopia and Duplicati were not taken: Kopia is the larger tool, with a GUI, and Duplicati's company publishes no location and ships a proprietary tree.
+
+Decided 2026-10-19 · Operations › Backups · [ADR 0014](0014-backups-paused-until-nas.md), `packages/winget/base.txt`, `packages/register.tsv` (`winget:restic.restic`), `docs/operations/backups/README.md`
+
+### D177
+
+The dev role turns on Windows Sandbox, a throwaway desktop to try an installer in before it gets a register row, and its unit counts the restart it waits for as converged, so the enable is not queued again at each run.
+Dev Drive is not declared: no native toolchain is planned ([D57](#d57)).
+
+Decided 2026-10-19 · Platforms › Windows · `windows/roles/dev.nix`, `windows/units/windows-sandbox.ps1`
+
+### D178
+
+The WSL clone's Windows side is the `wsl` role of the PC's build, and Microsoft's thirteen WSL Group Policy values enforce what [ADR 0021](0021-wsl-clone.md) only agreed, such as WSL 2 only, no `wsl --mount`, Microsoft's kernel, the Hyper-V firewall on and no WSL containers.
+WSL is a winget package pinned in `windows/packages.nix`, not the Store's, so a bump there is its update and `dram upgrade` holds it ([D156](#d156)), and the role's units hold the clone's steady state up to the `dram-wsl-receive` task, which pulls the bundles the push stages ([D159](#d159)) at sign-in and daily.
+The first build stays `wsl.ps1` by hand and `dram update` in the clone a step by hand, since both ask for the password, and a role may stage generated text files into the build (`windows.role.<role>.generated.<path>`).
+
+Decided 2026-10-19 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), `windows/roles/wsl.nix`, `windows/units/wsl-receive-task.ps1`, `packages/winget/wsl.txt`, `windows/packages.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/hosts/cabin-win.nix`
+
+### D179
+
+The clone's root account is locked (`passwd -l root`): `wsl -d <distro> -u root` is the console and sshd forbids root, so a password served only `su`, and `dram doctor` warns when root is not locked, while metal keeps root's password as its console fallback.
+The default user is set in the registry with `wsl --manage --set-default-user`, so a broken `/etc/wsl.conf` cannot make every shell root, and the disk is sparse with `fstrim.timer` allowed in WSL, so freed blocks go back to C:.
+`/etc/wsl.conf` and `.wslconfig` are compared without their comment lines, and no unit runs `wsl --shutdown` or `--terminate` while a distribution runs: it reports pending instead.
+
+Decided 2026-10-19 · Platforms › WSL clone · `install/windows/dram-windows/wsl.ps1`, `system/wsl-setup.sh`, `system/wsl/fstrim-wsl.conf`, `windows/units/wsl-distro-present.ps1`, `windows/units/wsl-config.ps1`, `dotfiles/.local/bin/dram`
+
+### D180
+
+The Arch WSL image is pinned by URL and sha256 in `install/windows/wsl-image.pin`, which `bin/pin-wsl-image.sh` writes on the Mac after `cosign verify-blob` checks the image's Sigstore bundle against the archlinux-wsl project's CI, and `wsl.ps1` installs it with `wsl --install --from-file` after checking its hash on the PC.
+The first pin, 2026.10.01.179549, carries the sha256 that Microsoft's manifest names for the same file, and the signature check runs at the next monthly bump.
+Without a pin `wsl.ps1` falls back to `wsl --install archlinux` with a warning, and a hash mismatch is a refusal, never a fallback.
+
+Decided 2026-10-19 · Security › Software supply · `install/windows/wsl-image.pin`, `bin/pin-wsl-image.sh`, `install/windows/dram-windows/wsl.ps1`, `packages/register.tsv` (`manual:archlinux-wsl`, `winget:Microsoft.WSL`)
+
+### D181
+
+A monthly whole-system copy of the clone is held until BitLocker is on for C: ([D75](#d75)), since an export carries `/etc/shadow` and, once backups run in the clone, the borg passphrase.
+The `wsl-export-task` unit would run `wsl --export` into `C:\WSL\exports` from a task at 03:00, skip its run while the clone is in use, and keep the two newest copies.
+The data-level copy is the clone's own borgmatic once the NAS exists ([ADR 0014](0014-backups-paused-until-nas.md)).
+
+Held since 2026-10-19 · Platforms › WSL clone · `docs/platforms/wsl/README.md`

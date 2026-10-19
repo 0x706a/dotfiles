@@ -76,7 +76,7 @@ The units in `windows/roles/desktop.nix` set the shell:
 | `taskbar-taskview-policy` and the four `start-` policies | no Task View button, and Start without the Recommended section, website suggestions, the Most used list or the list of new apps |
 | `no-widgets`, `lock-widgets-off` | no widgets board, and no widgets on the lock screen |
 | `explorer-quiet` | Explorer compact, its pane open to the current folder, without the Gallery, the Home node, sync-provider ads or Quick access's recent and frequent items, and End task on the taskbar's menu for a hung game |
-| `explorer-quiet` | the desktop quiet: no Snap bar dropping from the top edge under the masthead and no Snap flyout on the maximize button (FancyZones arranges), Alt+Tab shows windows and never a browser's tabs, clipboard history on (Win+V, as cliphist's Super+Shift+V on Arch), Print opens the Snipping Tool (as Print opens satty), the drag tray off ([decided 2026-10-19](../../../decisions/log.md)) |
+| `explorer-quiet` | the desktop quiet: no Snap bar dropping from the top edge under the masthead and no Snap flyout on the maximize button (FancyZones arranges), Alt+Tab shows windows and never a browser's tabs, clipboard history on (Win+V, as cliphist's Super+Shift+V on Arch), Print opens the Snipping Tool (as Print opens satty), the drag tray off ([D171](../../../decisions/log.md#d171)) |
 
 ### Inside the apps
 
