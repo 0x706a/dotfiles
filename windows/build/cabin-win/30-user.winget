@@ -27,3 +27,13 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\vscodium-open-remote-ssh.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\vscodium-open-remote-ssh.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\vscodium-open-remote-ssh.ps1'))) -Mode Set"
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "wsl-distro-present"
+      directives:
+        description: "the clone cabin-wsl registered at C:\\WSL\\<distro>, default user pj, its disk sparse (wsl.ps1 builds it; this holds it)"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-distro-present.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-distro-present.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-distro-present.ps1'))) -Mode Set"

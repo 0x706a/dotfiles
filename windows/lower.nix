@@ -11,7 +11,7 @@
 let
   w = config.windows;
   active = wlib.active w.host w.roles;
-  data = r: w.role.${r} or { registry = { }; script = { }; steps = { }; files = { }; };
+  data = r: w.role.${r} or { registry = { }; script = { }; steps = { }; files = { }; generated = { }; };
   defined = lib.filterAttrs (_: v: v != null);
   orElse = v: d: if v == null then d else v;
 
@@ -87,9 +87,13 @@ let
     ++ map (s: { path = s.file; inherit (s) source role; pin = null; sha256 = null; dir = null; }) steps
     ++ map (v: { path = "units/${v.id}.ps1"; source = unitFile v.id; inherit (v) role; pin = null; sha256 = null; dir = null; })
       (lib.filter (v: builtins.pathExists (unitFile v.id)) kept);
+  # the files the render writes itself (a role's generated.<path>): into windows/build/<host>/
+  # beside the documents, staged from there as the documents are
+  generatedDefs = lib.concatMap (r: lib.mapAttrsToList (path: g: { inherit path; inherit (g) text; role = r; }) (defined (data r).generated)) active;
   staged = lib.listToAttrs (map (f: lib.nameValuePair f.path (if f.source != null
     then { sha256 = builtins.hashFile "sha256" f.source; source = "repo:${wlib.rel f.source}"; inherit (f) dir; }
-    else { inherit (f) sha256; source = "pin:${f.pin}"; dir = null; })) fileDefs);
+    else { inherit (f) sha256; source = "pin:${f.pin}"; dir = null; })) fileDefs
+    ++ map (g: lib.nameValuePair g.path { sha256 = builtins.hashString "sha256" g.text; source = "render:windows/build/${w.host}/${g.path}"; dir = null; }) generatedDefs);
 
   # where the scripts keep their own state under C:\ProgramData\dram (downloads, the tinted
   # icons and their originals, the expanded PowerShell modules, the case display's library, a
@@ -109,6 +113,7 @@ in
       steps = lib.sort (a: b: if a.phase != b.phase then a.phase < b.phase else a.file < b.file) steps;
       inherit staged;
       inputs = wlib.pinFiles ++ lib.concatMap (f: lib.optional (f.source != null) f.source) fileDefs;
+      build = lib.listToAttrs (map (g: lib.nameValuePair g.path g.text) generatedDefs);
     };
     assertions = [
       {
@@ -152,12 +157,18 @@ in
         message = "two registry units write one value: ${toString (dupes regValues)}";
       }
       {
-        assertion = dupes (map (f: f.path) fileDefs) == [ ];
-        message = "two roles stage one path: ${toString (dupes (map (f: f.path) fileDefs))}";
+        assertion = dupes (map (f: f.path) (fileDefs ++ generatedDefs)) == [ ];
+        message = "two roles stage one path: ${toString (dupes (map (f: f.path) (fileDefs ++ generatedDefs)))}";
       }
       {
-        assertion = lib.all (f: f.path != "manifest.json" && !lib.elem (lib.head (lib.splitString "/" f.path)) runtime) fileDefs;
-        message = "staged as manifest.json, or into a directory the scripts keep state in (${toString runtime}): ${toString (map (f: f.path) (lib.filter (f: f.path == "manifest.json" || lib.elem (lib.head (lib.splitString "/" f.path)) runtime) fileDefs))}";
+        assertion = lib.all (f: f.path != "manifest.json" && !lib.elem (lib.head (lib.splitString "/" f.path)) runtime) (fileDefs ++ generatedDefs);
+        message = "staged as manifest.json, or into a directory the scripts keep state in (${toString runtime}): ${toString (map (f: f.path) (lib.filter (f: f.path == "manifest.json" || lib.elem (lib.head (lib.splitString "/" f.path)) runtime) (fileDefs ++ generatedDefs)))}";
+      }
+      {
+        # a generated file lives in the build beside the documents, so its path is one the build
+        # has no other use for: no document's or manifest's name, no "..", one or more plain segments
+        assertion = lib.all (g: builtins.match "([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+" g.path != null && !lib.elem g.path [ "manifest.json" "inputs.json" ] && !lib.hasSuffix ".winget" g.path && !lib.any (s: s == "." || s == "..") (lib.splitString "/" g.path)) generatedDefs;
+        message = "a generated file's path is not a plain path, or is a name the build uses: ${toString (map (g: g.path) (lib.filter (g: builtins.match "([A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+" g.path == null || lib.elem g.path [ "manifest.json" "inputs.json" ] || lib.hasSuffix ".winget" g.path || lib.any (s: s == "." || s == "..") (lib.splitString "/" g.path)) generatedDefs))}";
       }
       {
         assertion = lib.all (f: (f.source != null) != (f.pin != null && f.sha256 != null)) fileDefs;

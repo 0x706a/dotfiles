@@ -18,9 +18,10 @@
 {
   windows = {
     host = "cabin-win";
-    roles = [ "desktop" "chat" "gaming" "creator" "office" "college" "dev" "sysadmin" ];   # one line, as on Arch (decisions/log.md#d52)
+    roles = [ "desktop" "chat" "gaming" "creator" "office" "college" "dev" "sysadmin" "wsl" ];   # one line, as on Arch (decisions/log.md#d52)
     address = "cabin";   # Arch's name too: HostKeyAlias tells the two apart
     user = "pj";
+    wsl.clone = "cabin-wsl";   # the Arch clone this PC carries (modules/hosts/cabin-wsl.nix; the wsl role)
     # listed by its roles, not installed here yet (remove a line to install it)
     hold = [
       "winget:Proton.ProtonPass.CLI"

@@ -163,18 +163,24 @@ sys.stdout.buffer.write(b"".join(f + b"\0" for f in fs if f and os.path.lexists(
       sh "$APPLY" >"$OUT" || die "the nixos/nix container could not render (above; is Colima running?)"
 fi
 
-# write each build exactly as rendered; a file the render no longer makes goes
+# write each build exactly as rendered; a file the render no longer makes goes (a generated
+# file may sit in a subdirectory of the build, which goes with its last file)
 python3 - "$OUT" <<'EOF' || die "could not write windows/build"
 import json, os, sys
 for host, files in sorted(json.load(open(sys.argv[1])).items()):
     d = os.path.join("windows", "build", host)
     os.makedirs(d, exist_ok=True)
-    for old in sorted(os.listdir(d)):
-        if old not in files:
-            os.remove(os.path.join(d, old))
-            print("   %s/%s: removed" % (d, old))
+    for sub, dirs, names in os.walk(d, topdown=False):
+        for n in names:
+            old = os.path.relpath(os.path.join(sub, n), d).replace(os.sep, "/")
+            if old not in files:
+                os.remove(os.path.join(sub, n))
+                print("   %s/%s: removed" % (d, old))
+        if sub != d and not os.listdir(sub):
+            os.rmdir(sub)
     for name, text in sorted(files.items()):
-        p = os.path.join(d, name)
+        p = os.path.join(d, *name.split("/"))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
         cur = open(p, encoding="utf-8", newline="").read() if os.path.exists(p) else None
         if cur != text:
             with open(p, "w", encoding="utf-8", newline="") as f:

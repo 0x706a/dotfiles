@@ -20,3 +20,13 @@ properties:
         ValueType: "String"
         ValueData: "\"C:\\Program Files\\glzr.io\\Zebar\\zebar.exe\" startup"
         Force: true
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "wsl-receive-task"
+      directives:
+        description: "the task dram-wsl-receive: the staged bundle into the clone's checkout (dram receive) at sign-in and daily at 12:00"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-receive-task.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-receive-task.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-receive-task.ps1'))) -Mode Set"

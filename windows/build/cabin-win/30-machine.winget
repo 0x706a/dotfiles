@@ -589,6 +589,17 @@ properties:
       settings:
         id: "WiresharkFoundation.Wireshark"
         source: "winget"
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "microsoft-wsl"
+      directives:
+        description: "WSL 3.0.3 (MIT; the GitHub release through winget, pinned: a bump here is the update)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "Microsoft.WSL"
+        source: "winget"
+        version: "3.0.3.0"
     # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
     - resource: "PSDscResources/Script"
       id: "case-display-lhm"

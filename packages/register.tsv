@@ -443,6 +443,7 @@ zram-generator	pass	-	MIT; the systemd project; Community 3 of 4
 # for Windows 11 and the closed software tested inside it (signed 2026-10-11, re-check
 # 2027-10-11), where D121 confirms it (open).
 manual:adwaita-cursors	pass	-	= adwaita-cursors (Arch): the same pointer in GNOME's own Windows build (.cur/.ani from adwaita-icon-theme 51.0, the last tag that ships them), pinned by sha256 in install/windows/cursors.pin; common.winget's cursors-machine and pointer-adwaita units; LGPL-3.0 or CC-BY-SA-3.0 US
+manual:archlinux-wsl	pass	-	Arch Linux's official WSL image (gitlab.archlinux.org/archlinux/archlinux-wsl; Arch's base packages, each under its own free license): monthly, reproducible, Sigstore-signed by its CI (issuer gitlab.archlinux.org), which bin/pin-wsl-image.sh verifies before install/windows/wsl-image.pin records the URL and sha256; the wsl role's wsl-distro-present unit (windows/roles/wsl.nix); WSL itself checks only the sha256 in Microsoft's DistributionInfo.json
 manual:battle.net	waiver	2027-10-12	waiver signed 2026-10-12 (D98): FOSS: proprietary launcher; Blizzard (Microsoft), Origin passes; cabin-win; cabin.winget's battle-net unit runs winget's Blizzard.BattleNet with an install location
 manual:evga-precision-x1	fail	-	removed from Windows 2026-10-12: FOSS: proprietary; a kernel driver at every boot that may block Memory Integrity; debloat.ps1 removes it and its driver; re-adding needs a new decision
 manual:jagex-launcher	waiver	2027-10-10	= jagex-launcher (Arch): extended to Windows 2026-10-12 (D102); the signed installer from jagex.com (cabin.winget's jagex-launcher unit)
@@ -489,6 +490,7 @@ winget:LocalSend.LocalSend	pass	-	= org.localsend.localsend_app (Arch): the Flat
 winget:MediaArea.MediaInfo.GUI	pass-flag	-	= mediainfo (Arch): the GUI build (MediaArea.MediaInfo is the CLI); BSD-2-Clause; 26.10 2026-10-06
 winget:Microsoft.PowerShell	pass	-	MIT; Microsoft (US); PowerShell 7
 winget:Microsoft.PowerToys	pass	-	MIT; Microsoft (US); PowerRename replaced Advanced Renamer (D61)
+winget:Microsoft.WSL	pass	-	MIT; Microsoft (US); github.com/microsoft/WSL, open source since 2025-05-19; from GitHub through winget, not the Store (SignatureKind Developer); version pinned in windows/packages.nix, a bump there is the update; CVE-2025-53788 (an elevation of privilege, fixed in 2.5.10)
 winget:Mozilla.Thunderbird	pass	-	= thunderbird (Arch)
 winget:Mumble.Mumble.Client	pass	-	D45, D122: BSD-3-Clause; davidebeatrici (Italy); the chat role, every build
 winget:namazso.PawnIO	pass-flag	-	ruled 2026-10-12 (D124): accepted with the flag: the kernel driver LibreHardwareMonitor needs for the CPU temperature; FOSS unclear (GPL-2.0-or-later source, a signed build without a license file); Origin unclear (maintainer: "Europe"); Community 1 to 2 of 4

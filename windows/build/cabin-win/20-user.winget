@@ -192,3 +192,22 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Set"
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "wsl-config"
+      directives:
+        description: "%UserProfile%\\.wslconfig is the render's wsl\\wslconfig (install/windows/wslconfig filled for this PC); WSL shut down for it only when no distro runs"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-config.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-config.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-config.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "wsl-ssh-config"
+      directives:
+        description: "Host cabin-wsl in %UserProfile%\\.ssh\\config: 127.0.0.1:2222 through wsl.exe, for VSCodium's Open Remote - SSH"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-ssh-config.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-ssh-config.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-ssh-config.ps1'))) -Mode Set"

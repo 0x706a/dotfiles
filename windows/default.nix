@@ -28,7 +28,8 @@ let
         if failed != [ ] then throw "windows/hosts/${host}.nix:\n${lib.concatMapStringsSep "\n" (a: "- ${a.message}") failed}"
         else eval.config.windows.build;
       dir = ./build + "/${host}";
-      committed = if builtins.pathExists dir then lib.attrNames (builtins.readDir dir) else [ ];
+      # every committed file, by its path inside the build (a generated file may sit in a subdirectory)
+      committed = if builtins.pathExists dir then map (p: lib.removePrefix "${toString dir}/" (toString p)) (lib.filesystem.listFilesRecursive dir) else [ ];
       stale = lib.filter (n: !(lib.elem n committed) || builtins.readFile (dir + "/${n}") != files.${n}) (lib.attrNames files)
         ++ lib.subtractLists (lib.attrNames files) committed;
     in

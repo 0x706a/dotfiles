@@ -67,12 +67,22 @@ let
     };
   };
 
+  # a text file the render itself writes - the repo's data filled in for this host, as the
+  # documents are - into windows/build/<host>/<path> and stages at <path>, a render: source
+  # like the documents (the attribute name is its path under C:\ProgramData\dram)
+  generated = types.submodule {
+    options = {
+      text = mkOption { type = types.str; description = "The file's text, as the render makes it."; };
+    };
+  };
+
   role = types.submodule {
     options = {
       registry = mkOption { type = types.attrsOf (types.nullOr registry); default = { }; description = "Registry values, by unit id."; };
       script = mkOption { type = types.attrsOf (types.nullOr script); default = { }; description = "Script units, by unit id."; };
       steps = mkOption { type = types.attrsOf (types.nullOr step); default = { }; description = "The converge's scripts, by their path under C:\\ProgramData\\dram."; };
       files = mkOption { type = types.attrsOf (types.nullOr file); default = { }; description = "Files the units and scripts read, by their path under C:\\ProgramData\\dram."; };
+      generated = mkOption { type = types.attrsOf (types.nullOr generated); default = { }; description = "Text files the render writes into windows/build/<host>/ and stages, by their path under C:\\ProgramData\\dram."; };
     };
   };
 
@@ -117,6 +127,12 @@ in
       unmanaged = mkOption { type = types.listOf types.str; default = [ ]; description = "winget:<id> or msstore:<id> names installed by hand and left alone: dram harvest skips them."; };
       role = mkOption { type = types.attrsOf role; default = { }; description = "Each role's settings; only the host's roles are used."; };
       packages = mkOption { type = types.attrsOf package; default = { }; description = "What a packages/winget line cannot say, by its name."; };
+      # the Arch clone in WSL 2 this PC carries (decisions/0021): the wsl role reads the clone's
+      # host file (modules/hosts/<clone>.nix) for the files its units hold
+      wsl = {
+        clone = mkOption { type = types.str; default = ""; description = "The WSL clone's host (modules/hosts/<clone>.nix); empty: none."; };
+        location = mkOption { type = types.str; default = "C:\\WSL"; description = "Where the clones' disks live: <location>\\<distro>\\ext4.vhdx."; };
+      };
 
       # set by windows/lower.nix and windows/render.nix
       units = mkOption { type = types.listOf types.attrs; internal = true; description = "Every unit of the host, lowered."; };

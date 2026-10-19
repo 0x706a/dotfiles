@@ -407,6 +407,173 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Set"
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "wsl-features"
+      directives:
+        description: "Virtual Machine Platform on, the WSL 1 component off (a restart turns the feature on)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "wsl-firewall-locked"
+      directives:
+        description: "the Hyper-V firewall filters the clone, and .wslconfig cannot turn it off"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowFirewallUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-mirrored-default"
+      directives:
+        description: "mirrored networking is the default mode (3): 127.0.0.1 shared with Windows"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "DefaultNetworkingMode"
+        ValueType: "Dword"
+        ValueData: "3"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-containers"
+      directives:
+        description: "no WSL containers: rootless Podman lives in the clone (decisions/log.md#d54)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSLContainer"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-custom-kernel"
+      directives:
+        description: "Microsoft's kernel only: no kernel= in .wslconfig"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-debug-shell"
+      directives:
+        description: "no wsl --debug-shell into the VM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowDebugShell"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-disk-mount"
+      directives:
+        description: "no wsl --mount: Arch's disks stay Arch's (decisions/0021)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowDiskMount"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-inbox"
+      directives:
+        description: "only the packaged WSL (the microsoft-wsl unit's), never the Windows component"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowInboxWSL"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-kernel-cmdline"
+      directives:
+        description: "no kernel command line from .wslconfig"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelCommandLineUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-kernel-debug"
+      directives:
+        description: "no kernel debugger port"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelDebugUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-nested-virt"
+      directives:
+        description: "no nested virtualisation: the VM kit stays on Arch"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowNestedVirtualization"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-priv-containers"
+      directives:
+        description: "no privileged WSL containers either"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSLContainerPrivileged"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-system-distro"
+      directives:
+        description: "Microsoft's system distribution only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowSystemDistroUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-wsl1"
+      directives:
+        description: "no WSL 1 distributions (the clone is WSL 2; the component stays off)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSL1"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
     - resource: "PSDscResources/Script"
       id: "boot-guard-task"

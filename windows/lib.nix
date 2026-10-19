@@ -68,6 +68,34 @@ rec {
     sha256 = lib.elemAt w 2;
   }) (lines modulesPin));
 
-  # what the three helpers above read, for the render's inputs
+  # what the pin helpers above read, for the render's inputs
   pinFiles = [ fontsPin fontsLock cursorsPin modulesPin ];
+
+  # The WSL clone a Windows PC carries (windows.wsl.clone, decisions/0021): what the wsl role's
+  # units need from the clone's host file - modules/hosts/<clone>.nix, read as install/lib/roles.sh
+  # reads it (comment lines dropped, the first `<key> = "..."` of a line) - and the PC's `#:`
+  # row of install/windows/wslconfig. Pure: a function of the two files, which are the render's
+  # inputs. `pc` is the Windows host without its -win (cabin-win -> cabin, as HostKeyAlias and
+  # dram.ps1 name the PC).
+  wslClone = pc: clone:
+    let
+      hostFile = repo + "/modules/hosts/${clone}.nix";
+      wslconfig = repo + "/install/windows/wslconfig";
+      code = lib.filter (l: builtins.match "[[:space:]]*#.*" l == null) (lib.splitString "\n" (builtins.readFile hostFile));
+      # the first line holding `<key> = "<value>"`, the key a whole word
+      grab = key:
+        let hits = lib.concatMap (l: let m = builtins.match ".*[^A-Za-z0-9_]${key}[[:space:]]*=[[:space:]]*\"([^\"]*)\".*" (" " + l); in if m == null then [ ] else [ (lib.head m) ]) code;
+        in if hits == [ ] then null else lib.head hits;
+      user = grab "user";
+      distro = let d = grab "distro"; in if d == null then clone else d;
+      windowsHost = grab "windowsHost";
+      form = grab "form";
+      rows = lib.concatMap (l: let m = builtins.match "#:[[:space:]]+${pc}[[:space:]]+([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]*" l; in if m == null then [ ] else [ m ])
+        (lib.splitString "\n" (builtins.readFile wslconfig));
+      row = if rows == [ ] then null else { memory = lib.elemAt (lib.head rows) 0; swap = lib.elemAt (lib.head rows) 1; vhd = lib.elemAt (lib.head rows) 2; };
+    in
+    {
+      inherit clone pc user distro windowsHost form row;
+      inputs = [ hostFile wslconfig ];
+    };
 }

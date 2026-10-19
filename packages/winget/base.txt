@@ -1,7 +1,8 @@
 # role: base (Windows) - every Windows PC of this repo (cabin-win, thermos): PowerShell 7 and
 # the prompt, the VPN, passwords and the YubiKeys (docs/platforms/windows/renderer.md).
-# Windows Terminal, OpenSSH and the firewall are part of Windows; WSL comes with the clone
-# (docs/platforms/wsl/README.md); git lives only in the clone (decisions/log.md#d108).
+# Windows Terminal, OpenSSH and the firewall are part of Windows; WSL is the wsl role's
+# (packages/winget/wsl.txt, docs/platforms/wsl/README.md); git lives only in the clone
+# (decisions/log.md#d108).
 # One name per line, own-line comments only: winget:<id>, msstore:<id> (the Microsoft Store)
 # or manual:<name> (a Script unit installs it, or it is installed by hand); each name in one
 # packages/winget list, each with a packages/register.tsv row (bin/check-register.py). A Windows

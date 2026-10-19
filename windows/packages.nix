@@ -60,6 +60,11 @@
     "winget:VSCodium.VSCodium" = { id = "vscodium"; description = "VSCodium"; };
     "winget:Bruno.Bruno" = { id = "bruno"; description = "Bruno (API client, Postman's swap: collections as files in a repo, no account; its paid tiers are a closed add-on, not installed)"; };
 
+    # --- wsl: WSL itself, pinned (the GitHub release through winget; the Store channel is off by
+    # default since 3.0.3), and the Arch image the wsl-distro-present unit holds (decisions/0021) ---
+    "winget:Microsoft.WSL" = { id = "microsoft-wsl"; version = "3.0.3.0"; description = "WSL 3.0.3 (MIT; the GitHub release through winget, pinned: a bump here is the update)"; };
+    "manual:archlinux-wsl" = { description = "the official Arch image as the clone <pc>-wsl (install/windows/wsl-image.pin; wsl.ps1 builds it once, the unit keeps it)"; };
+
     # --- gaming ---
     "winget:Valve.Steam" = { id = "steam"; description = "Steam"; };
     "winget:EpicGames.EpicGamesLauncher" = { id = "epic-games"; description = "Epic Games Launcher"; };

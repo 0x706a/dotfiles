@@ -8,7 +8,9 @@
 # A document holds the units of one phase and one scope: machine (every unit elevated, none
 # writing HKCU) or user (pj's own context: HKCU is pj's, never SYSTEM's) - two documents per
 # phase. Inside a document the host's roles come in the order of its roles line (base first),
-# the host's own settings last, each role's units by id.
+# the host's own settings last, each role's units by id. A role's generated files (a text the
+# render fills from the repo's data, windows/lower.nix) are written into the same directory,
+# under their own path, and the manifest stages them from there as it stages the documents.
 let
   w = config.windows;
   active = wlib.active w.host w.roles;

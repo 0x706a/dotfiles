@@ -1,0 +1,8 @@
+# >>> dram wsl cabin-wsl
+Host cabin-wsl
+    HostName 127.0.0.1
+    Port 2222
+    User pj
+    HostKeyAlias cabin-wsl
+    ProxyCommand C:\Windows\System32\wsl.exe -d cabin-wsl -- ncat 127.0.0.1 2222
+# <<< dram wsl cabin-wsl
