@@ -65,10 +65,10 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 |---|---|
 | diagnostic data | "required" only |
 | activity history | neither kept nor uploaded, and no activity feed |
-| suggestions | no advertising ID for any account, no tailored experiences, web results, search highlights or suggestions in Start, and no silently installed apps |
+| suggestions | no advertising ID for any account, no tailored experiences, web results, search highlights or suggestions in Start, no phone suggestions, and no silently installed apps; websites don't get the language list |
 | speech and typing | online speech recognition off for every account, no inking and typing data or typing insights |
 | feedback and errors | no feedback prompts; Windows Error Reporting collects and sends nothing, and a stop error's memory dump is still written |
-| Settings | no Home page with its account and Microsoft 365 cards, no online tips |
+| Settings | no Home page with its account and Microsoft 365 cards, no online tips, no suggested content, account notifications or "finish setting up" page, no Suggested or backup-reminder toasts (`privacy-user`) |
 | accounts and devices | Find My Device off; OneDrive kept off by policy after its uninstall; no offline map downloads, and the Offline maps page makes no calls |
 | Windows AI | off by policy: Recall removed at the next restart, no snapshots, no Click to Do, no AI in Notepad or Paint, the AI Fabric service on Manual |
 | delivery | updates and Store apps from Microsoft alone, never from or for other PCs |
