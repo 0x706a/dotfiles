@@ -68,9 +68,17 @@
       };
       # --- the network and Defender ---
       llmnr-off = {
-        description = "no LLMNR name queries broadcast on the network, as Arch's harden.sh (mDNS stays as shipped; LocalSend finds peers by its own multicast)";
+        description = "no LLMNR name queries broadcast on the network, as Arch's harden.sh";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'';
         name = "EnableMulticast"; type = "Dword"; data = "0";
+      };
+      # mDNS off too, by Microsoft's own 26H2 policy, as Arch's MulticastDNS=no: *.local names stop
+      # resolving (nothing here uses them); LocalSend finds peers by its own multicast, and Spotify
+      # and Edge cast through their own sockets. firewall-lan turns the mDNS rule group off with it.
+      mdns-off = {
+        description = "no mDNS queries or answers (Windows' multicast DNS off, as Arch's MulticastDNS=no); its firewall group goes with it";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'';
+        name = "EnableMDNS"; type = "Dword"; data = "0";
       };
       defender-pua-block = {
         description = "Defender blocks potentially unwanted apps (bundlers, adware, miners) by its own policy; Protection history lists what it stopped";
@@ -188,7 +196,7 @@
         elevated = true;
       };
       firewall-lan = {
-        description = "the Ethernet connection is Private, sshd is reached only through its own Private rule, rules of uninstalled apps are gone, and every profile logs what it blocks";
+        description = "the Ethernet connection is Private, inbound Block and outbound Allow declared on every profile, sshd reached only through its own Private rule; the discovery, casting, Remote Assistance, mDNS, Wi-Fi Direct, Connected Devices and Windows Backup transfer groups off; rules of uninstalled apps and Store packages gone; every profile logs what it blocks";
         elevated = true;
       };
       netbios-off = {

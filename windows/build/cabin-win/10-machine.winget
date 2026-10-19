@@ -114,7 +114,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "firewall-lan"
       directives:
-        description: "the Ethernet connection is Private, sshd is reached only through its own Private rule, rules of uninstalled apps are gone, and every profile logs what it blocks"
+        description: "the Ethernet connection is Private, inbound Block and outbound Allow declared on every profile, sshd reached only through its own Private rule; the discovery, casting, Remote Assistance, mDNS, Wi-Fi Direct, Connected Devices and Windows Backup transfer groups off; rules of uninstalled apps and Store packages gone; every profile logs what it blocks"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
@@ -124,7 +124,7 @@ properties:
     - resource: "PSDscResources/Registry"
       id: "llmnr-off"
       directives:
-        description: "no LLMNR name queries broadcast on the network, as Arch's harden.sh (mDNS stays as shipped; LocalSend finds peers by its own multicast)"
+        description: "no LLMNR name queries broadcast on the network, as Arch's harden.sh"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
@@ -144,6 +144,18 @@ properties:
         ValueName: "RunAsPPL"
         ValueType: "Dword"
         ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "mdns-off"
+      directives:
+        description: "no mDNS queries or answers (Windows' multicast DNS off, as Arch's MulticastDNS=no); its firewall group goes with it"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient"
+        ValueName: "EnableMDNS"
+        ValueType: "Dword"
+        ValueData: "0"
         Force: true
     - resource: "PSDscResources/Registry"
       id: "memory-integrity"
