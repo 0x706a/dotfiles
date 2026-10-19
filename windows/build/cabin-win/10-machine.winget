@@ -359,6 +359,16 @@ properties:
         ValueType: "Dword"
         ValueData: "2"
         Force: true
+    - resource: "PSDscResources/Script"
+      id: "maps-broker-off"
+      directives:
+        description: "the Downloaded Maps Manager (MapsBroker) Disabled and stopped: the Maps app it serves is gone"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\maps-broker-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\maps-broker-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\maps-broker-off.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
       id: "maps-no-download"
       directives:
@@ -793,6 +803,16 @@ properties:
         ValueType: "Dword"
         ValueData: "1"
         Force: true
+    - resource: "PSDscResources/Script"
+      id: "telemetry-tasks"
+      directives:
+        description: "Microsoft's telemetry, feedback and nag tasks Disabled: the Customer Experience Improvement Program's, the feedback prompts', Windows Error Reporting's queue, the disk and TPM usage reports, the Microsoft-account and performance-feedback toasts, usage and sustainability telemetry, the tasks of removed apps, and each account's Spotlight task (SoftLanding)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\telemetry-tasks.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\telemetry-tasks.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\telemetry-tasks.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
       id: "uac-admin-consent"
       directives:

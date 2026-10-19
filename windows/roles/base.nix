@@ -42,8 +42,8 @@
       };
       # The machine's half: Microsoft's own switches, each documented to act on Pro (the
       # Enterprise-only ones are no-ops here and stay out). Nothing is uninstalled for them, no
-      # service is touched but the AI fabric's, and Defender keeps its cloud protection and
-      # sample submission as shipped.
+      # service is touched but the AI fabric's and the Maps broker's, and Defender keeps its
+      # cloud protection and sample submission as shipped.
       activity-history-off = {
         description = "no activity history published (the record Windows keeps of the apps and files used)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
@@ -549,6 +549,17 @@
       };
       windows-ai-fabric-manual = {
         description = "the Windows AI Fabric service starts only when something asks for it (Manual), on builds that have it";
+        elevated = true;
+      };
+      # --- Microsoft's own telemetry, feedback and nag tasks: the one place the build changes
+      # Windows' own schedule (Defender's, Windows Update's, the Store's and WSL's tasks are never
+      # listed); and the service of an app that is gone ---
+      telemetry-tasks = {
+        description = "Microsoft's telemetry, feedback and nag tasks Disabled: the Customer Experience Improvement Program's, the feedback prompts', Windows Error Reporting's queue, the disk and TPM usage reports, the Microsoft-account and performance-feedback toasts, usage and sustainability telemetry, the tasks of removed apps, and each account's Spotlight task (SoftLanding)";
+        elevated = true;
+      };
+      maps-broker-off = {
+        description = "the Downloaded Maps Manager (MapsBroker) Disabled and stopped: the Maps app it serves is gone";
         elevated = true;
       };
       # --- sshd and Smart App Control, before anything else on the network: Windows' OpenSSH

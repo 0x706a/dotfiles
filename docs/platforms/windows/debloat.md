@@ -9,7 +9,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
+| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
 | Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey) |
@@ -68,8 +68,9 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 | suggestions | no advertising ID for any account, no tailored experiences, web results, search highlights or suggestions in Start, no phone suggestions, and no silently installed apps; websites don't get the language list |
 | speech and typing | online speech recognition off for every account, no inking and typing data or typing insights |
 | feedback and errors | no feedback prompts; Windows Error Reporting collects and sends nothing, and a stop error's memory dump is still written |
+| Windows' own tasks | the telemetry, feedback and nag tasks Disabled: the Customer Experience Improvement Program's uploads, the feedback prompts, Windows Error Reporting's queue, the disk and TPM usage reports, the Microsoft-account recovery and performance-feedback toasts, usage and sustainability telemetry, the tasks of removed apps and each account's Spotlight task under `\SoftLanding\` (`telemetry-tasks`) |
 | Settings | no Home page with its account and Microsoft 365 cards, no online tips, no suggested content, account notifications or "finish setting up" page, no Suggested or backup-reminder toasts (`privacy-user`) |
-| accounts and devices | Find My Device off; OneDrive kept off by policy after its uninstall; no offline map downloads, and the Offline maps page makes no calls |
+| accounts and devices | Find My Device off; OneDrive kept off by policy after its uninstall; no offline map downloads, the Offline maps page makes no calls, and the Downloaded Maps Manager is Disabled (`maps-broker-off`) |
 | Windows AI | off by policy: Recall removed at the next restart, no snapshots, no Click to Do, no AI in Notepad or Paint, the AI Fabric service on Manual |
 | delivery | updates and Store apps from Microsoft alone, never from or for other PCs |
 | device metadata | no companion apps fetched for new hardware, the way MSI's and Lenovo's helpers arrive; drivers still come from Windows Update |
@@ -87,7 +88,9 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 The desktop role adds the quiet: no event sounds (`sounds-off`), and Start and Explorer without suggestions or news (`explorer-quiet`).
 
 Nothing is uninstalled for these, and Windows AI goes by policy instead of by removing its packages: Click to Do lives in the CoreAI package, and removing that has left Explorer on its old ribbon.
-No service is touched except the AI Fabric's and the four `services-off` disables. Defender stays the only antivirus: no open-source scanner on Windows has on-access protection, and the labs place Defender with the paid suites, so the free hardening above is the whole of it ([D152](../../../decisions/log.md#d152)). Controlled Folder Access guards disk sectors only, never a folder, so games keep saving under Documents ([D162](../../../decisions/log.md#d162)).
+No service is touched except the AI Fabric's, the Downloaded Maps Manager and the four `services-off` disables.
+Of Windows' own scheduled tasks, only the telemetry, feedback and nag tasks `telemetry-tasks` lists are changed, and Disabled rather than deleted: Defender's, Windows Update's, the Store's and WSL's are not on its list, and a feature update that turns one back on is undone at the next converge.
+Defender stays the only antivirus: no open-source scanner on Windows has on-access protection, and the labs place Defender with the paid suites, so the free hardening above is the whole of it ([D152](../../../decisions/log.md#d152)). Controlled Folder Access guards disk sectors only, never a folder, so games keep saving under Documents ([D162](../../../decisions/log.md#d162)).
 
 ## Use it
 
