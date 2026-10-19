@@ -31,6 +31,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 | T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` for `linux/amd64`; pacman's download sandbox does not run under Rosetta, so the T1 tests turn it off inside the container |
 | T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
 | `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, and a Windows 11 ISO |
+| `windows-v3.sh` | what `bin/render-windows.sh` needs (Colima and the `nixos/nix` image on the Mac, or Nix), ruby and python3; no Python package, no network beyond the render's |
 
 ## Copy it alone
 
@@ -45,6 +46,8 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 - `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-t0.sh`, §19 `push-windows.sh` and `windows-units.sh`, §20 `case-display.py`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - `fixtures/` holds a small render for `push-windows.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
+- `schemas/dsc/` holds DSC's configuration document schema and the resources' schemas that `windows-v3.sh` validates against, each file's source and sha256 in `schemas.pin`.
+  `windows-v3.sh` renders, so it runs by hand, not from `bin/check.sh`, until a host's committed build is in DSC 3's form.
 - The later tests leave the T2 disk unwritten: `t2-bootstrap.sh`, `t3-vm.sh` and `gaming-vm.sh` work on a copy or an overlay.
 
 ## Files
@@ -56,6 +59,7 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 | `yubikey-t0.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |
 | `push-windows.sh` | T0 | `bin/push-windows.sh`, `bin/win.sh`, `install/windows/apply-windows.sh`, `install/lib/windows-stage.sh` and `install/lib/windows-host.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |
 | `windows-units.sh` | T0 | the Windows PowerShell read off its text: ASCII, no BOM or CR, no PowerShell 7 syntax, each unit's shape (`-Mode`, one Get/Test/Set, the switch tail, a role or host naming it), `[switch]$DryRun` where a manifest passes `-DryRun`, the documents YAML and the manifests JSON; `pwsh`'s parser over every `.ps1` when installed | `bin/check.sh` §19 |
+| `windows-v3.sh` | T0 | a host's documents in DSC 3's form (`windows/render-v3.nix`): rendered beside the build, the same units as the committed 0.2 build by `bin/winget-diff.rb --v3`, valid against DSC's configuration document schema and each resource's schema (`schemas/dsc/`) | by hand on the Mac, before a host switches to DSC 3 |
 | `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgs/dram-case-display`) | `bin/check.sh` §20 |
 | `yubikey-t1.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
 | `t2-vm.sh`, `vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
@@ -68,6 +72,7 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 
 ```sh
 bash bin/check.sh                                     # each T0 test, on the Mac or a host
+tests/windows-v3.sh                                   # cabin-win's documents in DSC 3's form, rendered and proven
 tests/t2-vm.sh                                        # T2: install, boot, check
 tests/t2-vm.sh --roles desktop --sys-gib 28           # the disk tests/t2-bootstrap.sh needs
 tests/t2-bootstrap.sh                                 # T2b
