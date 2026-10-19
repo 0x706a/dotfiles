@@ -3,8 +3,9 @@
 #
 # What `winget configure` cannot own: files and keys inside each app's settings, for the user
 # the converge runs as (pj). The sources are what install/windows/apply-windows.sh staged in
-# C:\ProgramData\dram: letterpress\ (bin/gen-windows-look.py) and the files Arch shares
-# (starship.toml, both userChrome.css, letterpress-colors.css, user.js.default,
+# C:\ProgramData\dram: letterpress\ (bin/gen-windows-look.py), modules\ (install/windows/
+# modules.pin) and the files Arch shares (starship.toml, shell\profile.ps1, both userChrome.css,
+# letterpress-colors.css, user.js.default,
 # librewolf.overrides.cfg, settings.json.default). converge.ps1 runs it after the winget
 # configurations. The rules: a file that is ours alone (a theme, a stylesheet, the profile) is
 # rewritten whenever it differs; keys inside a file an app owns (or under its registry key) are
@@ -217,6 +218,23 @@ function Set-Terminal {
     Set-Prop $j 'theme' $want.theme
     $others = @(@(Get-Prop $j 'themes') | Where-Object { $_ -and (Get-Prop $_ 'name') -ne 'letterpress' })
     Set-Prop $j 'themes' (@($others) + @($want.themes))
+    # every other top-level key as declared (tabWidthMode, disableAnimations, ...); the arrays below merge
+    $merged = @('defaultProfile', 'theme', 'themes', 'profiles', 'disabledProfileSources', 'newTabMenu', 'actions', 'keybindings')
+    foreach ($p in $want.PSObject.Properties) { if ($merged -notcontains $p.Name) { Set-Prop $j $p.Name $p.Value } }
+    # disabledProfileSources: the union, so a source the user hid stays hidden
+    $sources = @(@(Get-Prop $j 'disabledProfileSources') | Where-Object { $_ })
+    foreach ($src in @($want.disabledProfileSources)) { if ($sources -notcontains $src) { $sources += $src } }
+    Set-Prop $j 'disabledProfileSources' $sources
+    # newTabMenu: ours, which ends in remainingProfiles, so no profile is lost from the dropdown
+    Set-Prop $j 'newTabMenu' @($want.newTabMenu)
+    # actions: the user's own (not Dram.*) first, then ours; keybindings: the user's keep their
+    # chords unless one is ours (kitty's rebinds) or points at a Dram.* action, then ours
+    $actions = @(@(Get-Prop $j 'actions') | Where-Object { $_ -and -not ([string](Get-Prop $_ 'id')).StartsWith('Dram.') })
+    Set-Prop $j 'actions' (@($actions) + @($want.actions))
+    $chords = @($want.keybindings | ForEach-Object { [string]$_.keys })
+    $keys = @(@(Get-Prop $j 'keybindings') | Where-Object {
+        $_ -and ($chords -notcontains [string](Get-Prop $_ 'keys')) -and -not ([string](Get-Prop $_ 'id')).StartsWith('Dram.') })
+    Set-Prop $j 'keybindings' (@($keys) + @($want.keybindings))
     $profiles = Get-Prop $j 'profiles'
     if ($profiles -is [array]) { $profiles = [pscustomobject]@{ list = $profiles } }
     if ($null -eq $profiles) { $profiles = [pscustomobject]@{} }
@@ -224,6 +242,17 @@ function Set-Terminal {
     if ($null -eq $defaults) { $defaults = [pscustomobject]@{} }
     foreach ($p in $want.profiles.defaults.PSObject.Properties) { Set-Prop $defaults $p.Name $p.Value }
     Set-Prop $profiles 'defaults' $defaults
+    # profiles.list: each wanted entry merged into the user's by guid (its other keys stay), else
+    # appended; the PowerShell 7 entry only when pwsh exists, or Windows Terminal would show a
+    # profile that cannot start
+    $list = @(@(Get-Prop $profiles 'list') | Where-Object { $_ })
+    foreach ($w in @($want.profiles.list)) {
+      if (-not $pwsh -and (Get-Prop $w 'guid') -eq $want.defaultProfile) { continue }
+      $e = $list | Where-Object { (Get-Prop $_ 'guid') -eq (Get-Prop $w 'guid') } | Select-Object -First 1
+      if ($null -eq $e) { $list += $w; continue }
+      foreach ($p in $w.PSObject.Properties) { if ($p.Name -ne 'guid') { Set-Prop $e $p.Name $p.Value } }
+    }
+    Set-Prop $profiles 'list' $list
     Set-Prop $j 'profiles' $profiles
     if ((Get-Json $j) -ceq $before) { continue }
     Save-Original $s
@@ -234,20 +263,16 @@ function Set-Terminal {
   Done $app $did $(if ($pwsh) { '' } else { 'PowerShell 7 missing: the default profile left as it is' })
 }
 
-# --- PowerShell: one profile for 5.1 and 7 ---------------------------------------------------
+# --- PowerShell: one profile stub for 5.1 and 7, the body staged from the repo ------------------
+# The stub dot-sources C:\ProgramData\dram\shell\profile.ps1 (install/windows/dram-windows/shell/
+# profile.ps1, staged by the base role byte for byte: starship with the terminal's shell
+# integration, PSReadLine's options and keys, eza/bat/zoxide/fzf), then the user's own
+# profile.local.ps1 beside it.
 function Set-PowerShell {
   $app = 'powershell'
   $text = @'
-# dram: the Letterpress prompt - written by install/windows/dram-windows/look.ps1, and rewritten
-# by every converge; your own lines go in profile.local.ps1 beside this file.
-if ($Host.Name -eq 'ConsoleHost') {
-  [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-  if (Get-Command starship -ErrorAction SilentlyContinue) {
-    if (-not $env:STARSHIP_CONFIG) { $env:STARSHIP_CONFIG = 'C:\ProgramData\dram\starship.toml' }
-    Invoke-Expression (& starship init powershell)
-  }
-  if (Test-Path -LiteralPath 'C:\ProgramData\dram\letterpress\psreadline.ps1') { . 'C:\ProgramData\dram\letterpress\psreadline.ps1' }
-}
+# dram: written by install/windows/dram-windows/look.ps1 at every converge; your own lines go in profile.local.ps1 beside this file.
+if ($Host.Name -eq 'ConsoleHost' -and (Test-Path -LiteralPath 'C:\ProgramData\dram\shell\profile.ps1')) { . 'C:\ProgramData\dram\shell\profile.ps1' }
 $dramLocal = Join-Path (Split-Path -Parent $PSCommandPath) 'profile.local.ps1'
 if (Test-Path -LiteralPath $dramLocal) { . $dramLocal }
 Remove-Variable -Name dramLocal
@@ -264,6 +289,58 @@ Remove-Variable -Name dramLocal
     $did += $rel
   }
   Done $app $did ''
+}
+
+# --- PowerShell modules: the pinned PowerShell Gallery packages, expanded -------------------------
+# install/windows/modules.pin stages each module's .nupkg (a zip) under modules\, by sha256, so
+# no converge calls the Gallery (untrusted on the PC, and it stays so). Expanded here into
+# psmodules\<Name>\<Version>\, which shell\profile.ps1 prepends to PSModulePath; the nupkg's own
+# packaging (_rels, [Content_Types].xml, the .nuspec, package\) is left out. A module dir whose
+# sha256 marker is the staged nupkg's is as declared; a version no nupkg stages any more goes,
+# unless a running shell holds its DLL (then at the next converge).
+function Set-PSModules {
+  $app = 'psmodules'
+  $src = Join-Path $Here 'modules'
+  $dst = Join-Path $Here 'psmodules'
+  $pkgs = @(Get-ChildItem -LiteralPath $src -Filter '*.nupkg' -File -ErrorAction SilentlyContinue | Sort-Object Name)
+  if ($pkgs.Count -eq 0) { Say 'skip' $app 'no module staged (install/windows/modules.pin)'; return }
+  $did = @(); $keep = @()
+  foreach ($pkg in $pkgs) {
+    if ($pkg.Name -match '^(.+?)\.(\d+(?:\.\d+)+)\.nupkg$') { $name = $matches[1]; $ver = $matches[2] }
+    else { Say '!' $app "$($pkg.Name) is not <Name>.<Version>.nupkg"; return }
+    $dir = Join-Path $dst "$name\$ver"
+    $keep += $dir.ToLowerInvariant()
+    $sum = (Get-FileHash -LiteralPath $pkg.FullName).Hash
+    $mark = Join-Path $dir 'nupkg.sha256'
+    if ((Test-Path -LiteralPath (Join-Path $dir "$name.psd1")) -and (Test-Path -LiteralPath $mark) -and ((Get-Content -LiteralPath $mark -Raw).Trim() -eq $sum)) { continue }
+    if (-not $DryRun) {
+      $tmp = Join-Path ([IO.Path]::GetTempPath()) ("dram-" + [IO.Path]::GetRandomFileName())
+      [void][IO.Directory]::CreateDirectory($tmp)
+      try {
+        $zip = Join-Path $tmp "$name.zip"            # Expand-Archive takes only a .zip name
+        Copy-Item -LiteralPath $pkg.FullName -Destination $zip
+        $out = Join-Path $tmp 'out'
+        Expand-Archive -LiteralPath $zip -DestinationPath $out -Force
+        foreach ($junk in '_rels', 'package', '[Content_Types].xml') {
+          $x = Join-Path $out $junk
+          if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Recurse -Force }
+        }
+        Get-ChildItem -LiteralPath $out -Filter '*.nuspec' -File | Remove-Item -Force
+        if (-not (Test-Path -LiteralPath (Join-Path $out "$name.psd1"))) { throw "$($pkg.Name) holds no $name.psd1" }
+        if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $dir))
+        Move-Item -LiteralPath $out -Destination $dir
+        Set-Content -LiteralPath $mark -Value $sum -Encoding Ascii
+      } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    $did += "$name $ver"
+  }
+  foreach ($old in @(Get-ChildItem -LiteralPath $dst -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory })) {
+    if ($keep -contains $old.FullName.ToLowerInvariant()) { continue }
+    if (-not $DryRun) { try { Remove-Item -LiteralPath $old.FullName -Recurse -Force -ErrorAction Stop } catch { $did += "$($old.Parent.Name) $($old.Name) still in use (removed at the next converge)"; continue } }
+    $did += "$($old.Parent.Name) $($old.Name) removed"
+  }
+  Done $app $did "read by the next PowerShell window (shell\profile.ps1 prepends $dst to PSModulePath)"
 }
 
 # --- VSCodium: the extension, the settings keys ------------------------------------------------
@@ -572,6 +649,8 @@ function Set-LocalSend {
 }
 
 # --- Vortex, mintty --------------------------------------------------------------------------------
+# (not run: Vortex left cabin-win on 2026-10-19 and mintty comes only with Git for Windows, which no
+# list installs; both kept, as Set-QBittorrent is, for a host that has the app)
 function Set-Vortex {
   $app = 'vortex'
   $d = Join-Path $env:APPDATA 'Vortex'
@@ -602,19 +681,35 @@ function Set-Mintty {
   Done $app $did ''
 }
 
-# --- PowerToys: the utilities' colours, each in its own settings file -------------------------------
+# --- PowerToys: the utilities' colours, each in its own settings file; the modules declared ------
 # PowerToys loads a utility's settings.json when it starts it (FancyZones and Always On Top also
 # reread it when it changes). Only its Settings window writes these files, from what it holds in
 # memory, so the merge waits for that window, not for PowerToys, which runs from sign-in on;
 # Microsoft's own PowerToys.DSC.exe writes the same files the same way. A utility never set up
-# has no file yet: it is named, not created.
+# has no file yet: it is named, not created. The `enabled` map of the top settings.json is held
+# the same way: Text Extractor on (Win+Shift+T, Arch's OCR bind), Grab And Move on (its Alt+drag
+# moves and resizes, Hyprland's Super+drag; off under Game Mode, its default), Keyboard Manager
+# off (a low-level keyboard hook on a game PC, and nothing needs it) and PowerToys Run off
+# (Command Palette is the launcher). The rest of the map is left to the user.
+$PowerToysModules = [ordered]@{ 'TextExtractor' = $true; 'GrabAndMove' = $true; 'Keyboard Manager' = $false; 'PowerToys Run' = $false }
 function Set-PowerToys {
   $app = 'powertoys'
   $root = Join-Path $env:LOCALAPPDATA 'Microsoft\PowerToys'
   if (-not (Test-Path -LiteralPath $root)) { Say 'skip' $app 'start it once (no settings yet)'; return }
   $want = Read-Json (Join-Path $Lp 'powertoys.json')
   $todo = @(); $none = @()
-  foreach ($m in $want.PSObject.Properties) {
+  $top = Join-Path $root 'settings.json'
+  if (Test-Path -LiteralPath $top) {
+    $j = Read-Json $top
+    $en = Get-Prop $j 'enabled'
+    if ($null -eq $en) { $en = [pscustomobject]@{}; Set-Prop $j 'enabled' $en }
+    $n = 0
+    foreach ($k in $PowerToysModules.Keys) { if ((Get-Prop $en $k) -ne $PowerToysModules[$k]) { Set-Prop $en $k $PowerToysModules[$k]; $n++ } }
+    if ($n -gt 0) { $todo += @{ Path = $top; Json = $j; Name = 'enabled: ' + ($PowerToysModules.Keys -join ', ') } }
+  }
+  # the colours, plus Grab And Move's one safety switch (its own default, declared so it stays)
+  $mods = @($want.PSObject.Properties) + @([pscustomobject]@{ Name = 'GrabAndMove'; Value = [pscustomobject]@{ doNotActivateOnGameMode = $true } })
+  foreach ($m in $mods) {
     $s = Join-Path $root "$($m.Name)\settings.json"
     if (-not (Test-Path -LiteralPath $s)) { $none += $m.Name; continue }
     $j = Read-Json $s
@@ -636,7 +731,7 @@ function Set-PowerToys {
   if ($todo.Count -eq 0) { Done $app @() $note; return }
   if (Test-Running 'PowerToys.Settings') { Say 'deferred' $app 'its Settings window is open: the colours wait until it closes'; return }
   foreach ($e in $todo) { Save-Original $e.Path; Write-Json $e.Path $e.Json }
-  $msg = 'PowerToys reads them when it next starts each one'
+  $msg = 'PowerToys reads them when it next starts each one, and the enabled map when it next starts'
   if ($note) { $msg += '; ' + $note }
   Done $app @($todo | ForEach-Object { $_.Name }) $msg
 }
@@ -870,8 +965,8 @@ function Set-Zebar {
 # --- run ---------------------------------------------------------------------------------------------
 Write-Host "== look for $env:USERNAME on $env:COMPUTERNAME$(if ($DryRun) { ' (dry run)' })"
 if (-not (Test-Path -LiteralPath $Lp)) { Write-Host "[x] $Lp missing (install/windows/apply-windows.sh stages it)"; exit 1 }
-foreach ($step in 'Set-Terminal', 'Set-PowerShell', 'Set-VSCodium', 'Set-LibreWolf', 'Set-Thunderbird', 'Set-Vesktop', 'Set-OBS',
-  'Set-NotepadPlusPlus', 'Set-Mumble', 'Set-Halloy', 'Set-Calibre', 'Set-VLC', 'Set-LocalSend', 'Set-Vortex', 'Set-Mintty',
+foreach ($step in 'Set-Terminal', 'Set-PowerShell', 'Set-PSModules', 'Set-VSCodium', 'Set-LibreWolf', 'Set-Thunderbird', 'Set-Vesktop', 'Set-OBS',
+  'Set-NotepadPlusPlus', 'Set-Mumble', 'Set-Halloy', 'Set-Calibre', 'Set-VLC', 'Set-LocalSend',
   'Set-PowerToys', 'Set-CommandPalette', 'Set-TeamSpeak', 'Set-Nomacs', 'Set-WinDirStat', 'Set-Wireshark', 'Set-WinSCP', 'Set-RuneLite', 'Set-Zebar') {
   try { & $step } catch { Say '!' ($step -replace '^Set-', '').ToLower() $_.Exception.Message }
 }
