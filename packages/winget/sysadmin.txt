@@ -14,3 +14,9 @@ winget:OpenVPNTechnologies.OpenVPN
 # serial consoles, boot sticks
 winget:PuTTY.PuTTY
 winget:Rufus.Rufus
+# SFTP and SCP with a window, as Thunar's gvfs mounts on Arch (Explorer has none); it reads
+# PuTTY's saved sessions; look.ps1 switches its update check and usage statistics off
+winget:WinSCP.WinSCP
+# disk health (SMART), as smartmontools on Arch's metal list; winget's build is the plain
+# edition without the bundled offer
+winget:CrystalDewWorld.CrystalDiskInfo

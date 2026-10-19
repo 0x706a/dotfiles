@@ -464,6 +464,15 @@ properties:
         source: "winget"
     # --- sysadmin (packages/winget/sysadmin.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "crystaldiskinfo"
+      directives:
+        description: "CrystalDiskInfo (the disks' SMART data, as smartmontools; the plain edition, without the bundled offer)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "CrystalDewWorld.CrystalDiskInfo"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "openvpn"
       directives:
         description: "OpenVPN (the community client and GUI)"
@@ -489,6 +498,15 @@ properties:
         securityContext: "elevated"
       settings:
         id: "Rufus.Rufus"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "winscp"
+      directives:
+        description: "WinSCP (SFTP and SCP with a window, as Thunar's gvfs mounts; look.ps1 turns its update check and usage statistics off)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "WinSCP.WinSCP"
         source: "winget"
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "wireshark"

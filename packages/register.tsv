@@ -463,6 +463,7 @@ winget:ArduinoSA.CLI	pass	-	= arduino-cli (Arch)
 winget:AutoHotkey.AutoHotkey	fail	-	removed from cabin-win 2026-10-12 (D136): anti-cheat, not the three rules (it passes them: GPL-2.0; AutoHotkey Foundation LLC, Indiana, US): ARC Raiders' anti-cheat FAQ counts "AutoHotkey active" as a detection, and no binds script ever used it; debloat.ps1 uninstalls it; re-adding needs a new decision
 winget:Bruno.Bruno	pass	-	MIT; Anoop M D (India), Anusree P S and contributors; 4.2.1 2026-09-30; Community 4 of 4; collections as files in the repo, no account or cloud; its paid tiers are a closed add-on behind a licence key, not installed; Postman's swap (its fail row); held on cabin-win until thermos is rendered
 winget:calibre.calibre	pass	-	GPL-3.0; Kovid Goyal (Mumbai, India), 2,151 of 2,761 commits
+winget:CrystalDewWorld.CrystalDiskInfo	pass	-	MIT; Crystal Dew World (Noriyuki Miyazaki, Sapporo, Japan), one maintainer; 9.9.3 2026-10-11; Community 2 of 4 (a release in the year, an answered tracker); the plain edition (the Shizuku, Kurei Kei and Aoi editions carry a bundled offer and are not it); its resident tray mode stays off; smartmontools' twin for SMART on the SATA and NVMe disks
 winget:DigitalScholar.Zotero	pass	-	AGPL-3.0-only; the Corporation for Digital Scholarship (Falls Church, Virginia, US), a steward org; lead dstillman publishes no location; 10.0.6 2026-10-07; Community 4 of 4; its update checks (app, translators, styles) are switchable; the college role on Windows first, Arch's [dram] package to follow
 winget:dorssel.usbipd-win	pending	-	D118 (open): GPL-3.0; Frans van Dorsselaer (Netherlands); Community 1 to 2 of 4 (last release 2025-10-11): a waiver to 2027-10-12 if usbip is used
 winget:ElectronicArts.EADesktop	waiver	2027-10-12	waiver signed 2026-10-12 (D97): FOSS: proprietary (the EA app and EA Javelin); Origin passes (PIF, Silver Lake, Affinity since 2026-08-04); cabin-win
@@ -517,6 +518,7 @@ winget:Vencord.Vesktop	pass-flag	-	= dev.vencord.Vesktop (Arch): the Flatpak the
 winget:VideoLAN.VLC	pass-flag	-	ruled 2026-10-12 (D105): accepted with the Origin flag; GPL-2.0-or-later; VideoLAN (France); one 12-month lead lists Hong Kong (the SageMath precedent)
 winget:VSCodium.VSCodium	pass-flag	-	= vscodium-bin (Arch): with Open Remote - SSH into the clone (D55)
 winget:WinDirStat.WinDirStat	pass	-	GPL-3.0; Bryan Berns (Clifton Park, NY) and harryytm (Southampton, UK); replaced WizTree (D61)
+winget:WinSCP.WinSCP	pass	-	GPL-3.0-or-later; Martin Prikryl (Prague, Czechia), one maintainer; 6.7 2026-10-14; Community 2 of 4 (a release in the year, an answered tracker); no bundled offers since 5.5.5; its update check and usage statistics are switched off (look.ps1); the twin of Thunar's sftp mounts
 winget:WinsiderSS.SystemInformer	pass	-	MIT; Winsider Seminars & Solutions (Canada), lead dmex (Australia); for Sysinternals' Process Explorer and TCPView (D111)
 winget:WireGuard.WireGuard	pass-flag	-	= wireguard-tools (Arch)
 winget:WiresharkFoundation.Wireshark	pass	-	= wireshark-qt (Arch): without Npcap (D110)

@@ -776,6 +776,46 @@ function Set-Wireshark {
   Done $app $did $(if ($did) { 'read at start: restart it' })
 }
 
+# --- WinSCP: its update check and usage statistics off ---------------------------------------------
+# HKCU\Software\Martin Prikryl\WinSCP 2\Configuration, written back by WinSCP on exit (the installed
+# build keeps its configuration in the registry; a portable WinSCP.ini is not read here), so the
+# same rule as a file it owns. Interface\Updates\Period 0 is "never" (days between checks),
+# Interface\Updates\BetaVersions 1 is off (its TAutoSwitch: 0 on, 1 off, 2 auto) and
+# Interface\CollectUsage 0 keeps the anonymous statistics off (WinSCP's Configuration.cpp and
+# WinConfiguration.cpp). It has no theme and stays light.
+function Set-WinSCP {
+  $app = 'winscp'
+  $root = 'HKCU:\Software\Martin Prikryl\WinSCP 2\Configuration'
+  if (-not (Test-Path -LiteralPath $root)) { Say 'skip' $app 'start it once (no configuration yet)'; return }
+  $want = @(
+    @{ Key = "$root\Interface\Updates"; Name = 'Period'; Value = 0 },
+    @{ Key = "$root\Interface\Updates"; Name = 'BetaVersions'; Value = 1 },
+    @{ Key = "$root\Interface"; Name = 'CollectUsage'; Value = 0 }
+  )
+  $diff = @()
+  foreach ($w in $want) {
+    $cur = $null
+    try { $cur = Get-ItemPropertyValue -LiteralPath $w.Key -Name $w.Name -ErrorAction Stop } catch { }
+    if ($null -eq $cur -or [int]$cur -ne $w.Value) { $diff += @{ Key = $w.Key; Name = $w.Name; Value = $w.Value; Was = $cur } }
+  }
+  $note = 'update check and usage statistics off; no theme: it stays light'
+  if ($diff.Count -eq 0) { Done $app @() $note; return }
+  if (Test-Running 'WinSCP') { Say 'deferred' $app 'running: its settings wait (it writes them on exit)'; return }
+  if (-not $DryRun) {
+    $bk = Join-Path $Here 'winscp.before-dram.json'
+    if (-not (Test-Path -LiteralPath $bk)) {
+      $old = [ordered]@{}
+      foreach ($e in $diff) { $old["$($e.Key)\$($e.Name)"] = $e.Was }
+      Write-Json $bk $old
+    }
+    foreach ($e in $diff) {
+      if (-not (Test-Path -LiteralPath $e.Key)) { New-Item -Path $e.Key -Force | Out-Null }
+      New-ItemProperty -LiteralPath $e.Key -Name $e.Name -PropertyType DWord -Value ([int]$e.Value) -Force | Out-Null
+    }
+  }
+  Done $app @($diff | ForEach-Object { "$($_.Name)=$($_.Value)" }) $note
+}
+
 # --- RuneLite: the overlays on the theme's paper ---------------------------------------------------
 # Every profile in .runelite\profiles2 (RuneLite saves its profile on exit); the client's own look
 # is fixed. A profile synced to a RuneLite account can bring the server's copy back at login.
@@ -832,7 +872,7 @@ Write-Host "== look for $env:USERNAME on $env:COMPUTERNAME$(if ($DryRun) { ' (dr
 if (-not (Test-Path -LiteralPath $Lp)) { Write-Host "[x] $Lp missing (install/windows/apply-windows.sh stages it)"; exit 1 }
 foreach ($step in 'Set-Terminal', 'Set-PowerShell', 'Set-VSCodium', 'Set-LibreWolf', 'Set-Thunderbird', 'Set-Vesktop', 'Set-OBS',
   'Set-NotepadPlusPlus', 'Set-Mumble', 'Set-Halloy', 'Set-Calibre', 'Set-VLC', 'Set-LocalSend', 'Set-Vortex', 'Set-Mintty',
-  'Set-PowerToys', 'Set-CommandPalette', 'Set-TeamSpeak', 'Set-Nomacs', 'Set-WinDirStat', 'Set-Wireshark', 'Set-RuneLite', 'Set-Zebar') {
+  'Set-PowerToys', 'Set-CommandPalette', 'Set-TeamSpeak', 'Set-Nomacs', 'Set-WinDirStat', 'Set-Wireshark', 'Set-WinSCP', 'Set-RuneLite', 'Set-Zebar') {
   try { & $step } catch { Say '!' ($step -replace '^Set-', '').ToLower() $_.Exception.Message }
 }
 # the rest of the checklist (docs/design/themes/windows.md)
@@ -842,6 +882,7 @@ foreach ($a in 'wireguard', 'openvpn gui') { Say 'cannot' $a 'no theming hook (i
 Say 'skip' 'playnite' 'theme later (its themes are yaml and xaml packs; a generator output once the trial stays)'
 Say 'follows' 'bruno' 'Windows dark mode once its Theme preference is System (thermos; held on cabin-win)'
 Say 'follows' 'mediainfo' 'Windows dark mode, in part (a plain Win32 window; no hook)'
+Say 'skip' 'crystaldiskinfo' 'theme later (its Dark theme is a pick in its Theme menu, kept in DiskInfo.ini beside the exe)'
 foreach ($a in 'steam', 'spotify', 'battle.net', 'ea app', 'epic games', 'ubisoft connect', 'hytale', 'jagex launcher', 'nvidia app') {
   Say 'cannot' $a 'its own dark UI; no skins or patchers'
 }

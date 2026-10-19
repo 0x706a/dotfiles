@@ -85,6 +85,8 @@
     "winget:OpenVPNTechnologies.OpenVPN" = { id = "openvpn"; description = "OpenVPN (the community client and GUI)"; };
     "winget:PuTTY.PuTTY" = { id = "putty"; description = "PuTTY (serial consoles; ssh itself is Windows' own OpenSSH)"; };
     "winget:Rufus.Rufus" = { id = "rufus"; description = "Rufus (boot sticks; Ventoy fails Origin)"; };
+    "winget:WinSCP.WinSCP" = { id = "winscp"; description = "WinSCP (SFTP and SCP with a window, as Thunar's gvfs mounts; look.ps1 turns its update check and usage statistics off)"; };
+    "winget:CrystalDewWorld.CrystalDiskInfo" = { id = "crystaldiskinfo"; description = "CrystalDiskInfo (the disks' SMART data, as smartmontools; the plain edition, without the bundled offer)"; };
 
     # --- cabin-win: the case's temperature panel (Antec Flux Pro, USB 2022:0522; pkgs/dram-case-display/README.md) ---
     "winget:namazso.PawnIO" = { id = "pawnio"; description = "PawnIO (the driver that lets LibreHardwareMonitor read the CPU temperature; pass-flag, 2026-10-12)"; };

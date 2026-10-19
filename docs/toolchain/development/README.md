@@ -42,6 +42,7 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 In VSCodium, *Remote Explorer › SSH* reaches `pj@cabin` or `ranger@lantern`.
 On Windows the native VSCodium reaches the WSL clone at `127.0.0.1:2222` ([WSL](../../platforms/wsl/README.md)).
 The dev role on Windows also turns Windows Sandbox on, a throwaway desktop to try an installer in before it gets a register row, and lists Bruno as Postman's swap, which cabin-win holds back until thermos is rendered.
+The sysadmin role's native half on Windows is Wireshark without Npcap, the OpenVPN GUI, PuTTY, Rufus, WinSCP for SFTP and SCP (it reads PuTTY's saved sessions) and CrystalDiskInfo for the disks' SMART data, smartmontools' twin.
 
 Commits are signed with SSH.
 Once `keys/ssh.pub` lists a YubiKey, the signing key is the one on the key, with a touch per commit.
