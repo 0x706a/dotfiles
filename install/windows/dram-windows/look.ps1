@@ -840,6 +840,7 @@ foreach ($a in 'proton pass', 'proton mail bridge', 'transmission', 'monitorian'
 Say 'follows' 'windows shell' 'the desktop role: dark, the accent on title bars, the art, the Adwaita pointer, no sounds, a clear sign-in, a quiet Start and Explorer; apply-live.ps1: the taskbar auto-hidden'
 foreach ($a in 'wireguard', 'openvpn gui') { Say 'cannot' $a 'no theming hook (it stays light)' }
 Say 'skip' 'playnite' 'theme later (its themes are yaml and xaml packs; a generator output once the trial stays)'
+Say 'follows' 'bruno' 'Windows dark mode once its Theme preference is System (thermos; held on cabin-win)'
 foreach ($a in 'steam', 'spotify', 'battle.net', 'ea app', 'epic games', 'ubisoft connect', 'hytale', 'jagex launcher', 'nvidia app') {
   Say 'cannot' $a 'its own dark UI; no skins or patchers'
 }

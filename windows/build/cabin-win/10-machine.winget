@@ -386,6 +386,17 @@ properties:
         ValueType: "Dword"
         ValueData: "1"
         Force: true
+    # --- dev (windows/roles/dev.nix, packages/winget/dev.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "windows-sandbox"
+      directives:
+        description: "Windows Sandbox on (Containers-DisposableClientVM): a disposable desktop to try an installer before it gets a register row; a restart finishes the enable"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Set"
     # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
     - resource: "PSDscResources/Script"
       id: "boot-guard-task"

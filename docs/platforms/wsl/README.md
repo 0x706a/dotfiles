@@ -43,7 +43,7 @@ Arch's own role lists, so the same packages as on cabin, and `base.txt` and the 
 
 | Profile (role) | In the clone | Native on Windows (`packages/winget/`) |
 |---|---|---|
-| coding (dev) | git, neovim, tmux, rootless Podman, distrobox, rustup, Go, Node LTS with npm and pnpm, clang, cmake, uv, just, github-cli, opencode; lazygit, delta, direnv | VSCodium |
+| coding (dev) | git, neovim, tmux, rootless Podman, distrobox, rustup, Go, Node LTS with npm and pnpm, clang, cmake, uv, just, github-cli, opencode; lazygit, delta, direnv | VSCodium, Windows Sandbox; Bruno on thermos |
 | homelab (sysadmin) | nmap with ncat, tcpdump, tshark and dumpcap, mtr, iperf3, dig, arp-scan, freeipmi, sshs; kubectl, helm, k9s, kind, talosctl, opentofu, ansible, sops | Wireshark without Npcap (its sshdump captures in the clone), WireGuard, PuTTY, Rufus |
 | work and finance (office) | Taskwarrior, vit, Timewarrior, zk, marksman, hledger with its UI and web front ends, qpdf, img2pdf; `office-init` | LibreOffice, Zettlr, PDF Arranger, calibre, hledger; printing and scanning |
 | work (college) | TeX Live and biber, Typst, Octave (`octave-cli`), gnuplot, ngspice, Verilator, Icarus Verilog, Yosys, prjtrellis, openFPGALoader, arduino-cli, PlatformIO, avr-gcc, avrdude | KiCad, Octave's GUI, draw.io, Xournal++, Anki, Arduino CLI |

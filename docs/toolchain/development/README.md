@@ -41,6 +41,7 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 `dram switch` installs Open Remote - SSH once, and sets Rust's stable toolchain as rustup's default when none is chosen (`modules/dev.nix`).
 In VSCodium, *Remote Explorer › SSH* reaches `pj@cabin` or `ranger@lantern`.
 On Windows the native VSCodium reaches the WSL clone at `127.0.0.1:2222` ([WSL](../../platforms/wsl/README.md)).
+The dev role on Windows also turns Windows Sandbox on, a throwaway desktop to try an installer in before it gets a register row, and lists Bruno as Postman's swap, which cabin-win holds back until thermos is rendered.
 
 Commits are signed with SSH.
 Once `keys/ssh.pub` lists a YubiKey, the signing key is the one on the key, with a touch per commit.

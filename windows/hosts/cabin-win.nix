@@ -27,6 +27,7 @@
       "winget:Yubico.YubiKeyManagerCLI"
       "winget:SumatraPDF.SumatraPDF"
       "winget:Qalculate.Qalculate"
+      "winget:Bruno.Bruno"   # thermos' (Postman's swap), listed by the dev role
     ];
     # nothing installed by hand and kept out of the build (windows.unmanaged, decisions/log.md#d144)
   };

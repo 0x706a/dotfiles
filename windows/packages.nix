@@ -47,6 +47,7 @@
 
     # --- dev ---
     "winget:VSCodium.VSCodium" = { id = "vscodium"; description = "VSCodium"; };
+    "winget:Bruno.Bruno" = { id = "bruno"; description = "Bruno (API client, Postman's swap: collections as files in a repo, no account; its paid tiers are a closed add-on, not installed)"; };
 
     # --- gaming ---
     "winget:Valve.Steam" = { id = "steam"; description = "Steam"; };

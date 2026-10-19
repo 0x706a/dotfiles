@@ -7,6 +7,14 @@
 {
   windows.role.dev = {
     script = {
+      # a throwaway desktop to try an installer in before it gets a packages/register.tsv row:
+      # the optional feature Containers-DisposableClientVM (Windows Sandbox), on. A restart
+      # finishes it; VirtualMachinePlatform, which WSL needs, is on already, and Memory
+      # Integrity stays. Dev Drive is not declared: no native toolchain is planned (D57).
+      windows-sandbox = {
+        description = "Windows Sandbox on (Containers-DisposableClientVM): a disposable desktop to try an installer before it gets a register row; a restart finishes the enable";
+        elevated = true;
+      };
       # the editor's way into the WSL clone (sshd on 127.0.0.1:2222, docs/platforms/wsl/README.md): the
       # extension Arch's dram switch installs too (modules/dev.nix), fetched from Open VSX, for
       # this user, once VSCodium is in (30-machine runs before 30-user)

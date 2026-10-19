@@ -12,3 +12,6 @@ winget:VSCodium.VSCodium
 # its way into the clone: Open Remote - SSH from Open VSX (the dev role's vscodium-open-remote-ssh
 # unit; on Arch, modules/dev.nix installs the same extension)
 manual:open-remote-ssh
+# the API client: Postman's swap (its fail row names Bruno), for thermos' dev role; cabin-win
+# holds it back (windows/hosts/cabin-win.nix) until thermos is rendered
+winget:Bruno.Bruno

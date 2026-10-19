@@ -45,7 +45,7 @@ The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast S
 | desktop | desktop | the Letterpress look, LibreWolf, Thunderbird with Proton Mail Bridge, Spotify, LocalSend, PowerToys, Notepad++, VLC, nomacs, SumatraPDF, Qalculate, WinDirStat, Monitorian for the monitors' brightness | none |
 | gaming | gaming, creator | Steam, Battle.net, the Epic and Ubisoft launchers, the EA app, PrismLauncher, the Jagex Launcher, WowUp, Playnite as one library over them; OBS with its virtual camera and background removal | none |
 | work | office, college | LibreOffice, Zettlr, PDF Arranger, QPDF, calibre; KiCad, Octave, Typst, draw.io, Xournal++, Anki, Arduino CLI, Zotero, PuTTY, Rufus | Taskwarrior, zk, hledger, TeX Live, the HDL toolchains |
-| coding | dev | VSCodium with Open Remote - SSH | Arch's dev list: Podman, rustup, Go, Node LTS, npm, pnpm, uv, clang |
+| coding | dev | VSCodium with Open Remote - SSH; Windows Sandbox, a throwaway desktop to try an installer in before it gets a register row; Bruno, Postman's swap, held on cabin-win for thermos | Arch's dev list: Podman, rustup, Go, Node LTS, npm, pnpm, uv, clang |
 | homelab | sysadmin | Wireshark without Npcap, WireGuard, PuTTY, Rufus | nmap, tcpdump, mtr, iperf3, kubectl, helm, k9s, kind, talosctl |
 | re-lab (thermos) | re-lab | usbipd-win, x64dbg, System Informer | Ghidra, radare2, pwntools, flashrom, openocd |
 | chat | chat | Mumble, Halloy, TeamSpeak 3, Vesktop | none |
@@ -81,7 +81,7 @@ Phases run in order, each phase's documents first, machine then user, then its s
 | Phase | Documents | Scripts |
 |---|---|---|
 | 00 debloat | none | `debloat.ps1`: `converge.ps1` runs it only with `-Debloat`; `dram apply` unless `-Phase` leaves 00 out |
-| 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard | none |
+| 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard, Windows Sandbox | none |
 | 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, prompt, keyboard | `account-picture.ps1` |
 | 30 apps | `30-machine.winget` (winget, machine-wide), `30-user.winget` (the Store, VSCodium's Open Remote - SSH) | `icons.ps1`, `look.ps1` |
 | 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry) | `autostart.ps1` |
