@@ -1709,7 +1709,7 @@ see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
 invoked by: by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/push-windows.sh` (`bin/check.sh` §19)
 
 ```
-usage: push-windows.sh <host> [--apply] [--dry-run] [--to USER@ADDR] [--force]
+usage: push-windows.sh <host> [--apply] [--phase <list>] [--doctor] [--dry-run] [--to USER@ADDR] [--force]
 
 Puts a Windows host's release on it (decisions/0020, docs/operations/releases/pushes.md): the flake's render
 of the host (windows/build/<host>/: manifest.json and the winget documents, its release and
@@ -1720,7 +1720,10 @@ cursors.pin, each download refused unless its sha256 is pinned). Every file's sh
 what the manifest says, so a stale render or a changed source stops here, before anything is
 copied; bin/render-windows.sh --check runs first when the renderer is in the tree. Then
 dram.ps1 on Windows takes it: `dram receive` checks every file again and switches
-C:\ProgramData\dram to the release; --apply also converges.
+C:\ProgramData\dram to the release; --apply also converges. After a receive that switched,
+the bundle of every WSL clone of this PC (modules/hosts/*.nix with form = "wsl" and
+wsl.windowsHost naming it) is staged too, through bin/push-host.sh --wsl as bin/release.sh
+does; a clone that could not be staged is a warning, not a failed push.
 
 Only what changed travels: the host's build\files.sha256 (its live release) is read first,
 and a file already there with the same sha256 is not sent; the render, the engine (dram.ps1)
@@ -1737,6 +1740,10 @@ host key is checked as HostKeyAlias <host> on a connection of its own (never mul
 so Arch answering at the same address is refused, not written to. Needs a clean tree.
 
   --apply          then dram apply: each phase's documents and scripts, the desktop step
+  --phase <list>   dram apply -Phase <list> (00 debloat, 10 system, 20 user, 30 apps, 40
+                   autostart, 50 ask; by number or name, comma-separated): a partial apply,
+                   which dram records as one; implies --apply
+  --doctor         after the apply, dram doctor -Brief: exit 1 when it found drift
   --dry-run        nothing on Windows changes but dram's staging area: without --apply the
                    release is checked in incoming\ (dram receive -DryRun), not switched; with
                    it, received, then dram apply -DryRun (winget configure test, -DryRun)
@@ -1745,14 +1752,16 @@ so Arch answering at the same address is refused, not written to. Needs a clean 
                    only) or its computer name would refuse
   -h, --help       this text
 
-needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh and the
-        committed render in windows/build/<host>/; Windows' OpenSSH on the PC
+needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh,
+        install/lib/windows-host.sh and the committed render in windows/build/<host>/;
+        Windows' OpenSSH on the PC; bin/push-host.sh for the clones' bundle
 alone:  no: it stages from this repo's render and pins, for dram.ps1 on the PC
 here:   by hand on the Mac after bin/render-windows.sh; tests/push-windows.sh runs it
         against stand-ins (bin/check.sh §19)
 env:    DRAM_WIN_SSH   extra ssh/scp options, before this script's own (for example -i KEY)
-exit:   0 received (and applied) · 1 a check, the copy, the receive or the apply failed ·
-        2 bad usage
+        NO_COLOR        plain output (colour is for a terminal only)
+exit:   0 received (and applied) · 1 a check, the copy, the receive, the apply or the doctor
+        failed · 2 bad usage
 see:    docs/operations/releases/pushes.md, docs/operations/dram/windows.md,
         install/windows/dram-windows/dram.ps1
 ```
@@ -1905,6 +1914,36 @@ alone:  yes, with the two paths and the host list made your own
 here:   by hand on the Mac after each `dram pkgs publish` on the builder
 exit:   0 ok · 1 an rsync failed · 2 bad usage
 see:    docs/operations/releases/pushes.md, docs/toolchain/packaging/README.md
+```
+
+### `win.sh`
+
+invoked by: by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/push-windows.sh` (`bin/check.sh` §19)
+
+```
+usage: win.sh <host> <cmd...>
+
+Runs one command on a Windows PC over its OpenSSH, the way bin/push-windows.sh connects
+(docs/operations/releases/pushes.md): the host key under HostKeyAlias <host>, which is
+Windows' key and never Arch's at the same address, on a connection of its own (ControlMaster
+no, ControlPath none: one multiplexed master to cabin's Arch must never carry a Windows
+command), -n so the command reads no stdin, LogLevel ERROR. The address and the user come
+from windows/hosts/<host>.nix, else from the WSL clone whose wsl.windowsHost is the PC
+(install/lib/windows-host.sh), so no private ~/.ssh/config block is needed. Windows'
+OpenSSH runs cmd.exe: the words are one cmd line there, and `;` is no separator. The
+output's CRs are stripped.
+
+  bin/win.sh cabin-win dram status
+  bin/win.sh cabin-win dram doctor -Brief
+  bin/win.sh cabin-win powershell -File C:\ProgramData\dram\dram.ps1 tidy -DryRun
+  -h, --help    this text
+
+needs:  ssh; windows/hosts/<host>.nix (or a WSL clone's host file) naming the address
+alone:  yes: put user@address in TO and drop the host-file lookup
+here:   by hand on the Mac; tests/push-windows.sh runs it against a stand-in ssh (bin/check.sh §19)
+env:    DRAM_WIN_SSH   extra ssh options, before this script's own (for example -i KEY)
+exit:   the command's exit code (255: ssh could not connect) · 2 bad usage, or no address
+see:    docs/platforms/windows/dram-ps1.md, docs/operations/releases/pushes.md
 ```
 
 ### `yubikey.sh`

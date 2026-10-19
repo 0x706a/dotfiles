@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # usage: push-windows.sh
 #
-# Test tier T0 for bin/push-windows.sh, install/windows/apply-windows.sh and
-# install/lib/windows-stage.sh (decisions/0020), any machine with bash,
+# Test tier T0 for bin/push-windows.sh, bin/win.sh, install/windows/apply-windows.sh,
+# install/lib/windows-stage.sh and install/lib/windows-host.sh (decisions/0020), any machine with bash,
 # git, python3, bsdtar and curl; no Windows, no network. A throwaway repo holds the sources the
 # fixture names, stand-in pins (fonts and cursors fetched from file://) and the render
 # tests/fixtures/cabin-win.manifest.json with its three documents (tests/fixtures/cabin-win/),
@@ -15,7 +15,9 @@
 # push (every file, stage.sha256 = the manifest's sums, the release filled in, packages.tsv with
 # a Script unit's id from its file, push.json, the address from the WSL clone's host file, then
 # from windows/hosts/, HostKeyAlias, no multiplexing), the next one (only what changed travels),
-# the receive and apply calls and their flags, a failed connection, receive or apply, and
+# the receive and apply calls and their flags (--phase, --doctor), the WSL clone's bundle staged
+# after the receive (bin/push-host.sh --wsl; a failure a warning), plain output off a terminal,
+# a failed connection, receive, apply or doctor, bin/win.sh's ssh line, and
 # install/windows/apply-windows.sh staging the same files through the library, the render in
 # build\. dram.ps1 cannot run here (no PowerShell): the stand-in plays its receive. Changes
 # nothing outside a temp dir. bin/check.sh runs it.
@@ -125,6 +127,10 @@ case "$cmd" in
     echo "[ok] stand-in apply"
     exit "${FAKE_APPLY_RC:-0}"
     ;;
+  *'dram.ps1 doctor'*)
+    echo "[ok] stand-in doctor"
+    exit "${FAKE_DOCTOR_RC:-0}"
+    ;;
   powershell*) echo "stand-in powershell" ;;
 esac
 exit 0
@@ -166,10 +172,11 @@ chmod +x "$T/bin/ssh" "$T/bin/scp"
 # --- the throwaway repo -------------------------------------------------------------------------
 SB="$T/repo"
 FIX="$REPO/tests/fixtures/cabin-win.manifest.json"
-mkdir -p "$SB/bin" "$SB/modules" "$SB/windows/build/cabin-win"
-cp "$REPO/bin/push-windows.sh" "$SB/bin/"
+mkdir -p "$SB/bin" "$SB/modules" "$SB/windows/build/cabin-win" "$SB/system/wsl"
+cp "$REPO/bin/push-windows.sh" "$REPO/bin/push-host.sh" "$REPO/bin/win.sh" "$SB/bin/"
 cp -R "$REPO/install" "$SB/"
 cp -R "$REPO/modules/hosts" "$SB/modules/"
+cp "$REPO/system/wsl/wsl.conf" "$SB/system/wsl/" # bin/push-host.sh --wsl stages it beside the bundle
 cp "$REPO"/tests/fixtures/cabin-win/*.winget "$SB/windows/build/cabin-win/"
 # shellcheck source=install/lib/windows-stage.sh
 . "$REPO/install/lib/windows-stage.sh"
@@ -233,6 +240,7 @@ fill "$MAN"
 cp "$MAN" "$T/manifest.good"
 g init -q
 commit fixture
+g branch -q master # the branch bin/push-host.sh --wsl bundles for the clone
 
 # --- the library ------------------------------------------------------------------------------
 stage_tree
@@ -286,6 +294,7 @@ run() { # run <args...>: bin/push-windows.sh in the throwaway repo; output in $T
   rm -f "$T/sent"
   (cd "$SB" && env PATH="$T/bin:$PATH" FAKE_C="$T/C" FAKE_LOG="$T/log" FAKE_SENT="$T/sent" \
     FAKE_SSH_DOWN="${FAKE_SSH_DOWN:-0}" FAKE_RECEIVE_RC="${FAKE_RECEIVE_RC:-0}" FAKE_APPLY_RC="${FAKE_APPLY_RC:-0}" \
+    FAKE_DOCTOR_RC="${FAKE_DOCTOR_RC:-0}" \
     bash bin/push-windows.sh "$@") >"$T/out" 2>&1
   RC=$?
 }
@@ -299,6 +308,10 @@ run cabin-win --bogus
 expect_eq "a bogus flag: exit 2" "$RC" 2
 run cabin-win --help
 expect_eq "--help: exit 0, a usage: line" "$RC:$(head -1 "$T/out" | cut -c1-6)" "0:usage:"
+run cabin-win --phase
+expect_eq "--phase without a list: exit 2" "$RC" 2
+run cabin-win --doctor
+expect_eq "--doctor without --apply: exit 2" "$RC" 2
 touch "$SB/stray"
 run cabin-win
 expect_eq "a dirty tree: exit 1, nothing sent" "$RC:$(wc -l <"$T/log" | tr -d ' ')" "1:0"
@@ -339,12 +352,17 @@ expect_eq "first push: exit 0" "$RC" 0
 expect "first push: says the renderer is not in the tree" 'grep -q "render-windows.sh is not in this tree yet" "$T/out"'
 expect "first push: the address from cabin-wsl's host file" 'grep -q "^ssh pj@cabin if not exist" "$T/log"'
 expect "first push: the live list read with type" '[ "$(logged "type C:\\ProgramData\\dram\\build\\files.sha256 2>nul")" = 1 ]'
-expect "first push: one scp, of incoming" '[ "$(grep -c "^scp " "$T/log")" = 1 ] && grep -q "^scp .*/incoming pj@cabin:C:/ProgramData/dram/$" "$T/log"'
+expect "first push: one scp of incoming" '[ "$(grep -c "^scp .*/incoming " "$T/log")" = 1 ] && grep -q "^scp .*/incoming pj@cabin:C:/ProgramData/dram/$" "$T/log"'
+expect "first push: plain output off a terminal" '! grep -q $'"'"'\033'"'"' "$T/out"'
+# cabin-wsl (form wsl, windowsHost cabin) gets this commit's bundle after the receive, over the same door
+expect "first push: the WSL clone's bundle staged after the receive" 'awk "/ receive\$/ { r = NR } /^scp .*dotfiles.bundle.part\$/ { b = NR } END { exit !(r && b && r < b) }" "$T/log" && grep -q "cabin-wsl: .*dotfiles.bundle is this commit" "$T/out"'
+expect "first push: the bundle's three files beside it" '[ -f "$D/dotfiles.bundle.part" ] && [ -f "$D/wsl.ps1" ] && [ -f "$D/wslconfig" ] && [ -f "$D/wsl.conf" ]'
+expect "first push: thermos-wsl (another PC) is left alone" '! grep -q "thermos" "$T/log"'
 expect "first push: the incoming dram.ps1 receives, no -DryRun, no apply" '[ "$(logged_end "incoming\\dram.ps1 receive")" = 1 ] && [ "$(logged " apply")" = 0 ]'
 # files[] (its documents are the render's), the render's manifest, packages.tsv, push.json, dram.ps1, stage.sha256
 expect_eq "first push: every file travels" "$(grep -c . "$T/sent")" "$(($(grep -c '"path"' "$MAN") + 5))"
 expect "first push: the render, the engine and the list travel" 'grep -qx incoming/build/manifest.json "$T/sent" && grep -qx incoming/build/30-machine.winget "$T/sent" && grep -qx incoming/dram.ps1 "$T/sent" && grep -qx incoming/stage.sha256 "$T/sent"'
-expect "every ssh: -n, HostKeyAlias=cabin-win, never multiplexed" '[ "$(grep -c . "$T/log.opts")" = "$(grep -c "^ssh " "$T/log")" ] && [ "$(grep -vc -- "-n .*HostKeyAlias=cabin-win .*-o ControlMaster=no -o ControlPath=none" "$T/log.opts")" = 0 ]'
+expect "every ssh: HostKeyAlias=cabin-win, never multiplexed; the push's own with -n" '[ "$(grep -c . "$T/log.opts")" = "$(grep -c "^ssh " "$T/log")" ] && [ "$(grep -vc -- "HostKeyAlias=cabin-win .*-o ControlMaster=no -o ControlPath=none" "$T/log.opts")" = 0 ] && [ "$(grep -c -- "^ -n " "$T/log.opts")" = "$(($(grep -c "^ssh " "$T/log") - 2 * $(grep -c "^ssh pj@cabin move /y" "$T/log")))" ]' # push-host.sh --wsl: two ssh lines without -n (it runs scp with the same options)
 python3 -I - "$MAN" "$D/build/files.sha256" "$D" >"$T/py.out" 2>&1 <<'PY'
 import hashlib, json, sys
 man, lst, root = sys.argv[1:4]
@@ -397,7 +415,19 @@ expect "next push --apply: receive, then apply (no -DryRun)" 'awk "/ receive\$/ 
 expect_eq "push.json: the tag" "$(pj version):$(pj tagged):$(pj ahead)" "v2026.10.99:True:0"
 
 run cabin-win --dry-run
-expect "--dry-run: receive -DryRun, no apply" '[ "$RC" = 0 ] && [ "$(logged_end "receive -DryRun")" = 1 ] && [ "$(logged " apply")" = 0 ]'
+expect "--dry-run: receive -DryRun, no apply, no bundle" '[ "$RC" = 0 ] && [ "$(logged_end "receive -DryRun")" = 1 ] && [ "$(logged " apply")" = 0 ] && ! grep -q "dotfiles.bundle" "$T/log"'
+run cabin-win --phase 10,autostart
+expect "--phase: receive, then apply -Phase 10,autostart" '[ "$RC" = 0 ] && [ "$(logged_end "apply -Phase 10,autostart")" = 1 ] && grep -q "phases 10,autostart applied (a partial apply" "$T/out"'
+run cabin-win --apply --doctor
+expect "--apply --doctor: apply, then doctor -Brief" '[ "$RC" = 0 ] && awk "/ apply\$/ { a = NR } / doctor -Brief\$/ { d = NR } END { exit !(a && d && a < d) }" "$T/log"'
+FAKE_DOCTOR_RC=1 run cabin-win --apply --doctor
+expect "--doctor with drift: exit 1, said so" '[ "$RC" = 1 ] && grep -q "dram doctor found drift" "$T/out"'
+printf '#!/usr/bin/env bash\necho "stand-in: the PC is in Arch" >&2\nexit 1\n' >"$SB/bin/push-host.sh"
+commit "a push-host.sh that cannot reach the PC"
+run cabin-win
+expect "the clone's bundle fails: a warning, the push still exit 0" '[ "$RC" = 0 ] && grep -q "cabin-wsl: its bundle was not staged" "$T/out"'
+g checkout -q HEAD~1 -- bin/push-host.sh
+commit "push-host.sh back"
 run cabin-win --apply --dry-run --force
 expect "--apply --dry-run --force: receive -Force, then apply -DryRun" '[ "$RC" = 0 ] && [ "$(logged_end "receive -Force")" = 1 ] && [ "$(logged_end "apply -DryRun")" = 1 ]'
 run cabin-win --to someone@10.0.0.9
@@ -414,7 +444,21 @@ expect "no connection: exit 1, nothing copied" '[ "$RC" = 1 ] && grep -q "ssh to
 FAKE_RECEIVE_RC=1 run cabin-win --apply
 expect "a refused receive: exit 1, no apply" '[ "$RC" = 1 ] && [ "$(logged " apply")" = 0 ]'
 FAKE_APPLY_RC=1 run cabin-win --apply
-expect "a failed apply: exit 1" '[ "$RC" = 1 ] && grep -q "dram apply exited nonzero" "$T/out"'
+expect "a failed apply: exit 1, no doctor" '[ "$RC" = 1 ] && grep -q "dram apply exited nonzero" "$T/out" && [ "$(logged " doctor")" = 0 ]'
+
+# --- win.sh: one command on the PC, through the same lookup and options -----------------------------
+: >"$T/log"
+: >"$T/log.opts"
+(cd "$SB" && env PATH="$T/bin:$PATH" FAKE_C="$T/C" FAKE_LOG="$T/log" FAKE_SENT="$T/sent" bash bin/win.sh cabin-win dram doctor -Brief) >"$T/out" 2>&1
+RC=$?
+expect "win.sh: ssh to the clone's address, the words as one line" '[ "$RC" = 0 ] && grep -qx "ssh pj@cabin dram doctor -Brief" "$T/log"'
+expect "win.sh: -n, HostKeyAlias=cabin-win, never multiplexed" 'grep -q -- "^ -n .*-o HostKeyAlias=cabin-win -o ControlMaster=no -o ControlPath=none -o LogLevel=ERROR" "$T/log.opts"'
+(cd "$SB" && env PATH="$T/bin:$PATH" FAKE_C="$T/C" FAKE_LOG="$T/log" FAKE_SENT="$T/sent" bash bin/win.sh cabin-win) >"$T/out" 2>&1
+expect_eq "win.sh: no command: exit 2" "$?" 2
+(cd "$SB" && env PATH="$T/bin:$PATH" FAKE_C="$T/C" FAKE_LOG="$T/log" FAKE_SENT="$T/sent" bash bin/win.sh nowhere dram status) >"$T/out" 2>&1
+expect_eq "win.sh: no address for the host: exit 2" "$?" 2
+(cd "$SB" && env PATH="$T/bin:$PATH" FAKE_C="$T/C" FAKE_LOG="$T/log" FAKE_SENT="$T/sent" FAKE_SSH_DOWN=1 bash bin/win.sh cabin-win dram status) >"$T/out" 2>&1
+expect_eq "win.sh: ssh's exit code comes through" "$?" 255
 
 # --- apply-windows.sh: the same staging through the library ---------------------------------------
 : >"$T/log"

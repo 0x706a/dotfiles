@@ -45,11 +45,20 @@ done
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO" || exit 1
-say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
-die() {
-  printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
-  exit 1
-}
+# colour only on a terminal, and never under NO_COLOR
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
+  die() {
+    printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
+    exit 1
+  }
+else
+  say() { printf '\n==> %s\n' "$*"; }
+  die() {
+    printf '[x] %s\n' "$*" >&2
+    exit 1
+  }
+fi
 ALL="$(for f in windows/hosts/*.nix; do [ -f "$f" ] && basename "$f" .nix; done)"
 [ -n "$HOSTS" ] || HOSTS="$ALL"
 for h in $HOSTS; do

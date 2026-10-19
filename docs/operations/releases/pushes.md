@@ -9,7 +9,7 @@ The hosts other than the builder get the `[dram]` package repo through the Mac.
 
 | | |
 |---|---|
-| Code | `bin/push-host.sh`, `bin/push-windows.sh`, `install/lib/windows-stage.sh`, `bin/sync-dram-repo.sh` |
+| Code | `bin/push-host.sh`, `bin/push-windows.sh`, `bin/win.sh`, `install/lib/windows-stage.sh`, `install/lib/windows-host.sh`, `bin/sync-dram-repo.sh` |
 | Runs on | the Mac (bash 3.2, BSD tools); `install/lib/windows-stage.sh` also on Arch |
 | Needs | git, ssh, scp, rsync; python3, curl and bsdtar for a Windows push |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md) for Windows, [decision 0021](../../../decisions/0021-wsl-clone.md) for the WSL clones, [D64](../../../decisions/log.md#d64) for explicit pushes |
@@ -23,7 +23,7 @@ The hosts other than the builder get the `[dram]` package repo through the Mac.
 | Windows PC | `bin/push-windows.sh <host>` | the render of `windows/build/<host>/` and each file its manifest lists, only the ones that changed | `C:\ProgramData\dram\incoming`, until `dram receive` takes them |
 | `[dram]` repo | `bin/sync-dram-repo.sh` | the signed packages and the database the builder published | `/var/lib/dram-repo` on every other host with an address |
 
-`bin/release.sh` runs `bin/push-host.sh` for every host with `dram.address` ([Releases](README.md#builds-and-releases)).
+`bin/release.sh` runs `bin/push-host.sh` for every host with `dram.address` ([Releases](README.md#builds-and-releases)), and `bin/push-windows.sh` stages the clone's bundle after each receive that switched.
 The other three run by hand.
 
 ### Arch hosts
@@ -56,6 +56,8 @@ Nothing runs in the clone from the Mac, and a failed connection changes nothing,
 ```sh
 bin/push-windows.sh cabin-win                   # stage the release; dram receive switches to it
 bin/push-windows.sh cabin-win --apply           # and dram apply converges the PC
+bin/push-windows.sh cabin-win --apply --doctor  # then dram doctor -Brief: exit 1 on drift
+bin/push-windows.sh cabin-win --phase 10,30     # dram apply -Phase 10,30: a partial apply, recorded as one
 bin/push-windows.sh cabin-win --dry-run         # checked in C:\ProgramData\dram\incoming, not switched
 bin/push-windows.sh cabin-win --apply --dry-run # received, then winget configure test and -DryRun
 ```
@@ -68,11 +70,14 @@ Only what changed travels.
 The PC's `build\files.sha256` is read first, and a file already there with the same sha256 stays home, which after the first push is most of the fonts.
 The render, `dram.ps1` and the full file list always go, and the incoming `dram.ps1` runs the receive ([dram on Windows](../dram/windows.md)).
 
-The address is `--to <user>@<addr>`, else `address` and `user` in `windows/hosts/<host>.nix`, else the address of the WSL clone whose `wsl.windowsHost` names the PC.
+The address is `--to <user>@<addr>`, else `address` and `user` in `windows/hosts/<host>.nix`, else the address of the WSL clone whose `wsl.windowsHost` names the PC (`install/lib/windows-host.sh`, which `bin/win.sh` reads too).
 The host key is checked as `HostKeyAlias <host>` on a connection of its own, not multiplexed.
 When cabin runs Arch, Arch's key answers at the same address, and the push is refused before anything is written.
+After a receive that switched the release, every WSL clone of the PC (`form = "wsl"`, `wsl.windowsHost` naming it) gets this commit's bundle through `bin/push-host.sh --wsl`, as a release does; a clone that could not be staged is a warning, and the PC's release stands.
+The output is coloured on a terminal only, and never under `NO_COLOR`.
 
-For `ssh cabin-win dram …` by hand, the Mac's private `~/.ssh/config.d/windows.conf` holds a block ahead of the shared `Host *`:
+One command on the PC by hand is `bin/win.sh <host> <cmd…>`: `bin/win.sh cabin-win dram doctor -Brief` connects as the push does (the same address lookup, `HostKeyAlias`, no multiplexing, `-n`) and needs no ssh configuration.
+For a plain `ssh cabin-win dram …`, the Mac's private `~/.ssh/config.d/windows.conf` ([dotfiles/.ssh/config.d](../../../dotfiles/.ssh/config.d/README.md)) holds a block ahead of the shared `Host *`:
 
 ```sshconfig
 Host cabin-win
@@ -106,7 +111,8 @@ The Mac's mirror doubles as the backup of the signed repo off the builder.
 bin/release.sh -m "<summary>"                   # the usual way: tag, then every push above
 bin/push-host.sh <user>@<address>               # commits without a release; a stable host keeps its checkout
 bin/push-host.sh --wsl cabin-wsl <user>@<pc>    # stage the bundle for a clone
-bin/push-windows.sh cabin-win --apply           # a Windows release, applied
+bin/push-windows.sh cabin-win --apply           # a Windows release, applied; the clone's bundle staged
+bin/win.sh cabin-win dram status                # one command on the PC
 bin/sync-dram-repo.sh                           # after each dram pkgs publish on cabin
 ```
 
@@ -119,6 +125,8 @@ On a host after a push: `dram update --check`, then `dram update`.
 | `error: uncommitted changes; commit first` | `git status` on the Mac | commit; a push carries commits only |
 | the host refuses with a list of files | someone edited tracked files on the host | commit or stash them there, or push again with `--force` to discard them |
 | `ssh to <pc> as <host>-win failed` | the PC is off, its OpenSSH is down, or cabin is booted into Arch | boot Windows and push again; a release still counts without the clone |
+| `<clone>: its bundle was not staged` after a Windows push | `bin/push-host.sh --wsl` could not stage (above it: the reason) | `bin/push-host.sh --wsl <clone> <user>@<pc> master` later; the PC's release is in |
+| `dram doctor found drift` after `--doctor` | the doctor's lines above it, each with its fix | `dram apply` there, or the phase named with `--phase` |
 | `bin/push-windows.sh` stops on a sha256 | the render is stale or a source changed | `bin/render-windows.sh`, commit `windows/build/`, push again |
 | `no dram.db.tar.zst after the pull` | `/srv/dram` on the builder is empty or half built | `dram pkgs publish` on cabin, then sync again |
 | `want exactly one host with the builder role` | the host files name zero or two builders | give one host the `builder` role |

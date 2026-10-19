@@ -102,7 +102,9 @@ if [ -n "$WSLHOST" ]; then
   # Windows' host key under its own alias, never Arch's at the same address: when cabin runs
   # Arch the key differs and ssh refuses, so nothing is copied to the wrong system
   # shellcheck disable=SC2206 # DRAM_WIN_SSH is a list of options, split into words
-  O=(-o "HostKeyAlias=$WIN-win" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o LogLevel=ERROR ${DRAM_WIN_SSH:-})
+  # on a connection of its own, as bin/push-windows.sh connects: a multiplexed master to the
+  # PC's Arch must never carry a Windows command
+  O=(-o "HostKeyAlias=$WIN-win" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ControlMaster=no -o ControlPath=none -o LogLevel=ERROR ${DRAM_WIN_SSH:-})
   D='C:\ProgramData\dram'
   ssh "${O[@]}" "$TARGET" "if not exist $D mkdir $D" >/dev/null || {
     echo "error: ssh to $TARGET as $WIN-win failed (Windows on, its OpenSSH up? cabin may be booted into Arch)" >&2

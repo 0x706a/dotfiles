@@ -8,7 +8,7 @@ Its commands, options and exit codes mirror Arch's `dram`, so `ssh cabin-win dra
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/dram.ps1`, `converge.ps1`, `apply-live.ps1`, `install/windows/apply-windows.sh` |
+| Code | `install/windows/dram-windows/dram.ps1`, `converge.ps1`, `apply-live.ps1`, `install/windows/apply-windows.sh`, `bin/win.sh` |
 | Runs on | cabin-win; thermos after its reset |
 | Needs | Windows PowerShell 5.1, winget 1.28 or later with `winget configure`, Task Scheduler, Windows' OpenSSH server with the Mac's key; tested on cabin-win 2026-10-12 |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md); channels: [decision log](../../../decisions/log.md#d64) |
@@ -97,16 +97,8 @@ Bring a PC under `dram`, with someone signed in at it, its OpenSSH up and the bu
 5. `bin/push-windows.sh cabin-win --apply`: the converge; then `ssh cabin-win dram doctor -Json` shows `"drift":0`, and `ssh cabin-win dram status` the release.
 6. A role line changed in `windows/hosts/cabin-win.nix`, rendered, committed and pushed with `--apply`: the app comes or goes, `ssh cabin-win dram rollback` prints its uninstall line, and `ssh cabin-win dram harvest` lists what no document declares.
 
-For `ssh cabin-win …` by hand, the Mac's own `~/.ssh/config` (not in this repo) holds a block ahead of any shared `Host *` that multiplexes; one master connection to cabin's Arch must never carry a Windows command:
-
-```
-Host cabin-win
-    HostName cabin
-    User pj
-    HostKeyAlias cabin-win
-    ControlMaster no
-    ControlPath none
-```
+By hand from the Mac, `bin/win.sh cabin-win dram doctor -Brief` runs one command on the PC as the push connects: the address from the host file, `HostKeyAlias cabin-win`, a connection of its own.
+`ssh cabin-win dram …` as written above needs the `Host cabin-win` block in the Mac's private `~/.ssh/config.d/windows.conf`, shown on [Pushes](../../operations/releases/pushes.md#windows-pcs); one multiplexed master to cabin's Arch must never carry a Windows command.
 
 ## When it breaks
 

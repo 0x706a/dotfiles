@@ -139,6 +139,7 @@ INVOKED = {
     "release.sh": "by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)",
     "push-host.sh": "by hand on the Mac; `bin/release.sh` for every host with `dram.address`",
     "push-windows.sh": "by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/push-windows.sh` (`bin/check.sh` §19)",
+    "win.sh": "by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/push-windows.sh` (`bin/check.sh` §19)",
     "apply-ly.sh": "`system-dram.sh`, `harden.sh` step 6, `install/bootstrap.sh`; by hand",
     "apply-refind.sh": "`system-dram.sh` (a `dram apply` hook); by hand",
     "plymouth-setup.sh": "`system-dram.sh` (a `dram apply` hook); by hand",

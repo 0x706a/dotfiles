@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: push-windows.sh <host> [--apply] [--dry-run] [--to USER@ADDR] [--force]
+# usage: push-windows.sh <host> [--apply] [--phase <list>] [--doctor] [--dry-run] [--to USER@ADDR] [--force]
 #
 # Puts a Windows host's release on it (decisions/0020, docs/operations/releases/pushes.md): the flake's render
 # of the host (windows/build/<host>/: manifest.json and the winget documents, its release and
@@ -10,7 +10,10 @@
 # what the manifest says, so a stale render or a changed source stops here, before anything is
 # copied; bin/render-windows.sh --check runs first when the renderer is in the tree. Then
 # dram.ps1 on Windows takes it: `dram receive` checks every file again and switches
-# C:\ProgramData\dram to the release; --apply also converges.
+# C:\ProgramData\dram to the release; --apply also converges. After a receive that switched,
+# the bundle of every WSL clone of this PC (modules/hosts/*.nix with form = "wsl" and
+# wsl.windowsHost naming it) is staged too, through bin/push-host.sh --wsl as bin/release.sh
+# does; a clone that could not be staged is a warning, not a failed push.
 #
 # Only what changed travels: the host's build\files.sha256 (its live release) is read first,
 # and a file already there with the same sha256 is not sent; the render, the engine (dram.ps1)
@@ -27,6 +30,10 @@
 # so Arch answering at the same address is refused, not written to. Needs a clean tree.
 #
 #   --apply          then dram apply: each phase's documents and scripts, the desktop step
+#   --phase <list>   dram apply -Phase <list> (00 debloat, 10 system, 20 user, 30 apps, 40
+#                    autostart, 50 ask; by number or name, comma-separated): a partial apply,
+#                    which dram records as one; implies --apply
+#   --doctor         after the apply, dram doctor -Brief: exit 1 when it found drift
 #   --dry-run        nothing on Windows changes but dram's staging area: without --apply the
 #                    release is checked in incoming\ (dram receive -DryRun), not switched; with
 #                    it, received, then dram apply -DryRun (winget configure test, -DryRun)
@@ -35,14 +42,16 @@
 #                    only) or its computer name would refuse
 #   -h, --help       this text
 #
-# needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh and the
-#         committed render in windows/build/<host>/; Windows' OpenSSH on the PC
+# needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh,
+#         install/lib/windows-host.sh and the committed render in windows/build/<host>/;
+#         Windows' OpenSSH on the PC; bin/push-host.sh for the clones' bundle
 # alone:  no: it stages from this repo's render and pins, for dram.ps1 on the PC
 # here:   by hand on the Mac after bin/render-windows.sh; tests/push-windows.sh runs it
 #         against stand-ins (bin/check.sh §19)
 # env:    DRAM_WIN_SSH   extra ssh/scp options, before this script's own (for example -i KEY)
-# exit:   0 received (and applied) · 1 a check, the copy, the receive or the apply failed ·
-#         2 bad usage
+#         NO_COLOR        plain output (colour is for a terminal only)
+# exit:   0 received (and applied) · 1 a check, the copy, the receive, the apply or the doctor
+#         failed · 2 bad usage
 # see:    docs/operations/releases/pushes.md, docs/operations/dram/windows.md,
 #         install/windows/dram-windows/dram.ps1
 
@@ -50,7 +59,7 @@
 # SPDX-License-Identifier: MIT
 
 usage_line() { sed -n '2s/^# \{0,1\}//p' "$0" >&2; }
-HOST="" APPLY=0 DRY=0 FORCE=0 TO=""
+HOST="" APPLY=0 DRY=0 FORCE=0 TO="" PHASE="" DOCTOR=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -60,6 +69,17 @@ while [ $# -gt 0 ]; do
     --apply) APPLY=1 ;;
     --dry-run) DRY=1 ;;
     --force) FORCE=1 ;;
+    --doctor) DOCTOR=1 ;;
+    --phase)
+      PHASE="${2:-}"
+      case "$PHASE" in "" | *[!A-Za-z0-9,]*)
+        usage_line
+        exit 2
+        ;;
+      esac
+      APPLY=1
+      shift
+      ;;
     --to)
       TO="${2:-}"
       case "$TO" in *@*) ;; *)
@@ -88,6 +108,11 @@ case "$HOST" in "" | *[!A-Za-z0-9-]*)
   exit 2
   ;;
 esac
+# the doctor reads the apply's result: without one there is nothing new to read
+[ "$DOCTOR" = 0 ] || [ "$APPLY" = 1 ] || {
+  usage_line
+  exit 2
+}
 
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -96,13 +121,26 @@ cd "$REPO"
 . "$REPO/install/lib/roles.sh"
 # shellcheck source=install/lib/windows-stage.sh
 . "$REPO/install/lib/windows-stage.sh"
-say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
-ok() { printf '\033[1;32m[ok]\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
-die() {
-  printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
-  exit 1
-}
+# shellcheck source=install/lib/windows-host.sh
+. "$REPO/install/lib/windows-host.sh"
+# colour only on a terminal, and never under NO_COLOR (a log or a pipe gets plain text)
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
+  ok() { printf '\033[1;32m[ok]\033[0m %s\n' "$*"; }
+  warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
+  die() {
+    printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
+    exit 1
+  }
+else
+  say() { printf '\n==> %s\n' "$*"; }
+  ok() { printf '[ok] %s\n' "$*"; }
+  warn() { printf '[!] %s\n' "$*"; }
+  die() {
+    printf '[x] %s\n' "$*" >&2
+    exit 1
+  }
+fi
 W='C:\ProgramData\dram'
 RENDER="$REPO/windows/build/$HOST"
 MANIFEST="$RENDER/manifest.json"
@@ -333,30 +371,6 @@ else:
 PY
 }
 
-# target_for <host>: user@address from the host files, '' when none names one
-target_for() {
-  local f h addr
-  f="$REPO/windows/hosts/$1.nix"
-  if [ -f "$f" ]; then
-    addr="$(sed -nE 's/^[[:space:]]*(dram\.)?address[[:space:]]*=[[:space:]]*"([^"]+)".*/\2/p' "$f" | head -1)"
-    if [ -n "$addr" ]; then
-      echo "$(sed -nE 's/^[[:space:]]*(dram\.)?user[[:space:]]*=[[:space:]]*"([^"]+)".*/\2/p' "$f" | head -1 | grep . || echo pj)@$addr"
-      return 0
-    fi
-  fi
-  for f in "$REPO"/modules/hosts/*.nix; do
-    h="$(basename "$f" .nix)"
-    [ "$(host_form "$REPO" "$h")" = wsl ] || continue
-    [ "$(host_wsl "$REPO" "$h" windowsHost)" = "${1%-win}" ] || continue
-    addr="$(sed -nE 's/^[[:space:]]*(dram\.)?address[[:space:]]*=[[:space:]]*"([^"]+)".*/\2/p' "$f" | head -1)"
-    if [ -n "$addr" ]; then
-      echo "$(host_user "$REPO" "$h")@$addr"
-      return 0
-    fi
-  done
-  return 0
-}
-
 [ -z "$(git status --porcelain)" ] || die "uncommitted changes: commit first (the release is this commit)"
 
 say "$HOST: the render (windows/build/$HOST)"
@@ -417,7 +431,7 @@ dup="$(awk '{ p = substr($0, 67); if ((p in h) && h[p] != substr($0, 1, 64)) pri
 awk '!seen[substr($0, 67)]++ { print substr($0, 67) "\t" $0 }' "$STAGE/list" | LC_ALL=C sort | cut -f2- >"$STAGE/stage.sha256"
 ok "$(wc -l <"$STAGE/stage.sha256" | tr -d ' ') files in the release, each with the sha256 the render names"
 
-[ -n "$TO" ] || TO="$(target_for "$HOST")"
+[ -n "$TO" ] || TO="$(win_target_for "$REPO" "$HOST")"
 [ -n "$TO" ] || die "no address for $HOST in windows/hosts/$HOST.nix or a WSL clone's host file: --to USER@ADDR"
 # DRAM_WIN_SSH first: for each option ssh keeps the first value it is given
 # shellcheck disable=SC2206 # DRAM_WIN_SSH is a list of options, split into words
@@ -454,17 +468,44 @@ flags=""
 say "dram receive$flags"
 win "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $W\\incoming\\dram.ps1 receive$flags" 2>&1 \
   | LC_ALL=C tr -d '\r' || die "dram receive refused the release or stopped (above)"
+if [ "$DRY" = 0 ] || [ "$APPLY" = 1 ]; then
+  # the release switched: the WSL clones of this PC get this commit's bundle through the same
+  # door (bin/push-host.sh --wsl, as bin/release.sh stages it); the clone takes it at its next
+  # dram update. A clone that cannot be staged is a warning: the PC's release is in.
+  for f in "$REPO"/modules/hosts/*.nix; do
+    [ -f "$f" ] || continue
+    clone="$(basename "$f" .nix)"
+    [ "$(host_form "$REPO" "$clone")" = wsl ] || continue
+    [ "$(host_wsl "$REPO" "$clone" windowsHost)" = "${HOST%-win}" ] || continue
+    say "$clone: its bundle, staged on $HOST (bin/push-host.sh --wsl)"
+    if [ ! -f "$REPO/bin/push-host.sh" ]; then
+      warn "bin/push-host.sh is not in this tree: the clone's bundle was not staged"
+    elif bash "$REPO/bin/push-host.sh" --wsl "$clone" "$TO" master; then
+      ok "$clone: $W\\dotfiles.bundle is this commit; dram update in the clone takes it"
+    else
+      warn "$clone: its bundle was not staged (above) - later: bin/push-host.sh --wsl $clone $TO master"
+    fi
+  done
+fi
 if [ "$APPLY" = 1 ]; then
   flags=""
   [ "$DRY" = 1 ] && flags=" -DryRun"
+  [ -n "$PHASE" ] && flags="$flags -Phase $PHASE"
   say "dram apply$flags"
   win "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $W\\dram.ps1 apply$flags" 2>&1 \
     | LC_ALL=C tr -d '\r' || die "dram apply exited nonzero (above): dram doctor there names what is left"
+fi
+if [ "$DOCTOR" = 1 ]; then
+  say "dram doctor -Brief"
+  win "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $W\\dram.ps1 doctor -Brief" 2>&1 \
+    | LC_ALL=C tr -d '\r' || die "dram doctor found drift (above): each line names its fix"
 fi
 if [ "$DRY" = 1 ] && [ "$APPLY" = 0 ]; then
   ok "$HOST: $VERSION (build $BUILD_ID) checked in $W\\incoming, not switched: dram receive (or dram update) there takes it"
 elif [ "$DRY" = 1 ]; then
   ok "$HOST: $VERSION (build $BUILD_ID) received; the dry run changed nothing else"
+elif [ -n "$PHASE" ]; then
+  ok "$HOST: $VERSION (build $BUILD_ID) received; phases $PHASE applied (a partial apply: dram status there says so until a full one)"
 elif [ "$APPLY" = 1 ]; then
   ok "$HOST: $VERSION (build $BUILD_ID) received and applied"
 else
