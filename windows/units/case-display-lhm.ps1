@@ -27,6 +27,8 @@ function Set-DramUnit {
   if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
   Expand-Archive -Path $zip -DestinationPath $dst -Force
   Set-Content -Path (Join-Path $dst 'dram-version.txt') -Value '0.9.6' -Encoding Ascii
+  # the task was stopped above so the library could be replaced; the panel goes dark until it runs
+  Start-ScheduledTask -TaskName 'dram-case-display' -ErrorAction SilentlyContinue
 }
 
 switch ($Mode) {

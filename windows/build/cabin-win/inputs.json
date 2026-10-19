@@ -106,7 +106,7 @@
     "windows/units/account-password-required.ps1": "29b6571c6f2acd0ce96684a2c2470caba61f8013f6decfd60dcf2dec706f97f0",
     "windows/units/battle-net.ps1": "b040862d936890c0ccff51f16b77a25052ce9e661d2d0f4fcb97f85e45df16a5",
     "windows/units/boot-guard-task.ps1": "8e37c33d01deaad361c2472c4ceda77761c17e4d3587a616f4d512e28ca0d3eb",
-    "windows/units/case-display-lhm.ps1": "4249edfe0c8fc89be165aea3dd7621bdb08614e3d3f1fd808cc6c76051644aba",
+    "windows/units/case-display-lhm.ps1": "922603d0c556ffc578209e52daa7240f18c8b9ac1ec690660fe911303ee2003a",
     "windows/units/case-display-task.ps1": "b03a912674751d57cbf2841ad56c13459bde51ec9334cebfe0b1726bfac46a67",
     "windows/units/conhost-letterpress.ps1": "067977536bd5b92a83ba5b93d50e9b1e35973ff85696c10918a80c4a4a271924",
     "windows/units/cursors-machine.ps1": "4f3ad3fa75f5ed85651298ddfbd89eb76295e9555a199d90698b65be239c9411",
