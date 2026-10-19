@@ -74,6 +74,7 @@
     "winget:Xournal++.Xournal++" = { id = "xournalpp"; description = "Xournal++ (handwritten notes, PDF annotation)"; };
     "winget:Anki.Anki" = { id = "anki"; description = "Anki (flash cards)"; };
     "winget:ArduinoSA.CLI" = { id = "arduino-cli"; description = "Arduino CLI (microcontrollers; each board's toolchain comes with its core)"; };
+    "winget:DigitalScholar.Zotero" = { id = "zotero"; description = "Zotero (citations, and PDF annotation in its reader; on Windows first, Arch's [dram] package to follow)"; };
 
     # --- sysadmin: network, serial consoles and boot sticks (npcap and a current nmap need their
     # installers' clicks: neither is installed, decisions/log.md#d110) ---

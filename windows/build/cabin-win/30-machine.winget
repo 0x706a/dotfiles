@@ -425,6 +425,15 @@ properties:
       settings:
         id: "Xournal++.Xournal++"
         source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "zotero"
+      directives:
+        description: "Zotero (citations, and PDF annotation in its reader; on Windows first, Arch's [dram] package to follow)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "DigitalScholar.Zotero"
+        source: "winget"
     # --- dev (windows/roles/dev.nix, packages/winget/dev.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "vscodium"

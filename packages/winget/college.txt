@@ -18,3 +18,6 @@ winget:Xournal++.Xournal++
 winget:Anki.Anki
 # microcontrollers
 winget:ArduinoSA.CLI
+# citations and PDFs for reports (Zotero 10; Arch vendors it into [dram] later, as
+# docs/toolchain/profiles/college.md says)
+winget:DigitalScholar.Zotero
