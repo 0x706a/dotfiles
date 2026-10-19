@@ -134,6 +134,16 @@ git show <branch>:install/windows/common.winget >/tmp/common.winget
 bin/winget-diff.rb /tmp/common.winget /tmp/cabin.winget --build cabin-win   # 0 differences, or what is missing
 ```
 
+## When it breaks
+
+| Symptom | Check | Fix |
+|---|---|---|
+| `install/windows/fonts.lock does not match install/windows/fonts.pin (...)` | `fonts.pin` moved and the lock still lists the old sums | `bin/render-windows.sh --lock` (the pinned downloads, once into `~/.cache/dram/fonts`), then render |
+| `neither nix nor docker: render on Arch, or start Colima on the Mac` or `the nixos/nix container could not render (above; is Colima running?)` | `docker --context colima info` | `colima start`, then render; or render on Arch, where Nix is installed |
+| `windows/hosts/<host>.nix:` followed by `- <message>` lines | an assertion of `windows/lower.nix` or `windows/default.nix`: two units with one id, a held or claimed name no list has, a manual name nobody installs, a file staged into a state directory, a dependency on a later document | fix the host or role file it names; each message lists the offending ids |
+| `<host>: stale since <file> (changed|gone|new); bin/render-windows.sh <host>` from `--check` (`bin/check.sh` §19, the push) | an input of the build changed, left or arrived since the render | `bin/render-windows.sh <host>`, commit `windows/build/` |
+| `windows/build/<host> has no windows/hosts/<host>.nix (remove it)` | the host file went, its build stayed | `git rm -r windows/build/<host>` |
+
 ## Not yet
 
 - DSC 3's own resources instead of `PSDscResources`, which is archived upstream; until the modules are vendored, each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery.

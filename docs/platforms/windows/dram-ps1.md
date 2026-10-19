@@ -41,6 +41,7 @@ The phases and what each holds are on the [renderer](renderer.md#the-build) page
 
 Output is Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
 Exit 0 is ok, 1 is failed (for `doctor`, a warning), 2 is bad usage.
+Runtimes on cabin-win: `status` about 1 s; `doctor` about 2 min (six `winget configure test` runs of some 15 s each, then the scripts' dry runs); a full `apply` of phases 00 to 40 about 2 min, `-Phase 10` alone about 75 s; `harvest` 6 s.
 Options are spelled `-Name` or `--name`.
 `receive`, `update`, `apply` and `channel` need an elevated PowerShell, which an administrator's ssh login is; `doctor` skips its elevated checks without one.
 `apply` never runs as SYSTEM: the user documents write HKCU, and winget is the signed-in user's App Installer.
@@ -106,7 +107,10 @@ By hand from the Mac, `bin/win.sh cabin-win dram doctor -Brief` runs one command
 |---|---|---|
 | `dram` is not recognized over ssh | the session started before the PATH entry | `C:\ProgramData\dram\bin\dram.cmd`, or a new ssh session |
 | the receive refuses a push | its message names the file, the sha256 or the channel | render and commit again, `dram channel main`, or `-Force` for a push from another branch |
-| `dram doctor` reports drift after a Windows feature update | the documents named out of state | `dram apply`; the update brought defaults back |
+| `dram doctor` reports drift after a Windows feature update | the documents named out of state; `Windows moved from X to Y since the last apply` | `dram apply`; the update brought defaults back |
+| `the last apply ran phases 10 only; ...` | the last apply was a `-Phase` one | `dram apply` without `-Phase` |
+| a `[!]` from a phase script, exit 1 from `apply` | the script's own log beside it (`debloat.log`, `autostart.log`, `look.log`); `icons.ps1` prints its failed count | fix what it names, `dram apply -Phase <that phase>` |
+| `[i] N file(s) at the top of C:\ProgramData\dram are neither the release's nor dram's state` | `dram tidy -DryRun` lists them | `dram tidy` |
 | the push stops on the Mac with a stale build | `bin/render-windows.sh --check` | render, commit, push again |
 
 ## Limits
