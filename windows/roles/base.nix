@@ -491,7 +491,7 @@
       # --- Defender, the firewall and the network beside Arch's harden.sh (decisions/log.md#d152):
       # the free protections Windows ships but leaves off, nothing bought, no second antivirus ---
       defender-hardening = {
-        description = "Defender's cloud block level High, Network Protection, no exclusions, scans only when idle, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit";
+        description = "Defender's cloud block level High, Network Protection, no exclusions, scans only when idle (removable drives included, signatures checked first), Controlled Folder Access guarding disk sectors only, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit";
         elevated = true;
       };
       firewall-lan = {

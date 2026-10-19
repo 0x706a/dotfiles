@@ -3,9 +3,13 @@
 # cloud check, Network Protection, no exclusions, scans that stay out of a game's way, and the
 # attack surface reduction rules: twelve that a desktop never trips in Block, four heuristics in
 # Warn until a month of their events stays clean, and the prevalence rule in Audit (it would stop
-# fresh, rare binaries, such as this repo's own builds). Controlled Folder Access stays off:
-# games save under Documents. Tamper Protection is on and is left to Windows Security (it has no
-# switch here); the cloud and sample settings it guards are tested, not set.
+# fresh, rare binaries, such as this repo's own builds). Controlled Folder Access runs in its
+# disk-modification mode (3): boot sectors and the partition table are guarded, no folder is,
+# so games keep saving under Documents. Removable drives are scanned in scheduled scans and the
+# signatures are checked before each scan, as the baseline asks. Tamper Protection is on and is
+# left to Windows Security (it has no switch here); the cloud and sample settings it guards are
+# tested, not set. Since Defender platform 4.18.26060 the Unblock button of a Warn-mode rule
+# needs an administrator's approval, so a Warn is a prompt for pj, not a click for a game.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
@@ -39,7 +43,7 @@ function Exclusions($p) { @(@(Items $p.ExclusionPath) + @(Items $p.ExclusionProc
 
 function Get-DramUnit {
   $p = Get-MpPreference
-  @{ Result = ('cloud {0}/{1}s, network protection {2}, exclusions {3}, asr rules {4}' -f $p.CloudBlockLevel, $p.CloudExtendedTimeout, $p.EnableNetworkProtection, @(Exclusions $p).Count, @(Items $p.AttackSurfaceReductionRules_Ids).Count) }
+  @{ Result = ('cloud {0}/{1}s, network protection {2}, exclusions {3}, asr rules {4}, controlled folder access {5}' -f $p.CloudBlockLevel, $p.CloudExtendedTimeout, $p.EnableNetworkProtection, @(Exclusions $p).Count, @(Items $p.AttackSurfaceReductionRules_Ids).Count, $p.EnableControlledFolderAccess) }
 }
 
 function Test-DramUnit {
@@ -50,7 +54,9 @@ function Test-DramUnit {
   if ($p.EnableNetworkProtection -ne 1) { return $false }
   if (@(Exclusions $p).Count -gt 0) { return $false }
   if ($p.ScanAvgCPULoadFactor -ne 20 -or -not $p.ScanOnlyIfIdleEnabled) { return $false }
-  if ($p.EnableControlledFolderAccess -ne 0) { return $false }
+  if ([int]$p.EnableControlledFolderAccess -ne 3) { return $false }   # 3 = BlockDiskModificationOnly
+  if ([bool]$p.DisableRemovableDriveScanning) { return $false }
+  if (-not [bool]$p.CheckForSignaturesBeforeRunningScan) { return $false }
   $ids = @(Items $p.AttackSurfaceReductionRules_Ids | ForEach-Object { $_.ToLower() }); $acts = @($p.AttackSurfaceReductionRules_Actions)
   if ($ids.Count -eq 0) { return $false }
   foreach ($g in $rules.Keys) {
@@ -63,7 +69,7 @@ function Test-DramUnit {
 function Set-DramUnit {
   $ErrorActionPreference = 'Continue'
   $p = Get-MpPreference
-  Set-MpPreference -CloudBlockLevel High -CloudExtendedTimeout 50 -EnableNetworkProtection Enabled -ScanAvgCPULoadFactor 20 -ScanOnlyIfIdleEnabled $true -EnableControlledFolderAccess Disabled
+  Set-MpPreference -CloudBlockLevel High -CloudExtendedTimeout 50 -EnableNetworkProtection Enabled -ScanAvgCPULoadFactor 20 -ScanOnlyIfIdleEnabled $true -EnableControlledFolderAccess BlockDiskModificationOnly -DisableRemovableDriveScanning $false -CheckForSignaturesBeforeRunningScan $true
   foreach ($x in @(Items $p.ExclusionPath)) { Remove-MpPreference -ExclusionPath $x }
   foreach ($x in @(Items $p.ExclusionProcess)) { Remove-MpPreference -ExclusionProcess $x }
   foreach ($x in @(Items $p.ExclusionExtension)) { Remove-MpPreference -ExclusionExtension $x }

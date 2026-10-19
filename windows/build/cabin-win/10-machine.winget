@@ -176,7 +176,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "defender-hardening"
       directives:
-        description: "Defender's cloud block level High, Network Protection, no exclusions, scans only when idle, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit"
+        description: "Defender's cloud block level High, Network Protection, no exclusions, scans only when idle (removable drives included, signatures checked first), Controlled Folder Access guarding disk sectors only, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit"
         allowPrerelease: true
         securityContext: "elevated"
       settings:

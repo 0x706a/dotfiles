@@ -73,6 +73,9 @@ $Leftovers = @(
     Drivers   = @('Driver|*\EVGA\Kernel\driver-x64.sys')   # the service is called just "Driver": removed only with EVGA's path
     Paths     = @('C:\Program Files (x86)\EVGA')
   },
+  @{ What     = "XSplit VCam's camera driver (its uninstaller left it registered; SplitmediaLabs)"
+    Drivers   = @('VCamVid|*\VCamVid.sys')
+  },
   @{ What     = "Norton's remains, once its uninstaller has finished (after a restart)"
     Unless    = @('Norton*', 'nll*')
     Tasks     = @('\Norton\*')
