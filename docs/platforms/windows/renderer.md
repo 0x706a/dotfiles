@@ -8,7 +8,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 
 | | |
 |---|---|
-| Code | `windows/default.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/render.nix`, `windows/lib.nix`, `windows/packages.nix`, `windows/roles/`, `windows/hosts/`, `windows/units/`, `windows/build/`, `packages/winget/`, `bin/render-windows.sh`, `bin/winget-diff.rb` |
+| Code | `windows/default.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/render.nix`, `windows/render-v3.nix`, `windows/lib.nix`, `windows/packages.nix`, `windows/roles/`, `windows/hosts/`, `windows/units/`, `windows/build/`, `packages/winget/`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-v3.sh`, `tests/schemas/dsc/` |
 | Runs on | the Mac, in the `nixos/nix` container under Colima, or any machine with Nix; the build goes to cabin-win |
 | Needs | Nix with flakes (or Docker and Colima on the Mac), python3, bsdtar, curl; on the PC, winget 1.28 or later with Microsoft.WinGet.DSC and PSDscResources; tested 2026-10 |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md); roles on Windows: [decision log](../../../decisions/log.md#d52) |
@@ -134,6 +134,47 @@ git show <branch>:install/windows/common.winget >/tmp/common.winget
 bin/winget-diff.rb /tmp/common.winget /tmp/cabin.winget --build cabin-win   # 0 differences, or what is missing
 ```
 
+## DSC v3
+
+The same documents can be written in DSC 3's form: `windows.schema = "0.3"` in a host file, rendered by `windows/render-v3.nix`.
+winget runs such a document with its dscv3 processor, DSC 3.2.3 from the Store, which winget installed on cabin-win by itself the first time it needed it (2026-10-19); the resources come with DSC and winget, so nothing is fetched from PSGallery.
+cabin-win stays on `"0.2"` until its v3 documents pass on the PC.
+
+| 0.2 resource | DSC v3 resource | Properties |
+|---|---|---|
+| `PSDscResources/Registry` | `Microsoft.Windows/Registry` 1.0.0 | `keyPath`, `valueName`, `valueData` typed by the value's type (`DWord: 1`, `String: "..."`), `_exist: true` |
+| `PSDscResources/Script` | `Microsoft.DSC.Transitional/WindowsPowerShellScript` 0.1.0 | `getScript`, `testScript`, `setScript`: the same calls of `units\<id>.ps1`, run by Windows PowerShell 5.1 |
+| `Microsoft.WinGet.DSC/WinGetPackage` | `Microsoft.WinGet/Package` | `id`, `source`, and `version` when pinned; never `useLatest`, so a package is in state at any version, as before |
+
+A unit keeps its id as its name and its description and elevation as `metadata`, so winget's output and `dram doctor` name it as before.
+A `dependsOn` names a unit of the same document by its id, as winget's own export does.
+The render stops on a Dword or Qword value whose data is not an unsigned integer.
+
+Render a host the other way without touching its build, then compare and validate:
+
+```sh
+bin/render-windows.sh --schema 0.3 --out /tmp/v3 cabin-win   # /tmp/v3/cabin-win/; windows/build stays as it is
+bin/winget-diff.rb --build cabin-win --v3 /tmp/v3/cabin-win    # 0 differences: the same units, keys, values, scripts and package ids
+tests/windows-v3.sh                                            # both, then DSC's schemas
+```
+
+On 2026-10-19 the comparison held all 244 units of cabin-win's build, each in the document of the same name.
+`tests/windows-v3.sh` validates each document against DSC's configuration document schema, kept in `tests/schemas/dsc/` with each file's sha256 in `schemas.pin`, and each unit's properties against its resource's schema at the versions cabin-win runs.
+One rule of that schema is not kept: an instance name holds only letters, digits and spaces, and most unit ids have dashes.
+winget's processor takes them (its own `winget configure export` writes `winget_glzr-io.zebar`), so the test counts them in a note instead of failing them.
+
+On the PC the proof is read-only: `winget configure test -f <document> --accept-configuration-agreements --disable-interactivity` for each v3 document, once the 0.2 release of the same commit is applied, since both call the same `units\<id>.ps1`.
+Every unit should be "in the described configuration state" except those `dram doctor` already reports drifted.
+`dram doctor`'s patterns match the lines winget printed for a three-unit v3 probe on 2026-10-19 (the resource type and `[<id>]`, then the unit's state), so it would name a drifted unit as it does now.
+`winget configure validate` exits 1 on a v3 document, with two lines per unit: no module was given, and the unit is not available publicly.
+
+| Before the switch | Why |
+|---|---|
+| each v3 document passes `winget configure test` on cabin-win | the resources on the PC, the full hive names (`HKEY_LOCAL_MACHINE\`), and the units' Test under the v3 script resource: Windows PowerShell 5.1 (`powershell.exe`, where 0.2 runs the units in winget's PowerShell 7 host), each script with `$ErrorActionPreference = 'Stop'`, and exactly one bool from Test |
+| the processor pinned | the Store's DSC package updates itself; the other way is `dsc.exe` from DSC's GitHub release, pinned by sha256 and passed with `--processor-path` |
+| `bin/push-windows.sh` and `bin/check-register.py` read the v3 shape | `packages.tsv` takes a Script unit's `--id` only from a resource ending in `/Script`, and `bin/check.sh` §15 finds the package units by `- resource:` and `settings:`, where a v3 document says `- type:` and `properties:` |
+| one apply of a phase with Script units in state | DSC 3.2.3's script resource sets without testing first (`implementsPretest`): whether winget tests each unit before it sets it is to be seen; Set is idempotent by rule, so the cost would be time, and a task restarted |
+
 ## When it breaks
 
 | Symptom | Check | Fix |
@@ -143,11 +184,12 @@ bin/winget-diff.rb /tmp/common.winget /tmp/cabin.winget --build cabin-win   # 0 
 | `windows/hosts/<host>.nix:` followed by `- <message>` lines | an assertion of `windows/lower.nix` or `windows/default.nix`: two units with one id, a held or claimed name no list has, a manual name nobody installs, a file staged into a state directory, a dependency on a later document | fix the host or role file it names; each message lists the offending ids |
 | `<host>: stale since <file> (changed|gone|new); bin/render-windows.sh <host>` from `--check` (`bin/check.sh` §19, the push) | an input of the build changed, left or arrived since the render | `bin/render-windows.sh <host>`, commit `windows/build/` |
 | `windows/build/<host> has no windows/hosts/<host>.nix (remove it)` | the host file went, its build stayed | `git rm -r windows/build/<host>` |
+| `windows/render-v3.nix: <id>: a Dword's data must be an unsigned integer up to 4294967295, not "..."` | the v3 render types a value's data, where 0.2 passes the string on | write the value's `data` in decimal in its role or host file |
 
 ## Not yet
 
-- DSC 3's own resources instead of `PSDscResources`, which is archived upstream; until the modules are vendored, each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery.
-- Apps through the same resources only after a VM proof.
+- DSC 3's own resources instead of `PSDscResources`, which is archived upstream: the [DSC v3](#dsc-v3) emitter is built behind `windows.schema` and proven against the build and DSC's schema; the switch waits for the test on the PC and the processor's pin, then goes phase by phase, apps last.
+  Until then each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery.
 - The autostart phase as data instead of `autostart.ps1`'s lists.
 - thermos' host file ([Windows](README.md#thermos)).
 - The WSL clone's export task (`wsl-export-task`), once BitLocker covers the exports ([WSL](../wsl/README.md#rebuild)).
