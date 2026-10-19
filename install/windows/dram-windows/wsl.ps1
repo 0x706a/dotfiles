@@ -183,7 +183,7 @@ else {
       }
       if (Test-Path -LiteralPath $file) {
         $got = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower()
-        if ($got -ne $sum) { Remove-Item -LiteralPath $file -Force; Fail "$file has sha256 $got, the pin says $sum: refused and removed (a changed mirror file, or a stale pin: bin/pin-wsl-image.sh)" }
+        if ($got -ne $sum) { Remove-Item -LiteralPath $file -Force; Fail "$file has sha256 $got, the pin says $($sum): refused and removed (a changed mirror file, or a stale pin: bin/pin-wsl-image.sh)" }
         Say "[ok] $file has the pinned sha256"
         $image = $file
       }

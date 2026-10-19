@@ -221,7 +221,7 @@
     {"path":"units/wsl-receive-task.ps1","sha256":"0f45da3297ff806b75142416f3ba1ba10ccd6c05a2d105bfd72f41c8f12c3819","source":"repo:windows/units/wsl-receive-task.ps1"},
     {"path":"units/wsl-ssh-config.ps1","sha256":"21868d629c38a267e2b88ab0cc5dfcb920333c33d8af49adc918aa03ecd11ae7","source":"repo:windows/units/wsl-ssh-config.ps1"},
     {"path":"vscodium/settings.json.default","sha256":"279a4bd7f759918d289a1b1920b730fe796d11c03a54396c234501b5eb6032de","source":"repo:dotfiles/.config/VSCodium/User/settings.json.default"},
-    {"path":"wsl.ps1","sha256":"a85ae6ab16f853354263abdb5a3a49dfa67319919eaa298e194c8fe5f248c6b6","source":"repo:install/windows/dram-windows/wsl.ps1"},
+    {"path":"wsl.ps1","sha256":"dab196938577cabf23813e10f019acf1e301155ff250d855c49a34de69c92b38","source":"repo:install/windows/dram-windows/wsl.ps1"},
     {"path":"wsl/facts.txt","sha256":"6b713c6141dd46384a0bff75db75d9c06bcc29c8f7454b7c684d52a020660b92","source":"render:windows/build/cabin-win/wsl/facts.txt"},
     {"path":"wsl/image.pin","sha256":"8c45f2294ff8e9af2a9651a3e067b106b3611c94aa4a0fae2ac4ee9930ec32cc","source":"repo:install/windows/wsl-image.pin"},
     {"path":"wsl/ssh-config.txt","sha256":"c692bbfa9e0fd3c7c8190d156a22809b7ba8ab3e38c91be8dee58be94a2d441c","source":"render:windows/build/cabin-win/wsl/ssh-config.txt"},

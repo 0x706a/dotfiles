@@ -34,7 +34,7 @@
     "install/windows/dram-windows/look.ps1": "fce887d61b6e5dad4a8dd0d3d8934e756f48a49a164397b31bd153f64677d8d0",
     "install/windows/dram-windows/shell/profile.ps1": "33d0ef198b6cedb3ce066b6a12fe7d97bb25722cfdafd1b310a7fb18ff958890",
     "install/windows/dram-windows/sshd-restart.ps1": "0f392f88f9147a66923f409f734a7d1821918e02ed60d915d424747d3f960e18",
-    "install/windows/dram-windows/wsl.ps1": "a85ae6ab16f853354263abdb5a3a49dfa67319919eaa298e194c8fe5f248c6b6",
+    "install/windows/dram-windows/wsl.ps1": "dab196938577cabf23813e10f019acf1e301155ff250d855c49a34de69c92b38",
     "install/windows/fonts.lock": "abd7878ce09a22581532171365ef18df37e84e8cd4a16479c471701ac0bbdd87",
     "install/windows/fonts.pin": "dc1288481e457059be17a001aed657f186035cb645b7f795d1985873fab9eb69",
     "install/windows/letterpress/accent.json": "746372c59777df414dffc10c264d8d32ba061bf1388c81a77c7569967b7aa305",
