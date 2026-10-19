@@ -44,6 +44,52 @@ properties:
         ValueData: "0"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "administrator-protection-off"
+      directives:
+        description: "Administrator protection off (1, the legacy admin approval mode): on, remote logons of a local administrator run deprivileged and dram apply over ssh could not elevate"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "TypeOfAdminApprovalMode"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "application-log-size"
+      directives:
+        description: "the Application log holds 32 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Application"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "32768"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "audit-policy"
+      directives:
+        description: "the audit subcategories a workstation needs: process creation, credential validation, the logon family, account and policy changes, privilege use, the system family, removable storage and Plug and Play, shares and other object access; the PowerShell/Operational channel at 64 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "audit-subcategories-win"
+      directives:
+        description: "the audit subcategories (the unit audit-policy) override the legacy category settings"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "SCENoApplyLegacyAuditPolicy"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "bsod-details"
       directives:
         description: "a stop screen shows its four parameters beside the stop code (something to search on when PawnIO or the NVIDIA driver fails)"
@@ -134,6 +180,18 @@ properties:
         ValueData: "0"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "lm-compatibility-ntlmv2-only"
+      directives:
+        description: "NTLMv2 only, and LM and NTLM refused (LmCompatibilityLevel 5)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "LmCompatibilityLevel"
+        ValueType: "Dword"
+        ValueData: "5"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "lsa-protected"
       directives:
         description: "LSA runs as a protected process (no firmware lock), so its sign-in secrets cannot be read out of it"
@@ -180,6 +238,18 @@ properties:
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\netbios-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\netbios-off.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
+      id: "no-admin-enumeration"
+      directives:
+        description: "a UAC credential prompt lists no administrator accounts"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\CredUI"
+        ValueName: "EnumerateAdministrators"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "no-device-metadata"
       directives:
         description: "no device companion apps or icons fetched for new hardware (the way MSI's and Lenovo's helpers arrive); drivers still come from Windows Update"
@@ -188,6 +258,90 @@ properties:
       settings:
         Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata"
         ValueName: "PreventDeviceMetadataFromNetwork"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-null-session-fallback"
+      directives:
+        description: "no fall back to a null session when NTLM fails"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "allownullsessionfallback"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-online-id-pku2u"
+      directives:
+        description: "no online identities (Microsoft accounts) authenticating to this PC through PKU2U"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\pku2u"
+        ValueName: "AllowOnlineID"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-password-reset-questions"
+      directives:
+        description: "no security questions for a local account's password reset (they are a weaker password)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "NoLocalPasswordResetQuestions"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-password-reveal"
+      directives:
+        description: "no password reveal button in credential prompts"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CredUI"
+        ValueName: "DisablePasswordReveal"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "ntlm-min-client-sec"
+      directives:
+        description: "NTLM SSP clients require NTLMv2 session security and 128-bit encryption"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "NTLMMinClientSec"
+        ValueType: "Dword"
+        ValueData: "537395200"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "ntlm-min-server-sec"
+      directives:
+        description: "NTLM SSP servers require NTLMv2 session security and 128-bit encryption"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "NTLMMinServerSec"
+        ValueType: "Dword"
+        ValueData: "537395200"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "powershell-script-block-logging"
+      directives:
+        description: "PowerShell logs each script block it runs (event 4104); no invocation logging, no transcription, no Constrained Language Mode"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging"
+        ValueName: "EnableScriptBlockLogging"
         ValueType: "Dword"
         ValueData: "1"
         Force: true
@@ -202,6 +356,54 @@ properties:
         ValueName: "POWERSHELL_TELEMETRY_OPTOUT"
         ValueType: "String"
         ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "process-command-line-audit"
+      directives:
+        description: "event 4688 (process creation) carries the command line"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit"
+        ValueName: "ProcessCreationIncludeCmdLine_Enabled"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "restrict-anonymous"
+      directives:
+        description: "no anonymous enumeration of accounts and shares"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "RestrictAnonymous"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "restrict-remote-sam"
+      directives:
+        description: "remote calls to the account database (SAM) allowed to administrators only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "RestrictRemoteSAM"
+        ValueType: "String"
+        ValueData: "O:BAG:BAD:(A;;RC;;;BA)"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "security-log-size"
+      directives:
+        description: "the Security log holds 192 MB (Windows ships 20)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Security"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "196608"
         Force: true
     - resource: "PSDscResources/Script"
       id: "smart-app-control-off"
@@ -234,6 +436,18 @@ properties:
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
+      id: "system-log-size"
+      directives:
+        description: "the System log holds 32 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\System"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "32768"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "telemetry-required"
       directives:
         description: "diagnostic data at required only"
@@ -246,6 +460,42 @@ properties:
         ValueData: "1"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "uac-admin-consent"
+      directives:
+        description: "UAC asks an administrator for consent on the secure desktop at every elevation, Windows' own tools included"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "ConsentPromptBehaviorAdmin"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "uac-remote-token-filter"
+      directives:
+        description: "a local administrator's remote logon over the network gets a filtered token (the default, declared; sshd's logons are not filtered)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "LocalAccountTokenFilterPolicy"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "uac-user-no-elevation"
+      directives:
+        description: "a standard user's elevation request is denied outright, not answered with a credential prompt"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "ConsentPromptBehaviorUser"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "vulnerable-driver-blocklist"
       directives:
         description: "Microsoft's blocklist of vulnerable drivers stays on"
@@ -256,6 +506,18 @@ properties:
         ValueName: "VulnerableDriverBlocklistEnable"
         ValueType: "Dword"
         ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wdigest-no-plaintext"
+      directives:
+        description: "WDigest keeps no plaintext credentials in memory (the default since Windows 8.1, declared)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest"
+        ValueName: "UseLogonCredential"
+        ValueType: "Dword"
+        ValueData: "0"
         Force: true
     - resource: "PSDscResources/Script"
       id: "windows-ai-fabric-manual"

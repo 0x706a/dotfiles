@@ -104,6 +104,131 @@
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
         name = "RunAsPPL"; type = "Dword"; data = "2";
       };
+      # --- credentials and anonymous access: Microsoft's security baseline for a workstation,
+      # each a Security Option that acts on Pro, none with a cost on a standalone PC. NTLMv2 only,
+      # no anonymous enumeration or remote SAM reads, 128-bit NTLM sessions, no plaintext
+      # credentials kept for WDigest, and UAC that asks for consent at every elevation, Windows'
+      # own tools included (ConsentPromptBehaviorAdmin 2, where 5 asks only for other binaries) ---
+      lm-compatibility-ntlmv2-only = {
+        description = "NTLMv2 only, and LM and NTLM refused (LmCompatibilityLevel 5)";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
+        name = "LmCompatibilityLevel"; type = "Dword"; data = "5";
+      };
+      restrict-anonymous = {
+        description = "no anonymous enumeration of accounts and shares";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
+        name = "RestrictAnonymous"; type = "Dword"; data = "1";
+      };
+      restrict-remote-sam = {
+        description = "remote calls to the account database (SAM) allowed to administrators only";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
+        name = "RestrictRemoteSAM"; type = "String"; data = "O:BAG:BAD:(A;;RC;;;BA)";
+      };
+      audit-subcategories-win = {
+        description = "the audit subcategories (the unit audit-policy) override the legacy category settings";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
+        name = "SCENoApplyLegacyAuditPolicy"; type = "Dword"; data = "1";
+      };
+      ntlm-min-client-sec = {
+        description = "NTLM SSP clients require NTLMv2 session security and 128-bit encryption";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0'';
+        name = "NTLMMinClientSec"; type = "Dword"; data = "537395200";
+      };
+      ntlm-min-server-sec = {
+        description = "NTLM SSP servers require NTLMv2 session security and 128-bit encryption";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0'';
+        name = "NTLMMinServerSec"; type = "Dword"; data = "537395200";
+      };
+      no-null-session-fallback = {
+        description = "no fall back to a null session when NTLM fails";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0'';
+        name = "allownullsessionfallback"; type = "Dword"; data = "0";
+      };
+      no-online-id-pku2u = {
+        description = "no online identities (Microsoft accounts) authenticating to this PC through PKU2U";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\pku2u'';
+        name = "AllowOnlineID"; type = "Dword"; data = "0";
+      };
+      wdigest-no-plaintext = {
+        description = "WDigest keeps no plaintext credentials in memory (the default since Windows 8.1, declared)";
+        key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest'';
+        name = "UseLogonCredential"; type = "Dword"; data = "0";
+      };
+      uac-remote-token-filter = {
+        description = "a local administrator's remote logon over the network gets a filtered token (the default, declared; sshd's logons are not filtered)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
+        name = "LocalAccountTokenFilterPolicy"; type = "Dword"; data = "0";
+      };
+      uac-admin-consent = {
+        description = "UAC asks an administrator for consent on the secure desktop at every elevation, Windows' own tools included";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
+        name = "ConsentPromptBehaviorAdmin"; type = "Dword"; data = "2";
+      };
+      uac-user-no-elevation = {
+        description = "a standard user's elevation request is denied outright, not answered with a credential prompt";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
+        name = "ConsentPromptBehaviorUser"; type = "Dword"; data = "0";
+      };
+      # Administrator protection (the Oct-2026 baseline default) stays off, declared so that a
+      # later baseline or the Windows Security toggle cannot turn it on unnoticed: with it on, an
+      # administrator's token is deprivileged and elevation goes through Windows Hello, Microsoft
+      # documents remote logons as running without elevation (its opt-in policy covers domain
+      # users only), Hyper-V and WSL are listed against it, and a dram apply over ssh would fail
+      # at Test-Admin. Wanted one day, it needs an elevation path that does not hang on the
+      # logon token (a SYSTEM task started from the ssh connection, as boot-guard runs), tested in
+      # tests/windows-vm.sh first.
+      administrator-protection-off = {
+        description = "Administrator protection off (1, the legacy admin approval mode): on, remote logons of a local administrator run deprivileged and dram apply over ssh could not elevate";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
+        name = "TypeOfAdminApprovalMode"; type = "Dword"; data = "1";
+      };
+      no-password-reset-questions = {
+        description = "no security questions for a local account's password reset (they are a weaker password)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "NoLocalPasswordResetQuestions"; type = "Dword"; data = "1";
+      };
+      no-password-reveal = {
+        description = "no password reveal button in credential prompts";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CredUI'';
+        name = "DisablePasswordReveal"; type = "Dword"; data = "1";
+      };
+      no-admin-enumeration = {
+        description = "a UAC credential prompt lists no administrator accounts";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\CredUI'';
+        name = "EnumerateAdministrators"; type = "Dword"; data = "0";
+      };
+      # --- logging that would explain an incident (the unit audit-policy sets the subcategories):
+      # the command line in event 4688, a Security log of 192 MB and 32 MB for Application and
+      # System, and PowerShell's script block logging (event 4104, the code each script block
+      # ran). Not here, on purpose: Transcription (plaintext transcripts of every PowerShell run,
+      # dram's included, written to disk), Module logging (the volume says nothing new) and
+      # Constrained Language Mode (__PSLockDownPolicy or an App Control policy: it breaks
+      # dram.ps1, every unit and debloat.ps1's P/Invoke) ---
+      process-command-line-audit = {
+        description = "event 4688 (process creation) carries the command line";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'';
+        name = "ProcessCreationIncludeCmdLine_Enabled"; type = "Dword"; data = "1";
+      };
+      security-log-size = {
+        description = "the Security log holds 192 MB (Windows ships 20)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security'';
+        name = "MaxSize"; type = "Dword"; data = "196608";
+      };
+      application-log-size = {
+        description = "the Application log holds 32 MB";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application'';
+        name = "MaxSize"; type = "Dword"; data = "32768";
+      };
+      system-log-size = {
+        description = "the System log holds 32 MB";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EventLog\System'';
+        name = "MaxSize"; type = "Dword"; data = "32768";
+      };
+      powershell-script-block-logging = {
+        description = "PowerShell logs each script block it runs (event 4104); no invocation logging, no transcription, no Constrained Language Mode";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'';
+        name = "EnableScriptBlockLogging"; type = "Dword"; data = "1";
+      };
       storage-sense-weekly = {
         description = "Storage Sense runs weekly (temporary files and the recycle bin), not only when the disk is nearly full";
         key = ''HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'';
@@ -210,6 +335,12 @@
       # --- the shell: Windows' own sudo (24H2+), as Arch's is a word away ---------------------
       sudo-inbox = {
         description = "the inbox Sudo for Windows on, in its forceNewWindow mode (the elevated command runs in a new window; the in-window modes stay off); nothing on a build without sudo.exe";
+        elevated = true;
+      };
+      # --- the Security log explains an incident: the baseline's audit subcategories, by auditpol
+      # (the registry values above add the command line and the log sizes) ---
+      audit-policy = {
+        description = "the audit subcategories a workstation needs: process creation, credential validation, the logon family, account and policy changes, privilege use, the system family, removable storage and Plug and Play, shares and other object access; the PowerShell/Operational channel at 64 MB";
         elevated = true;
       };
       # --- Edge stays: only its preload, nags and
