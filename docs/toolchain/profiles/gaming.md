@@ -186,7 +186,8 @@ cabin-win takes the gaming role from `packages/winget/gaming.txt`, and nothing s
 | Jagex Launcher | the `jagex-launcher` unit opens its signed installer on the desktop | waived ([D102](../../../decisions/log.md#d102)) |
 | RuneLite | winget | accepted with an Origin flag ([D103](../../../decisions/log.md#d103)) |
 | PrismLauncher | winget; it fetches the Java each Minecraft version needs | pass |
-| WowUp | winget; World of Warcraft add-ons from Wago Addons, WoWInterface, GitHub and tukui.org | pass ([D150](../../../decisions/log.md#d150)) |
+| WowUp | winget; World of Warcraft add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; `winget list` names the installed app `WowUp.Wowup.Beta`, because only the Beta manifest carries the installer's product code | pass ([D150](../../../decisions/log.md#d150)) |
+| Playnite | winget; one library over Steam, Battle.net, Epic, Ubisoft and the EA app, its plugins signed into the stores' own sessions; a trial since 2026-10-19, its theme later | pass |
 
 League of Legends, with the Riot Client and Vanguard, and Blitz left cabin-win on 2026-10-19 ([D149](../../../decisions/log.md#d149)); CurseForge and Overwolf left the same day ([D150](../../../decisions/log.md#d150)), and so did Marvel Rivals ([D151](../../../decisions/log.md#d151)) and Vortex, unused.
 Emulation stays on Arch ([D62](../../../decisions/log.md#d62)).

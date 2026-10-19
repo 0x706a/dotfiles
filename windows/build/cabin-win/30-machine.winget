@@ -241,6 +241,15 @@ properties:
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\jagex-launcher.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\jagex-launcher.ps1'))) -Mode Set"
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "playnite"
+      directives:
+        description: "Playnite (one library over the launchers; a per-user installer, as Prism Launcher's is; a trial)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "Playnite.Playnite"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "prismlauncher"
       directives:
         description: "Prism Launcher (Minecraft; a per-user installer, as Anki's is)"

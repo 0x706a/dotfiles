@@ -489,8 +489,8 @@ winget:OBSProject.OBSStudio	pass	-	= obs-studio (Arch): its virtual camera repla
 winget:OpenVPNTechnologies.OpenVPN	pass	-	GPL-2.0; OpenVPN Inc.'s community client (openvpn-gui); leads in Karlsruhe, Canada, Munich and Oulu; replaced OpenVPN Connect (D61)
 winget:OpenVPNTechnologies.OpenVPNConnect	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; OpenVPNTechnologies.OpenVPN (the community client) instead; re-adding needs a new decision
 winget:PDFArranger.PDFArranger	pass-flag	-	= pdfarranger (Arch)
+winget:Playnite.Playnite	pass	-	MIT; Josef Nemec (Czech Republic), one maintainer, no steward; 10.58 2026-09-10 (10.62 upstream); Community 2 of 4 (a release in the year, an answered tracker); its library plugins (Steam, Battle.net, Epic, Ubisoft, EA, GOG) use the stores' own sessions; no telemetry, an add-on database check at launch, nothing at sign-in; a trial on cabin-win
 winget:PrismLauncher.PrismLauncher	pass	-	= prismlauncher (Arch)
-winget:WowUp.Wowup	pass	-	ruled 2026-10-19 (D150): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry is a switch, off here; the WowUp.CF build (Overwolf's ad kit for CurseForge) is not it
 winget:Proton.ProtonMailBridge	pass	-	= protonmail-bridge (Arch)
 winget:Proton.ProtonPass	pass	-	= proton-pass-bin (Arch)
 winget:Proton.ProtonPass.CLI	pass	-	= proton-pass-cli (Arch)
@@ -518,6 +518,7 @@ winget:WinDirStat.WinDirStat	pass	-	GPL-3.0; Bryan Berns (Clifton Park, NY) and 
 winget:WinsiderSS.SystemInformer	pass	-	MIT; Winsider Seminars & Solutions (Canada), lead dmex (Australia); for Sysinternals' Process Explorer and TCPView (D111)
 winget:WireGuard.WireGuard	pass-flag	-	= wireguard-tools (Arch)
 winget:WiresharkFoundation.Wireshark	pass	-	= wireshark-qt (Arch): without Npcap (D110)
+winget:WowUp.Wowup	pass	-	ruled 2026-10-19 (D150): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry is a switch, off here; the WowUp.CF build (Overwolf's ad kit for CurseForge) is not it; winget list shows the installed app as WowUp.Wowup.Beta, since only the Beta manifest names the installer's product code (the release build is this id)
 winget:x64dbg.x64dbg	pass	-	GPL-3.0; leads 3rdit (England) and Duncan Ogilvie (Poland)
 winget:Xournal++.Xournal++	pass-flag	-	= xournalpp (Arch)
 winget:Yubico.YubiKeyManagerCLI	pass	-	= yubikey-manager (Arch): ykman

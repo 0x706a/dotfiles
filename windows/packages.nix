@@ -56,6 +56,7 @@
     "winget:RuneLite.RuneLite" = { id = "runelite"; description = "RuneLite"; };
     "winget:PrismLauncher.PrismLauncher" = { id = "prismlauncher"; description = "Prism Launcher (Minecraft; a per-user installer, as Anki's is)"; };
     "winget:WowUp.Wowup" = { id = "wowup"; description = "WowUp (World of Warcraft add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; a per-user installer)"; };
+    "winget:Playnite.Playnite" = { id = "playnite"; description = "Playnite (one library over the launchers; a per-user installer, as Prism Launcher's is; a trial)"; };
 
     # --- office and college: the work and finance profiles' GUI half
     # (docs/platforms/windows/renderer.md), each the project Arch installs (its register row the Arch row's twin); winget
