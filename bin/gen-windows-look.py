@@ -16,9 +16,11 @@ Writes install/windows/letterpress/, the Letterpress look for Windows and its ap
   = install/windows/letterpress/
       theme                  the theme id the directory was generated from
       wt-schemes.json        Windows Terminal fragment: every dram theme as a colour scheme
-      wt-settings.json       the keys look.ps1 owns in Windows Terminal's settings.json
-      wsl/terminal-profile.json  profile template for the WSL Arch clone (scheme + font)
+      wt-settings.json       the keys look.ps1 owns in Windows Terminal's settings.json: the
+                             defaults, the theme, kitty's keymap (KITTY_KEYS), the new-tab menu
       psreadline.ps1         PSReadLine and $PSStyle in the inks; dot-sourced by the profile
+      shell.ps1              the shell's theme-bound environment (BAT_THEME from meta.sh, the
+                             fzf colours of fzf.opts as FZF_DEFAULT_OPTS and _ZO_FZF_OPTS)
       conhost.json           HKCU\Console ColorTable00-15 (the unit conhost-letterpress)
       accent.json            accent DWORDs + AccentPalette (the unit letterpress-look)
       vscodium-settings.json the keys look.ps1 pins in VSCodium's settings.json
@@ -42,6 +44,7 @@ made from (washi, the house theme, when there is none).
 
   theme         a theme dir id under dotfiles/.config/themes (default: the recorded one, else washi)
   --check       write nothing; exit 1 with a diff when the directory is stale
+  --keymap      print KITTY_KEYS as the Markdown table of docs/design/shell-and-bars/terminal.md
   -h, --help    this text
 
 exit: 0 ok (or up to date) · 1 stale (--check) or an input failed · 2 bad usage
@@ -91,6 +94,10 @@ WIRESHARK_TAG = "v4.6.9"
 POWERTOYS_TAG = "v0.101.2362.0"   # the release whose settings classes powertoys() follows
 
 PWSH_PROFILE = "{574e775e-4f2a-5b96-ac1e-a2962a402336}"   # Windows Terminal's PowerShell 7 profile
+WINPS_PROFILE = "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}"  # its Windows PowerShell profile
+CMD_PROFILE = "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}"    # its Command Prompt profile
+WSL_SOURCE = "Microsoft.WSL"                              # the source of the profiles WSL makes
+FZF_COMMON = "--height=40% --layout=reverse --border"     # modules/shell.nix FZF_DEFAULT_OPTS
 MONO = "Monaspace Xenon"
 ICONS = "Symbols Nerd Font Mono"
 SCHEME_NAMES = {"crt": "CRT"}   # Windows Terminal scheme names: the dir id in title case
@@ -130,6 +137,9 @@ class Theme:
             raise InputError("%s: waybar.css lacks %s" % (tid, missing))
         pal = vs.palette_lua(os.path.join(d, "palette.lua"))
         self.meta = vs.meta(os.path.join(d, "meta.sh"))
+        m = re.search(r'^BAT_THEME="([^"]*)"', open(os.path.join(d, "meta.sh"), encoding="utf-8").read(), re.M)
+        self.bat_theme = m.group(1) if m else "ansi"
+        self.fzf_opts = os.path.join(d, "fzf.opts")
         self.light = self.meta.get("COLOR_SCHEME") == "prefer-light"
         self.accent = pal.get("accent") or self.c.get("accent") or self.c["blue"]
         self.accent_dim = pal.get("accent_dim") or mix(self.accent, self.c["base"], 0.25)
@@ -255,7 +265,7 @@ def gate(t, what, pairs):
                 what, t.id, name, ink, paper, vs.contrast(ink, paper), vs.MIN_CONTRAST))
 
 
-# ---- Windows Terminal, the WSL profile, conhost ------------------------------------------
+# ---- Windows Terminal, the shell's environment, conhost -----------------------------------
 def wt_scheme(t):
     k, a = t.kitty, t.ansi
     s = {"name": scheme_name(t.id), "background": k["background"], "foreground": k["foreground"],
@@ -271,12 +281,16 @@ def wt_scheme(t):
 
 def wt_defaults(t):
     # kitty.conf, item by item: font + symbol_map (a fallback list since WT 1.21), the
-    # texture-healing features, the beam, padding 10, scrollback, the bell as a window alert;
-    # opacity stays 100 until 92 % is tried with transparency effects off
+    # texture-healing features, cell_height 110%, bold as a face and never a brighter ink, the
+    # beam, padding 10, scrollback, the bell as a window alert, the prompt marks the shell's OSC
+    # 133 wrapper feeds (shell/profile.ps1); opacity stays 100 until 92 % is tried with
+    # transparency effects off
     return {
         "colorScheme": scheme_name(t.id),
         "font": {"face": "%s, %s" % (MONO, ICONS), "size": 12,
-                 "features": {"calt": 1, "liga": 1, "ss01": 1, "ss02": 1, "ss03": 1}},
+                 "features": {"calt": 1, "liga": 1, "ss01": 1, "ss02": 1, "ss03": 1},
+                 "cellHeight": "1.1"},
+        "intenseTextStyle": "bold",
         "cursorShape": "bar",
         "padding": "10",
         "opacity": 100,
@@ -284,23 +298,149 @@ def wt_defaults(t):
         "bellStyle": ["window", "taskbar"],
         "historySize": 20000,
         "adjustIndistinguishableColors": "never",
+        "autoMarkPrompts": True,
+        "showMarksOnScrollbar": True,
     }
+
+
+# kitty's keymap (dotfiles/.config/kitty/kitty.conf; kitty_mod is ctrl+shift on both) on Windows
+# Terminal, one row per chord: the kitty key, what kitty does, the Windows Terminal chord, the
+# action - a built-in id (Terminal.*) or (id, command) for one of ours (Dram.*) - and a note. A
+# chord that is a Windows Terminal default elsewhere is rebound; the command palette
+# (ctrl+shift+p) still reaches the old action. `actions` carry ids and `keybindings` point at
+# them (the 1.22+ shape). --keymap prints the table docs/design/shell-and-bars/terminal.md shows.
+# Left out until seen working on 1.24: kitty_mod+g (show_scrollback) as ctrl+shift+g ->
+# ("Dram.SelectLastOutput", {"action": "selectOutput", "direction": "prev"}): the action is in
+# the shell-integration tutorial and in defaults.json, but not in the schema's action enum.
+KITTY_KEYS = [
+    ("kitty_mod+enter", "new_window_with_cwd", "ctrl+shift+enter",
+     ("Dram.SplitAuto", {"action": "splitPane", "split": "auto", "splitMode": "duplicate"}),
+     "the split opens in the shell's directory (OSC 9;9 from shell\\profile.ps1)"),
+    ("kitty_mod+\\", "launch --location=vsplit --cwd=current", "ctrl+shift+\\",
+     ("Dram.SplitRight", {"action": "splitPane", "split": "right", "splitMode": "duplicate"}), ""),
+    ("kitty_mod+minus", "launch --location=hsplit --cwd=current", "ctrl+shift+minus",
+     ("Dram.SplitDown", {"action": "splitPane", "split": "down", "splitMode": "duplicate"}), ""),
+    ("kitty_mod+h", "neighboring_window left", "ctrl+shift+h", "Terminal.MoveFocusLeft", "alt+arrows still work"),
+    ("kitty_mod+j", "neighboring_window down", "ctrl+shift+j", "Terminal.MoveFocusDown", ""),
+    ("kitty_mod+k", "neighboring_window up", "ctrl+shift+k", "Terminal.MoveFocusUp", "rebinds clearBuffer"),
+    ("kitty_mod+l", "neighboring_window right", "ctrl+shift+l", "Terminal.MoveFocusRight", ""),
+    ("kitty_mod+t", "new_tab_with_cwd", "ctrl+shift+t", "Terminal.DuplicateTab",
+     "rebinds newTab; the + button still opens the default profile"),
+    ("kitty_mod+q", "close_tab", "ctrl+shift+q", ("Dram.CloseTab", "closeTab"), "ctrl+shift+w closes a pane, as before"),
+    ("kitty_mod+delete", "clear_terminal reset active", "ctrl+shift+delete",
+     ("Dram.ClearAll", {"action": "clearBuffer", "clear": "all"}), ""),
+    ("kitty_mod+z", "goto_layout stack", "ctrl+shift+z", "Terminal.TogglePaneZoom", ""),
+    ("-", "-", "ctrl+up", ("Dram.PrevPrompt", {"action": "scrollToMark", "direction": "previous"}),
+     "to the previous prompt mark"),
+    ("-", "-", "ctrl+down", ("Dram.NextPrompt", {"action": "scrollToMark", "direction": "next"}),
+     "to the next prompt mark"),
+] + [
+    ("kitty_mod+%d" % n, "goto_tab %d" % n, "ctrl+shift+%d" % n, "Terminal.SwitchToTab%d" % (n - 1),
+     "rebinds newTabProfile%d; ctrl+alt+%d still does that" % (n - 1, n)) for n in range(1, 9)
+] + [
+    ("kitty_mod+9", "goto_tab -1 (the last)", "ctrl+shift+9", "Terminal.SwitchToLastTab", "rebinds newTabProfile8"),
+    ("kitty_mod+right", "next_tab", "ctrl+shift+right", "Terminal.NextTab", "ctrl+tab too"),
+    ("kitty_mod+left", "previous_tab", "ctrl+shift+left", "Terminal.PrevTab", ""),
+    ("kitty_mod+.", "move_tab_forward", "alt+shift+.", "Terminal.MoveTabForward", "ctrl+shift+, opens the settings file"),
+    ("kitty_mod+,", "move_tab_backward", "alt+shift+,", "Terminal.MoveTabBackward", ""),
+    ("-", "-", "alt+shift+b", "Terminal.ToggleBroadcastInput", "type into every pane of the tab"),
+]
+
+
+def wt_keymap():
+    """KITTY_KEYS as Windows Terminal's `actions` (ours, with ids) and `keybindings`."""
+    actions, keys = [], []
+    for _, _, chord, action, _ in KITTY_KEYS:
+        if isinstance(action, tuple):
+            aid, cmd = action
+            actions.append({"command": cmd, "id": aid})
+        else:
+            aid = action
+        keys.append({"keys": chord, "id": aid})
+    return actions, keys
+
+
+def keymap_markdown():
+    """The kitty -> Windows Terminal table for docs/design/shell-and-bars/terminal.md."""
+    def code(x):
+        return "`%s`" % x.replace("|", "\\|") if x and x != "-" else "-"
+    out = ["| kitty | Does | Windows Terminal | Action | Note |", "|---|---|---|---|---|"]
+    for key, does, chord, action, note in KITTY_KEYS:
+        aid = action[0] if isinstance(action, tuple) else action
+        out.append("| %s | %s | %s | %s | %s |" % (code(key), code(does), code(chord), code(aid), note))
+    return "\n".join(out) + "\n"
 
 
 def wt_settings(t):
     page = t.kitty["background"] + "ff"
+    actions, keys = wt_keymap()
     return {
         "defaultProfile": PWSH_PROFILE,
         "theme": "letterpress",
         "themes": [{
             "name": "letterpress",
-            "window": {"applicationTheme": t.mode, "useMica": False},
+            # the frame in the accent, unfocused in surface0: kitty's active/inactive border inks
+            "window": {"applicationTheme": t.mode, "useMica": False,
+                       "frame": t.accent + "ff", "unfocusedFrame": t.c["surface0"] + "ff"},
             "tabRow": {"background": page, "unfocusedBackground": page},
+            # tabs as words, no icons, the close button on hover (kitty's tab bar)
             "tab": {"background": "terminalBackground", "unfocusedBackground": page,
-                    "showCloseButton": "hover"},
+                    "showCloseButton": "hover", "iconStyle": "hidden"},
+            "settings": {"theme": t.mode},
         }],
-        "profiles": {"defaults": wt_defaults(t)},
+        "tabWidthMode": "titleLength",            # kitty: tabs set as words, not equal boxes
+        "disableAnimations": True,
+        "warning.confirmOnClose": "never",        # kitty confirm_os_window_close 0
+        "copyFormatting": "none",                 # plain text to the clipboard
+        "disabledProfileSources": ["Windows.Terminal.Azure"],   # Azure Cloud Shell needs an account
+        # the dropdown: the three shells, then the WSL clones in a folder, then anything else
+        "newTabMenu": [
+            {"type": "profile", "profile": PWSH_PROFILE},
+            {"type": "profile", "profile": WINPS_PROFILE},
+            {"type": "profile", "profile": CMD_PROFILE},
+            {"type": "separator"},
+            {"type": "folder", "name": "Arch", "allowEmpty": False, "inline": True,
+             "entries": [{"type": "matchProfiles", "source": WSL_SOURCE}]},
+            {"type": "remainingProfiles"},
+        ],
+        "profiles": {
+            "defaults": wt_defaults(t),
+            # the built-in profiles by their fixed GUIDs: no banner above the first prompt; the WSL
+            # clone's profile is WSL's own fragment's and inherits the defaults, so nothing is owned
+            "list": [
+                {"guid": PWSH_PROFILE, "commandline": "pwsh.exe -NoLogo"},
+                {"guid": WINPS_PROFILE, "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo"},
+                {"guid": CMD_PROFILE},
+            ],
+        },
+        "actions": actions,
+        "keybindings": keys,
     }
+
+
+def shell_ps1(t):
+    """letterpress\\shell.ps1: the theme-bound environment shell\\profile.ps1 dot-sources. BAT_THEME is
+    meta.sh's (bat's `ansi` reads the terminal's 16 colours); FZF_DEFAULT_OPTS is the theme's
+    fzf.opts (modules/shell.nix reads the same file through FZF_DEFAULT_OPTS_FILE) plus Arch's
+    FZF_DEFAULT_OPTS, since fzf on Windows reads one variable cleanly; zoxide's zi takes the same."""
+    if os.path.isfile(t.fzf_opts):
+        opts = " ".join(l.strip() for l in open(t.fzf_opts, encoding="utf-8") if l.strip() and not l.startswith("#"))
+    else:
+        c = t.c
+        opts = ("--color=bg+:%s,bg:%s,fg:%s,fg+:%s,hl:%s,hl+:%s,header:%s,info:%s,pointer:%s,marker:%s,prompt:%s,"
+                "border:%s,label:%s,selected-bg:%s" % (c["surface0"], t.kitty["background"], c["text"], c["text"],
+                                                       c["green"], c["green"], t.accent, c["overlay"], t.accent,
+                                                       t.accent, t.accent, t.accent, c["text"], c["surface0"]))
+    if "'" in opts:
+        raise InputError("%s: a single quote in fzf.opts" % t.id)
+    return "\n".join([
+        "# " + gen_note(t, "the shell's theme-bound environment"),
+        "# Dot-sourced by shell\\profile.ps1 in Windows PowerShell 5.1 and PowerShell 7; ASCII.",
+        "$env:BAT_THEME = '%s'" % t.bat_theme,
+        "$env:FZF_DEFAULT_OPTS = '%s %s'" % (opts, FZF_COMMON),
+        "$env:_ZO_FZF_OPTS = $env:FZF_DEFAULT_OPTS",
+        "",
+    ])
 
 
 CONSOLE_ORDER = [0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 13, 11, 15]   # conhost index -> ANSI
@@ -2040,8 +2180,8 @@ def build(tid):
     text("theme", tid + "\n")
     text("wt-schemes.json", dump({"schemes": [wt_scheme(Theme(x)) for x in every_theme()]}))
     text("wt-settings.json", dump(wt_settings(t)))
-    text("wsl/terminal-profile.json", dump({"profiles": [wt_defaults(t)], "schemes": [wt_scheme(t)]}))
     text("psreadline.ps1", psreadline(t))
+    text("shell.ps1", shell_ps1(t))
     text("conhost.json", dump(conhost(t)))
     text("accent.json", dump(accent_json(t)))
     text("vscodium-settings.json", dump(vscodium_settings(t)))
@@ -2114,12 +2254,16 @@ def _parse_args():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-h", "--help", action="help", help=argparse.SUPPRESS)
     ap.add_argument("--check", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--keymap", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("theme", nargs="?", help=argparse.SUPPRESS)
     return ap.parse_args()
 
 
 def main():
     args = _parse_args()
+    if args.keymap:
+        sys.stdout.write(keymap_markdown())
+        return 0
     tid = args.theme or recorded_theme() or HOUSE
     if not os.path.isfile(os.path.join(THEMES, tid, "waybar.css")):
         print("gen-windows-look.py: no theme %r under dotfiles/.config/themes" % tid, file=sys.stderr)

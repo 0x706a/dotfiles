@@ -1422,9 +1422,11 @@ Writes install/windows/letterpress/, the Letterpress look for Windows and its ap
   = install/windows/letterpress/
       theme                  the theme id the directory was generated from
       wt-schemes.json        Windows Terminal fragment: every dram theme as a colour scheme
-      wt-settings.json       the keys look.ps1 owns in Windows Terminal's settings.json
-      wsl/terminal-profile.json  profile template for the WSL Arch clone (scheme + font)
+      wt-settings.json       the keys look.ps1 owns in Windows Terminal's settings.json: the
+                             defaults, the theme, kitty's keymap (KITTY_KEYS), the new-tab menu
       psreadline.ps1         PSReadLine and $PSStyle in the inks; dot-sourced by the profile
+      shell.ps1              the shell's theme-bound environment (BAT_THEME from meta.sh, the
+                             fzf colours of fzf.opts as FZF_DEFAULT_OPTS and _ZO_FZF_OPTS)
       conhost.json           HKCU\Console ColorTable00-15 (the unit conhost-letterpress)
       accent.json            accent DWORDs + AccentPalette (the unit letterpress-look)
       vscodium-settings.json the keys look.ps1 pins in VSCodium's settings.json
@@ -1448,6 +1450,7 @@ made from (washi, the house theme, when there is none).
 
   theme         a theme dir id under dotfiles/.config/themes (default: the recorded one, else washi)
   --check       write nothing; exit 1 with a diff when the directory is stale
+  --keymap      print KITTY_KEYS as the Markdown table of docs/design/shell-and-bars/terminal.md
   -h, --help    this text
 
 exit: 0 ok (or up to date) · 1 stale (--check) or an input failed · 2 bad usage
