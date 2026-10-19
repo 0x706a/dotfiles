@@ -5,8 +5,9 @@
 # the Arch user layer and the CLI roles, converged by `dram apply` + Home Manager like any
 # Arch host, rebuilt from the repo in under an hour. Never the system layer: no kernel, boot
 # chain, firewall, session or GPU driver of its own (Windows owns the VM).
-#   Disk: an ext4 VHDX on C: (the MX500), C:\WSL\cabin-wsl, capped at 128 GB and sparse
-#         (install/windows/wslconfig, set before the distro existed)
+#   Disk: an ext4 VHDX on C: (the MX500), C:\WSL\cabin-wsl, capped at 128 GB
+#         (install/windows/wslconfig, set before the distro existed) and sparse by cabin-win's
+#         wsl-distro-present unit (windows/roles/wsl.nix, which reads this file)
 #   Name: /etc/wsl.conf sets hostname=cabin-wsl; WSL would otherwise take the Windows name
 #         `cabin` and `dram` would load the bench host (it refuses a metal host file in WSL)
 #   Keys: Windows keeps the YubiKey; ssh and git signing reach Windows' agent through

@@ -31,7 +31,8 @@ The build itself is rendered from `windows/` ([renderer](../../docs/platforms/wi
 | `autounattend.xml` | installs Windows 11: English (US), the name, US Eastern time, the UTC clock, Fast Startup off, no automatic device encryption, the local administrator pj, one automatic sign-in that runs `firstlogon.ps1` | [Windows](../../docs/platforms/windows/README.md#install-a-windows-pc) |
 | `dram-windows/` | `dram.ps1`, the converge and its phase scripts ([dram-windows/README.md](dram-windows/README.md)) | [dram.ps1](../../docs/platforms/windows/dram-ps1.md) |
 | `apply-windows.sh` | stages a build over SSH from the Mac or Arch, checks every file's sha256, and runs `converge.ps1` on the PC | [dram.ps1](../../docs/platforms/windows/dram-ps1.md) |
-| `wslconfig` | the PC's `%UserProfile%\.wslconfig` for the WSL clone, one host's sizes per `#:` row | [WSL](../../docs/platforms/wsl/README.md) |
+| `wslconfig` | the PC's `%UserProfile%\.wslconfig` for the WSL clone, one host's sizes per `#:` row; the `wsl` role fills its body for the PC | [WSL](../../docs/platforms/wsl/README.md) |
+| `wsl-image.pin` | the official Arch WSL image the clone is made from, URL and sha256, verified against its Sigstore bundle by `bin/pin-wsl-image.sh` | [WSL](../../docs/platforms/wsl/README.md) |
 | `fonts.pin`, `fonts.lock` | the house fonts the build stages, pinned by sha256 | [Design](../../docs/design/README.md) |
 | `cursors.pin`, `cursors.notice` | Arch's Adwaita pointer for Windows, pinned, with its license notice | [Design](../../docs/design/README.md) |
 | `modules.pin` | the shell's PowerShell modules (PSFzf), each a PowerShell Gallery package pinned by sha256 | [Terminal](../../docs/design/shell-and-bars/terminal.md#windows) |

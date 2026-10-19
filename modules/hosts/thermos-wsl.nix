@@ -6,7 +6,8 @@
 # sysadmin, and office and college's terminal half for work and finance) plus the re-lab
 # role, whose USB tools (the Tigard, the CH341A, the FX2 analyser, serial adapters) reach
 # the clone through `usbipd attach --wsl` on demand.
-#   Disk: an ext4 VHDX on C: (thermos has only C:), capped at 96 GB and sparse
+#   Disk: an ext4 VHDX on C: (thermos has only C:), capped at 96 GB; sparse once thermos'
+#         build plays the wsl role (windows/roles/wsl.nix)
 #   Name: /etc/wsl.conf sets hostname=thermos-wsl
 #   Keys: Windows keeps the YubiKey (wsl2-ssh-agent, modules/dev.nix)
 #   No `address` until thermos has a LAN reservation: bin/release.sh does not push

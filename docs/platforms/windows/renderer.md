@@ -22,6 +22,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 | a role's apps, one `winget:`, `msstore:` or `manual:` name per line, each with a register row | `packages/winget/<role>.txt`, `packages/winget/host-cabin-win.txt` |
 | what a list line can't say: unit id, description, pinned version, how a manual app arrives | `windows/packages.nix` |
 | each Script unit's PowerShell: Get, Test and Set | `windows/units/<id>.ps1` |
+| a text file the render fills from the repo's data and stages like a document (the WSL clone's `.wslconfig`, `wsl.conf`, ssh stanza and facts) | `windows.role.<role>.generated.<path>`, written to `windows/build/<host>/<path>` |
 | the build, committed: six documents, `manifest.json`, `inputs.json` | `windows/build/cabin-win/` |
 | the font files the pins stage, each with its sha256 | `install/windows/fonts.lock` |
 
@@ -49,6 +50,7 @@ The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast S
 | homelab | sysadmin | Wireshark without Npcap, WireGuard, PuTTY, Rufus, WinSCP for SFTP and SCP, CrystalDiskInfo for the disks' SMART data | nmap, tcpdump, mtr, iperf3, kubectl, helm, k9s, kind, talosctl |
 | re-lab (thermos) | re-lab | usbipd-win, x64dbg, System Informer, ImHex, Zadig, PulseView | Ghidra, radare2, pwntools, flashrom, openocd |
 | chat | chat | Mumble, Halloy, TeamSpeak 3, Vesktop | none |
+| WSL clone | wsl | WSL itself, pinned; Microsoft's WSL policies; `.wslconfig`, the ssh stanza, the registered clone with its default user and sparse disk, the `dram-wsl-receive` task | the clone itself ([WSL](../wsl/README.md)) |
 
 Never on Windows: the docker, builder, dump-kit, telephony and ml-cuda roles, and emulation ([decision log](../../../decisions/log.md#d62)).
 Machine learning stays on cabin's Arch, where the GPU is.
@@ -74,6 +76,7 @@ bin/push-windows.sh cabin-win --apply           # the release to dram on the PC,
   `dependsOn` may name a unit of a document that runs earlier.
 - A font or the pointer: move `install/windows/fonts.pin` or `cursors.pin`; the render locks the fonts again before it renders, downloading them once into `~/.cache/dram/fonts`.
 - A PowerShell module: a line in `install/windows/modules.pin` (the Gallery package's URL and sha256); the base role stages the `.nupkg` under `modules\`, and `look.ps1` expands it into `psmodules\` on the PC.
+- A generated file is `windows.role.<role>.generated."<path>".text`: the render writes it into `windows/build/<host>/<path>` and the manifest stages it as a `render:` source, like a document; the repo files it is filled from go on `windows.inputs`, so `bin/check.sh` §19 sees them change.
 
 ## The build
 
@@ -82,10 +85,10 @@ Phases run in order, each phase's documents first, machine then user, then its s
 | Phase | Documents | Scripts |
 |---|---|---|
 | 00 debloat | none | `debloat.ps1`: `converge.ps1` runs it only with `-Debloat`; `dram apply` unless `-Phase` leaves 00 out |
-| 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard, Windows Sandbox | none |
-| 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, prompt, keyboard | `account-picture.ps1` |
-| 30 apps | `30-machine.winget` (winget, machine-wide), `30-user.winget` (the Store, VSCodium's Open Remote - SSH) | `icons.ps1`, `look.ps1` |
-| 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry) | `autostart.ps1` |
+| 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard, Windows Sandbox, the WSL features and policies | none |
+| 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, prompt, keyboard, the clone's `.wslconfig` and ssh stanza | `account-picture.ps1` |
+| 30 apps | `30-machine.winget` (winget, machine-wide, WSL among them), `30-user.winget` (the Store, VSCodium's Open Remote - SSH, the registered clone) | `icons.ps1`, `look.ps1` |
+| 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry, the clone's receive task) | `autostart.ps1` |
 | 50 ask | none | none; `dram apply` runs 50 only when it is named |
 
 A machine document's units all run elevated and none writes HKCU; a user document runs in pj's own context, never as SYSTEM.
@@ -134,4 +137,4 @@ bin/winget-diff.rb /tmp/common.winget /tmp/cabin.winget --build cabin-win   # 0 
 - Apps through the same resources only after a VM proof.
 - The autostart phase as data instead of `autostart.ps1`'s lists.
 - thermos' host file ([Windows](README.md#thermos)).
-- The WSL clone rendered by the same machinery.
+- The WSL clone's export task (`wsl-export-task`), once BitLocker covers the exports ([WSL](../wsl/README.md#rebuild)).

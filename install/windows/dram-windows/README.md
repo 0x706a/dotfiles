@@ -38,10 +38,10 @@ Each is a Windows PowerShell 5.1 script in ASCII, safe to run again, and every o
 | `boot-guard.ps1` | the SYSTEM task `\dram\boot-guard`, at every start | rEFInd first, Windows Boot Manager last in the firmware's order | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
 | `own-esp.ps1` | you, once | gives Windows its own ESP on its own disk, in place | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
 | `case-display.ps1` | the SYSTEM task `dram-case-display`, from startup | cabin's case panel: the CPU and GPU temperatures | [Case display](../../../pkgs/dram-case-display/README.md) |
-| `wsl.ps1` | you, once per clone | builds the Arch clone in WSL 2 from the staged bundle | [WSL](../../../docs/platforms/wsl/README.md) |
+| `wsl.ps1` | you, once per clone | the first build of the Arch clone in WSL 2: the pinned image, the root pass with the password you type, the bootstrap from the staged bundle; the `wsl` role's units hold the rest | [WSL](../../../docs/platforms/wsl/README.md) |
 | `look.ps1`, `icons.ps1`, `account-picture.ps1` | phases 20 and 30 | the Letterpress look inside the apps, the tinted icons, the "pj" seal at sign-in | [Design](../../../docs/design/README.md) |
 
-The renderer stages each script the build needs, by name, with its sha256; `dram.ps1`, `firstlogon.ps1`, `own-esp.ps1` and `wsl.ps1` are not part of a build.
+The renderer stages each script the build needs, by name, with its sha256; `dram.ps1`, `firstlogon.ps1` and `own-esp.ps1` are not part of a build, and `wsl.ps1` is the `wsl` role's file.
 The receive parses every `.ps1` of a release with PowerShell 5.1's own parser before it switches, and `bin/check.sh` §19 fails a non-ASCII byte in any of them.
 Windows' OpenSSH runs cmd.exe, so a remote call is `powershell -File <script>` with nothing after it: `;` is no separator there.
 

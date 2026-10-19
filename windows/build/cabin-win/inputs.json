@@ -76,7 +76,7 @@
     "install/windows/modules.pin": "efa4a7dedb18af839f2313d375d3ddc337fcc2ef3216a3702b5daaba76bcebf5",
     "install/windows/wsl-image.pin": "8c45f2294ff8e9af2a9651a3e067b106b3611c94aa4a0fae2ac4ee9930ec32cc",
     "install/windows/wslconfig": "e46b4036d6853bd93d19f79b8525f5fc52b6e301d19d80fafc6cbcd1ff2293c3",
-    "modules/hosts/cabin-wsl.nix": "ad9cb7ecac59cc9a0239c17884b35e16a8c65c73d86a0bcb9d543b4384eaf639",
+    "modules/hosts/cabin-wsl.nix": "f3d6716dce8b4ce5c3b5297590eb0b5b2c901d126330b4caffc07f4eef523af3",
     "packages/winget/base.txt": "3139253accbe5e76131571ca6a136f25ec2904f87353168b4e4bb0bb7ddad4cd",
     "packages/winget/chat.txt": "b6cd251133003e1bcdd6258bb569c49112e0e4e8b63f2a494852c528d6de8219",
     "packages/winget/college.txt": "a98720356a23c22495bd19a7dc3a1866cdfde6434b182ba5607ec5c88cae626c",
