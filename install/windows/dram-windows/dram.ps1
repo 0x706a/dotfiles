@@ -671,9 +671,9 @@ function Get-DriftedUnits([string]$log) {
 }
 # the files at the top of C:\ProgramData\dram that are neither the release's (build\files.sha256)
 # nor what dram and the scripts keep there (their logs, the .before-dram copies, the autostart
-# report, fonts.installed, the WSL bundle and its three files, state.json, this script); a
-# session's leftovers, in other words. Directories are never touched: the scripts' state lives
-# in them (icons\, cache\, case-display\, start-tidy\, repo\) beside the release's folders.
+# report, fonts.installed, the WSL bundle and its three files, state.json, this script): what a
+# hand-run job left behind. Directories are never touched: the scripts' state lives in them
+# (icons\, cache\, case-display\, start-tidy\, repo\) beside the release's folders.
 $StateFiles = @('*.log', '*.before-dram*', 'autostart-report.csv', 'fonts.installed', 'state.json', 'state.json.new',
   'dram.ps1', 'dotfiles.bundle', 'dotfiles.bundle.part', 'wslconfig', 'wsl.conf', 'wsl.ps1')
 function Get-StrayFiles {
