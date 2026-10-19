@@ -118,3 +118,32 @@ The session itself is described in [the Hyprland README](../../../dotfiles/.conf
 | `SUPER + SHIFT + 1-9,0` | move window to workspace 1-10 | `window.move({ workspace = i })` |
 | `SUPER + drag LMB/RMB` | move / resize window | `window.drag() / window.resize()` |
 | `SUPER + scroll` | cycle workspaces | `focus({ workspace = "e±1" })` |
+
+## On Windows
+
+cabin-win has no tiling manager and no bind layer of its own, so each Hyprland bind maps to what Windows or an installed app already offers; the Windows side is declared in `windows/roles/desktop.nix` (`explorer-quiet`, `letterpress-look`) and `install/windows/dram-windows/look.ps1` (PowerToys, Command Palette).
+The terminal's own keys are in [Terminal](terminal.md#kittys-keys).
+
+| Hyprland | Does | Windows |
+|---|---|---|
+| `SUPER + Q` | terminal | no global chord; Windows Terminal's quake window is Win+` once `globalSummon` is bound |
+| `SUPER + E` | file manager | Win+E |
+| `SUPER + R, SUPER + SPACE` | launcher | Command Palette, Win+Alt+Space (`cmdpal.json`, which `look.ps1` owns) |
+| `SUPER + ALT + SPACE, ALT + SHIFT` | keyboard en/ru | Win+Space, Left Alt+Shift (the `keyboard-toggle` units) |
+| `SUPER + L` | lock | Win+L |
+| `SUPER + SHIFT + V` | clipboard history | Win+V (`explorer-quiet` turns the history on; it never syncs to other devices) |
+| `SUPER + period` | emoji | Win+. |
+| `SUPER + equal` | calculator | Command Palette's calculator: type `=` |
+| `SUPER + N, SUPER + SHIFT + N` | notifications, do not disturb | Win+N; Focus from the same panel |
+| `SUPER + Tab` | window switcher | Alt+Tab, windows only (`explorer-quiet`); Win+Tab still works with the button hidden |
+| `SUPER + F` | fullscreen | Win+Up maximises; F11 in the apps that have it |
+| `SUPER + V` | toggle floating | FancyZones: Win+Shift+drag to a zone |
+| `SUPER + drag` | move or resize a window | PowerToys Grab And Move, Alt+drag (`look.ps1` turns it on; off under Game Mode) |
+| `Print, SUPER + Print, SUPER + SHIFT + Print` | screenshots | Print opens the Snipping Tool (`explorer-quiet`); Win+Shift+S; Win+PrtScn saves every screen |
+| `SUPER + SHIFT + C` | color picker | PowerToys Color Picker, Win+Shift+C |
+| `SUPER + SHIFT + X` | OCR | PowerToys Text Extractor, Win+Shift+T (`look.ps1` turns it on) |
+| `SUPER + slash` | keybind cheatsheet | PowerToys Shortcut Guide: hold Win |
+| `SUPER + X, SUPER + M` | power menu | Win+X; Alt+F4 on the desktop |
+| `SUPER + T, SUPER + SHIFT + W` | theme, wallpaper picker | none: one theme on Windows ([Windows look](../themes/windows.md#limits)) |
+| `SUPER + ALT + N` | night light | Settings > Display > Night light; not declarable |
+| `SUPER + SHIFT + B` | toggle the bar | none; Zebar has no toggle |

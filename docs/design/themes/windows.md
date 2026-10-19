@@ -8,7 +8,7 @@ On the PC, the desktop role's units set what lives in the registry, and `look.ps
 
 | | |
 |---|---|
-| Code | `bin/gen-windows-look.py`, `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `windows/roles/desktop.nix`, `windows/units/letterpress-look.ps1`, `windows/units/letterpress-wallpaper.ps1`, `windows/units/letterpress-lock-screen.ps1`, `windows/units/conhost-letterpress.ps1` |
+| Code | `bin/gen-windows-look.py`, `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin`, `windows/roles/desktop.nix`, `windows/units/letterpress-look.ps1`, `windows/units/explorer-quiet.ps1`, `windows/units/letterpress-wallpaper.ps1`, `windows/units/letterpress-lock-screen.ps1`, `windows/units/conhost-letterpress.ps1` |
 | Runs on | cabin-win, with the desktop role |
 | Needs | Windows 11 26H2 and Windows PowerShell 5.1, tested 2026-10; the apps in the lists of `packages/winget/`; Python 3 on the Mac for the generator |
 | Decided in | the look from Arch's palettes ([decided 2026-10-12](../../../decisions/log.md#d84)); each app that can take it, with no taskbar or Start patcher ([2026-10-12](../../../decisions/log.md#d87)); Windhawk kept out ([2026-10-12](../../../decisions/log.md#d133)); Windows from the flake ([decision 0020](../../../decisions/0020-windows-from-the-flake.md)) |
@@ -27,14 +27,14 @@ It also reads each theme's terminal colors, the syntax inks of `bin/gen-vscode-t
 | Output | For |
 |---|---|
 | `wt-schemes.json` | Windows Terminal: the 17 themes as color schemes, named after their ids in title case, such as Washi Day |
-| `wt-settings.json` | the Windows Terminal keys `look.ps1` owns: the scheme, Monaspace Xenon with the symbols font, the bar cursor, padding 10, 20 000 lines of scrollback, the bell as a window and taskbar alert, a dark window without Mica |
+| `wt-settings.json` | the Windows Terminal keys `look.ps1` owns: the scheme, Monaspace Xenon with the symbols font at kitty's cell height, bold as a face, the bar cursor, padding 10, 20 000 lines of scrollback, the bell as a window and taskbar alert, prompt marks, a dark window without Mica with the frame in the accent, tabs as words, kitty's keymap and the dropdown menu ([Terminal](../shell-and-bars/terminal.md#windows)) |
 | `psreadline.ps1` | PSReadLine and `$PSStyle` in the theme's inks, for PowerShell 5.1 and 7 |
+| `shell.ps1` | the shell's theme-bound environment: `BAT_THEME` from `meta.sh`, and the theme's `fzf.opts` as `FZF_DEFAULT_OPTS` and `_ZO_FZF_OPTS`; `shell\profile.ps1` dot-sources it |
 | `conhost.json` | the classic console's 16 colors |
 | `accent.json` | dark or light, the accent, and Windows' eight-step `AccentPalette`, from light to dark |
 | `pj.letterpress-themes-<version>.vsix`, `vscodium-settings.json` | VSCodium: the editor extension, packed, and the keys that pick its theme and fonts |
-| `vesktop/`, `obs/`, `notepad++/`, `mumble/`, `halloy/`, `calibre/`, `vortex/`, `teamspeak/`, `nomacs/`, `wireshark/`, `powertoys.json`, `cmdpal.json`, `windirstat.json`, `runelite.json` | a theme, or the keys that set one, for each app in the table below |
-| `qbittorrent/`, `mintty/` | apps that no list installs |
-| `wsl/terminal-profile.json` | a Windows Terminal profile for the WSL clone |
+| `vesktop/`, `obs/`, `notepad++/`, `mumble/`, `halloy/`, `calibre/`, `teamspeak/`, `nomacs/`, `wireshark/`, `powertoys.json`, `cmdpal.json`, `windirstat.json`, `runelite.json` | a theme, or the keys that set one, for each app in the table below |
+| `qbittorrent/`, `vortex/`, `mintty/` | apps that no list installs; no step runs for them |
 | `zebar/` | the [Zebar masthead](../shell-and-bars/zebar.md) |
 | `theme` | the id the directory was made from |
 
@@ -56,7 +56,7 @@ The desktop role also reads the recorded id, to stage that theme's `browser.css`
 
 1. The desktop role's units run through `winget configure`, in phase 10 for machine values and phase 20 for the user's.
 2. `look.ps1` runs after phase 30.
-3. `apply-live.ps1` runs on the signed-in desktop, so dark mode, the accent, the pointer, the fonts, the taskbar's auto-hide and the masthead change without a sign-out.
+3. `apply-live.ps1` runs on the signed-in desktop, so dark mode, the accent, the pointer, the fonts, the taskbar's auto-hide, the hidden desktop icons and the masthead change without a sign-out.
 
 ### The desktop
 
@@ -66,6 +66,7 @@ The units in `windows/roles/desktop.nix` set the shell:
 |---|---|
 | `letterpress-look` | dark apps and system, the accent and its eight-step palette from `accent.json`, no transparency, and the accent on title bars and window borders, with the taskbar and Start left plain |
 | `letterpress-look` | the taskbar on the left without the Task View and Copilot buttons, and Start without suggestions, recent files or account notices |
+| `letterpress-look` | no desktop icons, as Hyprland has none: `HideIcons`, which `apply-live.ps1` makes the desktop reread by posting Explorer's own "Show desktop icons" toggle to the desktop's view while the icon list is still visible (the Desktop folder itself is unchanged) |
 | `letterpress-look` | file extensions shown, Explorer opening on This PC, and no mouse acceleration, for games |
 | `letterpress-wallpaper` | the Letterpress art of the rEFInd theme, `system/refind-letterpress/background.png`, as the wallpaper, set to fill |
 | `letterpress-lock-screen` | the same art on the lock screen, through the elevated converge |
@@ -74,7 +75,8 @@ The units in `windows/roles/desktop.nix` set the shell:
 | `cursors-machine`, `pointer-adwaita` | Arch's Adwaita pointer ([Iconography](../iconography/README.md#the-pointer)) |
 | `taskbar-taskview-policy` and the four `start-` policies | no Task View button, and Start without the Recommended section, website suggestions, the Most used list or the list of new apps |
 | `no-widgets`, `lock-widgets-off` | no widgets board, and no widgets on the lock screen |
-| `explorer-quiet` | Explorer compact, its pane open to the current folder, without the Gallery or sync-provider ads, and End task on the taskbar's menu for a hung game |
+| `explorer-quiet` | Explorer compact, its pane open to the current folder, without the Gallery, the Home node, sync-provider ads or Quick access's recent and frequent items, and End task on the taskbar's menu for a hung game |
+| `explorer-quiet` | the desktop quiet: no Snap bar dropping from the top edge under the masthead and no Snap flyout on the maximize button (FancyZones arranges), Alt+Tab shows windows and never a browser's tabs, clipboard history on (Win+V, as cliphist's Super+Shift+V on Arch), Print opens the Snipping Tool (as Print opens satty), the drag tray off ([decided 2026-10-19](../../../decisions/log.md)) |
 
 ### Inside the apps
 
@@ -105,8 +107,9 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 
 | App | Result | How |
 |---|---|---|
-| Windows Terminal, and in it PowerShell 7 and 5.1, cmd and the WSL clone | themed | the schemes as a fragment in `%ProgramData%\Microsoft\Windows Terminal\Fragments\dram\`, and the keys of `wt-settings.json` in each Windows Terminal's `settings.json`; the base role makes Windows Terminal the host of each console app |
-| PowerShell | themed | one profile for 5.1 and 7: starship with Arch's `starship.toml`, then `psreadline.ps1`; your own lines go in `profile.local.ps1` beside it |
+| Windows Terminal, and in it PowerShell 7 and 5.1, cmd and the WSL clone | themed | the schemes as a fragment in `%ProgramData%\Microsoft\Windows Terminal\Fragments\dram\`, and the keys of `wt-settings.json` in each Windows Terminal's `settings.json`: the top-level keys set, `disabledProfileSources` as a union, `newTabMenu` replaced, `actions` and `keybindings` merged by id and chord (yours stay unless a chord is kitty's), `profiles.list` merged by GUID; the base role makes Windows Terminal the host of each console app |
+| PowerShell | themed | a stub profile for 5.1 and 7 that dot-sources `C:\ProgramData\dram\shell\profile.ps1` (staged from `install/windows/dram-windows/shell/profile.ps1`: starship, the terminal's shell integration, PSReadLine's history rules, eza, bat, zoxide, PSFzf; it reads `psreadline.ps1` and `shell.ps1`), then your own `profile.local.ps1` beside the stub |
+| PowerShell modules | installed | each `.nupkg` of `install/windows/modules.pin`, staged as `modules\<Name>.<Version>.nupkg`, expanded into `psmodules\<Name>\<Version>\`, which the profile prepends to `PSModulePath`; a version the pin no longer names is removed |
 | the classic console | themed | `HKCU\Console`, from `conhost-letterpress` |
 | VSCodium | themed | the VSIX, installed when its version is new, and the keys of `vscodium-settings.json`: the theme, Monaspace Xenon with the symbols font, Literata in the workbench |
 | LibreWolf, Thunderbird | themed; web pages stay light under `resistFingerprinting` ([librewolf](../../../dotfiles/.librewolf/README.md#dark-and-light-under-resistfingerprinting)) | Arch's `userChrome.css` sheets and washi's `browser.css` in each profile, `librewolf.overrides.cfg`, and Thunderbird's `user.js` seed |
@@ -116,8 +119,8 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 | Mumble | themed | its Dark theme recolored, chosen in `mumble_settings.json` |
 | Halloy | themed | a theme file and the `theme` key of `config.toml` |
 | calibre | themed | a named palette in `gui.json` |
-| Vortex | themed once "letterpress" is picked in Settings › Theme | a theme folder |
-| PowerToys | themed | each utility's color keys: the accent on zone borders, the 2 px Always On Top frame, the crosshairs, a left click's highlight and Screen Ruler's cross, and paper behind the zones and Find My Mouse |
+| Vortex | left cabin-win on 2026-10-19; no step runs | the `vortex/` theme folder stays generated, and `Set-Vortex` stays in `look.ps1` for a host that keeps the app |
+| PowerToys | themed, its modules declared | each utility's color keys: the accent on zone borders, the 2 px Always On Top frame, the crosshairs, a left click's highlight and Screen Ruler's cross, and paper behind the zones and Find My Mouse; in its `enabled` map Text Extractor and Grab And Move on, Keyboard Manager and PowerToys Run off, and Grab And Move left off under Game Mode (its default, declared) |
 | Command Palette | themed from its next start; `[deferred]` while it runs, so quit it from the tray once | its list on the theme's paper, as a custom color |
 | TeamSpeak 3 | themed once "Letterpress" is picked in Tools › Options › Design | four Qt style sheets in `%APPDATA%\TS3Client\styles` |
 | nomacs | themed | `Letterpress-Dark.css` beside nomacs's own themes in Program Files, through the elevated converge, and `settings.ini` |
@@ -138,9 +141,10 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 | CrystalDiskInfo | skipped: theme later | its Dark theme is a pick in its Theme menu, kept in `DiskInfo.ini` beside the exe |
 | thermos' re-lab apps: ImHex, Zadig, PulseView | no line yet: thermos is not rendered | ImHex has a theme json format, a generator output later; Zadig and PulseView (Qt) have no hook |
 
-Two outputs serve apps that no list installs.
-qBittorrent gave way to Transmission ([Transmission in its place](../../../decisions/log.md#d104)), and `look.ps1` keeps its qBittorrent step for a host that keeps the app, without running it.
-mintty came with Git for Windows, which no list installs ([no Git for Windows](../../../decisions/log.md#d108)), so `look.ps1` reports `[skip] mintty: Git for Windows is not installed`.
+Three outputs serve apps that no list installs, and `look.ps1` keeps a step for each without running it.
+qBittorrent gave way to Transmission ([Transmission in its place](../../../decisions/log.md#d104)).
+Vortex left cabin-win on 2026-10-19 with the other game helpers.
+mintty comes only with Git for Windows, which no list installs ([no Git for Windows](../../../decisions/log.md#d108)).
 
 ## Use it
 
@@ -182,5 +186,6 @@ powershell -ExecutionPolicy Bypass -File C:\ProgramData\dram\look.ps1 -DryRun
 - LibreWolf shows web pages light under `resistFingerprinting`.
 - TeamSpeak 3 keeps its style choice in a SQLite database, so the choice is made by hand once, as it is for Vortex.
 - A RuneLite profile synced to a RuneLite account can bring the server's copy back at login.
-- `wsl/terminal-profile.json` is staged on the PC, and no script reads it (2026-10-13): the WSL tab takes the scheme from the profile defaults in `wt-settings.json`.
+- The WSL tab has no template of its own: WSL's fragment makes its profile, which takes the profile defaults in `wt-settings.json` (the `wsl/terminal-profile.json` output of 2026-10-13 went on 2026-10-19, unread by any script).
+- `cellHeight` and `HideIcons` reach a Windows Terminal window and the desktop that are already open only at their next start or sign-in; `apply-live.ps1` covers the icons when Explorer's view answers.
 - `look.ps1` has not confirmed on cabin-win which folder holds Command Palette's settings, and uses the first of four that holds the app's own keys (2026-10-13).
