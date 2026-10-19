@@ -1388,8 +1388,13 @@ print(a[-1]["start"] if a else "")' 2>/dev/null)"
       fi
     else dwarn "backup peer ${peer:-?} unreachable (backups skip quietly while it is off)" "wake $peer; dram backup run"; fi
   else dinfo "backups are paused until the NAS (decisions/0014): no borgmatic config on this host"; fi
-  local f
-  for f in "$HOME/.ssh/id_ed25519" $([ -f "$bm" ] && echo "$HOME/.config/borgmatic/passphrase"); do
+  local f keyfile="$HOME/.ssh/id_ed25519"
+  # a WSL clone whose ssh-agent is Windows' (wsl.sshAgent = "windows") has no local key by design
+  if [ "$(platform)" = wsl ]; then
+    libs_load
+    [ "$(host_wsl "$REPO" "$HOST" sshAgent)" = windows ] && keyfile=""
+  fi
+  for f in $keyfile $([ -f "$bm" ] && echo "$HOME/.config/borgmatic/passphrase"); do
     if [ -e "$f" ]; then
       if [ "$(stat -c %a "$f")" = 600 ]; then dok "$(basename "$f") is 0600"; else dwarn "$f is $(stat -c %a "$f"), not 0600" "chmod 600 $f"; fi
     else dwarn "$f missing" "docs/operations/backups/README.md (passphrase) / ssh-keygen -t ed25519 (key)"; fi
@@ -1613,6 +1618,9 @@ wslconfig_rendered() {
   [ -n "$vhd" ] || return 1
   sed -e "s/@MEMORY@/$mem/g" -e "s/@SWAP@/$swap/g" -e "s/@VHD@/$vhd/g" "$t"
 }
+# settings_of: a config's lines that matter - trimmed, no comments, no blank lines, no CR - so
+# a header that moved with the docs (the Windows side writes its own) is not drift
+settings_of() { tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d'; }
 doctor_wsl() {
   sec "wsl"
   libs_load
@@ -1641,8 +1649,14 @@ doctor_wsl() {
   if [ -e "/var/lib/systemd/linger/$ME" ]; then dok "linger on for $ME (the user manager runs without a terminal)"; else dwarn "no linger for $ME: the agent bridge and rootless Podman stop with the last terminal" "sudo bash $REPO/system/wsl-setup.sh  (loginctl enable-linger $ME)"; fi
   if [ "$(findmnt -no PROPAGATION / 2>/dev/null)" = shared ]; then dok "/ is a shared mount (rootless Podman)"; else dwarn "/ is not a shared mount: rootless Podman warns and some volume mounts fail" "sudo bash $REPO/system/wsl-setup.sh  (dram-wsl-rshared.service)"; fi
   # the configuration, both sides
-  want="$(sed -e "s/@HOST@/$HOST/g" -e "s/@USER@/$ME/g" -e "s/@DISTRO@/$distro/g" "$REPO/system/wsl/wsl.conf")"
-  if [ "$(cat /etc/wsl.conf 2>/dev/null)" = "$want" ]; then dok "/etc/wsl.conf is the repo's (system/wsl/wsl.conf)"; else dwarn "/etc/wsl.conf differs from system/wsl/wsl.conf" "sudo bash $REPO/system/wsl-setup.sh, then from Windows: wsl.exe --terminate $distro"; fi
+  want="$(sed -e "s/@HOST@/$HOST/g" -e "s/@USER@/$ME/g" -e "s/@DISTRO@/$distro/g" "$REPO/system/wsl/wsl.conf" | settings_of)"
+  if [ "$(settings_of </etc/wsl.conf 2>/dev/null)" = "$want" ]; then dok "/etc/wsl.conf is the repo's (system/wsl/wsl.conf, comments aside)"; else dwarn "/etc/wsl.conf differs from system/wsl/wsl.conf" "sudo bash $REPO/system/wsl-setup.sh, then from Windows: wsl.exe --terminate $distro"; fi
+  # root: locked by wsl-setup.sh (wsl -u root is the console; su from a compromised session is not)
+  case "$(passwd -S root 2>/dev/null | awk '{print $2}')" in
+    L | LK) dok "root's password is locked (wsl -u root needs none)" ;;
+    "") dskip "passwd -S root: not readable as $ME" ;;
+    *) dwarn "root has a usable password: su from any session could become root" "sudo passwd -l root  (sudo bash $REPO/system/wsl-setup.sh does it)" ;;
+  esac
   # from a Windows folder: cmd.exe started in a Linux path warns about UNC paths first
   prof="$(cd /mnt/c 2>/dev/null && win_exe cmd.exe /c echo %USERPROFILE% | head -1)"
   [ -n "$prof" ] && prof="$(wslpath -u "$prof" 2>/dev/null)"
@@ -1650,9 +1664,9 @@ doctor_wsl() {
     dskip ".wslconfig: Windows' profile folder not readable (interop off?)"
   elif ! want="$(wslconfig_rendered "$winhost")"; then
     dwarn "install/windows/wslconfig has no row for '${winhost:-?}' (wsl.windowsHost)" "add a '#: $winhost <memory> <swap> <vhd>' row to install/windows/wslconfig"
-  elif [ "$(tr -d '\r' <"$prof/.wslconfig" 2>/dev/null)" = "$want" ]; then
-    dok "$prof/.wslconfig is the repo's (install/windows/wslconfig, $winhost's row)"
-  else dwarn "$prof/.wslconfig differs from install/windows/wslconfig ($winhost's row)" "on Windows: dram-windows/wsl.ps1 -Machine $winhost (it rewrites it; then wsl --shutdown)"; fi
+  elif [ "$(settings_of <"$prof/.wslconfig" 2>/dev/null)" = "$(printf '%s\n' "$want" | settings_of)" ]; then
+    dok "$prof/.wslconfig is the repo's (install/windows/wslconfig, $winhost's row, comments aside)"
+  else dwarn "$prof/.wslconfig differs from install/windows/wslconfig ($winhost's row)" "on Windows: dram apply (the wsl role's wsl-config unit), or dram-windows/wsl.ps1 -Machine $winhost; WSL reads it at its next start"; fi
   case ":$PATH:" in
     *:/mnt/[a-z]/*) dwarn "PATH holds Windows directories: Windows tools can shadow Linux ones" "[interop] appendWindowsPath=false in /etc/wsl.conf (system/wsl-setup.sh), then wsl.exe --terminate $distro" ;;
     *) dok "PATH holds no Windows directory" ;;

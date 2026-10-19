@@ -20,3 +20,5 @@ system/networkmanager/dram.conf	/etc/NetworkManager/conf.d/dram.conf	desktop	sys
 system/wsl/sshd.conf	/etc/ssh/sshd_config.d/10-dram-wsl.conf	wsl	system/wsl-setup.sh
 system/wsl/dram-wsl-rshared.service	/etc/systemd/system/dram-wsl-rshared.service	wsl	system/wsl-setup.sh
 system/wsl/70-dram-wsl-yubikey.rules	/etc/udev/rules.d/70-dram-wsl-yubikey.rules	wsl	system/wsl-setup.sh
+system/wsl/fstrim-wsl.conf	/etc/systemd/system/fstrim.timer.d/wsl.conf	wsl	system/wsl-setup.sh
+system/wsl/fstrim-wsl.conf	/etc/systemd/system/fstrim.service.d/wsl.conf	wsl	system/wsl-setup.sh

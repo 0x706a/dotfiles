@@ -10,11 +10,13 @@
 #      appendWindowsPath=false) and /etc/hostname; a change takes effect once the distro
 #      has stopped: `wsl.exe --terminate <distro>` from Windows (the last line says so)
 #   2) the units Microsoft lists as breaking WSL stay masked (networkd, resolved,
-#      NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off
+#      NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off;
+#      fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim-wsl.conf)
 #   3) linger for the login: its user manager (the agent bridge, rootless Podman) runs
 #      without a terminal open
 #   4) rootless Podman: subordinate ids for the login, the file capabilities of
-#      newuidmap/newgidmap (an imported rootfs loses them), / shared (dram-wsl-rshared)
+#      newuidmap/newgidmap (an imported rootfs loses them), / shared (dram-wsl-rshared);
+#      root's password locked (`wsl -u root` needs none; `su` from a compromised session would)
 #   5) sshd for VSCodium's Open Remote - SSH: 127.0.0.1:2222, keys only, a touch for a
 #      security key (system/wsl/sshd.conf), the YubiKeys' keys from keys/ssh.pub in
 #      /etc/ssh/authorized_keys.d/<login> (as system/harden.sh writes them on metal)
@@ -82,8 +84,17 @@ if ! id "$USERNAME" >/dev/null 2>&1; then
   warn "no user $USERNAME yet (install/windows/dram-windows/wsl.ps1 creates it): the dry run goes on as if it existed"
 fi
 
-# same <a> <b>: identical content (sha256sum: coreutils is in the image's base, cmp is not)
-same() { [ -f "$1" ] && [ -f "$2" ] && [ "$(sha256sum <"$1")" = "$(sha256sum <"$2")" ]; }
+# same <a> <b>: identical content (sha256sum: coreutils is in the image's base, cmp is not);
+# for /etc/wsl.conf the comment and blank lines are left out of the comparison: a header that
+# moved with the docs is no reason to rewrite the file and restart the distro
+same() {
+  [ -f "$1" ] && [ -f "$2" ] || return 1
+  case "$2" in
+    /etc/wsl.conf) [ "$(settings_of "$1")" = "$(settings_of "$2")" ] ;;
+    *) [ "$(sha256sum <"$1")" = "$(sha256sum <"$2")" ] ;;
+  esac
+}
+settings_of() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d' "$1"; }
 # install_file <src> <dst> [mode]: copy only when content differs; back up the old file;
 # exit 0 when it was (or would be) written, 1 when it was current, 2 when the copy failed
 install_file() {
@@ -132,6 +143,17 @@ for u in nftables.service smartd.service snapper-cleanup.timer snapper-timeline.
   if run systemctl disable --now "$u" >/dev/null 2>&1; then ok "disabled $u (metal only)"; else failed "could not disable $u"; fi
 done
 ok "Microsoft's list is masked; no metal unit is enabled"
+# fstrim.timer and .service carry ConditionVirtualization=!container, and systemd classes WSL
+# as one: the weekly trim never ran, and the sparse VHDX never gave its freed blocks back
+FSTRIM_CHANGED=0
+for d in fstrim.timer.d fstrim.service.d; do
+  install_file "$REPO/system/wsl/fstrim-wsl.conf" "/etc/systemd/system/$d/wsl.conf" && FSTRIM_CHANGED=1
+done
+if [ "$FSTRIM_CHANGED" -eq 1 ] && [ "$DRY" -eq 0 ]; then
+  systemctl daemon-reload 2>/dev/null || true
+  systemctl is-enabled -q fstrim.timer 2>/dev/null && systemctl restart fstrim.timer 2>/dev/null || true
+  ok "fstrim.timer runs in WSL (the drop-in clears ConditionVirtualization)"
+fi
 
 # --- 3) linger -------------------------------------------------------------------------
 say "linger for $USERNAME"
@@ -177,6 +199,13 @@ elif run systemctl enable --now dram-wsl-rshared.service >/dev/null 2>&1; then
 else
   failed "could not enable dram-wsl-rshared.service"
 fi
+# root: `wsl -d <distro> -u root` is the console and needs no password, sshd forbids root, so
+# a usable hash only serves `su` from a compromised session (metal's harden.sh leaves root
+# alone: there root is the console fallback). passwd -S prints "root L ..." once locked
+case "$(passwd -S root 2>/dev/null | awk '{print $2}')" in
+  L | LK) ok "root's password is locked" ;;
+  *) if run passwd -l root >/dev/null; then ok "root's password locked (wsl -u root is the console)"; else failed "passwd -l root failed"; fi ;;
+esac
 
 # --- 5) sshd for VSCodium: loopback, keys only ---------------------------------------------
 say "sshd on 127.0.0.1:2222 (VSCodium's Open Remote - SSH from Windows)"
