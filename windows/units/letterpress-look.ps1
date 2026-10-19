@@ -1,6 +1,7 @@
 # letterpress-look (windows/roles/desktop.nix): dark, matte, the accent from
-# letterpress/accent.json on title bars, a quiet left taskbar and Start, extensions shown,
-# mouse without acceleration.
+# letterpress/accent.json on title bars, a quiet left taskbar and Start, no desktop icons (the
+# art stands alone, as on Hyprland; apply-live.ps1 makes the desktop reread HideIcons),
+# extensions shown, mouse without acceleration.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what it ran inline before it moved to its own file. Windows
 # PowerShell 5.1 and 7.
@@ -24,7 +25,7 @@ function Test-DramUnit {
   $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
   return [bool]((Is $p SystemUsesLightTheme $a.SystemUsesLightTheme) -and (Is $p AppsUseLightTheme $a.AppsUseLightTheme) -and
     (IsDw 'HKCU:\Software\Microsoft\Windows\DWM' AccentColor $a.AccentColor) -and ($pal -eq (@($a.AccentPalette) -join ',')) -and
-    (Is $adv TaskbarAl 0) -and (Is $adv Start_IrisRecommendations 0) -and (Is 'HKCU:\Control Panel\Mouse' MouseSpeed '0'))
+    (Is $adv TaskbarAl 0) -and (Is $adv Start_IrisRecommendations 0) -and (Is $adv HideIcons 1) -and (Is 'HKCU:\Control Panel\Mouse' MouseSpeed '0'))
 }
 
 function Set-DramUnit {
@@ -43,6 +44,8 @@ function Set-DramUnit {
   Set-Dw $adv TaskbarAl 0; Set-Dw $adv ShowTaskViewButton 0; Set-Dw $adv ShowCopilotButton 0
   Set-Dw $adv Start_IrisRecommendations 0; Set-Dw $adv Start_TrackDocs 0; Set-Dw $adv Start_AccountNotifications 0
   Set-Dw $adv HideFileExt 0; Set-Dw $adv LaunchTo 1
+  # no desktop icons: the art stands alone, as on Hyprland (the links stay in the Desktop folder)
+  Set-Dw $adv HideIcons 1
   # games: no pointer acceleration ("Enhance pointer precision" off)
   $m = 'HKCU:\Control Panel\Mouse'
   Set-ItemProperty -Path $m -Name MouseSpeed -Value '0'; Set-ItemProperty -Path $m -Name MouseThreshold1 -Value '0'; Set-ItemProperty -Path $m -Name MouseThreshold2 -Value '0'

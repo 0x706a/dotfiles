@@ -7,7 +7,9 @@
 # (WM_SETTINGCHANGE "ImmersiveColorSet"), the environment (STARSHIP_CONFIG: "Environment"),
 # the house fonts (AddFontResource for this session + WM_FONTCHANGE), each display's highest
 # refresh rate at its resolution (only the desktop session can see the displays), the taskbar
-# auto-hidden (Explorer's own switch, asked on its desktop), and the masthead: Zebar started, or
+# auto-hidden (Explorer's own switch, asked on its desktop), the desktop icons hidden when
+# letterpress-look declared HideIcons and Explorer still shows them (its own "Show desktop icons"
+# toggle, posted to the desktop's view), and the masthead: Zebar started, or
 # restarted when its pack is newer than it. converge.ps1 starts it
 # in the signed-in user's session, as a one-off task with that user's token (the way
 # debloat.ps1 opens an uninstaller there); hidden by conhost --headless, since Windows
@@ -105,6 +107,20 @@ public static class DramBar {
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc fn, IntPtr lParam);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int max);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+  // the desktop's view: the SHELLDLL_DefView child of Progman, or of a WorkerW when the desktop
+  // was re-parented (a slideshow, or a wallpaper engine); zero when Explorer is not running
+  public static IntPtr DesktopView() {
+    IntPtr pm = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Progman", null);
+    IntPtr v = pm == IntPtr.Zero ? IntPtr.Zero : FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null);
+    if (v != IntPtr.Zero) return v;
+    IntPtr w = IntPtr.Zero;
+    while ((w = FindWindowEx(IntPtr.Zero, w, "WorkerW", null)) != IntPtr.Zero) {
+      v = FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null);
+      if (v != IntPtr.Zero) return v;
+    }
+    return IntPtr.Zero;
+  }
   // WM_CLOSE to each top-level window of the process whose title starts with the prefix
   public static int Close(uint pid, string prefix) {
     int n = 0;
@@ -144,6 +160,23 @@ else {
     $st = [DramBar]::SHAppBarMessage(4, [ref]$ab).ToUInt32()
     $done += $(if (($st -band 1) -ne 0) { 'taskbar auto-hide off -> on' } else { 'taskbar auto-hide: Explorer kept it shown' })
   }
+}
+
+# No desktop icons, now: letterpress-look wrote HideIcons=1, which Explorer reads at sign-in; its
+# own "Show desktop icons" toggle (WM_COMMAND 0x7402 to the desktop's view) flips the live state
+# and writes the same value back. Posted only when the value says hidden and the view's icon
+# list (its SysListView32) is still visible, so a second run changes nothing.
+$hide = 0
+try { $hide = [int](Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -ErrorAction Stop) } catch { }
+if ($hide -eq 1) {
+  $view = [DramBar]::DesktopView()
+  $icons = if ($view -ne [IntPtr]::Zero) { [DramBar]::FindWindowEx($view, [IntPtr]::Zero, 'SysListView32', [NullString]::Value) } else { [IntPtr]::Zero }
+  if ($view -eq [IntPtr]::Zero) { $done += 'desktop icons: no desktop view (Explorer not running)' }
+  elseif ($icons -ne [IntPtr]::Zero -and [DramBar]::IsWindowVisible($icons)) {
+    [void][DramBar]::PostMessage($view, 0x111, [IntPtr]0x7402, [IntPtr]::Zero)   # WM_COMMAND, "Show desktop icons" off
+    $done += 'desktop icons hidden'
+  }
+  else { $done += 'desktop icons off' }
 }
 
 # The masthead on this desktop now (at sign-in, Zebar's Run entry starts it): started when Zebar is

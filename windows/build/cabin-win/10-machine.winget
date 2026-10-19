@@ -191,6 +191,16 @@ properties:
         ValueType: "String"
         ValueData: "1"
         Force: true
+    - resource: "PSDscResources/Script"
+      id: "sudo-inbox"
+      directives:
+        description: "the inbox Sudo for Windows on, in its forceNewWindow mode (the elevated command runs in a new window; the in-window modes stay off); nothing on a build without sudo.exe"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
       id: "telemetry-required"
       directives:

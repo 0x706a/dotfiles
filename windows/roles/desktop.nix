@@ -111,12 +111,12 @@ in
         elevated = true;
       };
       explorer-quiet = {
-        description = "Explorer compact, its pane open to the current folder, no Gallery, no sync-provider ads; End task on the taskbar's menu (for a hung game)";
+        description = "Explorer compact, its pane open to the current folder, no Gallery or Home node, no sync-provider ads, no recent or frequent items; End task on the taskbar's menu (for a hung game); no Snap bar at the top edge or Snap flyout on the maximize button, Alt+Tab shows windows only, clipboard history on (Win+V), Print opens the Snipping Tool, the drag tray off";
         elevated = false;
       };
       # --- the Letterpress look ----------------------------------------------------------
       letterpress-look = {
-        description = "dark, matte, the accent from letterpress/accent.json on title bars, a quiet left taskbar and Start, extensions shown, mouse without acceleration";
+        description = "dark, matte, the accent from letterpress/accent.json on title bars, a quiet left taskbar and Start, no desktop icons, extensions shown, mouse without acceleration";
         elevated = false;
       };
       letterpress-wallpaper = {

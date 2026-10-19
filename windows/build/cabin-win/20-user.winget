@@ -150,7 +150,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "explorer-quiet"
       directives:
-        description: "Explorer compact, its pane open to the current folder, no Gallery, no sync-provider ads; End task on the taskbar's menu (for a hung game)"
+        description: "Explorer compact, its pane open to the current folder, no Gallery or Home node, no sync-provider ads, no recent or frequent items; End task on the taskbar's menu (for a hung game); no Snap bar at the top edge or Snap flyout on the maximize button, Alt+Tab shows windows only, clipboard history on (Win+V), Print opens the Snipping Tool, the drag tray off"
         allowPrerelease: true
       settings:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\explorer-quiet.ps1'))) -Mode Get"
@@ -159,7 +159,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "letterpress-look"
       directives:
-        description: "dark, matte, the accent from letterpress/accent.json on title bars, a quiet left taskbar and Start, extensions shown, mouse without acceleration"
+        description: "dark, matte, the accent from letterpress/accent.json on title bars, a quiet left taskbar and Start, no desktop icons, extensions shown, mouse without acceleration"
         allowPrerelease: true
       settings:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\letterpress-look.ps1'))) -Mode Get"

@@ -10,6 +10,51 @@ properties:
   resources:
     # --- base (windows/roles/base.nix, packages/winget/base.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "bat"
+      directives:
+        description: "bat (cat with syntax colours; winget brings the VC++ runtime it needs)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "sharkdp.bat"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "dust"
+      directives:
+        description: "dust (du as a tree)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "bootandy.dust"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "eza"
+      directives:
+        description: "eza (ls, ll, la and tree)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "eza-community.eza"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "fd"
+      directives:
+        description: "fd (find; fzf's file lists)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "sharkdp.fd"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "fzf"
+      directives:
+        description: "fzf (Ctrl-T, Alt-C and Ctrl-R through PSFzf; zi)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "junegunn.fzf"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "powershell-7"
       directives:
         description: "PowerShell 7"
@@ -37,6 +82,15 @@ properties:
         id: "restic.restic"
         source: "winget"
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "ripgrep"
+      directives:
+        description: "ripgrep (rg)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "BurntSushi.ripgrep.MSVC"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "starship"
       directives:
         description: "starship, the prompt Arch uses (ISC)"
@@ -53,6 +107,15 @@ properties:
         securityContext: "elevated"
       settings:
         id: "WireGuard.WireGuard"
+        source: "winget"
+    - resource: "Microsoft.WinGet.DSC/WinGetPackage"
+      id: "zoxide"
+      directives:
+        description: "zoxide (z and zi)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        id: "ajeetdsouza.zoxide"
         source: "winget"
     # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
