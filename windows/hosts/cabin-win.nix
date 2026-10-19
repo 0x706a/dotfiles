@@ -159,13 +159,9 @@
         name = "DisableWpbtExecution"; type = "Dword"; data = "1";
       };
       # --- IPv6 transition tunnels off (tcpip.admx): Windows brings none of them up by itself.
-      # Xbox-network multiplayer on PC uses Teredo; none of the kept games does; re-check if an
-      # Xbox title arrives ---
-      teredo-off = {
-        description = "no Teredo tunnel";
-        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'';
-        name = "Teredo_State"; type = "String"; data = "Disabled";
-      };
+      # Teredo stays as shipped: Xbox network play on PC needs it (Forza Horizon on Steam runs
+      # on the Xbox services), and a Teredo disabled by policy shows "Teredo is unable to
+      # qualify" in Windows' Xbox networking page, which its own repair cannot undo ---
       six-to-four-off = {
         description = "no 6to4 tunnel";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'';

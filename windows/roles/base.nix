@@ -360,10 +360,11 @@
       };
       # --- kernel-mode hardware-enforced stack protection (shadow stacks; Zen 3 and Memory
       # Integrity meet its needs): 2 is audit, which logs a driver that would break under it to
-      # the System log without stopping anything. 1 (enforce) follows a month of clean audit,
-      # including play of every game that loads a kernel driver; either value takes a restart ---
+      # the System log without stopping anything; either value takes a restart. 1 (enforce)
+      # waits while a game with a kernel anti-cheat is installed: Epic documents Easy Anti-Cheat
+      # drivers that fail under enforcement (error 1275), and GameGuard is reported to block it ---
       kernel-shadow-stacks-audit = {
-        description = "kernel shadow stacks in audit mode (2); enforce (1) after a clean month, with a restart";
+        description = "kernel shadow stacks in audit mode (2); enforcement waits while a game with a kernel anti-cheat is installed";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard'';
         name = "ConfigureKernelShadowStacksLaunch"; type = "Dword"; data = "2";
       };

@@ -230,7 +230,7 @@ properties:
     - resource: "PSDscResources/Registry"
       id: "kernel-shadow-stacks-audit"
       directives:
-        description: "kernel shadow stacks in audit mode (2); enforce (1) after a clean month, with a restart"
+        description: "kernel shadow stacks in audit mode (2); enforcement waits while a game with a kernel anti-cheat is installed"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
@@ -1706,18 +1706,6 @@ properties:
       settings:
         Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
         ValueName: "6to4_State"
-        ValueType: "String"
-        ValueData: "Disabled"
-        Force: true
-    - resource: "PSDscResources/Registry"
-      id: "teredo-off"
-      directives:
-        description: "no Teredo tunnel"
-        allowPrerelease: true
-        securityContext: "elevated"
-      settings:
-        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
-        ValueName: "Teredo_State"
         ValueType: "String"
         ValueData: "Disabled"
         Force: true

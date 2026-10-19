@@ -1080,14 +1080,14 @@ Decided 2026-10-19 · Security › Identity · `windows/roles/base.nix`, `window
 ### D165
 
 AutoRun and AutoPlay are off for every drive, SmartScreen is on at Warn for Windows and on for Edge with no way past its warnings, and winget's ways around its own checks (hash override, the malware scan override, local manifests, protocol links, the Store pin bypass, experimental features) are shut by policy, leaving unset the three policies `dram` needs.
-Kernel-mode hardware-enforced stack protection runs in audit for a month, with play of each game that loads a kernel driver, before it is enforced.
+Kernel-mode hardware-enforced stack protection runs in audit, and enforcement waits while a game with a kernel anti-cheat is installed: Epic documents Easy Anti-Cheat drivers that fail under it, and GameGuard is reported to block it.
 
 Decided 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/edge-policies.ps1`
 
 ### D166
 
 Microsoft's policies turn off, on each Windows PC, the network surfaces a desktop on one LAN never serves: proxy auto-detection, the Connected Devices Platform and its cross-device clipboard, Remote Desktop and Remote Assistance, WinRM, anonymous RPC, the print spooler's network side, the network map and Windows Connect Now.
-`smb-server-off` unbinds the SMB server from the physical adapters and drops the administrative shares, and cabin-win also turns off the Teredo, 6to4 and ISATAP tunnels and, with `services-off`, the WinRM, SSDP Discovery, UPnP Device Host and Remote Desktop services.
+`smb-server-off` unbinds the SMB server from the physical adapters and drops the administrative shares, and cabin-win also turns off the 6to4 and ISATAP tunnels, keeping Teredo, which Xbox network play needs, and, with `services-off`, the WinRM, SSDP Discovery, UPnP Device Host and Remote Desktop services.
 sshd, ssh-agent, Internet Connection Sharing for WSL 2's NAT, the spooler for Print to PDF and IP Helper keep running.
 
 Decided 2026-10-19 · Security › Network · `windows/roles/base.nix`, `windows/hosts/cabin-win.nix`, `windows/units/services-off.ps1`, `windows/units/smb-server-off.ps1`, `windows/units/privacy-user.ps1`
