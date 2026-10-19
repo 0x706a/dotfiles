@@ -38,7 +38,7 @@ What differs from Arch:
 | `dram receive [-DryRun] [-Force]` | checks what the push staged and switches to it; `-Force` takes a push the channel or the computer name would refuse |
 | `dram update [-Force]` | receives what is staged, then applies |
 | `dram apply [-DryRun] [-Phase <list>]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart; 50 ask runs only when named |
-| `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
+| `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, sshd's config (keys only), the case panel's task, Zebar on the desktop |
 | `dram harvest` | installed winget and Store packages that no document of the release declares, as `winget:<id>` lines to paste; the runtimes and inbox packages are one count; read-only |
 | `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
 | `dram upgrade [-DryRun]` | `winget upgrade --all` for what the release declares, after `winget pin add` for the declared pins (a version in `windows/packages.nix`; Battle.net blocking); then `dram doctor -Brief`; `-DryRun` lists what would move |

@@ -76,8 +76,9 @@ Power off, then:
     ```
 
 12. Open Windows' OpenSSH to the Mac, once, in Terminal (Admin): `Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0`, then `Start-Service sshd; Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory Private`.
-    Put the Mac's public key in `C:\ProgramData\ssh\administrators_authorized_keys`.
+    Put the Mac's public key in `C:\ProgramData\ssh\administrators_authorized_keys`: sshd takes passwords with Windows' stock file until the first converge, whose unit `sshd-keys-only` turns them off, and that unit refuses to run while the keys file is empty.
 13. Converge it from the Mac: `bin/push-windows.sh cabin-win --apply`, which installs `dram` on the first push ([dram.ps1](dram-ps1.md)).
+    sshd restarts with its keys-only config once the converge is over; check with `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no pj@cabin`, which must answer `Permission denied (publickey)`.
     `install/windows/apply-windows.sh --debloat` stages and converges without `dram`.
     Norton's uninstaller wants clicks: Settings, Apps.
     In the BIOS, turn off "MSI Driver Utility Installer" too.

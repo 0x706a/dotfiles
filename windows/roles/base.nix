@@ -3,11 +3,12 @@
 # base - every Windows PC of the repo (docs/platforms/windows/renderer.md; its apps are
 # packages/winget/base.txt): Microsoft's own privacy switches (Windows AI, activity history,
 # peer downloads, typing and speech data, Edge's nags; Edge itself stays),
-# LLMNR off, Defender blocking unwanted apps, a few comforts, the shell (PowerShell 7, starship,
-# the CLI staples eza/bat/fd/ripgrep/fzf/zoxide/dust and PSFzf, the inbox sudo) and Windows
-# Terminal for every console app, and the keyboard (US and Russian, Left Alt+Shift as on Arch).
-# The converge's own passes are base too: debloat.ps1 (what must not be there, with --debloat)
-# and autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
+# the hardening beside Arch's harden.sh (sshd keys only, Smart App Control off, Defender, the
+# firewall, the credential, logging and network baselines), a few comforts, the shell (PowerShell
+# 7, starship, the CLI staples eza/bat/fd/ripgrep/fzf/zoxide/dust and PSFzf, the inbox sudo) and
+# Windows Terminal for every console app, and the keyboard (US and Russian, Left Alt+Shift as on
+# Arch). The converge's own passes are base too: debloat.ps1 (what must not be there, with
+# --debloat) and autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
 {
   windows.role.base = {
     steps = {
@@ -16,6 +17,8 @@
     };
     files = {
       "converge.ps1".source = repo + "/install/windows/dram-windows/converge.ps1";
+      # run by the one-shot SYSTEM task the unit sshd-keys-only registers, after the converge
+      "sshd-restart.ps1".source = repo + "/install/windows/dram-windows/sshd-restart.ps1";
       # Arch's own prompt, byte for byte (starship-config points STARSHIP_CONFIG at it)
       "starship.toml".source = repo + "/dotfiles/.config/starship.toml";
       # the shell's profile body, byte for byte: the stub look.ps1 writes to the user's profile
@@ -163,6 +166,19 @@
       };
       windows-ai-fabric-manual = {
         description = "the Windows AI Fabric service starts only when something asks for it (Manual), on builds that have it";
+        elevated = true;
+      };
+      # --- sshd and Smart App Control, before anything else on the network: Windows' OpenSSH
+      # takes keys only, as Arch's harden.sh makes sshd (the unit refuses to lock a PC out and
+      # restarts sshd from a SYSTEM task once the converge is over), and Smart App Control is
+      # off, not in evaluation (on, it would block this repo's own builds and put PowerShell in
+      # Constrained Language Mode, which breaks dram.ps1; decisions/log.md#d152) ---
+      sshd-keys-only = {
+        description = "Windows' OpenSSH takes keys only: sshd_config declared whole (no password or empty-password login, three tries, administrators by administrators_authorized_keys), checked with sshd -t, never written while that file holds no key; sshd restarts after the converge";
+        elevated = true;
+      };
+      smart-app-control-off = {
+        description = "Smart App Control off, not in evaluation (it would promote itself, block unsigned builds and put PowerShell in Constrained Language Mode)";
         elevated = true;
       };
       # --- Defender, the firewall and the network beside Arch's harden.sh (decisions/log.md#d152):

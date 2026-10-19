@@ -192,6 +192,26 @@ properties:
         ValueData: "1"
         Force: true
     - resource: "PSDscResources/Script"
+      id: "smart-app-control-off"
+      directives:
+        description: "Smart App Control off, not in evaluation (it would promote itself, block unsigned builds and put PowerShell in Constrained Language Mode)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "sshd-keys-only"
+      directives:
+        description: "Windows' OpenSSH takes keys only: sshd_config declared whole (no password or empty-password login, three tries, administrators by administrators_authorized_keys), checked with sshd -t, never written while that file holds no key; sshd restarts after the converge"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
       id: "sudo-inbox"
       directives:
         description: "the inbox Sudo for Windows on, in its forceNewWindow mode (the elevated command runs in a new window; the in-window modes stay off); nothing on a build without sudo.exe"

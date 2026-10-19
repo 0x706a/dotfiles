@@ -36,6 +36,7 @@ Each is a Windows PowerShell 5.1 script in ASCII, safe to run again, and every o
 | `debloat.ps1` | phase 00 | removes the declared apps and what their uninstallers leave | [Debloat](../../../docs/platforms/windows/debloat.md) |
 | `autostart.ps1` | phase 40 | switches off whatever starts by itself unless it is declared | [Debloat](../../../docs/platforms/windows/debloat.md) |
 | `boot-guard.ps1` | the SYSTEM task `\dram\boot-guard`, at every start | rEFInd first, Windows Boot Manager last in the firmware's order | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
+| `sshd-restart.ps1` | the one-shot SYSTEM task `\dram\sshd-restart`, registered by the unit `sshd-keys-only` | waits for the converge to end, restarts sshd with its keys-only config, removes its task | [SSH](../../../docs/security/identity/ssh.md#windows-and-the-wsl-clones) |
 | `own-esp.ps1` | you, once | gives Windows its own ESP on its own disk, in place | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
 | `case-display.ps1` | the SYSTEM task `dram-case-display`, from startup | cabin's case panel: the CPU and GPU temperatures | [Case display](../../../pkgs/dram-case-display/README.md) |
 | `wsl.ps1` | you, once per clone | the first build of the Arch clone in WSL 2: the pinned image, the root pass with the password you type, the bootstrap from the staged bundle; the `wsl` role's units hold the rest | [WSL](../../../docs/platforms/wsl/README.md) |

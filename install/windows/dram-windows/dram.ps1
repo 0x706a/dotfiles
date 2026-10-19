@@ -816,6 +816,22 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
     }
   }
 
+  if (Get-Service -Name sshd -ErrorAction SilentlyContinue) {
+    # the unit sshd-keys-only writes the file; the first uncommented value before a Match block
+    # is the one sshd takes, and absent means sshd's default, yes
+    Section 'sshd'
+    $pw = $null
+    foreach ($l in @(Get-Content -LiteralPath (Join-Path $env:ProgramData 'ssh\sshd_config') -ErrorAction SilentlyContinue)) {
+      if ($l -match '^\s*Match\b') { break }
+      if ($l -match '^\s*PasswordAuthentication\s+(\S+)') { $pw = $Matches[1].ToLower() }
+    }
+    if ($pw -eq 'no') { Check 'sshd' 'ok' 'sshd takes keys only (PasswordAuthentication no)' '' $false }
+    else { Check 'sshd' 'warn' 'sshd takes passwords: sshd_config has no PasswordAuthentication no' 'dram apply (the unit sshd-keys-only; it needs a key in C:\ProgramData\ssh\administrators_authorized_keys)' $true }
+    if (Get-ScheduledTask -TaskPath '\dram\' -TaskName 'sshd-restart' -ErrorAction SilentlyContinue) {
+      Check 'sshd' 'info' 'sshd restarts with its new config once this converge or doctor ends (the task \dram\sshd-restart)' '' $false
+    }
+  }
+
   $panel = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match '^HID\\VID_2022&PID_0522' })
   $task = Get-ScheduledTask -TaskName 'dram-case-display' -ErrorAction SilentlyContinue
   if ($panel.Count -gt 0 -or $task) {
