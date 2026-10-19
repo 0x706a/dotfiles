@@ -36,6 +36,7 @@ The phases and what each holds are on the [renderer](renderer.md#the-build) page
 | `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran; Windows' build has not moved since), `winget configure test` per document, the scripts' dry-run lines that would change something, every file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the signed-in desktop; a pending restart as `[i]`; exit 1 on a warning |
 | `dram harvest` | installed winget and Store packages that no document of the release declares, minus the host's `unmanaged` list; read-only |
 | `dram rollback` | the release before: its apply plan, what going back would undo (the `winget uninstall` lines printed, never run), and the way back from the Mac |
+| `dram upgrade [-DryRun]` | `winget upgrade --all` for what the release declares, the declared pins set first (`winget pin add`: a version in `windows/packages.nix` as a gating pin, Battle.net blocking); logs to `upgrade.log`, then `dram doctor -Brief`; exit 1 when a pin or the upgrade failed; `-DryRun` lists what would move |
 | `dram tidy [-DryRun]` | removes the files at the top of `C:\ProgramData\dram` that are neither the release's nor `dram`'s state (the doctor lists them as `[i]`), trims any log over 1 MB to its last 500 lines, deletes winget's own logs older than 30 days; `-DryRun` lists them |
 
 Output is Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
@@ -46,12 +47,17 @@ Options are spelled `-Name` or `--name`.
 What differs from Arch: a release arrives as the flake's render plus the files its manifest lists, not a git bundle, since Windows has no git ([decision log](../../../decisions/log.md#d108)).
 `rollback` only prints, and there is no `switch`, `theme`, `pkgs` or `backup`.
 
+Declared packages carry no version: a `WinGetPackage` unit is in state at whatever version is installed, `dram upgrade` moves them, and the pins hold the exceptions.
+A `version` in `windows/packages.nix` (Zebar 3.3.1, whose IPC the masthead speaks) travels in `build\packages.tsv` and becomes a gating pin before the upgrade; Battle.net gets a blocking pin, since winget reads its version as Unknown.
+`--include-unknown` is never passed, for the same reason, and `--include-pinned` never.
+Store apps upgrade through the Store.
+
 ## C:\ProgramData\dram
 
 | Path | What |
 |---|---|
 | `dram.ps1`, `bin\dram.cmd` | the engine and its shim; `bin` is on the machine PATH, so cmd.exe, which Windows' OpenSSH runs, finds `dram` |
-| `build\` | the live render: `manifest.json` and the documents, plus what the push adds: `packages.tsv` (the winget and Store ids the documents declare) and `push.json` (the commit pushed); `files.sha256`, every file the release put here |
+| `build\` | the live render: `manifest.json` and the documents, plus what the push adds: `packages.tsv` (the winget and Store ids the documents declare, each with its pinned version when it has one) and `push.json` (the commit pushed); `files.sha256`, every file the release put here |
 | `build.previous\` | the render before, which `rollback` reads; a push of the same commit again keeps it |
 | `state.json` | version, build, commit, tagged, received; the last apply (version, commit, time, exit code, user, phases, Windows' build); the previous release; the channel; the last doctor's warnings and drift; the render's own release and commit |
 | `incoming\` | what the push staged, until a receive takes it |

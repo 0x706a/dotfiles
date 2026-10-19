@@ -88,6 +88,10 @@ usage: dram <command> [options]   (Windows: C:\ProgramData\dram\dram.ps1)
   harvest                  installed winget and Store packages no document of the release declares
   rollback                 the release before this one: its apply plan, what going back would undo
                            (uninstall lines printed, never run), and the way back
+  upgrade [-DryRun]        winget upgrade --all for what the release declares without a version, the
+                           declared pins set first (a version in windows/packages.nix; Battle.net
+                           blocked, its version is Unknown); then doctor -Brief. -DryRun lists what
+                           would move
   tidy [-DryRun]           remove the files at the top of C:\ProgramData\dram that are neither the
                            release's nor dram's state, trim any log over 1 MB to its last 500 lines,
                            delete winget's own logs older than 30 days; -DryRun lists them
@@ -197,7 +201,7 @@ function Read-Sums([string]$path) {
   }
   return $r
 }
-# build\packages.tsv (push-windows.sh): id, source, ensure, document -> @{ <id, lowercased> = ... }
+# build\packages.tsv (push-windows.sh): id, source, ensure, document, version -> @{ <id, lowercased> = ... }
 function Read-Packages([string]$dir) {
   $m = @{}
   $path = Join-Path $dir 'packages.tsv'
@@ -208,7 +212,9 @@ function Read-Packages([string]$dir) {
     if ($c.Count -lt 3) { continue }
     $doc = ''
     if ($c.Count -gt 3) { $doc = $c[3] }
-    $m[$c[0].ToLower()] = @{ id = $c[0]; source = $c[1]; ensure = $c[2]; document = $doc }
+    $ver = ''
+    if ($c.Count -gt 4) { $ver = $c[4] }
+    $m[$c[0].ToLower()] = @{ id = $c[0]; source = $c[1]; ensure = $c[2]; document = $doc; version = $ver }
   }
   return $m
 }
@@ -1008,6 +1014,64 @@ function Invoke-Rollback {
   exit 0
 }
 
+# --- upgrade ------------------------------------------------------------------------------------
+# Declared packages carry no version: winget's catalogue decides, and this moves them. The pins
+# hold the exceptions - a version in windows/packages.nix (packages.tsv's fifth column) is a
+# gating pin, Battle.net a blocking one (winget sees its version as Unknown, and a Battle.net
+# winget reinstalls loses its install location). Never --include-unknown (it would move
+# Battle.net) and never --include-pinned. Pins are per user: this user's.
+function Invoke-Upgrade([bool]$dry) {
+  if (-not $dry) { Assert-Admin 'upgrade' }
+  $w = Get-Winget
+  if (-not $w) { Die 'winget missing (App Installer, from the Store)' }
+  $st = Get-State
+  $pk = Read-Packages $Build
+  if ($pk.Count -eq 0) { Warn "no $Build\packages.tsv (bin/push-windows.sh writes it): no pin is known, everything winget lists moves" }
+  $log = Join-Path $Root 'upgrade.log'
+  $how = ''
+  if ($dry) { $how = ' -DryRun' }
+  Say ('dram upgrade{0}: {1} (build {2}) on {3}' -f $how, $st.version, $st.build, $env:COMPUTERNAME)
+  # the pins first, so the upgrade honours them
+  $pins = New-Object System.Collections.ArrayList
+  foreach ($k in @($pk.Keys | Sort-Object)) {
+    $p = $pk[$k]
+    if ($p.ensure -eq 'Absent' -or $p.source -ne 'winget') { continue }
+    if ($p.version) { [void]$pins.Add(@{ id = $p.id; args = @('pin', 'add', '--id', $p.id, '--exact', '--version', $p.version, '--force', '--accept-source-agreements', '--disable-interactivity'); what = ('{0} at {1} (gating)' -f $p.id, $p.version) }) }
+    elseif ($k -eq 'blizzard.battlenet') { [void]$pins.Add(@{ id = $p.id; args = @('pin', 'add', '--id', $p.id, '--exact', '--blocking', '--force', '--accept-source-agreements', '--disable-interactivity'); what = ('{0} (blocking: its version is Unknown)' -f $p.id) }) }
+  }
+  $bad = 0
+  foreach ($pin in $pins) {
+    if ($dry) { Write-Host ('   would pin {0}' -f $pin.what); continue }
+    $pa = [string[]]$pin.args
+    & $w @pa *> $null
+    if ($LASTEXITCODE -eq 0) { Ok ('pinned {0}' -f $pin.what) } else { Warn ('winget pin add {0}: exit {1}' -f $pin.id, $LASTEXITCODE); $bad++ }
+  }
+  if ($pins.Count -eq 0) { Write-Host '   no pin declared' }
+  # the upgrade (a dry run lists what winget would move)
+  $ua = @('upgrade', '--accept-source-agreements', '--disable-interactivity')
+  if (-not $dry) { $ua = @('upgrade', '--all', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity') }
+  $raw = @(& $w @ua 2>&1 | ForEach-Object { [string]$_ })
+  $code = $LASTEXITCODE
+  # winget draws progress with control characters and glyphs: keep the readable lines
+  $lines = @($raw | ForEach-Object { ($_ -replace '[^\x20-\x7e]', '').Trim() } | Where-Object { $_ })
+  if (-not $dry) { try { [IO.File]::WriteAllLines($log, [string[]]$lines, $Utf8) } catch { } }
+  foreach ($l in $lines) { Write-Host ('   {0}' -f $l) }
+  # 0x8A150014 no installed package matched, 0x8A15002B no upgrade available: nothing to move
+  if ($code -eq -1978335212 -or $code -eq -1978335189) { Ok 'nothing to upgrade'; $code = 0 }
+  if ($dry) {
+    if ($code -ne 0) { Warn ('winget upgrade exited {0}' -f $code); exit 1 }
+    Ok 'dry run: the list above is what dram upgrade would move; the pins above would hold'
+    exit 0
+  }
+  if ($code -eq 0) { Ok ('winget upgrade --all: exit 0 (log: {0})' -f $log) } else { Warn ('winget upgrade --all: exit {0} (log: {1})' -f $code, $log); $bad++ }
+  Write-Log ('upgrade: winget exit {0}, {1} pin(s), {2} problem(s)' -f $code, $pins.Count, $bad)
+  # what the upgrade left the release's documents in
+  Say 'dram doctor -Brief'
+  [void](Invoke-Child $Self @('doctor', '-Brief'))
+  if ($bad -gt 0) { exit 1 }
+  exit 0
+}
+
 # --- tidy ---------------------------------------------------------------------------------------
 # What grows or is left behind: the files at the top of C:\ProgramData\dram that nothing owns,
 # logs past 1 MB (every *.log at the top), winget's own logs (DiagOutputDir, one file per run,
@@ -1066,6 +1130,7 @@ switch ($Command.ToLower()) {
   'harvest' { $null = Get-Opts $Rest @() @() 0; Invoke-Harvest; break }
   'rollback' { $null = Get-Opts $Rest @() @() 0; Invoke-Rollback; break }
   'tidy' { $o = Get-Opts $Rest @('dryrun') @() 0; Invoke-Tidy ([bool]$o['dryrun']); break }
+  'upgrade' { $o = Get-Opts $Rest @('dryrun') @() 0; Invoke-Upgrade ([bool]$o['dryrun']); break }
   'help' { Write-Host $Help; exit 0 }
   '-h' { Write-Host $Help; exit 0 }
   '-help' { Write-Host $Help; exit 0 }

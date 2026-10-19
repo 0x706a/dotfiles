@@ -364,8 +364,9 @@ P="$D/build/packages.tsv"
 units="$(cat "$SB"/windows/build/cabin-win/*.winget | grep -c 'resource: "Microsoft.WinGet.DSC/WinGetPackage"')"
 expect_eq "packages.tsv: each WinGetPackage unit, and the id in battle-net's unit file" "$(grep -vc '^#' "$P")" "$((units + 1))"
 TAB=$'\t'
-for row in "Valve.Steam${TAB}winget${TAB}Present${TAB}30-machine.winget" "9NCBCSZSJRSB${TAB}msstore${TAB}Present${TAB}30-user.winget" \
-  "glzr-io.zebar${TAB}winget${TAB}Present${TAB}30-machine.winget" "Blizzard.BattleNet${TAB}winget${TAB}Present${TAB}30-machine.winget"; do
+# id, source, ensure, document, version (a pinned version only where the unit has one)
+for row in "Valve.Steam${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}" "9NCBCSZSJRSB${TAB}msstore${TAB}Present${TAB}30-user.winget${TAB}" \
+  "glzr-io.zebar${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}3.3.1" "Blizzard.BattleNet${TAB}winget${TAB}Present${TAB}30-machine.winget${TAB}"; do
   id="${row%%"$TAB"*}"
   if grep -qxF "$row" "$P"; then ok "packages.tsv: $id"; else bad "packages.tsv: $id" "$(grep -F "$id" "$P")"; fi
 done

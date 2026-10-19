@@ -41,9 +41,11 @@ What differs from Arch:
 | `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
 | `dram harvest` | installed winget and Store packages that no document of the release declares; read-only |
 | `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
+| `dram upgrade [-DryRun]` | `winget upgrade --all` for what the release declares, after `winget pin add` for the declared pins (a version in `windows/packages.nix`; Battle.net blocking); then `dram doctor -Brief`; `-DryRun` lists what would move |
 | `dram tidy [-DryRun]` | removes the stray files at the top of `C:\ProgramData\dram` (neither the release's nor `dram`'s state), trims logs over 1 MB, deletes winget's logs older than 30 days; `-DryRun` lists |
 
 `-DryRun` on `apply` runs `winget configure test` and the scripts' `-DryRun`, and applies nothing.
+Declared packages carry no version; `dram upgrade` moves them; pins hold the exceptions (Zebar's `version` in `windows/packages.nix`, Battle.net blocked because winget reads its version as Unknown), and `--include-unknown` is never passed.
 The output follows Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
 Exit 0 is success, 1 a failure (for `doctor`, a warning), 2 bad usage.
 Options are spelled `-Name` or `--name`.

@@ -18,7 +18,7 @@
 # dram.ps1 runs the receive, so the first push installs dram (dram.cmd on the machine PATH)
 # and a release can change dram itself. Also staged: build\push.json (this commit's version,
 # build and commit) and build\packages.tsv (the winget and Store ids the documents declare,
-# for dram harvest and rollback). Windows' OpenSSH runs cmd.exe: every remote command here is
+# each with its pinned version when the unit has one, for dram harvest, rollback and upgrade). Windows' OpenSSH runs cmd.exe: every remote command here is
 # one plain cmd line, or one `powershell -File` with nothing after it.
 #
 # Address: --to, else address (and user) in windows/hosts/<host>.nix, else that of the WSL
@@ -112,8 +112,8 @@ MANIFEST="$RENDER/manifest.json"
 #                                      "<path>\t<sha256>" for each files[] entry
 #   extras <manifest> <render> <tree> <out> <version> <tagged> <ahead> <build> <commit>
 #          <branch> <date> <pushed_at> <host>
-#                                      write <out>/packages.tsv (unless the render has one)
-#                                      and <out>/push.json
+#                                      write <out>/packages.tsv (unless the render has one):
+#                                      id, source, ensure, document, version; and <out>/push.json
 manifest_py() {
   python3 -I - "$@" <<'PY'
 import json, os, re, sys
@@ -272,7 +272,7 @@ def packages(docs, tree):
                 kv = settings(lines)
                 if kv.get("id"):
                     absent = kv.get("ensure", "").lower() == "absent" or kv.get("_exist", "").lower() == "false"
-                    found.append((kv["id"], kv.get("source") or "winget", "Absent" if absent else "Present"))
+                    found.append((kv["id"], kv.get("source") or "winget", "Absent" if absent else "Present", kv.get("version", "")))
             elif res.endswith("/Script"):
                 # a rendered Script unit runs its file (units\<id>.ps1, staged in the tree): what
                 # it installs is written there
@@ -284,11 +284,11 @@ def packages(docs, tree):
                 for line in lines:
                     for m in re.finditer(r"""--id\s+["']?([A-Za-z0-9][\w.+-]*)""", line):
                         src = re.search(r"""--source\s+["']?(\w+)""", line)
-                        found.append((m.group(1), src.group(1) if src else "winget", "Present"))
-            for pid, src, ensure in found:
+                        found.append((m.group(1), src.group(1) if src else "winget", "Present", ""))
+            for pid, src, ensure, version in found:
                 if pid.lower() not in seen:
                     seen.add(pid.lower())
-                    rows.append("\t".join((pid, src, ensure, name)))
+                    rows.append("\t".join((pid, src, ensure, name, version)))
     return rows
 
 
@@ -306,7 +306,7 @@ def extras(path, render, tree, out, version, tagged, ahead, build, commit, branc
                     docs.append((f, c))
                     break
         with open(os.path.join(out, "packages.tsv"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("# id\tsource\tensure\tdocument - the winget and Store ids the documents declare (bin/push-windows.sh)\n")
+            fh.write("# id\tsource\tensure\tdocument\tversion - the winget and Store ids the documents declare, a pinned version when the unit has one (bin/push-windows.sh)\n")
             for r in packages(docs, tree):
                 fh.write(r + "\n")
     push = {"host": host, "version": version, "tagged": tagged == "true", "ahead": int(ahead), "build": build,
