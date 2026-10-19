@@ -41,6 +41,7 @@ What differs from Arch:
 | `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the desktop |
 | `dram harvest` | installed winget and Store packages that no document of the release declares; read-only |
 | `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
+| `dram tidy [-DryRun]` | removes the stray files at the top of `C:\ProgramData\dram` (neither the release's nor `dram`'s state), trims logs over 1 MB, deletes winget's logs older than 30 days; `-DryRun` lists |
 
 `-DryRun` on `apply` runs `winget configure test` and the scripts' `-DryRun`, and applies nothing.
 The output follows Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.

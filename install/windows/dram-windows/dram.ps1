@@ -88,6 +88,9 @@ usage: dram <command> [options]   (Windows: C:\ProgramData\dram\dram.ps1)
   harvest                  installed winget and Store packages no document of the release declares
   rollback                 the release before this one: its apply plan, what going back would undo
                            (uninstall lines printed, never run), and the way back
+  tidy [-DryRun]           remove the files at the top of C:\ProgramData\dram that are neither the
+                           release's nor dram's state, trim any log over 1 MB to its last 500 lines,
+                           delete winget's own logs older than 30 days; -DryRun lists them
   help                     this text
 Options are -Name or --name. exit: 0 ok - 1 failed (doctor: a warning) - 2 bad usage
 '@
@@ -656,6 +659,25 @@ function Get-DriftedUnits([string]$log) {
   if ($units.Count -eq 0) { return '' }
   return ': ' + (@($units | Select-Object -First 8) -join ', ')
 }
+# the files at the top of C:\ProgramData\dram that are neither the release's (build\files.sha256)
+# nor what dram and the scripts keep there (their logs, the .before-dram copies, the autostart
+# report, fonts.installed, the WSL bundle and its three files, state.json, this script); a
+# session's leftovers, in other words. Directories are never touched: the scripts' state lives
+# in them (icons\, cache\, case-display\, start-tidy\, repo\) beside the release's folders.
+$StateFiles = @('*.log', '*.before-dram*', 'autostart-report.csv', 'fonts.installed', 'state.json', 'state.json.new',
+  'dram.ps1', 'dotfiles.bundle', 'dotfiles.bundle.part', 'wslconfig', 'wsl.conf', 'wsl.ps1')
+function Get-StrayFiles {
+  $stray = New-Object System.Collections.ArrayList
+  $live = Read-Sums (Join-Path $Build 'files.sha256')
+  foreach ($f in @(Get-ChildItem -LiteralPath $Root -File -Force -ErrorAction SilentlyContinue)) {
+    $n = $f.Name
+    if ($live.sha.ContainsKey($n)) { continue }
+    $known = $false
+    foreach ($pat in $StateFiles) { if ($n -like $pat) { $known = $true } }
+    if (-not $known) { [void]$stray.Add($n) }
+  }
+  return @{ names = $stray }
+}
 function Complete-Doctor($st, [bool]$save) {
   $nw = 0
   $nd = 0
@@ -728,6 +750,8 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   }
   if ($diff.Count -eq 0) { Check 'files' 'ok' ('{0} files as received (sha256)' -f $live.order.Count) '' $false }
   else { Check 'files' 'warn' ('{0} of {1} files differ from the release: {2}' -f $diff.Count, $live.order.Count, (@($diff | Select-Object -First 6) -join ', ')) 'bin/push-windows.sh <host> (the Mac) puts them back' $true }
+  $stray = (Get-StrayFiles).names
+  if ($stray.Count -gt 0) { Check 'files' 'info' ('{0} file(s) at the top of {1} are neither the release''s nor dram''s state: {2} - dram tidy removes them' -f $stray.Count, $Root, (@($stray | Select-Object -First 6) -join ', ')) '' $false }
 
   $plan = (Get-Plan $man $Build).items
   Section 'documents (winget configure test)'
@@ -984,6 +1008,46 @@ function Invoke-Rollback {
   exit 0
 }
 
+# --- tidy ---------------------------------------------------------------------------------------
+# What grows or is left behind: the files at the top of C:\ProgramData\dram that nothing owns,
+# logs past 1 MB (every *.log at the top), winget's own logs (DiagOutputDir, one file per run,
+# 438 files in a week on cabin-win). -DryRun lists; nothing else is touched.
+function Invoke-Tidy([bool]$dry) {
+  if (-not $dry) { Assert-Admin 'tidy' }
+  $would = ''
+  $how = ''
+  if ($dry) { $would = 'would '; $how = ' -DryRun' }
+  $n = 0
+  Say ('dram tidy{0}: {1}' -f $how, $Root)
+  foreach ($name in @((Get-StrayFiles).names)) {
+    $f = Join-Path $Root $name
+    if ($dry) { Write-Host ('   would remove {0}' -f $name) }
+    else {
+      try { [IO.File]::Delete($f); Write-Host ('   removed {0}' -f $name) } catch { Warn ('{0}: {1}' -f $name, $_.Exception.Message); continue }
+    }
+    $n++
+  }
+  Ok ('{0} stray file(s) at the top of {1} {2}removed' -f $n, $Root, $would)
+  $t = 0
+  foreach ($f in @(Get-ChildItem -LiteralPath $Root -File -Filter '*.log' -ErrorAction SilentlyContinue)) {
+    if ($f.Length -le 1MB) { continue }
+    if ($dry) { Write-Host ('   would trim {0} ({1:N1} MB) to its last 500 lines' -f $f.Name, ($f.Length / 1MB)) }
+    elseif (Limit-Log $f.FullName) { Write-Host ('   trimmed {0} to its last 500 lines' -f $f.Name) }
+    $t++
+  }
+  Ok ('{0} log(s) over 1 MB {1}trimmed' -f $t, $would)
+  $diag = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir'
+  $old = @()
+  if ([IO.Directory]::Exists($diag)) {
+    $cut = (Get-Date).AddDays(-30)
+    $old = @(Get-ChildItem -LiteralPath $diag -File -Filter '*.log' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $cut })
+    if (-not $dry) { foreach ($f in $old) { try { [IO.File]::Delete($f.FullName) } catch { } } }
+  }
+  Ok ('{0} winget log(s) older than 30 days {1}deleted ({2})' -f $old.Count, $would, $diag)
+  if (-not $dry) { Write-Log ('tidy: {0} stray file(s), {1} log(s) trimmed, {2} winget log(s)' -f $n, $t, $old.Count) }
+  exit 0
+}
+
 # --- dispatch -------------------------------------------------------------------------------------
 $Command = 'help'
 $Rest = @()
@@ -1001,6 +1065,7 @@ switch ($Command.ToLower()) {
   'doctor' { $o = Get-Opts $Rest @('json', 'brief') @() 0; Invoke-Doctor ([bool]$o['json']) ([bool]$o['brief']); break }
   'harvest' { $null = Get-Opts $Rest @() @() 0; Invoke-Harvest; break }
   'rollback' { $null = Get-Opts $Rest @() @() 0; Invoke-Rollback; break }
+  'tidy' { $o = Get-Opts $Rest @('dryrun') @() 0; Invoke-Tidy ([bool]$o['dryrun']); break }
   'help' { Write-Host $Help; exit 0 }
   '-h' { Write-Host $Help; exit 0 }
   '-help' { Write-Host $Help; exit 0 }

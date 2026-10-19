@@ -36,6 +36,7 @@ The phases and what each holds are on the [renderer](renderer.md#the-build) page
 | `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran; Windows' build has not moved since), `winget configure test` per document, the scripts' dry-run lines that would change something, every file's sha256, the boot guard's task and the firmware order, the case panel's task, Zebar on the signed-in desktop; a pending restart as `[i]`; exit 1 on a warning |
 | `dram harvest` | installed winget and Store packages that no document of the release declares, minus the host's `unmanaged` list; read-only |
 | `dram rollback` | the release before: its apply plan, what going back would undo (the `winget uninstall` lines printed, never run), and the way back from the Mac |
+| `dram tidy [-DryRun]` | removes the files at the top of `C:\ProgramData\dram` that are neither the release's nor `dram`'s state (the doctor lists them as `[i]`), trims any log over 1 MB to its last 500 lines, deletes winget's own logs older than 30 days; `-DryRun` lists them |
 
 Output is Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
 Exit 0 is ok, 1 is failed (for `doctor`, a warning), 2 is bad usage.
