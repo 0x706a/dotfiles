@@ -137,6 +137,11 @@ in
         clone = mkOption { type = types.str; default = ""; description = "The WSL clone's host (modules/hosts/<clone>.nix); empty: none."; };
         location = mkOption { type = types.str; default = "C:\\WSL"; description = "Where the clones' disks live: <location>\\<distro>\\ext4.vhdx."; };
       };
+      # the documents' schema: 0.2 runs PSDscResources and Microsoft.WinGet.DSC under winget's
+      # PowerShell processor; 0.3 is DSC 3's own document, run by winget's dscv3 processor with
+      # the native resources (windows/render-v3.nix). bin/render-windows.sh --schema renders a
+      # host the other way outside windows/build, for a proof before a host switches.
+      schema = mkOption { type = types.enum [ "0.2" "0.3" ]; default = "0.2"; description = "The winget configuration schema the host's documents are written in."; };
 
       # set by windows/lower.nix and windows/render.nix
       units = mkOption { type = types.listOf types.attrs; internal = true; description = "Every unit of the host, lowered."; };

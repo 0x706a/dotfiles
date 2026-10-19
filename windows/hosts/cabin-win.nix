@@ -22,6 +22,7 @@
     address = "cabin";   # Arch's name too: HostKeyAlias tells the two apart
     user = "pj";
     wsl.clone = "cabin-wsl";   # the Arch clone this PC carries (modules/hosts/cabin-wsl.nix; the wsl role)
+    schema = "0.2";   # the documents' schema; DSC 3's ("0.3") is rendered and tested beside it first (docs/platforms/windows/renderer.md#dsc-v3)
     # listed by its roles, not installed here yet (remove a line to install it)
     hold = [
       "winget:Proton.ProtonPass.CLI"

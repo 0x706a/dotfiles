@@ -1809,7 +1809,7 @@ see:    docs/operations/releases/README.md
 invoked by: by hand on the Mac (or Arch) after a change under `windows/`, `packages/winget/` or the rice (commit `windows/build/`); `bin/check.sh` §19 (`--check`); `install/windows/apply-windows.sh` (`--check`)
 
 ```
-usage: render-windows.sh [HOST...] [--check] [--lock]
+usage: render-windows.sh [HOST...] [--check] [--lock] [--out DIR [--schema 0.2|0.3]]
 
 Renders each Windows host of windows/hosts/ (default: every one) from the flake into
 windows/build/<HOST>/ (decisions/0020, docs/platforms/windows/renderer.md): its winget
@@ -1829,6 +1829,12 @@ nothing and the manifest lists every font file.
               Markdown pages under windows/ aside) and every host file has a build;
               bin/check.sh §19 runs it
   --lock      write install/windows/fonts.lock again even if fonts.pin has not moved
+  --out DIR   write each build to DIR/<HOST>/ instead of windows/build/<HOST>/, and check
+              nothing: a render to read beside the committed one. DIR is outside windows/,
+              and DIR/<HOST>/ empty or an earlier render (it holds a manifest.json)
+  --schema S  with --out: the documents in winget's schema S, 0.2 or 0.3 (DSC 3's document,
+              windows/render-v3.nix), whatever the host's windows.schema says;
+              tests/windows-v3.sh renders cabin-win with --schema 0.3
   -h, --help  this text
 
 exit: 0 rendered, or current · 1 a stale build, a failed lock or a failed render · 2 bad usage

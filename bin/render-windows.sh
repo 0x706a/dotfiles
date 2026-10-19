@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: render-windows.sh [HOST...] [--check] [--lock]
+# usage: render-windows.sh [HOST...] [--check] [--lock] [--out DIR [--schema 0.2|0.3]]
 #
 # Renders each Windows host of windows/hosts/ (default: every one) from the flake into
 # windows/build/<HOST>/ (decisions/0020, docs/platforms/windows/renderer.md): its winget
@@ -19,28 +19,46 @@
 #               Markdown pages under windows/ aside) and every host file has a build;
 #               bin/check.sh §19 runs it
 #   --lock      write install/windows/fonts.lock again even if fonts.pin has not moved
+#   --out DIR   write each build to DIR/<HOST>/ instead of windows/build/<HOST>/, and check
+#               nothing: a render to read beside the committed one. DIR is outside windows/,
+#               and DIR/<HOST>/ empty or an earlier render (it holds a manifest.json)
+#   --schema S  with --out: the documents in winget's schema S, 0.2 or 0.3 (DSC 3's document,
+#               windows/render-v3.nix), whatever the host's windows.schema says;
+#               tests/windows-v3.sh renders cabin-win with --schema 0.3
 #   -h, --help  this text
 #
 # exit: 0 rendered, or current · 1 a stale build, a failed lock or a failed render · 2 bad usage
 # see: windows/default.nix, docs/platforms/windows/renderer.md
 
-CHECK=0 LOCK=0 HOSTS=""
+usage_error() {
+  [ -n "${1:-}" ] && printf 'render-windows.sh: %s\n' "$1" >&2
+  sed -n '2s/^# \{0,1\}//p' "$0" >&2
+  exit 2
+}
+CHECK=0 LOCK=0 HOSTS="" OUTDIR="" SCHEMA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) CHECK=1 ;;
     --lock) LOCK=1 ;;
+    --out | --schema)
+      [ $# -ge 2 ] && [ -n "$2" ] || usage_error "$1 takes a value"
+      if [ "$1" = --out ]; then OUTDIR="$2"; else SCHEMA="$2"; fi
+      shift
+      ;;
     -h | --help)
       sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
-    -* | "")
-      sed -n '2s/^# \{0,1\}//p' "$0" >&2
-      exit 2
-      ;;
+    -* | "") usage_error ;;
     *) HOSTS="$HOSTS $1" ;;
   esac
   shift
 done
+case "$SCHEMA" in "" | 0.2 | 0.3) ;; *) usage_error "--schema is 0.2 or 0.3, not $SCHEMA" ;; esac
+[ -z "$SCHEMA" ] || [ -n "$OUTDIR" ] || usage_error "--schema needs --out: windows/build holds each host's own schema"
+[ "$CHECK" = 0 ] || [ -z "$OUTDIR" ] || usage_error "--check reads windows/build; it takes no --out"
+# a relative DIR is the caller's, read before the cd below
+case "$OUTDIR" in "" | /*) ;; *) OUTDIR="$PWD/$OUTDIR" ;; esac
 
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,6 +82,15 @@ ALL="$(for f in windows/hosts/*.nix; do [ -f "$f" ] && basename "$f" .nix; done)
 for h in $HOSTS; do
   printf '%s\n' "$ALL" | grep -qxF "$h" || die "no windows/hosts/$h.nix"
 done
+# --out: anywhere outside windows/, so neither a committed build nor the render's inputs move
+ROOT=windows/build
+if [ -n "$OUTDIR" ]; then
+  real() { python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
+  OUTDIR="$(real "$OUTDIR")"
+  case "$OUTDIR/" in "$(real "$REPO/windows")/"*) usage_error "--out $OUTDIR is inside windows/: give a directory outside it" ;; esac
+  mkdir -p "$OUTDIR" || die "could not make $OUTDIR"
+  ROOT="$OUTDIR"
+fi
 
 # --- the check: no Nix, no network ------------------------------------------------------
 # inputs.json lists every file the render read with its sha256, and the directories it read
@@ -152,10 +179,13 @@ EOF
 fi
 
 # --- the render: the flake's windowsConfigurations.<host>.files ---------------------------
-say "render:$HOSTS"
+# (with --schema, .withSchema "<S>": the same host with its windows.schema forced)
+say "render:$HOSTS${SCHEMA:+ in schema $SCHEMA}${OUTDIR:+ into $OUTDIR}"
 OUT="$(mktemp)"
 trap 'rm -f "$OUT"; [ -n "${T:-}" ] && rm -rf "$T"' EXIT
-APPLY="cs: builtins.listToAttrs (map (h: { name = h; value = cs.\${h}.files; }) [$(for h in $HOSTS; do printf ' "%s"' "$h"; done) ])"
+VALUE="cs.\${h}.files"
+[ -z "$SCHEMA" ] || VALUE="cs.\${h}.withSchema \"$SCHEMA\""
+APPLY="cs: builtins.listToAttrs (map (h: { name = h; value = $VALUE; }) [$(for h in $HOSTS; do printf ' "%s"' "$h"; done) ])"
 if command -v nix >/dev/null 2>&1; then
   nix --extra-experimental-features 'nix-command flakes' eval --json "$REPO#windowsConfigurations" --apply "$APPLY" >"$OUT" \
     || die "nix could not render (above)"
@@ -173,11 +203,15 @@ sys.stdout.buffer.write(b"".join(f + b"\0" for f in fs if f and os.path.lexists(
 fi
 
 # write each build exactly as rendered; a file the render no longer makes goes (a generated
-# file may sit in a subdirectory of the build, which goes with its last file)
-python3 - "$OUT" <<'EOF' || die "could not write windows/build"
+# file may sit in a subdirectory of the build, which goes with its last file). Under --out, a
+# host's directory that holds files but no manifest.json is no render, and is left alone.
+python3 - "$OUT" "$ROOT" <<'EOF' || die "could not write $ROOT"
 import json, os, sys
 for host, files in sorted(json.load(open(sys.argv[1])).items()):
-    d = os.path.join("windows", "build", host)
+    d = os.path.join(sys.argv[2], host)
+    if sys.argv[2] != os.path.join("windows", "build") and os.path.isdir(d) and os.listdir(d) \
+            and not os.path.isfile(os.path.join(d, "manifest.json")):
+        sys.exit("%s holds files but no manifest.json: not a render to replace" % d)
     os.makedirs(d, exist_ok=True)
     for sub, dirs, names in os.walk(d, topdown=False):
         for n in names:
@@ -196,5 +230,7 @@ for host, files in sorted(json.load(open(sys.argv[1])).items()):
                 f.write(text)
         print("   %s: %s" % (p, "unchanged" if cur == text else "written"))
 EOF
+# a render beside the build is no build: --check reads windows/build only
+[ -z "$OUTDIR" ] || exit 0
 # shellcheck disable=SC2086 # host names have no spaces
 check $HOSTS

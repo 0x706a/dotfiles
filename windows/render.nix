@@ -85,7 +85,9 @@ let
     ] ++ lib.concatMap
       (r: [ "    # --- ${r} (${sources r}) ---" ] ++ lib.concatMap (u: item "    " (unitYaml u)) (lib.filter (u: u.role == r) us))
       (lib.filter (r: lib.any (u: u.role == r) us) active)) + "\n";
-  texts = lib.genAttrs docNames docText;
+  # windows.schema "0.3": the same documents in DSC 3's form (windows/render-v3.nix)
+  texts = if w.schema == "0.3" then (import ./render-v3.nix { inherit lib w docs sortUnits active sources phases scopes scope depsIn; }).texts
+    else lib.genAttrs docNames docText;
 
   # manifest.json: what to run in which order, and every file to stage with its sha256 -
   # the documents, the unit scripts, the rice (letterpress, the Zebar pack, fonts, cursors,

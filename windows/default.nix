@@ -10,16 +10,19 @@
 #   lib.nix       lists, pins, staged dirs       render.nix units -> documents, manifest, inputs
 #   packages.nix  what a list line cannot say    roles/     settings by role; hosts/ one per PC
 #   units/        each Script unit's PowerShell, one file per unit (Get, Test, Set)
+#   render-v3.nix the documents in DSC 3's form, for a host whose windows.schema is "0.3"
+# `withSchema "0.3"` is a host's build in the other schema, which bin/render-windows.sh --schema
+# writes outside windows/build: never compared with the committed build.
 let
   repo = ../.;
   wlib = import ./lib.nix { inherit lib repo; };
   nixFiles = d: map (n: d + "/${n}") (lib.attrNames (lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".nix" n) (builtins.readDir d)));
   hosts = map (p: lib.removeSuffix ".nix" (baseNameOf p)) (nixFiles ./hosts);
 
-  configure = host:
+  configure = host: extra:
     let
       eval = lib.evalModules {
-        modules = [ ./options.nix ./lower.nix ./render.nix ./packages.nix (./hosts + "/${host}.nix") ] ++ nixFiles ./roles;
+        modules = [ ./options.nix ./lower.nix ./render.nix ./packages.nix (./hosts + "/${host}.nix") ] ++ nixFiles ./roles ++ extra;
         specialArgs = { inherit repo wlib; };
       };
       failed = lib.filter (a: !a.assertion) (eval.config.assertions
@@ -33,6 +36,9 @@ let
       stale = lib.filter (n: !(lib.elem n committed) || builtins.readFile (dir + "/${n}") != files.${n}) (lib.attrNames files)
         ++ lib.subtractLists (lib.attrNames files) committed;
     in
-    { inherit (eval) config; inherit files stale; };
+    {
+      inherit (eval) config; inherit files stale;
+      withSchema = s: (configure host [{ windows.schema = lib.mkForce s; }]).files;
+    };
 in
-lib.genAttrs hosts configure
+lib.genAttrs hosts (h: configure h [ ])
