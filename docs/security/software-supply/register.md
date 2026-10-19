@@ -106,7 +106,7 @@ Transitive dependencies with no published location (python-pskc through ykman, l
 ## Never added
 
 Known failures for the planned roles, each forbidden by a `fail` row where it has a package name: Audacity (a Russian-founded owner), OnlyOffice, WPS Office, Logseq, AFFiNE, showmethekey, DuckStation, BigPEmu, the Model 2 emulator, the libretro cores with non-commercial licenses, and model weights from Chinese labs.
-The Windows never-add list is the `fail` rows of the Windows section ([D61](../../../decisions/log.md#d61)).
+The Windows never-add list is the `fail` rows of the Windows section ([D61](../../../decisions/log.md#d61)); on 2026-10-19 it grew by Everything (binary only), HWiNFO and GPU-Z (closed, with kernel drivers), Fan Control (closed since its sources went private), Stellarium (its maintainer of record in Barnaul), Notepads (its author in Hangzhou), Microsoft PC Manager (Microsoft's China team), Zoom (proprietary; its 10-K puts much of its development in China) and RustDesk (Origin unresolved; its winget package was withdrawn), so the next review never scores them again.
 
 ## Copy it alone
 

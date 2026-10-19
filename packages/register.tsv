@@ -552,12 +552,14 @@ manual:jwno	fail	-	Origin: its author (agent-kilo) lists Guangzhou; MIT; not in 
 manual:curseforge	fail	-	D150 (2026-10-19): CurseForge's client is Overwolf's (closed, ad-funded, an injecting overlay); WoW add-ons come through WowUp instead
 manual:millennium	fail	-	security and terms: inline hooks in steam.exe and libcef next to EAC and Vanguard (its maintainer: EAC watches the Steam client for hooks); the Steam Subscriber Agreement section 4.B; Steam stays unthemed
 manual:npcap	fail	-	FOSS: its own EULA, which the nmap waiver does not cover; not installed (2026-10-12, D110): capture with etwdump, pktmon, sshdump, or on Arch
+manual:rustdesk	fail	-	dropped 2026-10-19 (D116): AGPL-3.0; Purslane Tech Pte. Ltd. (Singapore), two of its three leads publish no location, Origin unresolved; its winget package was removed 2026-03-25 at the publisher's request after a Defender flag; RDP over WireGuard instead
 manual:scoop	fail	-	Origin: lead committers based in China (D61); winget is the engine
 manual:sfp	fail	-	security: restarts Steam with an open CEF debugger (-devtools-port 8080) any local process can drive, which Steam-hijacking malware abused in 2026-05
 manual:spicetify	fail	-	terms and fit: Spotify's guidelines forbid modifying the client (a suspension clause); it wants the spotify.com build, not the Store build cabin-win runs; its top committer publishes no location
 manual:ultrauxthemepatcher	fail	-	FOSS and security: proprietary freeware that patches uxtheme.dll (D61)
 msstore:9MTFTXSJ9M7F	fail	-	RoundedTB: Community: archived 2023-10-16, last release 3.1 on 2021-11-14
 msstore:9P1741LKHQS9	fail	-	FancyWM: FOSS: PolyForm Perimeter 1.0.1, not OSI
+msstore:9PM860492SZD	fail	-	Microsoft PC Manager: Origin: developed by Microsoft's China team (its zh-cn terms are the primary page); a tweak suite besides, whose runs no converge test sees (D134's class)
 onlyoffice-bin	fail	-	Origin: Russian origins and a Shanghai office (HQ Riga under a Singapore holding; reported Russian development); LibreOffice instead
 rizin	fail	-	Origin: a code owner lists Shanghai; replaced by radare2 (D21)
 rz-cutter	fail	-	Origin: release manager lists Shanghai; replaced by radare2 (D21)
@@ -578,6 +580,7 @@ winget:Guru3D.Afterburner	fail	-	Origin: its developer, Alexey Nicolaychuk, is b
 winget:Guru3D.RTSS	fail	-	Origin: as Guru3D.Afterburner (D61)
 winget:HexChat.HexChat	fail	-	= hexchat (Arch)
 winget:Insecure.Nmap	fail	-	FOSS: the Windows installer bundles Npcap, whose own EULA the nmap waiver does not cover (D110); nmap runs in the WSL clone, raw scans from Arch
+winget:JackieLiu.NotepadsApp	fail	-	Origin: its author (0x7c13) lists Hangzhou; MIT; dormant since 2025-03; Store telemetry with no switch; Notepad++ is the editor
 winget:LGUG2Z.komorebi	fail	-	FOSS: the Komorebi License 2.0.0 (a PolyForm Strict fork: source-available, personal and non-commercial use only) is not OSI; MIT until 2024-04; its bar too; FancyZones snaps windows
 winget:LGUG2Z.whkd	fail	-	FOSS: komorebi's hotkey daemon, under the same Komorebi License
 winget:M2Team.NanaZip	fail	-	Origin: its lead (MouriNaruto) is a Tencent employee in China by his own résumé (D61)
@@ -591,13 +594,18 @@ winget:ONLYOFFICE.DesktopEditors	fail	-	= onlyoffice-bin (Arch); LibreOffice for
 winget:Open-Shell.Open-Shell-Menu	fail	-	loads into Explorer and the file dialogs (D87's class); a Windows 7 menu, foreign to Letterpress; Origin unclear (lead ge0rdi, no location)
 winget:Postman.Postman	fail	-	FOSS: proprietary; thermos swaps it for Bruno or Hoppscotch when it is rebuilt
 winget:RamenSoftware.Windhawk	fail	-	D133 (2026-10-12, D87 sharpened): its engine injects into every process by default (a remote thread and a CreateProcessInternalW hook); Vanguard reports critical errors until it is disabled (#926), Vanguard's own vgc.exe left off its exclusions until the 2.0 alpha, an unproven League ban (#495); Origin unclear (m417z, no published location); re-adding needs a ruling and an inclusion-only trial
+winget:REALiX.HWiNFO	fail	-	FOSS: closed freeware, with a kernel driver (HWiNFO64A.sys) at run time; REALiX s.r.o. (Malacky, Slovakia) passes Origin; LibreHardwareMonitor's library serves the case panel
+winget:Rem0o.FanControl	fail	-	FOSS: closed since its sources went private (the Fan Control License Agreement); Remi Mercier Software Inc publishes no location; fan curves stay in the firmware
 winget:rocksdanister.LivelyWallpaper	fail	-	Community 1 of 4 (one committer, no release since 2025-09-18); a still wallpaper needs no engine
 winget:Seelen.SeelenUI	fail	-	injects sluhk.dll into Explorer through SetWindowsHookEx (D87's class); EAC games refused to start beside it (#1191); a whole replacement shell
 winget:Spicetify.Spicetify	fail	-	as manual:spicetify: Spotify's guidelines, the Store build
 winget:StartIsBack.StartAllBack	fail	-	FOSS and Origin: proprietary, strong Russian ties (signed by Stanislav Zinukhov, sold in rubles) (D61)
+winget:Stellarium.Stellarium	fail	-	Origin: its maintainer of record, Alexander Wolf (354 of the year's commits), lists Barnaul, Russia (Altai State Pedagogical University); GPL-2.0; no swap needed
 winget:TeamSophia.SophiaScript	fail	-	Origin: the team is documented in Russia (its Habr post of 2022-08-19; Russia-only features); a tweak suite that switches off what anti-cheats and the converge rely on
+winget:TechPowerUp.GPU-Z	fail	-	FOSS: closed freeware with a kernel driver (GPU-Z.sys, CVE-2019-7245); TechPowerUp LLC (Spokane, US) passes Origin; the NVIDIA App shows the card
 winget:valinet.ExplorerPatcher	fail	-	Community and security: unsigned, flagged by Defender in 2024 and 2026; patches Explorer and its hosts through the DLL search order, optionally every Open/Save dialog; BattlEye blocked its DLL (2023-25); breaks on updates (#5182, 2026-09); two maintainers now, Satrio leading (D61)
 winget:Ventoy.Ventoy	fail	-	Origin: its author (ventoy, longpanda) lists China and Shanghai on GitHub; Rufus writes boot sticks
+winget:voidtools.Everything	fail	-	FOSS: binary only; its License.txt is MIT text (David Carpenter, 2018) but no source is published; voidtools PTY LTD (Australia) passes Origin; Command Palette's file search and Explorer's index instead
 winget:winaero.tweaker	fail	-	FOSS and Origin: closed freeware; Wikipedia (uncited) calls its author a Russian software developer, in Penza
 wps-office	fail	-	Origin: Kingsoft, China
 snap-pac	fail	-	Community: no release since 2021; replaced 2026-10-11 by system/hooks/*dram-snap*, which also number the boot entries: two would double every snapshot
@@ -620,3 +628,4 @@ wine	pass	-	LGPL-2.1; WineHQ (CodeWeavers, US); multilib; Windows programs outsi
 wine-gecko	pass	-	MPL-2.0; WineHQ; multilib; HTML rendering for Wine
 wine-mono	pass	-	MIT/various; WineHQ; extra; .NET for Wine
 winetricks	pass	-	LGPL-2.1; the winetricks community; multilib; Wine helper for runtimes
+winget:Zoom.Zoom	fail	-	FOSS: proprietary; Origin flag: Zoom's own FY2026 10-K puts a significant portion of its research and development organization in China; the browser client joins a meeting without the app (a course that mandates it: a per-term waiver, D6)
