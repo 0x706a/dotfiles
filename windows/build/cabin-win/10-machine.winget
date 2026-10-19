@@ -12,7 +12,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "account-password-required"
       directives:
-        description: "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared)"
+        description: "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared); passwords from 14 characters at the next change, and five wrong tries lock the account for 10 minutes, as faillock on Arch"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
@@ -90,6 +90,42 @@ properties:
         ValueData: "1"
         Force: true
     - resource: "PSDscResources/Registry"
+      id: "autoplay-off-non-volume"
+      directives:
+        description: "no AutoPlay for devices that are not volumes (cameras, phones)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "NoAutoplayfornonVolume"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "autorun-off"
+      directives:
+        description: "no autorun.inf command runs, whatever the drive"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "NoAutorun"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "autorun-off-all-drives"
+      directives:
+        description: "AutoRun off for every drive type (255)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "NoDriveTypeAutoRun"
+        ValueType: "Dword"
+        ValueData: "255"
+        Force: true
+    - resource: "PSDscResources/Registry"
       id: "bsod-details"
       directives:
         description: "a stop screen shows its four parameters beside the stop code (something to search on when PawnIO or the NVIDIA driver fails)"
@@ -150,7 +186,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "edge-policies"
       directives:
-        description: "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; Edge Update makes no desktop shortcut"
+        description: "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; SmartScreen on with no way past its warnings; no proxy auto-detection; Edge Update makes no desktop shortcut"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
@@ -167,6 +203,18 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "kernel-shadow-stacks-audit"
+      directives:
+        description: "kernel shadow stacks in audit mode (2); enforce (1) after a clean month, with a restart"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceGuard"
+        ValueName: "ConfigureKernelShadowStacksLaunch"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
     - resource: "PSDscResources/Registry"
       id: "llmnr-off"
       directives:
@@ -415,6 +463,30 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "smartscreen-on"
+      directives:
+        description: "SmartScreen checks downloaded programs before they run (declared on; Edge's half is in edge-policies)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "EnableSmartScreen"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "smartscreen-warn"
+      directives:
+        description: "SmartScreen warns and lets an administrator run an unknown program anyway (Warn, not Block)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "ShellSmartScreenLevel"
+        ValueType: "String"
+        ValueData: "Warn"
+        Force: true
     - resource: "PSDscResources/Script"
       id: "sshd-keys-only"
       directives:
@@ -539,6 +611,78 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-experimental"
+      directives:
+        description: "winget's experimental features stay off"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableExperimentalFeatures"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-hash-override"
+      directives:
+        description: "winget's --ignore-security-hash stays unavailable: an installer whose hash is not the manifest's never runs"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableHashOverride"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-local-manifests"
+      directives:
+        description: "no local manifest files: every package comes from a source"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableLocalManifestFiles"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-malware-scan-override"
+      directives:
+        description: "archives from local manifests keep their malware scan"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableLocalArchiveMalwareScanOverride"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-protocol-handler"
+      directives:
+        description: "no ms-appinstaller: links from a browser installing packages"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableMSAppInstallerProtocol"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-store-pinning-bypass"
+      directives:
+        description: "the Store source keeps its certificate pin"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableBypassCertificatePinningForMicrosoftStore"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
     # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
     - resource: "PSDscResources/Script"
       id: "cursors-machine"

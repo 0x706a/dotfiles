@@ -229,6 +229,79 @@
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'';
         name = "EnableScriptBlockLogging"; type = "Dword"; data = "1";
       };
+      # --- what runs from a disk or a download: no AutoRun or AutoPlay from any drive or device,
+      # and SmartScreen pinned on at Warn (Block would stop an unknown downloaded installer with
+      # no way past; this repo's own builds arrive by scp, with no mark of the web, either way) ---
+      autorun-off-all-drives = {
+        description = "AutoRun off for every drive type (255)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'';
+        name = "NoDriveTypeAutoRun"; type = "Dword"; data = "255";
+      };
+      autorun-off = {
+        description = "no autorun.inf command runs, whatever the drive";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'';
+        name = "NoAutorun"; type = "Dword"; data = "1";
+      };
+      autoplay-off-non-volume = {
+        description = "no AutoPlay for devices that are not volumes (cameras, phones)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer'';
+        name = "NoAutoplayfornonVolume"; type = "Dword"; data = "1";
+      };
+      smartscreen-on = {
+        description = "SmartScreen checks downloaded programs before they run (declared on; Edge's half is in edge-policies)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "EnableSmartScreen"; type = "Dword"; data = "1";
+      };
+      smartscreen-warn = {
+        description = "SmartScreen warns and lets an administrator run an unknown program anyway (Warn, not Block)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System'';
+        name = "ShellSmartScreenLevel"; type = "String"; data = "Warn";
+      };
+      # --- kernel-mode hardware-enforced stack protection (shadow stacks; Zen 3 and Memory
+      # Integrity meet its needs): 2 is audit, which logs a driver that would break under it to
+      # the System log without stopping anything. 1 (enforce) follows a month of clean audit,
+      # including play of every game that loads a kernel driver; either value takes a restart ---
+      kernel-shadow-stacks-audit = {
+        description = "kernel shadow stacks in audit mode (2); enforce (1) after a clean month, with a restart";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard'';
+        name = "ConfigureKernelShadowStacksLaunch"; type = "Dword"; data = "2";
+      };
+      # --- winget's own policies (DesktopAppInstaller.admx; winget reads them itself): the ways
+      # around its checks stay shut. Never set here: EnableAppInstaller,
+      # EnableWindowsPackageManagerConfiguration and
+      # EnableWindowsPackageManagerCommandLineInterfaces, which dram needs all three of; and
+      # EnableDefaultSource, EnableMicrosoftStoreSource and EnableFontSource stay unset, since the
+      # lists use those sources ---
+      winget-no-protocol-handler = {
+        description = "no ms-appinstaller: links from a browser installing packages";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableMSAppInstallerProtocol"; type = "Dword"; data = "0";
+      };
+      winget-no-hash-override = {
+        description = "winget's --ignore-security-hash stays unavailable: an installer whose hash is not the manifest's never runs";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableHashOverride"; type = "Dword"; data = "0";
+      };
+      winget-no-malware-scan-override = {
+        description = "archives from local manifests keep their malware scan";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableLocalArchiveMalwareScanOverride"; type = "Dword"; data = "0";
+      };
+      winget-no-store-pinning-bypass = {
+        description = "the Store source keeps its certificate pin";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableBypassCertificatePinningForMicrosoftStore"; type = "Dword"; data = "0";
+      };
+      winget-no-local-manifests = {
+        description = "no local manifest files: every package comes from a source";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableLocalManifestFiles"; type = "Dword"; data = "0";
+      };
+      winget-no-experimental = {
+        description = "winget's experimental features stay off";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppInstaller'';
+        name = "EnableExperimentalFeatures"; type = "Dword"; data = "0";
+      };
       storage-sense-weekly = {
         description = "Storage Sense runs weekly (temporary files and the recycle bin), not only when the disk is nearly full";
         key = ''HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'';
@@ -329,7 +402,7 @@
         elevated = true;
       };
       account-password-required = {
-        description = "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared)";
+        description = "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared); passwords from 14 characters at the next change, and five wrong tries lock the account for 10 minutes, as faillock on Arch";
         elevated = true;
       };
       # --- the shell: Windows' own sudo (24H2+), as Arch's is a word away ---------------------
@@ -343,11 +416,11 @@
         description = "the audit subcategories a workstation needs: process creation, credential validation, the logon family, account and policy changes, privilege use, the system family, removable storage and Plug and Play, shares and other object access; the PowerShell/Operational channel at 64 MB";
         elevated = true;
       };
-      # --- Edge stays: only its preload, nags and
-      # data sharing go;
-      # SmartScreen, certificates and sign-in are left as shipped ---
+      # --- Edge stays: only its preload, nags and data sharing go; SmartScreen is pinned on
+      # (sites, downloads, unwanted apps, no way past a warning) and Edge asks the network for no
+      # proxy; certificates and sign-in are left as shipped ---
       edge-policies = {
-        description = "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; Edge Update makes no desktop shortcut";
+        description = "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; SmartScreen on with no way past its warnings; no proxy auto-detection; Edge Update makes no desktop shortcut";
         elevated = true;
       };
       # --- the keyboard: US and Russian, Left Alt+Shift as on Arch ---------------------------
