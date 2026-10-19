@@ -114,7 +114,7 @@ A machine document's units all run elevated and none writes HKCU; a user documen
 The documents and the manifest live in `build\`, the scripts at the top; a document's or script's `file` is looked up in `build\` first.
 One render is the whole setup: the documents, the unit scripts, the generated look and Zebar pack, the fonts, the cursors, the art, the seal and the files Arch shares, each by sha256.
 `release` and `commit` are filled in when a build is staged (`git describe` and the commit), and say `unstaged` in the repo.
-The push refuses what the PC would: an unknown phase or scope, a path outside `C:\ProgramData\dram` or into `dram`'s own records (`incoming`, `bin`, `build.previous`, `state.json`), a file in neither the render nor `files[]`.
+The push refuses what the PC would: an unknown phase or scope, a path outside `C:\ProgramData\dram`, into `dram`'s own records (`incoming`, `bin`, `build.previous`, `state.json`) or into a directory the scripts keep state in (`cache`, `case-display`, `icons`, `repo`, `start-tidy`, `state`), a file in neither the render nor `files[]`.
 `tests/fixtures/cabin-win.manifest.json` is a small manifest in this shape for the push test.
 
 `inputs.json` lists every repo file the render read with its sha256, and the directories it read whole.

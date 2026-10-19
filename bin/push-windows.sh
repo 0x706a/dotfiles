@@ -119,7 +119,9 @@ manifest_py() {
 import json, os, re, sys
 
 PHASES = ("00", "10", "20", "30", "40", "50")
-OWN = ("incoming", "build.previous", "bin", "state.json", "state.json.new", "dram.log")
+# dram's bookkeeping and the directories the scripts keep state in (dram.ps1's Test-SafePath)
+OWN = ("incoming", "build.previous", "bin", "state.json", "state.json.new", "dram.log",
+       "cache", "case-display", "icons", "repo", "start-tidy", "state")
 
 
 def fail(msg):

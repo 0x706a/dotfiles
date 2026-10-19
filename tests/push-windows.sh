@@ -318,6 +318,7 @@ json.dump(m, open(sys.argv[1], "w"), indent=1)' "$MAN" "$1"
   commit "the good manifest again"
 }
 with_manifest 'm["files"].append({"path": "../evil.ps1", "sha256": "0" * 64})' "a path outside C:\\ProgramData\\dram"
+with_manifest 'm["files"].append({"path": "icons/evil.ico", "sha256": "0" * 64})' "a path into a directory the scripts keep state in"
 with_manifest 'm["files"].append({"path": "letterpress/nope.json", "sha256": "0" * 64})' "a file nothing stages"
 with_manifest 'm["host"] = "thermos"' "a manifest for another host"
 with_manifest 'm["scripts"][0]["phase"] = "60"' "an unknown phase"

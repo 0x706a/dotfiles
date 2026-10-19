@@ -218,12 +218,16 @@ function Read-Packages([string]$dir) {
   }
   return $m
 }
-# a path a release may write: relative, no .. or drive, not dram's own bookkeeping
+# a path a release may write: relative, no .. or drive, not dram's own bookkeeping and not a
+# directory the scripts keep state in (windows/lower.nix refuses to stage there too; build\ is
+# the render's own, and its documents are listed as build/<name>)
+$OwnPaths = @('incoming', 'build.previous', 'bin', 'state.json', 'state.json.new', 'dram.log',
+  'cache', 'case-display', 'icons', 'repo', 'start-tidy', 'state')
 function Test-SafePath([string]$p) {
   if (-not $p -or $p -match '^[\\/]|:|[\x00-\x1f*?"<>|]') { return $false }
   $segs = $p -split '[\\/]'
   foreach ($s in $segs) { if ($s -eq '' -or $s -eq '.' -or $s -eq '..') { return $false } }
-  return -not (@('incoming', 'build.previous', 'bin', 'state.json', 'state.json.new', 'dram.log') -contains $segs[0])
+  return -not ($OwnPaths -contains $segs[0])
 }
 function Get-LocalPath([string]$rel) { return (Join-Path $Root ($rel -replace '/', '\')) }
 function Test-Admin { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
