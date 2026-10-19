@@ -108,8 +108,10 @@ in
       };
     };
     files = {
-      # the first build and -Bootstrap, by hand (Terminal (Admin)); the units take the rest
+      # the first build, by hand (Terminal (Admin)); the units take the rest
       "wsl.ps1".source = repo + "/install/windows/dram-windows/wsl.ps1";
+      # the Arch image it installs from: URL and sha256, verified on the Mac (bin/pin-wsl-image.sh)
+      "wsl/image.pin".source = repo + "/install/windows/wsl-image.pin";
     };
     generated = lib.optionalAttrs (c != null) {
       "wsl/wslconfig".text = wslconfig;

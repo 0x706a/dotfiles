@@ -133,6 +133,7 @@ INVOKED = {
     "gen-commands-doc.py": "`bin/check.sh` §13 (`--check`); by hand after editing a script's header",
     "gen-windows-look.py": "by hand on the Mac after a palette change (commit the output); `bin/check.sh` §19 (`--check`)",
     "render-windows.sh": "by hand on the Mac (or Arch) after a change under `windows/`, `packages/winget/` or the rice (commit `windows/build/`); `bin/check.sh` §19 (`--check`); `install/windows/apply-windows.sh` (`--check`)",
+    "pin-wsl-image.sh": "by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)",
     "pkgs.sh": "`dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)",
     "pull-backups.sh": "launchd daily 06:00 (`install/mac-launchd.sh`); by hand",
     "release.sh": "by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)",

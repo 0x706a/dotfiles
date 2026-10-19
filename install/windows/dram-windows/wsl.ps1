@@ -1,23 +1,34 @@
-# install/windows/dram-windows/wsl.ps1 - the WSL Arch clone on this PC (decisions/0021,
-# docs/platforms/wsl/README.md). Run by hand, once per clone; running it again changes only
-# what differs.
+# install/windows/dram-windows/wsl.ps1 - the first build of the WSL Arch clone on this PC
+# (decisions/0021, docs/platforms/wsl/README.md). Run by hand, once per clone, for what a unit
+# cannot do: it asks for the user's password. The steady state is the wsl role's
+# (windows/roles/wsl.nix: the features and policies, .wslconfig, the ssh stanza, the
+# registered distro with its default user and sparse disk, the receive task), which dram apply
+# holds from then on; running this again changes only what differs.
 #
-# From C:\ProgramData\dram, where bin/push-host.sh --wsl staged it with wslconfig, wsl.conf
-# (the repo's system/wsl/wsl.conf) and dotfiles.bundle (the repo as a git bundle), in an
-# elevated Windows PowerShell at the PC (Terminal (Admin)), signed in as the clone's user:
-#   1) %UserProfile%\.wslconfig from wslconfig, filled from this PC's row (-Machine). It
-#      caps the disk of a distro created AFTER it (defaultVhdSize), so it comes first;
-#      when it changes, WSL is shut down so it is read again
+# From C:\ProgramData\dram, where the render staged it (the wsl role) and bin/push-host.sh --wsl
+# staged wslconfig, wsl.conf (the repo's system/wsl/wsl.conf) and dotfiles.bundle (the repo as
+# a git bundle), in an elevated Windows PowerShell at the PC (Terminal (Admin)), signed in as
+# the clone's user:
+#   1) %UserProfile%\.wslconfig: the [wsl2] body of wslconfig, filled from this PC's row
+#      (-Machine), under a header of its own; compared with comments dropped. It caps the disk
+#      of a distro created AFTER it (defaultVhdSize), so it comes first; when it changes, WSL
+#      is shut down so it is read again, unless a distribution is running (then "pending")
 #   2) WSL itself: `wsl --install --no-distribution` when it is missing (then restart
-#      Windows and run this again: exit 3), else `wsl --update`; the OpenSSH Authentication
-#      Agent service Automatic and running (the clone's ssh and git signing reach it)
-#   3) the distro: `wsl --install archlinux --name <Machine>-wsl --location
-#      C:\WSL\<Machine>-wsl --no-launch`, the official, signed Arch image, unless registered
+#      Windows and run this again: exit 3); its version is the microsoft-wsl unit's, pinned in
+#      windows/packages.nix, so no `wsl --update` here; the OpenSSH Authentication Agent
+#      service Automatic and running (the clone's ssh and git signing reach it)
+#   3) the distro: the pinned Arch image (wsl\image.pin, from install/windows/wsl-image.pin)
+#      downloaded into cache\wsl, refused unless its sha256 is the pinned one, then
+#      `wsl --install --from-file <it> --name <Machine>-wsl --location C:\WSL\<Machine>-wsl
+#      --no-launch`; without the pin or its download, `wsl --install archlinux` (Microsoft's
+#      manifest, its sha256 alone) with a warning. Unless the distro is registered already
 #   4) the first root pass inside it: the pacman keyring the image leaves empty, a full
 #      upgrade with git and sudo, the user (-User, in wheel; its password is typed here),
 #      wheel in sudoers, linger, /etc/wsl.conf from wsl.conf (hostname <Machine>-wsl,
-#      systemd, the default user, appendWindowsPath=false) and /etc/hostname; then
-#      `wsl --terminate` so the distro starts again under its own name
+#      systemd, the default user, appendWindowsPath=false), /etc/hostname and root's password
+#      locked (wsl -u root needs none); then `wsl --terminate` so the distro starts again
+#      under its own name, `wsl --manage --set-default-user` (the registry's default, not
+#      only wsl.conf's) and `--set-sparse true` (freed blocks go back to C:)
 #   5) as the user: ~/git/dotfiles cloned from dotfiles.bundle and checked out at the newest
 #      release that knows this host (else master, channel main), then
 #      install/bootstrap.sh --yes (in WSL its phases 1 and 3: dram apply, Nix, Home
@@ -71,20 +82,35 @@ if (-not $admin) { Fail 'run it elevated (Terminal (Admin)): enabling WSL and th
 foreach ($f in 'wslconfig', 'wsl.conf') {
   if (-not (Test-Path -LiteralPath (Join-Path $Here $f))) { Fail "$Here\$f missing (bin/push-host.sh --wsl stages it)" }
 }
+# the lines of a .wslconfig that matter: trimmed, no comments, no blank lines
+function Get-Settings([string]$text) { return (@($text -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^#' }) -join "`n") }
+function Get-Running { $r = Invoke-WslQuiet @('--list', '--running', '--quiet'); return @($r.Out | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 if (-not $NoBootstrap -and -not (Test-Path -LiteralPath $Bundle)) { Fail "$Bundle missing: from the Mac, bin/push-host.sh --wsl $Distro <user>@<this PC>" }
 Say "the WSL clone $Distro for $User on $env:COMPUTERNAME$(if ($DryRun) { ' (dry run)' })"
 
 # --- 1) .wslconfig -------------------------------------------------------------------
+# the template's [wsl2] body, filled from this PC's row, under a header of its own: the
+# template's header is the repo's, and a comment is no reason to rewrite the file or restart WSL
 $tpl = [IO.File]::ReadAllText((Join-Path $Here 'wslconfig')) -replace "`r", ''
 $row = @($tpl -split "`n" | Where-Object { $_ -match ('^#:\s+' + [regex]::Escape($Machine) + '\s') })
 if ($row.Count -ne 1) { Fail "wslconfig has no row for $Machine (a '#: $Machine <memory> <swap> <vhd>' line)" }
 $v = $row[0].Trim() -split '\s+'
-$want = $tpl.Replace('@MEMORY@', $v[2]).Replace('@SWAP@', $v[3]).Replace('@VHD@', $v[4])
+$tl = @($tpl -split "`n")
+$first = 0
+while ($first -lt $tl.Count -and -not $tl[$first].StartsWith('[')) { $first++ }
+if ($first -ge $tl.Count) { Fail 'wslconfig has no [wsl2] section' }
+$body = ($tl[$first..($tl.Count - 1)] -join "`n").Replace('@MEMORY@', $v[2]).Replace('@SWAP@', $v[3]).Replace('@VHD@', $v[4])
+$want = (@(
+    "# %UserProfile%\.wslconfig for the WSL Arch clone $Distro on $env:COMPUTERNAME (decisions/0021,",
+    "# docs/platforms/wsl/README.md): written by dram-windows/wsl.ps1 from install/windows/wslconfig",
+    "# ($Machine's row); the wsl role's wsl-config unit keeps it, so edit the repo, never this. A",
+    "# change takes effect once WSL has stopped: wsl --shutdown (only when no distribution runs)."
+  ) -join "`n") + "`n" + $body
 $cfg = Join-Path $env:USERPROFILE '.wslconfig'
 $have = $null
 if (Test-Path -LiteralPath $cfg) { $have = [IO.File]::ReadAllText($cfg) -replace "`r", '' }
 $cfgChanged = $false
-if ($have -ceq $want) { Say "[ok] $cfg current (memory $($v[2]), swap $($v[3]), defaultVhdSize $($v[4]))" }
+if ($null -ne $have -and (Get-Settings $have) -ceq (Get-Settings $want)) { Say "[ok] $cfg current (memory $($v[2]), swap $($v[3]), defaultVhdSize $($v[4]))" }
 elseif ($DryRun) { Say "[would] write $cfg (memory $($v[2]), swap $($v[3]), defaultVhdSize $($v[4]), mirrored, sparse)" }
 else {
   if ($null -ne $have -and -not (Test-Path -LiteralPath "$cfg.before-dram")) { Copy-Item -LiteralPath $cfg -Destination "$cfg.before-dram" }
@@ -104,14 +130,9 @@ if ($ver.Code -ne 0 -or -not $ver.Out) {
   exit 3
 }
 $num = if ($ver.Out[0] -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { [version]'0.0.0' }
-if (-not $DryRun) {
-  $u = Invoke-WslQuiet @('--update')
-  if ($u.Code -ne 0) { Say "[!] wsl --update failed ($($u.Code)): $($u.Out -join ' ')" }
-  $ver = Invoke-WslQuiet @('--version')
-  if ($ver.Out -and $ver.Out[0] -match '(\d+\.\d+\.\d+)') { $num = [version]$Matches[1] }
-}
-if ($num -lt [version]'2.4.4') { Fail "WSL ${num}: wsl --install <distro> --name/--location needs 2.4.4 or newer (wsl --update)" }
-Say "[ok] WSL $num"
+# no `wsl --update` here: the version is the microsoft-wsl unit's, pinned in windows/packages.nix
+if ($num -lt [version]'2.5.0') { Fail "WSL ${num}: --install --from-file, --manage --set-default-user and --set-sparse need 2.5 or newer (dram apply installs the pinned WSL; or wsl --update)" }
+Say "[ok] WSL $num (pinned in windows/packages.nix; dram apply holds it)"
 $svc = Get-Service -Name ssh-agent -ErrorAction SilentlyContinue
 if (-not $svc) { Say "[!] no OpenSSH Authentication Agent service (the OpenSSH Client capability): the clone's ssh has no agent" }
 elseif ($svc.StartType -eq 'Automatic' -and $svc.Status -eq 'Running') { Say '[ok] ssh-agent Automatic and running' }
@@ -121,21 +142,63 @@ else {
   Start-Service -Name ssh-agent
   Say '[ok] ssh-agent Automatic and running (the YubiKey: ssh-add -K here, docs/platforms/wsl/README.md)'
 }
+$cfgPending = $false
 if ($cfgChanged) {
-  # .wslconfig is read when WSL starts; a running WSL would create the disk uncapped
-  $null = Invoke-WslQuiet @('--shutdown')
-  Say '[ok] wsl --shutdown (WSL reads the new .wslconfig at its next start)'
+  # .wslconfig is read when WSL starts; a running WSL would create the disk uncapped. But a
+  # shutdown cuts every running distribution (a VSCodium session, a kind cluster): with one
+  # running, the file waits for the next idle stop
+  $running = Get-Running
+  if ($running.Count -eq 0) {
+    $null = Invoke-WslQuiet @('--shutdown')
+    Say '[ok] wsl --shutdown (WSL reads the new .wslconfig at its next start)'
+  } else {
+    $cfgPending = $true
+    Say "[!] pending: a distribution is running ($($running -join ' ')), so no wsl --shutdown; WSL reads the new .wslconfig at its next start"
+  }
 }
 
 # --- 3) the distro ---------------------------------------------------------------------
 $list = Invoke-WslQuiet @('--list', '--quiet')
 $registered = @($list.Out | ForEach-Object { $_.Trim() }) -contains $Distro
 if ($registered) { Say "[ok] $Distro is registered" }
-elseif ($DryRun) { Say "[would] wsl --install archlinux --name $Distro --location $Location --no-launch"; Say '[would] then the root pass, and the bootstrap as the user'; exit 0 }
+elseif ($cfgPending) { Fail "the new .wslconfig is not read yet (a distribution runs): a disk created now would not be capped; stop the running distributions (wsl --terminate <name>), then run wsl.ps1 again" }
+elseif ($DryRun) { Say "[would] wsl --install --from-file <the pinned image> (or archlinux) --name $Distro --location $Location --no-launch"; Say '[would] then the root pass, and the bootstrap as the user'; exit 0 }
 else {
-  Say "wsl --install archlinux --name $Distro --location $Location --no-launch"
-  $code = Invoke-WslConsole @('--install', 'archlinux', '--name', $Distro, '--location', $Location, '--no-launch')
-  if ($code -ne 0) { Fail "wsl --install archlinux failed ($code)" }
+  # the image: the pinned file (install/windows/wsl-image.pin, staged as wsl\image.pin), downloaded
+  # once into cache\wsl and refused unless its sha256 is the pinned one; else Microsoft's manifest
+  $image = $null
+  $pinFile = Join-Path $Here 'wsl\image.pin'
+  if (Test-Path -LiteralPath $pinFile) {
+    $pin = @([IO.File]::ReadAllLines($pinFile) | Where-Object { $_ -match '^archlinux\s+(\S+)\s+([0-9A-Fa-f]{64})\s*$' } | Select-Object -First 1)
+    if ($pin.Count -eq 1 -and $pin[0] -match '^archlinux\s+(\S+)\s+([0-9A-Fa-f]{64})\s*$') {
+      $url = $Matches[1]
+      $sum = $Matches[2].ToLower()
+      $cache = Join-Path $Here 'cache\wsl'
+      $file = Join-Path $cache ($url.Split('/')[-1])
+      New-Item -ItemType Directory -Force -Path $cache | Out-Null
+      if (-not (Test-Path -LiteralPath $file)) {
+        Say "downloading the pinned image $url"
+        try { Invoke-WebRequest -Uri $url -OutFile "$file.part" -UseBasicParsing; Move-Item -LiteralPath "$file.part" -Destination $file -Force }
+        catch { Say "[!] the download failed: $($_.Exception.Message)"; Remove-Item -LiteralPath "$file.part" -Force -ErrorAction SilentlyContinue }
+      }
+      if (Test-Path -LiteralPath $file) {
+        $got = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower()
+        if ($got -ne $sum) { Remove-Item -LiteralPath $file -Force; Fail "$file has sha256 $got, the pin says $sum: refused and removed (a changed mirror file, or a stale pin: bin/pin-wsl-image.sh)" }
+        Say "[ok] $file has the pinned sha256"
+        $image = $file
+      }
+    } else { Say "[!] $pinFile has no 'archlinux <url> <sha256>' line" }
+  } else { Say "[!] no wsl\image.pin staged (the wsl role renders it)" }
+  if ($image) {
+    Say "wsl --install --from-file $image --name $Distro --location $Location --no-launch"
+    $code = Invoke-WslConsole @('--install', '--from-file', $image, '--name', $Distro, '--location', $Location, '--no-launch')
+    if ($code -ne 0) { Fail "wsl --install --from-file failed ($code)" }
+  } else {
+    Say "[!] falling back to wsl --install archlinux: Microsoft's DistributionInfo.json names the image and its sha256; the pin's Sigstore-verified image is the intended way"
+    Say "wsl --install archlinux --name $Distro --location $Location --no-launch"
+    $code = Invoke-WslConsole @('--install', 'archlinux', '--name', $Distro, '--location', $Location, '--no-launch')
+    if ($code -ne 0) { Fail "wsl --install archlinux failed ($code)" }
+  }
   Say "[ok] $Distro registered at $Location"
 }
 
@@ -158,10 +221,13 @@ mv /etc/sudoers.d/.10-wheel /etc/sudoers.d/10-wheel
 loginctl enable-linger "$U" || echo "linger: dram apply's system/wsl-setup.sh turns it on later"
 sed -e "s/@HOST@/$H/g" -e "s/@USER@/$U/g" -e "s/@DISTRO@/$D/g" "$T" >/etc/wsl.conf
 printf '%s\n' "$H" >/etc/hostname
-echo "root pass done: $U in wheel, /etc/wsl.conf names the distro $H"
+# root needs no password: `wsl -d <distro> -u root` is the console; a usable one would let
+# `su` from a compromised session become root (system/wsl-setup.sh keeps it locked)
+passwd -l root >/dev/null
+echo "root pass done: $U in wheel, /etc/wsl.conf names the distro $H, root locked"
 '@
 $rootSh = Join-Path $Here 'wsl-root.sh'
-if ($DryRun) { Say "[would] the root pass in $Distro (keyring, pacman -Syu git sudo, $User in wheel, /etc/wsl.conf, /etc/hostname)" }
+if ($DryRun) { Say "[would] the root pass in $Distro (keyring, pacman -Syu git sudo, $User in wheel, /etc/wsl.conf, /etc/hostname, root locked); then --set-default-user $User and --set-sparse true" }
 else {
   Write-LfFile $rootSh $rootScript
   Say "root pass in $Distro"
@@ -183,6 +249,15 @@ else {
     Start-Sleep -Seconds 1
   }
   Say "[ok] $Distro stopped: it starts again as $Distro, user $User"
+  # the registry's default user (DefaultUid; a lost /etc/wsl.conf would otherwise make every
+  # session root) and the sparse disk (freed blocks go back to C:; [experimental] sparseVhd did
+  # not apply at the install), both with the distro stopped; the wsl role's wsl-distro-present
+  # unit holds them from here on
+  $r = Invoke-WslQuiet @('--manage', $Distro, '--set-default-user', $User)
+  if ($r.Code -ne 0) { Say "[!] wsl --manage $Distro --set-default-user $User failed ($($r.Code)): $($r.Out -join ' ')" } else { Say "[ok] default user $User (the registry's, not only wsl.conf's)" }
+  $null = Invoke-WslQuiet @('--terminate', $Distro)
+  $r = Invoke-WslQuiet @('--manage', $Distro, '--set-sparse', 'true')
+  if ($r.Code -ne 0) { Say "[!] wsl --manage $Distro --set-sparse true failed ($($r.Code)): $($r.Out -join ' ')" } else { Say "[ok] $Distro's VHDX is sparse" }
 }
 if ($NoBootstrap) { Say 'stopped before the bootstrap (-NoBootstrap)'; exit 0 }
 

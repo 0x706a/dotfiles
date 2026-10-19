@@ -1536,6 +1536,37 @@ exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
 ```
 
+### `pin-wsl-image.sh`
+
+invoked by: by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)
+
+```
+usage: pin-wsl-image.sh <version> [--verify-only]
+
+Pins the official Arch Linux WSL image the clones are made from (decisions/0021,
+docs/platforms/wsl/README.md): downloads archlinux-<version>.wsl and its Sigstore bundle from
+the Arch mirror into ~/.cache/dram/wsl, verifies the signature with cosign (the bundle is
+signed by the archlinux-wsl project's GitLab CI: issuer https://gitlab.archlinux.org,
+identity https://gitlab.archlinux.org/archlinux/archlinux-wsl/...), computes the sha256 and
+writes the archlinux line of install/windows/wsl-image.pin. Without cosign it prints the
+command to run and still writes the pin, so the signature check is yours to do. Runs on the
+Mac; the image stays in the cache, never in the repo (118 MB). The wsl role stages the pin
+on the PC, where dram-windows/wsl.ps1 downloads the same URL and refuses it unless its sha256
+is the pinned one. The version is the mirror's directory name: 2026.10.01.179549 (monthly;
+https://geo.mirror.pkgbuild.com/wsl/ lists them).
+
+  <version>        the image to pin (a directory of https://geo.mirror.pkgbuild.com/wsl/)
+  --verify-only    download and verify, print the sha256, write nothing
+  -h, --help       this text
+
+needs:  curl, cosign (sigstore/cosign 2.5 or newer, for the v0.3 bundle format; brew install cosign),
+        sha256sum or shasum
+alone:  yes: it writes one line of a pin file whose format is "<id> <url> <sha256>"
+here:   by hand on the Mac at the monthly image, then bin/render-windows.sh and a commit
+exit:   0 pinned (or verified) · 1 a download, the signature or the pin write failed · 2 bad usage
+see:    docs/platforms/wsl/README.md, install/windows/wsl-image.pin
+```
+
 ### `pkgs.sh`
 
 invoked by: `dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)
@@ -2847,11 +2878,13 @@ nothing. In order:
      appendWindowsPath=false) and /etc/hostname; a change takes effect once the distro
      has stopped: `wsl.exe --terminate <distro>` from Windows (the last line says so)
   2) the units Microsoft lists as breaking WSL stay masked (networkd, resolved,
-     NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off
+     NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off;
+     fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim-wsl.conf)
   3) linger for the login: its user manager (the agent bridge, rootless Podman) runs
      without a terminal open
   4) rootless Podman: subordinate ids for the login, the file capabilities of
-     newuidmap/newgidmap (an imported rootfs loses them), / shared (dram-wsl-rshared)
+     newuidmap/newgidmap (an imported rootfs loses them), / shared (dram-wsl-rshared);
+     root's password locked (`wsl -u root` needs none; `su` from a compromised session would)
   5) sshd for VSCodium's Open Remote - SSH: 127.0.0.1:2222, keys only, a touch for a
      security key (system/wsl/sshd.conf), the YubiKeys' keys from keys/ssh.pub in
      /etc/ssh/authorized_keys.d/<login> (as system/harden.sh writes them on metal)

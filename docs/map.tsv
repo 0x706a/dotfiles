@@ -127,6 +127,11 @@ system/wsl-setup.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
 system/wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
 install/windows/dram-windows/wsl.ps1	platforms	wsl	clone	docs/platforms/wsl/README.md
 install/windows/wslconfig	platforms	wsl	clone	docs/platforms/wsl/README.md
+install/windows/wsl-image.pin	platforms	wsl	clone	docs/platforms/wsl/README.md
+bin/pin-wsl-image.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
+packages/winget/wsl.txt	platforms	wsl	clone	docs/platforms/wsl/README.md
+windows/roles/wsl.nix	platforms	wsl	clone	docs/platforms/wsl/README.md
+windows/units/wsl-*.ps1	platforms	wsl	clone	docs/platforms/wsl/README.md
 # macOS and the bench
 install/mac-launchd.sh	platforms	macos	lodge	docs/platforms/macos/README.md
 system/bench-disk.sh	platforms	bench	bench-disk	docs/platforms/bench/README.md
