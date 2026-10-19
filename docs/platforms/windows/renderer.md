@@ -73,6 +73,7 @@ bin/push-windows.sh cabin-win --apply           # the release to dram on the PC,
   A unit that installs an app says `phase = "30"` and `package = "manual:<name>"`, so holding the name drops it.
   `dependsOn` may name a unit of a document that runs earlier.
 - A font or the pointer: move `install/windows/fonts.pin` or `cursors.pin`; the render locks the fonts again before it renders, downloading them once into `~/.cache/dram/fonts`.
+- A PowerShell module: a line in `install/windows/modules.pin` (the Gallery package's URL and sha256); the base role stages the `.nupkg` under `modules\`, and `look.ps1` expands it into `psmodules\` on the PC.
 
 ## The build
 

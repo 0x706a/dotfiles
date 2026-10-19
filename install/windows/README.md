@@ -34,6 +34,7 @@ The build itself is rendered from `windows/` ([renderer](../../docs/platforms/wi
 | `wslconfig` | the PC's `%UserProfile%\.wslconfig` for the WSL clone, one host's sizes per `#:` row | [WSL](../../docs/platforms/wsl/README.md) |
 | `fonts.pin`, `fonts.lock` | the house fonts the build stages, pinned by sha256 | [Design](../../docs/design/README.md) |
 | `cursors.pin`, `cursors.notice` | Arch's Adwaita pointer for Windows, pinned, with its license notice | [Design](../../docs/design/README.md) |
+| `modules.pin` | the shell's PowerShell modules (PSFzf), each a PowerShell Gallery package pinned by sha256 | [Terminal](../../docs/design/shell-and-bars/terminal.md#windows) |
 | `letterpress/` | the generated per-app themes and the Zebar pack, written by `bin/gen-windows-look.py` | [Design](../../docs/design/README.md) |
 | `upstream/` | the third-party theme sources the generator starts from | [Design](../../docs/design/README.md) |
 

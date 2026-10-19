@@ -30,7 +30,8 @@ Each is a Windows PowerShell 5.1 script in ASCII, safe to run again, and every o
 |---|---|---|---|
 | `dram.ps1` | the push, then you over ssh | `dram` on Windows: status, version, channel, receive, update, apply, doctor, harvest, rollback | [dram.ps1](../../../docs/platforms/windows/dram-ps1.md) |
 | `converge.ps1` | `install/windows/apply-windows.sh` | applies a staged build phase by phase, without `dram`'s records | [dram.ps1](../../../docs/platforms/windows/dram-ps1.md) |
-| `apply-live.ps1` | the converge, on the signed-in desktop | makes the desktop reread the pointer, keyboard toggle, colors, fonts, refresh rates, the taskbar's auto-hide and the masthead | [dram.ps1](../../../docs/platforms/windows/dram-ps1.md) |
+| `apply-live.ps1` | the converge, on the signed-in desktop | makes the desktop reread the pointer, keyboard toggle, colors, fonts, refresh rates, the taskbar's auto-hide, the hidden desktop icons and the masthead | [dram.ps1](../../../docs/platforms/windows/dram-ps1.md) |
+| `shell/profile.ps1` | the base role stages it; the profile stub `look.ps1` writes dot-sources it | the shell on Windows: starship with Windows Terminal's shell integration, PSReadLine's history rules and keys, eza, bat, zoxide and PSFzf | [Terminal](../../../docs/design/shell-and-bars/terminal.md#windows) |
 | `firstlogon.ps1` | the answer file, at the first sign-in | Fast Startup and hibernation off, the UTC clock, privacy defaults, Steam and Proton Pass | [Windows](../../../docs/platforms/windows/README.md#install-a-windows-pc) |
 | `debloat.ps1` | phase 00 | removes the declared apps and what their uninstallers leave | [Debloat](../../../docs/platforms/windows/debloat.md) |
 | `autostart.ps1` | phase 40 | switches off whatever starts by itself unless it is declared | [Debloat](../../../docs/platforms/windows/debloat.md) |

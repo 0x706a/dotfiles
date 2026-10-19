@@ -4,8 +4,8 @@
 # install/windows/apply-windows.sh and bin/push-windows.sh both stage through it, so the two
 # never disagree about a byte, and bin/render-windows.sh locks the fonts through it. What is
 # staged is what the render's manifest.json lists, each file from the source it names - the
-# repo, the render, or a pinned download (install/windows/fonts.pin and cursors.pin, each cached
-# in ~/.cache/dram/<dir> and refused unless its sha256 is the pinned one) - and each must have
+# repo, the render, or a pinned download (install/windows/fonts.pin, cursors.pin and modules.pin,
+# each cached in ~/.cache/dram/<dir> and refused unless its sha256 is the pinned one) - and each must have
 # the manifest's sha256. Needs python3, curl, and bsdtar for archive members.
 #
 #   win_sha256 <file>                its sha256 (sha256sum, or shasum on macOS)
@@ -108,6 +108,7 @@ win_pin_kinds() {
   case "${1##*/}" in
     fonts.pin) echo ttf otf ;;
     cursors.pin) echo cur ani ;;
+    modules.pin) echo nupkg ;;
   esac
 }
 

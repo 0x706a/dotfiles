@@ -13,6 +13,7 @@ let
   fontsPin = repo + "/install/windows/fonts.pin";
   fontsLock = repo + "/install/windows/fonts.lock";
   cursorsPin = repo + "/install/windows/cursors.pin";
+  modulesPin = repo + "/install/windows/modules.pin";
 in
 rec {
   inherit rel;
@@ -59,6 +60,14 @@ rec {
     sha256 = lib.elemAt w 2;
   }) (lines cursorsPin));
 
-  # what the two helpers above read, for the render's inputs
-  pinFiles = [ fontsPin fontsLock cursorsPin ];
+  # the shell's PowerShell modules: install/windows/modules.pin, one PowerShell Gallery package
+  # per line (<id> <url> <sha256> =<Name>.<Version>.nupkg), staged as the .nupkg itself under
+  # modules\ (no lock: the staged file is the download); look.ps1 expands each on the PC
+  psmodules = lib.listToAttrs (map (l: let w = words l; in lib.nameValuePair "modules/${lib.removePrefix "=" (lib.elemAt w 3)}" {
+    pin = "install/windows/modules.pin#${lib.elemAt w 0}";
+    sha256 = lib.elemAt w 2;
+  }) (lines modulesPin));
+
+  # what the three helpers above read, for the render's inputs
+  pinFiles = [ fontsPin fontsLock cursorsPin modulesPin ];
 }

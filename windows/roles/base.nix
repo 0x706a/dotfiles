@@ -1,12 +1,13 @@
-{ repo, ... }:
+{ repo, wlib, ... }:
 
 # base - every Windows PC of the repo (docs/platforms/windows/renderer.md; its apps are
 # packages/winget/base.txt): Microsoft's own privacy switches (Windows AI, activity history,
 # peer downloads, typing and speech data, Edge's nags; Edge itself stays),
-# LLMNR off, Defender blocking unwanted apps, a few comforts, the prompt and Windows Terminal
-# for every console app, and the keyboard (US and Russian, Left Alt+Shift as on Arch). The
-# converge's own passes are base too: debloat.ps1 (what must not be there, with --debloat) and
-# autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
+# LLMNR off, Defender blocking unwanted apps, a few comforts, the shell (PowerShell 7, starship,
+# the CLI staples eza/bat/fd/ripgrep/fzf/zoxide/dust and PSFzf, the inbox sudo) and Windows
+# Terminal for every console app, and the keyboard (US and Russian, Left Alt+Shift as on Arch).
+# The converge's own passes are base too: debloat.ps1 (what must not be there, with --debloat)
+# and autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
 {
   windows.role.base = {
     steps = {
@@ -17,7 +18,10 @@
       "converge.ps1".source = repo + "/install/windows/dram-windows/converge.ps1";
       # Arch's own prompt, byte for byte (starship-config points STARSHIP_CONFIG at it)
       "starship.toml".source = repo + "/dotfiles/.config/starship.toml";
-    };
+      # the shell's profile body, byte for byte: the stub look.ps1 writes to the user's profile
+      # dot-sources it (docs/design/shell-and-bars/terminal.md#windows)
+      "shell/profile.ps1".source = repo + "/install/windows/dram-windows/shell/profile.ps1";
+    } // wlib.psmodules;   # the pinned PowerShell Gallery packages (install/windows/modules.pin)
     registry = {
       # --- privacy -----------------------------------------------------------------------
       telemetry-required = {
@@ -177,6 +181,11 @@
       };
       account-password-required = {
         description = "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared)";
+        elevated = true;
+      };
+      # --- the shell: Windows' own sudo (24H2+), as Arch's is a word away ---------------------
+      sudo-inbox = {
+        description = "the inbox Sudo for Windows on, in its forceNewWindow mode (the elevated command runs in a new window; the in-window modes stay off); nothing on a build without sudo.exe";
         elevated = true;
       };
       # --- Edge stays: only its preload, nags and

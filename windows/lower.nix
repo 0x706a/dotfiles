@@ -92,11 +92,12 @@ let
     else { inherit (f) sha256; source = "pin:${f.pin}"; dir = null; })) fileDefs);
 
   # where the scripts keep their own state under C:\ProgramData\dram (downloads, the tinted
-  # icons and their originals, the case display's library, a repo checkout), and what dram.ps1
+  # icons and their originals, the expanded PowerShell modules, the case display's library, a
+  # repo checkout), and what dram.ps1
   # keeps there (the engine, the live and previous render, its shim, state and log): never
   # staged into, since apply-windows.sh replaces a staged directory whole and the render goes
   # to build\ by itself
-  runtime = [ "cache" "case-display" "icons" "repo" "start-tidy" "state" "build" "build.previous" "incoming" "bin" "state.json" "dram.ps1" "dram.log" ];
+  runtime = [ "cache" "case-display" "icons" "psmodules" "repo" "start-tidy" "state" "build" "build.previous" "incoming" "bin" "state.json" "dram.ps1" "dram.log" ];
   dupes = xs: lib.unique (lib.filter (x: lib.count (y: y == x) xs > 1) xs);
   regValues = map (u: lib.toLower "${u.settings.Key}\\${u.settings.ValueName}") registryUnits;
   allListed = lib.concatMap wlib.listNames wlib.lists;
