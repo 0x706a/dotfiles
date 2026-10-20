@@ -621,7 +621,7 @@
       # (sites, downloads, unwanted apps, no way past a warning) and Edge asks the network for no
       # proxy; certificates and sign-in are left as shipped ---
       edge-policies = {
-        description = "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; SmartScreen on with no way past its warnings; no proxy auto-detection; Edge Update makes no desktop shortcut";
+        description = "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets, suggestions or Microsoft content on the new tab page, offers no tab services, Acrobat or wallet-checkout upsell or Drop, has no AI history search or local AI model, runs no Microsoft experiments, shares no browsing data (with Windows Search either) and blocks the Copilot extension; SmartScreen on with no way past its warnings; no proxy auto-detection; Edge Update makes no desktop shortcut";
         elevated = true;
       };
       # --- the keyboard: US and Russian, Left Alt+Shift as on Arch ---------------------------
