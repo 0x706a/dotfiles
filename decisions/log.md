@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D192, one section each.
+Every numbered decision behind this repo, D1 to D206, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, and D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, and D193 to D206 the privacy and debloat pass, the way back out of dram, and a fix from the first apply.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -988,11 +988,11 @@ Decided 2026-10-19, amended by [D162](#d162) on 2026-10-19 · Platforms › Wind
 
 ### D153
 
-A `dram apply -Phase` is recorded as a partial apply: `state.json` keeps the phases that ran and Windows' build, and `dram status` and `dram doctor` warn until a full apply runs, and when Windows' build has moved since the last apply.
+A `dram apply -Phase` is recorded as a partial apply: `state.json` gathers the phases of each successful apply of the live release, with Windows' build, and `dram status` and `dram doctor` warn until every phase has run for the release ([D204](#d204)), and when Windows' build has moved since the last apply.
 The apply and the doctor read both of winget's wordings for a drifted unit, the one up to 1.28 and the one from 1.29, so the unit is named again.
 `dram status` shows a pending restart, and the doctor notes it.
 
-Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `install/windows/dram-windows/converge.ps1`, `docs/platforms/windows/dram-ps1.md`
+Decided 2026-10-19, amended by [D204](#d204) on 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `install/windows/dram-windows/converge.ps1`, `docs/platforms/windows/dram-ps1.md`
 
 ### D154
 
@@ -1290,3 +1290,104 @@ The feature units `wsl-features` and `windows-sandbox` read and set a Windows fe
 Exit code 3010, done with a restart pending, counts as done, as [D177](#d177) has it.
 
 Decided 2026-10-19 · Platforms › Windows · `windows/units/wsl-features.ps1`, `windows/units/windows-sandbox.ps1`
+
+### D193
+
+The base unit `telemetry-tasks` disables, never deletes, 21 of Microsoft's telemetry, feedback and nag tasks, among them the Customer Experience Improvement Program's, the feedback client's, Windows Error Reporting's queue, the disk and TPM usage reports, the account-recovery and performance-feedback toasts and the tasks of removed apps, and each account's Spotlight task under `\SoftLanding\`, which `autostart.ps1` never sees.
+Defender's, Windows Update's, the Store's and WSL's tasks and the Compatibility Appraiser stay off the list, and a task a build lacks passes.
+The Downloaded Maps Manager, which served the removed Maps app, is Disabled (`maps-broker-off`).
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/telemetry-tasks.ps1`, `windows/units/maps-broker-off.ps1`, `windows/roles/base.nix`, `docs/platforms/windows/debloat.md`
+
+### D194
+
+The base unit `windows-features-trim` removes the capabilities Windows Hello face, which cabin's camera cannot use, Steps Recorder, Math Input Panel, PowerShell ISE, OneSync and Print Management, and turns off the optional features Work Folders, Internet Printing and SMB Direct, through `dism.exe` as the feature units do ([D192](#d192)).
+Virtual Machine Platform, Print to PDF, Media Playback, .NET 3.5 and Windows Sandbox stay, Legacy Windows Media Player, Internet Explorer mode and the handwriting pack stay until I rule on them, and a PC with an infrared camera drops the unit in its host file.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/windows-features-trim.ps1`, `windows/roles/base.nix`, `docs/platforms/windows/debloat.md`
+
+### D195
+
+Twelve more of Microsoft's own policies that act on Pro join the base role: no feedback prompts, Find My Device off, no advertising ID and no online speech recognition for any account, no activity feed, no search highlights, no Settings home page or online tips, Windows Error Reporting off, no offline-map downloads or map traffic from Settings, and OneDrive kept off after its uninstall.
+`privacy-user` turns off the nags Settings has switches for, such as suggested content, account notifications, the finish-setup page, the Suggested and Windows Backup toasts and phone suggestions, and the language list offered to websites.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/privacy-user.ps1`, `docs/platforms/windows/debloat.md`
+
+### D196
+
+`edge-policies` adds the twelve Edge policies Microsoft documents as acting on a local profile: no Microsoft content, default top sites or Bing chat on the new tab page, no tips for Microsoft's services, no tab-organization service, Acrobat or wallet-checkout offers or Drop, no AI-enhanced history search or local AI model, no browsing data for Windows Search, and the Experimentation and Configuration Service restricted.
+Microsoft advises against restricting that service, since its configurations carry site fixes, and it is restricted because Edge is a system part here and LibreWolf the browser; five candidates that act only on iOS, Entra ID profiles or a tenant's Outlook links stay out.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/edge-policies.ps1`, `windows/roles/base.nix`, `docs/platforms/windows/debloat.md`
+
+### D197
+
+The base user unit `winget-settings` merges five keys into winget's `settings.json` and keeps every other key: no telemetry, machine-wide installers preferred where a package offers both, no install notes, the retro progress bar, and logs from warning up.
+The scope is a preference, so a package with only a per-user installer still installs, and the per-user apps already installed keep their place.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/winget-settings.ps1`, `windows/roles/base.nix`, `docs/platforms/windows/debloat.md`
+
+### D198
+
+Game Bar stays on cabin-win for Win+G and the Xbox sign-in that games use, but the gaming role's `game-bar-no-dvr` turns off its background recording for pj, game capture, the record-what-happened buffer and Game DVR, since they cost frame time in every game and the NVIDIA App and OBS record when asked.
+The `AllowGameDVR` policy is not used: it would lock the switch for every account.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/game-bar-no-dvr.ps1`, `windows/roles/gaming.nix`, `docs/toolchain/profiles/gaming.md`
+
+### D199
+
+`debloat.ps1` removes Edge Game Assist, Edge's in-game overlay that no policy turns off, and the runtime the removed widgets board left, and it deletes the folders and Start-menu entries of apps that left, EVGA's, the Riot Client's, Vortex's, OneDrive's, File Converter's and Google's, with the Startup-apps switch OneDrive left; an app that comes back takes its paths off `$Leftovers` first.
+The debloat page's tables list `$Appx` and `$Win32` name for name, and `tests/windows-units.sh` fails when they differ.
+
+Decided 2026-10-19 · Platforms › Windows · `install/windows/dram-windows/debloat.ps1`, `docs/platforms/windows/debloat.md`, `tests/windows-units.sh`
+
+### D200
+
+The privacy and debloat pass takes only Microsoft's own switches that act on Pro and touches no service beyond those its page names: disabling DiagTrack and setting `AllowTelemetry` or `ContentDeliveryAllowed` to 0 stay out, as do the policies that act only on Enterprise or Education, such as CloudContent's consumer-feature and Spotlight policies, `DisableConsumerAccountStateContent`, `ConnectedSearchUseWeb`, `RemoveDefaultMicrosoftStorePackages`, `RemoveMicrosoftCopilotApp`, `DisableGetStarted` and `DisableShareAppPromotions`.
+`DisableOneSettingsDownloads` stays out, since Microsoft warns that apps may break, and O&O ShutUp10++, Sophia Script, WinUtil ([D134](#d134)) and privacy.sexy were read for coverage only, never run.
+
+Decided 2026-10-19 · Platforms › Windows · `docs/platforms/windows/debloat.md`
+
+### D201
+
+A registry value carries an `undo`: `delete`, the default under a `\Policies\` key, which Windows then reads as not configured, `keep`, the default elsewhere, or the value Windows ships (`undo.data`), and the render writes beside each document an undo document with those values, staged in `build\undo\` and listed under the manifest's new `undo` key.
+A Script unit may add a Clear, and 22 do, among them the fonts, the pointer, the tasks, DNS, the Windows Update, Edge and Windows AI policies, the services, SMB, the audit subcategories, sudo, NetBIOS and the firewall's logging, while `sshd-keys-only`'s leaves the keys-only file in place, with Windows' own file beside it as `sshd_config.before-dram` for a restore by hand.
+Security stays on after a forget, and so do cabin-win's UTC clock and Fast Startup off, which Arch beside it needs: Memory Integrity, the driver blocklist, LSA protection, UAC's prompts, the credential and network hardening, the firmware-class and WCH bans and the Secure Boot opt-outs are `keep`, Defender's Clear keeps its hardening, and Smart App Control's says that only a reinstall turns it back on.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/options.nix`, `windows/lower.nix`, `windows/render.nix`, `windows/roles/base.nix`, `windows/hosts/cabin-win.nix`, `windows/units/` (the 22 with a Clear), `docs/platforms/windows/dram-ps1.md`
+
+### D202
+
+`dram forget [-DryRun] [-KeepApps]` takes dram off a Windows PC: it reverts the icons, runs each unit's Clear, last phase first, then the undo documents, removes dram's tasks, the Windows Terminal fragment and `bin` from the machine PATH, prints the apps' uninstall lines, none with `-KeepApps`, and uninstalls nothing, and deletes `C:\ProgramData\dram` last from a one-shot SYSTEM task, since a script cannot delete the folder it runs from.
+`dram rollback -Apply` first undoes the units only the live release declares, then switches `build` and `build.previous` and applies when every file the release before lists is on the PC with its sha256; otherwise it prints the Mac's way back and exits 1.
+Both take `-DryRun`, which prints each step and changes nothing.
+
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/platforms/windows/dram-ps1.md`, `docs/operations/dram/windows.md`, `docs/platforms/windows/operate.md`
+
+### D203
+
+`bin/forget-host.sh --windows <host>` is the Mac's half of retiring a Windows PC, after `dram forget` on it or a wipe: with `--execute`, once the host name is typed back, it removes the host file, the build, the host's list and the units only that host file names, and prints the register rows, `windows/packages.nix` entries and roles only it used, its WSL clone and the pages that name it.
+It ends with `bin/render-windows.sh --check`, which, like `windows/default.nix`, accepts a repo with no Windows host left.
+
+Decided 2026-10-19 · Platforms › Windows · `bin/forget-host.sh`, `bin/render-windows.sh`, `windows/default.nix`, `docs/records/handbook/10-teardown.md`
+
+### D204
+
+The base role's `dram-apply-user` task runs `dram apply -Phase 10,20,30,40 -IfStale` two minutes after pj signs in, hidden and elevated as pj, never as SYSTEM, for at most two hours and never twice at once, and phase 00 stays a step by hand, since an uninstaller there can want clicks.
+`-IfStale` exits at once unless the live release was never applied, another release applied last, a named phase never ran for it, Windows' build moved since its last apply, or that apply failed over an hour ago, so a bad release never loops at each sign-in.
+An apply's recorded phases gather each successful apply of the same release, so the task's 10 to 40 after a full apply leaves the release complete; this amends [D153](#d153).
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/dram-apply-user.ps1`, `windows/roles/base.nix`, `install/windows/dram-windows/dram.ps1`, `install/windows/dram-windows/autostart.ps1`, `docs/platforms/windows/dram-ps1.md`
+
+### D205
+
+Phase 50, for steps that need me at the desktop, leaves `dram.ps1`, `converge.ps1`, the render and `bin/push-windows.sh`: nothing used it, and BitLocker, its one candidate, stays a step by hand ([D75](#d75)), so a manifest that names phase 50 is refused like any unknown phase.
+This amends [ADR 0020](0020-windows-from-the-flake.md)'s phases, which are 00 debloat, 10 system, 20 user, 30 apps and 40 autostart.
+
+Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-flake.md), `install/windows/dram-windows/dram.ps1`, `install/windows/dram-windows/converge.ps1`, `windows/options.nix`, `windows/render.nix`, `bin/push-windows.sh`, `docs/platforms/windows/renderer.md`
+
+### D206
+
+`CiTool -r`, which has Windows reread its code integrity policies once `smart-app-control-off` has written its value ([D162](#d162)), sat for ten minutes under cabin-win's first converge on 2026-10-19, so the unit runs it with no input and waits a minute at most, and Smart App Control is off from the next restart either way.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/smart-app-control-off.ps1`

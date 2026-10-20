@@ -41,7 +41,8 @@ here, apply there).
   decides where it runs; a Script unit is a description, its context and
   `windows/units/<id>.ps1`, whose Get, Test and Set the unit runs as its script block, so the
   YAML holds data, not code; a null entry leaves a setting unmanaged.
-- **Phases and scopes.** 00 debloat, 10 system, 20 user, 30 apps, 40 autostart, 50 ask,
+  Since 2026-10-19 a registry value also carries its undo, and a Script unit may have a Clear, for `dram forget` ([D201](log.md#d201)).
+- **Phases and scopes.** 00 debloat, 10 system, 20 user, 30 apps, 40 autostart (phase 50, ask, went unused and was removed, [D205](log.md#d205)),
   and one document per phase and scope: *machine* (every unit elevated, none
   writing HKCU) and *user* (pj's own context; never SYSTEM's); within a phase the
   machine document runs first. A dependency on a document that runs earlier is kept by that
@@ -87,7 +88,7 @@ here, apply there).
   PSGallery at apply time until they are vendored with `--module-path` or the units
   move to DSC 3's built-in resources. Six documents per converge instead of two.
   The DSC 3 form is rendered and proven unit for unit ([D182](log.md#d182)); the switch waits for its test on the PC and the processor's pin.
-- Not yet: the switch to DSC 3's document (rendered and proven, [D182](log.md#d182)), DSC 3's other settings resources, apps after a VM proof, the autostart phase as data, the clone as a renderer, undo stored with each unit, and drift checks after Windows Update.
+- Not yet: the switch to DSC 3's document (rendered and proven, [D182](log.md#d182)), DSC 3's other settings resources, apps after a VM proof, the autostart phase as data, the clone as a renderer, and drift checks after Windows Update.
 
 ## As built
 
@@ -113,3 +114,4 @@ On the PC, `dram doctor` tests every document in its desired state.
 - 2026-10-12: the work roles and the WCH ban merged into the render.
 - 2026-10-13: amended: apps kept by hand outside the build ([D144](log.md#d144)).
 - 2026-10-19: amended: the DSC 3 form rendered and proven beside the 0.2 documents ([D182](log.md#d182)); thermos's host file rendered ([D187](log.md#d187)).
+- 2026-10-19: amended: phase 50 removed ([D205](log.md#d205)); undo stored with each unit and a Clear for `dram forget` ([D201](log.md#d201)).

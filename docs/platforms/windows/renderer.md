@@ -100,7 +100,7 @@ Phases run in order, each phase's documents first, machine then user, then its s
 A machine document's units all run elevated and none writes HKCU; a user document runs in pj's own context, never as SYSTEM.
 Beside a document whose registry values have an undo other than `keep`, `undo/<phase>-<scope>.winget` holds each of them flipped under its own id: `Ensure: Absent` for `delete`, the shipped data for `undo.data`.
 No apply runs them; `dram forget` does, last phase first, and `dram rollback -Apply` runs the lines of the units the release before does not have.
-There was a phase 50, for steps that need pj at the desktop; nothing used it, and it went on 2026-10-19 (BitLocker stays a hand step, [decision log](../../../decisions/log.md#d75)).
+There was a phase 50, for steps that need pj at the desktop; nothing used it, and it went on 2026-10-19 ([D205](../../../decisions/log.md#d205); BitLocker stays a hand step, [D75](../../../decisions/log.md#d75)).
 
 ## The manifest
 
