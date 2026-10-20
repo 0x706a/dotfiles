@@ -6,7 +6,19 @@
   Windows Setup reads it only from the root of a removable drive: copy it, and the
   dram-windows folder beside it, to a removable FAT32 USB stick. The iODD reports itself as
   a fixed disk, and Setup ignored a copy there on 2026-10-11. Tested by tests/windows-vm.sh
-  in a VM on cabin before every use.
+  in a VM on cabin before every use, and again after every new ISO: the local account below
+  depends on how a given Windows build treats the two settings that skip the Microsoft
+  account (next paragraph), and either may stop working in a later build.
+
+  Why both HideOnlineAccountScreens and the BypassNRO value: the first, with the
+  LocalAccounts block, is the answer file's own documented way to a local account (Microsoft
+  Learn, Microsoft-Windows-Shell-Setup | OOBE, oobeSystem pass), and it is what makes pj a
+  local account here. The second is a belt beside it: the registry value OOBE reads to let
+  setup finish without a network. Microsoft removed oobe\bypassnro.cmd, the script that set
+  it, in Insider build 26200.5516 (2025-03-28), saying every user should leave setup online
+  with a Microsoft account; reports of 26H2 builds in 2026 say the value itself still
+  works. Neither is enough to trust alone, so both stay, and the VM test says whether they
+  still hold.
 
   What it answers, and what it leaves to you:
     windowsPE   English (US) everywhere and the licence terms. ASKS for the edition (the
@@ -21,7 +33,9 @@
     oobeSystem  no EULA, OEM, Microsoft-account or Wi-Fi screens; privacy page answered
                 "off"; the local administrator pj with NO password until the next sign-in,
                 which makes you set one (firstlogon.ps1); one automatic sign-in that runs
-                firstlogon.ps1 (privacy defaults, Steam, Proton Pass).
+                firstlogon.ps1 (privacy defaults, Steam, Proton Pass, and Windows' OpenSSH
+                with the Mac's key, keys only, when dram-windows\authorized_keys is on the
+                stick).
   The windowsPE Setup block between the dram:pe markers is the only part
   tests/windows-vm.sh replaces (a generic Pro key and the VM's one disk, so the test runs
   unattended); everything after it is tested exactly as written.
@@ -83,6 +97,7 @@
           <Description>dram: no automatic device encryption (BitLocker is turned on by hand)</Description>
           <Path>reg.exe add "HKLM\SYSTEM\CurrentControlSet\Control\BitLocker" /v PreventDeviceEncryption /t REG_DWORD /d 1 /f</Path>
         </RunSynchronousCommand>
+        <!-- the belt beside HideOnlineAccountScreens (the header says why both) -->
         <RunSynchronousCommand wcm:action="add">
           <Order>6</Order>
           <Description>dram: OOBE may finish without a network</Description>
@@ -102,6 +117,7 @@
       <OOBE>
         <HideEULAPage>true</HideEULAPage>
         <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <!-- with LocalAccounts below: the documented way to a local account (the header says why the BypassNRO value is kept too) -->
         <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
         <!-- 3: the privacy page answered with everything optional turned off -->
