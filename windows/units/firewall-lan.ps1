@@ -14,7 +14,9 @@
 # Test reads the rules once and their program filters once, then decides in memory.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $OffGroups = @(
   'Remote Assistance', 'Cast to Device functionality', 'Network Discovery', 'mDNS',
@@ -122,8 +124,18 @@ function Set-DramUnit {
   foreach ($x in @(Get-OffProgramRules $rules)) { Set-NetFirewallRule -Name $x.Rule.Name -Enabled False }
 }
 
+function Clear-DramUnit {
+  # logging back to Windows' own (off, 4 MB); the default actions Set declared are Windows' own
+  # already. What stays: the Ethernet connection Private, the rule groups Set turned off (Windows
+  # Defender Firewall turns one back on), and the rules Set removed, gone for good (an app asks
+  # for its rule again)
+  Set-NetFirewallProfile -All -LogBlocked False -LogMaxSizeKilobytes 4096
+  Write-Output 'firewall logging off, as Windows ships it; the rule groups turned off stay off, and the rules removed are gone for good'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

@@ -11,8 +11,9 @@
 #
 # Settings are typed data. A registry value is { key, name, type, data }, and its hive decides
 # where it runs: HKEY_LOCAL_MACHINE in the machine documents (elevated), HKEY_CURRENT_USER in
-# pj's. A Script unit is a description and its context; its PowerShell is windows/units/<id>.ps1
-# (Get, Test and Set), so the documents hold data, not code. A null entry leaves that setting
+# pj's; its undo says what dram forget puts back. A Script unit is a description and its context;
+# its PowerShell is windows/units/<id>.ps1 (Get, Test and Set, and Clear where the unit has an
+# inverse), so the documents hold data, not code. A null entry leaves that setting
 # unmanaged, so a host can take one setting of a role back:
 #   windows.role.desktop.registry.no-widgets = lib.mkForce null;
 let
@@ -21,7 +22,16 @@ let
   # phase by phase, in this order
   phase = types.enum [ "00" "10" "20" "30" "40" ];
 
-  registry = types.submodule {
+  # what dram forget puts back, and dram rollback -Apply for a unit the release before does not
+  # have (the render's undo documents, windows/render.nix): "delete" removes the value - for a
+  # policy that is "not configured", Windows' own default; { data = "..."; } writes the data
+  # Windows ships; "keep" leaves the value as it is: a protection that stays on after a forget,
+  # or a value whose Windows default is not known
+  undoType = types.either (types.enum [ "delete" "keep" ]) (types.submodule {
+    options.data = mkOption { type = types.str; description = "The data Windows ships, as data takes it."; };
+  });
+
+  registry = types.submodule ({ config, ... }: {
     options = {
       description = mkOption { type = types.str; description = "What the value does (the unit's description)."; };
       key = mkOption { type = types.strMatching ''HKEY_(LOCAL_MACHINE|CURRENT_USER)\\.+''; description = "The key, from its hive."; };
@@ -29,8 +39,15 @@ let
       type = mkOption { type = types.enum [ "String" "ExpandString" "MultiString" "Dword" "Qword" "Binary" ]; description = "PSDscResources' ValueType."; };
       data = mkOption { type = types.str; description = "The value, as PSDscResources' ValueData takes it."; };
       phase = mkOption { type = types.nullOr phase; default = null; description = "null: 10 for a machine value, 20 for pj's."; };
+      # a key under \Policies\ (HKLM's or HKCU's) holds a policy, whose absence is Windows' own
+      # default; any other value stays unless its author names the data Windows ships
+      undo = mkOption {
+        type = undoType;
+        default = if lib.hasInfix "\\policies\\" (lib.toLower config.key) then "delete" else "keep";
+        description = "What dram forget puts back: delete (a policy's default), keep, or { data } (the value Windows ships).";
+      };
     };
-  };
+  });
 
   script = types.submodule {
     options = {

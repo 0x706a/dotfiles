@@ -12,7 +12,9 @@
 # M365LinksAutoOpenCopilotEnabled (an Entra tenant's Outlook links).
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what its document ran inline before. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $Policies = @{
   'HKLM:\SOFTWARE\Policies\Microsoft\Edge' = @{ StartupBoostEnabled = 0; BackgroundModeEnabled = 0; HideFirstRunExperience = 1; ShowRecommendationsEnabled = 0; PersonalizationReportingEnabled = 0; UserFeedbackAllowed = 0; DiagnosticData = 0; EdgeShoppingAssistantEnabled = 0; ShowMicrosoftRewards = 0; MicrosoftEdgeInsiderPromotionEnabled = 0; DefaultBrowserSettingsCampaignEnabled = 0; WalletDonationEnabled = 0; EdgeCollectionsEnabled = 0; WebWidgetAllowed = 0; AlternateErrorPagesEnabled = 0; HubsSidebarEnabled = 0; ConfigureDoNotTrack = 1; SmartScreenEnabled = 1; SmartScreenPuaEnabled = 1; PreventSmartScreenPromptOverride = 1; PreventSmartScreenPromptOverrideForFiles = 1; ProxyMode = 'direct'
@@ -46,8 +48,16 @@ function Set-DramUnit {
   }
 }
 
+function Clear-DramUnit {
+  # every value Set wrote goes: Edge's policies back to not configured (Edge stops saying it is
+  # managed once none is left)
+  foreach ($k in $Policies.Keys) { foreach ($n in $Policies[$k].Keys) { Remove-ItemProperty -Path $k -Name $n -ErrorAction SilentlyContinue } }
+  Write-Output 'Edge''s policies back to not configured'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

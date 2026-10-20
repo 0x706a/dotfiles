@@ -4,7 +4,9 @@
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what it ran inline before it moved to its own file. Windows
 # PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-DramUnit {
   @{ Result = "cursors" }
@@ -58,8 +60,19 @@ function Set-DramUnit {
   Get-ChildItem -LiteralPath $dst -File | Where-Object { $_.Name -ne 'NOTICE' -and -not $want.ContainsKey($_.Name) } | Remove-Item -Force -ErrorAction Stop
 }
 
+function Clear-DramUnit {
+  # the Adwaita folder goes; pointer-adwaita's Clear (phase 20, run before this one) gave the
+  # pointer back to Windows Default
+  $dst = Join-Path $env:windir 'Cursors\Adwaita'
+  if (-not (Test-Path -LiteralPath $dst)) { Write-Output "$dst is not there: nothing to remove"; return }
+  Remove-Item -LiteralPath $dst -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $dst) { throw "cursors-machine: $dst is still there (a cursor in use): delete it after a sign-out" }
+  Write-Output "removed $dst"
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

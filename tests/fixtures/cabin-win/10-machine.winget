@@ -2,7 +2,7 @@
 #
 # tests/fixtures/cabin-win/10-machine.winget - a stand-in for windows/build/cabin-win's, in the
 # renderer's shape (bin/render-windows.sh), for tests/push-windows.sh: a Script unit that runs its
-# file under units\.
+# file under units\, and a registry value whose undo is undo/10-machine.winget's.
 properties:
   configurationVersion: "0.2.0"
   resources:
@@ -17,3 +17,16 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Set"
+    # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
+    - resource: "PSDscResources/Registry"
+      id: "utc-clock"
+      directives:
+        description: "the hardware clock is read as UTC (Arch keeps it so)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation"
+        ValueName: "RealTimeIsUniversal"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true

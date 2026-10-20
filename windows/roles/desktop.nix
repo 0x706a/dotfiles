@@ -133,6 +133,7 @@ in
         key = ''HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run'';
         name = "Zebar"; type = "String"; data = ''"C:\Program Files\glzr.io\Zebar\zebar.exe" startup'';
         phase = "40";
+        undo = "delete";
       };
     };
     script = {

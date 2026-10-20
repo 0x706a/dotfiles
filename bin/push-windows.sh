@@ -232,10 +232,14 @@ def check(path, host, render):
             fail("%s %s is neither in the render nor in files[]" % (kind, f))
         return f
 
-    for d in m["documents"]:
-        entry("document", d)
+    # the documents, and the undo documents dram forget and rollback -Apply run (a key that
+    # renders before them lack)
+    if not isinstance(m.get("undo", []), list):
+        fail("the manifest's undo is not a list")
+    for kind, d in [("document", d) for d in m["documents"]] + [("undo document", d) for d in m.get("undo", [])]:
+        entry(kind, d)
         if d.get("scope") not in ("machine", "user"):
-            fail("document %s: scope %r is neither machine nor user" % (d.get("file"), d.get("scope")))
+            fail("%s %s: scope %r is neither machine nor user" % (kind, d.get("file"), d.get("scope")))
     for s in m["scripts"]:
         f = entry("script", s)
         if not f.endswith(".ps1"):

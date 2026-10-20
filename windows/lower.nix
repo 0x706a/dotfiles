@@ -53,6 +53,8 @@ let
       role = r;
       resource = "PSDscResources/Registry";
       inherit (v) description;
+      # what dram forget puts back (windows/render.nix writes it into the undo documents)
+      inherit (v) undo;
       phase = orElse v.phase (if elevated then "10" else "20");
       dependsOn = [ ];
       package = null;

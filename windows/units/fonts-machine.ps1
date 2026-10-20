@@ -4,7 +4,18 @@
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what it ran inline before it moved to its own file. Windows
 # PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
+
+# the HKLM Fonts values whose data is the file <name>, through .NET: a value's name can hold [ and
+# ] (EBGaramond[wght] (TrueType)), which Remove-ItemProperty -Name reads as a wildcard
+function Remove-FontValue([string]$name) {
+  $rk = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts', $true)
+  if ($null -eq $rk) { return }
+  foreach ($v in @($rk.GetValueNames())) { if ([string]$rk.GetValue($v) -eq $name) { $rk.DeleteValue($v, $false) } }
+  $rk.Close()
+}
 
 function Get-DramUnit {
   @{ Result = "fonts" }
@@ -55,8 +66,7 @@ function Set-DramUnit {
   if (Test-Path -LiteralPath $list) {
     foreach ($n in @(Get-Content -LiteralPath $list)) {
       if (-not $n -or ($names -contains $n)) { continue }
-      $r = Get-Item -LiteralPath $key
-      foreach ($v in $r.GetValueNames()) { if ([string]$r.GetValue($v) -eq $n) { Remove-ItemProperty -LiteralPath $key -Name $v -ErrorAction SilentlyContinue } }
+      Remove-FontValue $n
       $t = Join-Path $dst $n
       if (Test-Path -LiteralPath $t) { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue }
       if (Test-Path -LiteralPath $t) { $keep += $n }
@@ -66,8 +76,36 @@ function Set-DramUnit {
   if ($busy.Count -gt 0) { throw "$($busy -join ', '): an older copy is loaded - sign out of Windows, then converge again" }
 }
 
+function Clear-DramUnit {
+  # every font fonts.installed names (what Set put in, and any it could not take out yet): its
+  # registry value and its file; a file an app holds open is deleted at the next restart instead
+  $dst = Join-Path $env:windir 'Fonts'
+  $list = 'C:\ProgramData\dram\fonts.installed'
+  if (-not (Test-Path -LiteralPath $list)) { Write-Output "no $list`: no font of dram's is known here"; return }
+  $names = @(Get-Content -LiteralPath $list | Where-Object { $_ })
+  $later = @()
+  foreach ($n in $names) {
+    Remove-FontValue $n
+    $t = Join-Path $dst $n
+    if (-not (Test-Path -LiteralPath $t)) { continue }
+    try { Remove-Item -LiteralPath $t -Force -ErrorAction Stop }
+    catch {
+      if (-not ('DramFonts.Native' -as [type])) {
+        Add-Type -Namespace DramFonts -Name Native -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string existing, string replacement, int flags);'
+      }
+      # 4: MOVEFILE_DELAY_UNTIL_REBOOT, before anything can load it again
+      if ([DramFonts.Native]::MoveFileEx($t, $null, 4)) { $later += $n } else { throw "fonts-machine: $t is in use and could not be queued for deletion at the restart" }
+    }
+  }
+  Remove-Item -LiteralPath $list -Force -ErrorAction SilentlyContinue
+  $note = ''
+  if ($later.Count -gt 0) { $note = '; held open by an app, deleted at the next restart: ' + ($later -join ', ') }
+  Write-Output ('{0} font(s) of dram''s gone from the Fonts folder and the registry{1}' -f $names.Count, $note)
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

@@ -3,7 +3,9 @@
 # is DNS alone, as on Arch.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $base = 'HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces'
 
@@ -20,8 +22,15 @@ function Set-DramUnit {
   foreach ($k in Get-ChildItem $base) { Set-ItemProperty -Path $k.PSPath -Name NetbiosOptions -Value 2 -Type DWord }
 }
 
+function Clear-DramUnit {
+  # 0 on every interface: NetBIOS's setting comes from DHCP again, as Windows ships it
+  foreach ($k in Get-ChildItem $base) { Set-ItemProperty -Path $k.PSPath -Name NetbiosOptions -Value 0 -Type DWord }
+  Write-Output 'NetBIOS over TCP/IP back to its default on every interface (the setting from DHCP)'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

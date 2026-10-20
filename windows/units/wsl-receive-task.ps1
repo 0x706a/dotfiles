@@ -10,7 +10,9 @@
 # the next sign-in.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $Task = 'dram-wsl-receive'
 $Facts = 'C:\ProgramData\dram\wsl\facts.txt'
@@ -61,8 +63,15 @@ function Set-DramUnit {
   Register-ScheduledTask -TaskName $Task -Action $a -Principal $p -Settings $st -Trigger $tr -Force | Out-Null
 }
 
+function Clear-DramUnit {
+  # the task goes: the clone takes a staged bundle only when dram receive runs in it by hand
+  Unregister-ScheduledTask -TaskName $Task -Confirm:$false -ErrorAction SilentlyContinue
+  Write-Output "the task $Task is gone"
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

@@ -2,7 +2,9 @@
 # 02:00 (18 hours, the most Windows allows): no update restart inside them.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what its document ran inline before. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-DramUnit {
   @{ Result = "active-hours" }
@@ -22,8 +24,16 @@ function Set-DramUnit {
   foreach ($n in $v.Keys) { New-ItemProperty -Path $k -Name $n -Value $v[$n] -PropertyType DWord -Force | Out-Null }
 }
 
+function Clear-DramUnit {
+  # the policy's three values go: active hours are Windows' own again (Settings, or automatic)
+  $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+  foreach ($n in 'SetActiveHours', 'ActiveHoursStart', 'ActiveHoursEnd') { Remove-ItemProperty -Path $k -Name $n -ErrorAction SilentlyContinue }
+  Write-Output 'active hours back to Windows'' own'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

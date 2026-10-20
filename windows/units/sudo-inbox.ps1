@@ -6,7 +6,9 @@
 # has nothing to set and tests true.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $sudo = Join-Path $env:windir 'System32\sudo.exe'
 
@@ -33,8 +35,23 @@ function Set-DramUnit {
   & $sudo config --enable forceNewWindow 2>&1 | Out-Null
 }
 
+function Clear-DramUnit {
+  # off, as Windows ships it: sudo's own switch (sudo config --enable disable, which writes
+  # Enabled 0 under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo); the value is written
+  # directly when a build's sudo does not take the word
+  if (-not (Test-Path -LiteralPath $sudo)) { Write-Output 'no inbox sudo on this build: nothing to turn off'; return }
+  $ErrorActionPreference = 'Continue'
+  & $sudo config --enable disable 2>&1 | Out-Null
+  $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo'
+  $v = $null
+  try { $v = Get-ItemPropertyValue -Path $k -Name Enabled -ErrorAction Stop } catch { }
+  if ($null -ne $v -and [int]$v -ne 0) { New-ItemProperty -Path $k -Name Enabled -PropertyType DWord -Value 0 -Force | Out-Null }
+  Write-Output 'the inbox sudo is off, as Windows ships it'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

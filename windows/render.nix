@@ -127,10 +127,61 @@ let
     + lib.concatMapStringsSep ",\n" (p: "    ${builtins.toJSON (wlib.rel p)}: ${builtins.toJSON (builtins.hashFile "sha256" p)}")
       (lib.sort (a: b: wlib.rel a < wlib.rel b) inputFiles)
     + "\n  }\n}\n";
+
+  # --- the undo documents: what dram forget puts back ---------------------------------------
+  # Per phase and scope, undo/<phase>-<scope>.winget holds that document's registry units whose
+  # undo is not "keep" (windows/options.nix), each flipped under its own id: "delete" as
+  # PSDscResources' Registry with Ensure Absent (a policy back to not configured), { data } as the
+  # same value with the data Windows ships. An apply never runs them: dram forget does, last phase
+  # first, and dram rollback -Apply cuts them down to the units the release before does not have.
+  # manifest.json lists them under "undo" (a key outside its _order, so it comes last) and stages
+  # them in build\undo\, as it stages the documents. Format 1 still: the key is new, nothing old
+  # changed meaning, and converge.ps1 never reads it.
+  undoUnits = lib.filter (u: u.resource == "PSDscResources/Registry" && (u.undo or "keep") != "keep") w.units;
+  undoDocs = lib.groupBy (u: "undo/${docName u}") undoUnits;
+  undoNames = lib.sort (a: b: a < b) (lib.attrNames undoDocs);
+  undoYaml = u: {
+    _order = [ "resource" "id" "directives" "settings" ];
+    resource = "PSDscResources/Registry";
+    inherit (u) id;
+    directives = {
+      _order = [ "description" "allowPrerelease" "securityContext" ];
+      description = "undo of: ${u.description} (${if u.undo == "delete" then "the value removed" else "back to ${u.undo.data}, as Windows ships it"})";
+      allowPrerelease = true;
+    } // lib.optionalAttrs u.elevated { securityContext = "elevated"; };
+    settings = { inherit (u.settings) Key ValueName; } // (if u.undo == "delete"
+      then { _order = [ "Key" "ValueName" "Ensure" ]; Ensure = "Absent"; }
+      else { _order = [ "Key" "ValueName" "ValueType" "ValueData" "Force" ]; inherit (u.settings) ValueType; ValueData = u.undo.data; Force = true; });
+  };
+  undoText = name:
+    let
+      us = sortUnits undoDocs.${name};
+      u0 = lib.head us;
+    in
+    lib.concatStringsSep "\n" ([
+      "# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2"
+      "#"
+      "# windows/build/${w.host}/${name} - rendered by bin/render-windows.sh beside ${docName u0}:"
+      "# its registry units put back as Windows ships them (each one's undo, in the role and host"
+      "# files); edit those, never this (decisions/0020). Phase ${u0.phase}, scope ${scope u0}. No apply runs it:"
+      "# dram forget does, last phase first, and dram rollback -Apply the units the release before lacks:"
+      "#   winget configure -f C:\\ProgramData\\dram\\build\\undo\\${lib.removePrefix "undo/" name} --accept-configuration-agreements --disable-interactivity"
+      "properties:"
+      "  configurationVersion: \"0.2.0\""
+      "  resources:"
+    ] ++ lib.concatMap
+      (r: [ "    # --- ${r} (${sources r}) ---" ] ++ lib.concatMap (u: item "    " (undoYaml u)) (lib.filter (u: u.role == r) us))
+      (lib.filter (r: lib.any (u: u.role == r) us) active)) + "\n";
+  undoTexts = lib.genAttrs undoNames undoText;
+  withUndo = m: m // {
+    undo = map (n: let us = sortUnits undoDocs.${n}; in { file = n; inherit (lib.head us) phase; scope = scope (lib.head us); units = map (u: u.id) us; }) undoNames;
+    files = lib.sort (a: b: a.path < b.path) (m.files
+      ++ map (n: { path = "build/${n}"; sha256 = builtins.hashString "sha256" undoTexts.${n}; source = "render:windows/build/${w.host}/${n}"; }) undoNames);
+  };
 in
 {
-  config.windows.build = texts // {
-    "manifest.json" = json manifest;
+  config.windows.build = texts // undoTexts // {
+    "manifest.json" = json (withUndo manifest);
     "inputs.json" = inputs;
   };
 }

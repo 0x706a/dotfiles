@@ -7,7 +7,9 @@
 # A share made by hand is left alone; only the special (administrative) shares count.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-BoundAdapters {
   # physical adapters with the SMB server bound
@@ -39,8 +41,18 @@ function Set-DramUnit {
   foreach ($s in @(Get-AdminShares)) { Remove-SmbShare -Name $s -Force -ErrorAction SilentlyContinue }
 }
 
+function Clear-DramUnit {
+  # the SMB server bound to every physical adapter again and the administrative shares allowed,
+  # as Windows ships them; the shares come back when the Server service next starts (a restart)
+  $names = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object { [string]$_.Name })
+  foreach ($n in $names) { Enable-NetAdapterBinding -Name $n -ComponentID ms_server -ErrorAction SilentlyContinue }
+  if (-not (Get-AutoShare)) { Set-SmbServerConfiguration -AutoShareWorkstation $true -Force -ErrorAction SilentlyContinue }
+  Write-Output ('the SMB server bound again on {0} adapter(s), administrative shares allowed (back after a restart)' -f $names.Count)
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

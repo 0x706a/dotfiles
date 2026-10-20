@@ -8,12 +8,15 @@
 # windows/units/*.ps1: ASCII only, no byte-order mark, no CR (Windows PowerShell 5.1 reads a
 # BOM-less file as the ANSI code page); no PowerShell 7 syntax - `??`, `?.`, `? :` and `&&` or
 # `||` between commands - outside strings, comments and here-strings. For each unit: the
-# `-Mode` parameter with its ValidateSet, exactly one Get-, Test- and Set-DramUnit, the
-# `switch ($Mode)` tail, and a role or host file that names its id. Every script a build's
+# `-Mode` parameter with its ValidateSet, ('Get', 'Test', 'Set') or ('Get', 'Test', 'Set',
+# 'Clear') for a unit with an inverse (dram forget runs it), exactly one Get-, Test- and
+# Set-DramUnit, exactly one Clear-DramUnit when Clear is in the set and none otherwise, the
+# `switch ($Mode)` tail with its 'Clear' line when it has one, and a role or host file that names
+# its id. Every script a build's
 # manifest names with "dryRun": "-DryRun" declares [switch]$DryRun (dram.ps1's own rule, read
-# here on the Mac). Every windows/build/*/*.winget is YAML (ruby's psych, as bin/winget-diff.rb
-# reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON. The debloat
-# page's Package and Program tables name exactly debloat.ps1's $Appx and $Win32. Last,
+# here on the Mac). Every windows/build/*/*.winget and undo/*.winget is YAML (ruby's psych, as
+# bin/winget-diff.rb reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON.
+# The debloat page's Package and Program tables name exactly debloat.ps1's $Appx and $Win32. Last,
 # PowerShell's own parser reads every .ps1, as dram receive does: pwsh when it is installed,
 # else tests/ps-parse.sh when docker answers on Colima - PowerShell 7 in a container, which
 # also fails the syntax 5.1 lacks (read off the AST) and builds PowerShell from the network
@@ -94,12 +97,20 @@ done
 
 # --- 3. the units' shape ------------------------------------------------------------------------
 shape=0
+clears=0
 for u in "${UNITS[@]}"; do
   id="$(basename "$u" .ps1)"
-  grep -q "^param(\[Parameter(Mandatory = \$true)\]\[ValidateSet('Get', 'Test', 'Set')\]\[string\]\$Mode)" "$u" || {
-    bad "$id: the param line is not param([Parameter(Mandatory = \$true)][ValidateSet('Get', 'Test', 'Set')][string]\$Mode)"
+  # the two exact param lines: Get, Test and Set, or those and Clear (a unit with an inverse)
+  if grep -q "^param(\[Parameter(Mandatory = \$true)\]\[ValidateSet('Get', 'Test', 'Set', 'Clear')\]\[string\]\$Mode)" "$u"; then
+    want_clear=1
+    clears=$((clears + 1))
+  elif grep -q "^param(\[Parameter(Mandatory = \$true)\]\[ValidateSet('Get', 'Test', 'Set')\]\[string\]\$Mode)" "$u"; then
+    want_clear=0
+  else
+    bad "$id: the param line is not param([Parameter(Mandatory = \$true)][ValidateSet('Get', 'Test', 'Set')][string]\$Mode), nor that with 'Clear' after 'Set'"
     shape=$((shape + 1))
-  }
+    want_clear=0
+  fi
   for fn in Get Test Set; do
     c="$(grep -c "^function $fn-DramUnit {" "$u")"
     [ "$c" = 1 ] || {
@@ -107,8 +118,19 @@ for u in "${UNITS[@]}"; do
       shape=$((shape + 1))
     }
   done
+  # Clear-DramUnit exactly once when Clear is in the set, and never otherwise (it could not run)
+  c="$(grep -c "^function Clear-DramUnit {" "$u")"
+  [ "$c" = "$want_clear" ] || {
+    bad "$id: function Clear-DramUnit { at column 0 found $c time(s), and the ValidateSet $([ "$want_clear" = 1 ] && echo has || echo lacks) Clear"
+    shape=$((shape + 1))
+  }
   grep -q '^switch (\$Mode)' "$u" || {
     bad "$id: no switch (\$Mode) tail"
+    shape=$((shape + 1))
+  }
+  c="$(grep -c "^  'Clear' { Clear-DramUnit }$" "$u")"
+  [ "$c" = "$want_clear" ] || {
+    bad "$id: the switch tail's 'Clear' { Clear-DramUnit } line found $c time(s), wanted $want_clear"
     shape=$((shape + 1))
   }
   grep -rqE "^[[:space:]]+$id = \{" windows/roles windows/hosts || {
@@ -116,7 +138,7 @@ for u in "${UNITS[@]}"; do
     shape=$((shape + 1))
   }
 done
-[ "$shape" -eq 0 ] && ok "${#UNITS[@]} units: -Mode with its ValidateSet, one Get-, Test- and Set-DramUnit each, the switch tail, an id a role or host names"
+[ "$shape" -eq 0 ] && ok "${#UNITS[@]} units: -Mode with its ValidateSet, one Get-, Test- and Set-DramUnit each ($clears with a Clear-DramUnit and 'Clear' in the set), the switch tail, an id a role or host names"
 
 # --- 4. a script a manifest runs with -DryRun declares [switch]$DryRun ---------------------------
 dry=0
@@ -145,8 +167,10 @@ PY
 [ "$dry" -eq 0 ] && ok "$checked script(s) the manifests run with -DryRun declare [switch]\$DryRun"
 
 # --- 5. the documents are YAML, the manifests and fixtures JSON --------------------------------
-if out="$(ruby -ryaml -e 'ARGV.each { |f| YAML.safe_load(File.read(f)) }' windows/build/*/*.winget 2>&1)"; then
-  ok "$(ls windows/build/*/*.winget | wc -l | tr -d ' ') .winget documents are YAML (psych)"
+DOCS=(windows/build/*/*.winget)
+for d in windows/build/*/undo/*.winget; do [ -f "$d" ] && DOCS+=("$d"); done
+if out="$(ruby -ryaml -e 'ARGV.each { |f| YAML.safe_load(File.read(f)) }' "${DOCS[@]}" 2>&1)"; then
+  ok "${#DOCS[@]} .winget documents (the undo documents among them) are YAML (psych)"
 else
   bad "a .winget document is not YAML" "$(head -1 <<<"$out")"
 fi

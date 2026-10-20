@@ -42,15 +42,19 @@
     };
     registry = {
       # --- beside Arch ----------------------------------------------------------------
+      # A forget puts the clock and Fast Startup back as Windows ships them (local time, on): a
+      # Windows that keeps Arch beside it after leaving dram wants both set again by hand
       utc-clock = {
         description = "the hardware clock is read as UTC (Arch keeps it so)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation'';
         name = "RealTimeIsUniversal"; type = "Dword"; data = "1";
+        undo.data = "0";
       };
       no-fast-startup = {
         description = "Fast Startup off (Arch mounts this disk cleanly)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power'';
         name = "HiberbootEnabled"; type = "Dword"; data = "0";
+        undo.data = "1";
       };
       no-auto-device-encryption = {
         description = "no automatic device encryption (BitLocker is turned on by hand)";
@@ -180,7 +184,8 @@
         name = "ExcludeWUDriversInQualityUpdate"; type = "Dword"; data = "0";
       };
       # --- Arch owns the boot chain (docs/platforms/windows/boot-guard.md): Windows changes no
-      # Secure Boot variable, firmware or boot order of its own accord ---
+      # Secure Boot variable, firmware or boot order of its own accord. A forget keeps these
+      # guards (the firmware-class ban's two policies included), as it keeps the WCH ban below ---
       secureboot-no-managed-rollout = {
         description = "no Microsoft-managed Secure Boot variable rollout (Arch owns KEK, db and dbx)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Secureboot'';
@@ -190,11 +195,13 @@
         description = "no UEFI capsule (firmware) packages from Windows Update: the BIOS comes from M-Flash";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions'';
         name = "DenyDeviceClasses"; type = "Dword"; data = "1";
+        undo = "keep";
       };
       no-firmware-class-installs-list = {
         description = "the Firmware setup class (the NVIDIA driver is Display class: unaffected)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceClasses'';
         name = "1"; type = "String"; data = "{f2e7dd72-6468-4e36-b6f1-6488f42c1b52}";
+        undo = "keep";
       };
       # WCH's USB-serial chips (vendor 1A86; Nanjing Qinheng): Windows Update would install WCH's
       # own driver the moment a board is plugged in (decisions/log.md#d142; no software from China,
@@ -206,41 +213,49 @@
         description = "no driver install for WCH's USB-serial chips (their only driver is WCH's own)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions'';
         name = "DenyDeviceIDs"; type = "Dword"; data = "1";
+        undo = "keep";
       };
       no-wch-driver-installs-1 = {
         description = "WCH CH340 (USB 1A86:7523)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "1"; type = "String"; data = ''USB\VID_1A86&PID_7523'';
+        undo = "keep";
       };
       no-wch-driver-installs-2 = {
         description = "WCH CH340K (USB 1A86:7522)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "2"; type = "String"; data = ''USB\VID_1A86&PID_7522'';
+        undo = "keep";
       };
       no-wch-driver-installs-3 = {
         description = "WCH CH341 serial (USB 1A86:5523)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "3"; type = "String"; data = ''USB\VID_1A86&PID_5523'';
+        undo = "keep";
       };
       no-wch-driver-installs-4 = {
         description = "WCH CH341A as a programmer (USB 1A86:5512)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "4"; type = "String"; data = ''USB\VID_1A86&PID_5512'';
+        undo = "keep";
       };
       no-wch-driver-installs-5 = {
         description = "WCH CH342 (USB 1A86:55D2)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "5"; type = "String"; data = ''USB\VID_1A86&PID_55D2'';
+        undo = "keep";
       };
       no-wch-driver-installs-6 = {
         description = "WCH CH343 (USB 1A86:55D3)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "6"; type = "String"; data = ''USB\VID_1A86&PID_55D3'';
+        undo = "keep";
       };
       no-wch-driver-installs-7 = {
         description = "WCH CH9102 (USB 1A86:55D4)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceIDs'';
         name = "7"; type = "String"; data = ''USB\VID_1A86&PID_55D4'';
+        undo = "keep";
       };
     };
     script = {

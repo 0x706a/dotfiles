@@ -39,11 +39,13 @@
 
   windows.role.host-thermos = {
     registry = {
-      # --- a laptop alone on its disk -------------------------------------------------
+      # --- a laptop alone on its disk (a forget turns Fast Startup back on, as Windows ships it;
+      # the BitLocker and Windows Update policies below go back to not configured) ---------
       no-fast-startup = {
         description = "Fast Startup off: a shut-down laptop is off, not half hibernated with its drivers and the clone's disk mid-state";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power'';
         name = "HiberbootEnabled"; type = "Dword"; data = "0";
+        undo.data = "1";
       };
       no-auto-device-encryption = {
         description = "no automatic device encryption (TPM alone, its key in a Microsoft account): BitLocker is turned on by hand with a TPM and a PIN";

@@ -9,7 +9,9 @@
 # networks may want some of these.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $Off = @('WinRM', 'SSDPSRV', 'upnphost', 'TermService', 'RemoteRegistry', 'RemoteAccess')
 
@@ -37,8 +39,21 @@ function Set-DramUnit {
   }
 }
 
+function Clear-DramUnit {
+  # as Windows ships them: WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop
+  # Services Manual (each starts when something asks for it; none is started here); Remote
+  # Registry and Routing and Remote Access stay Disabled, as shipped
+  $n = 0
+  foreach ($s in @(Get-Present | Where-Object { @('WinRM', 'SSDPSRV', 'upnphost', 'TermService') -contains $_.Name })) {
+    Set-Service -Name $s.Name -StartupType Manual -ErrorAction SilentlyContinue
+    $n++
+  }
+  Write-Output ('{0} service(s) back to Manual, as Windows ships them (WinRM, SSDPSRV, upnphost, TermService); RemoteRegistry and RemoteAccess stay Disabled, as shipped' -f $n)
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

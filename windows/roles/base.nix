@@ -73,6 +73,7 @@
         description = "PowerShell 7 sends no telemetry (a machine environment variable, read by each new session)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'';
         name = "POWERSHELL_TELEMETRY_OPTOUT"; type = "String"; data = "1";
+        undo = "delete";
       };
       windows-ai-user = {
         description = "no Click to Do for this user either (the policy's per-user half)";
@@ -264,27 +265,32 @@
       # --- the kernel's own guards, declared so they stay (decisions/log.md#d152): Memory
       # Integrity keeps unsigned or known-bad drivers out of the kernel (a restart turns it on),
       # the vulnerable-driver blocklist names the known-bad ones, and LSA runs protected, so
-      # nothing reads the sign-in secrets out of it (2: no firmware lock, Arch owns the firmware) ---
+      # nothing reads the sign-in secrets out of it (2: no firmware lock, Arch owns the firmware).
+      # A forget keeps all three: security stays on after dram leaves ---
       memory-integrity = {
         description = "Memory Integrity (hypervisor-protected code integrity): only signed, allowed drivers run in the kernel";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'';
         name = "Enabled"; type = "Dword"; data = "1";
+        undo = "keep";
       };
       vulnerable-driver-blocklist = {
         description = "Microsoft's blocklist of vulnerable drivers stays on";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CI\Config'';
         name = "VulnerableDriverBlocklistEnable"; type = "Dword"; data = "1";
+        undo = "keep";
       };
       lsa-protected = {
         description = "LSA runs as a protected process (no firmware lock), so its sign-in secrets cannot be read out of it";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
         name = "RunAsPPL"; type = "Dword"; data = "2";
+        undo = "keep";
       };
       # --- credentials and anonymous access: Microsoft's security baseline for a workstation,
       # each a Security Option that acts on Pro, none with a cost on a standalone PC. NTLMv2 only,
       # no anonymous enumeration or remote SAM reads, 128-bit NTLM sessions, no plaintext
       # credentials kept for WDigest, and UAC that asks for consent at every elevation, Windows'
-      # own tools included (ConsentPromptBehaviorAdmin 2, where 5 asks only for other binaries) ---
+      # own tools included (ConsentPromptBehaviorAdmin 2, where 5 asks only for other binaries).
+      # A forget keeps them all, the two UAC prompts under \Policies\ included ---
       lm-compatibility-ntlmv2-only = {
         description = "NTLMv2 only, and LM and NTLM refused (LmCompatibilityLevel 5)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa'';
@@ -339,11 +345,13 @@
         description = "UAC asks an administrator for consent on the secure desktop at every elevation, Windows' own tools included";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
         name = "ConsentPromptBehaviorAdmin"; type = "Dword"; data = "2";
+        undo = "keep";
       };
       uac-user-no-elevation = {
         description = "a standard user's elevation request is denied outright, not answered with a credential prompt";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'';
         name = "ConsentPromptBehaviorUser"; type = "Dword"; data = "0";
+        undo = "keep";
       };
       # Administrator protection (the Oct-2026 baseline default) stays off, declared so that a
       # later baseline or the Windows Security toggle cannot turn it on unnoticed: with it on, an
@@ -489,36 +497,43 @@
         description = "five Shift presses no longer ask about Sticky Keys (a string, as Windows stores it; from the next sign-in)";
         key = ''HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys'';
         name = "Flags"; type = "String"; data = "506";
+        undo.data = "510";
       };
       bsod-details = {
         description = "a stop screen shows its four parameters beside the stop code (something to search on when PawnIO or the NVIDIA driver fails)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl'';
         name = "DisplayParameters"; type = "Dword"; data = "1";
+        undo.data = "0";
       };
       bsod-details-no-emoticon = {
         description = "a stop screen without the sad face";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl'';
         name = "DisableEmoticon"; type = "Dword"; data = "1";
+        undo.data = "0";
       };
       starship-config = {
         description = "starship reads Arch's starship.toml, staged byte for byte by apply-windows.sh";
         key = ''HKEY_CURRENT_USER\Environment'';
         name = "STARSHIP_CONFIG"; type = "String"; data = ''C:\ProgramData\dram\starship.toml'';
+        undo = "delete";
       };
       powershell-5-profile-policy = {
         description = "Windows PowerShell 5.1 runs local profiles (RemoteSigned; PowerShell 7 already does)";
         key = ''HKEY_CURRENT_USER\Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell'';
         name = "ExecutionPolicy"; type = "String"; data = "RemoteSigned";
+        undo = "delete";
       };
       terminal-default-console = {
         description = "Windows Terminal hosts every console app (the console half)";
         key = ''HKEY_CURRENT_USER\Console\%%Startup'';
         name = "DelegationConsole"; type = "String"; data = "{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}";
+        undo = "delete";
       };
       terminal-default-terminal = {
         description = "Windows Terminal hosts every console app (the terminal half)";
         key = ''HKEY_CURRENT_USER\Console\%%Startup'';
         name = "DelegationTerminal"; type = "String"; data = "{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}";
+        undo = "delete";
       };
       keyboard-toggle = {
         description = "Left Alt+Shift switches the input language (Win+Space does too)";
@@ -534,6 +549,7 @@
         description = "no hotkey between layouts of one language";
         key = ''HKEY_CURRENT_USER\Keyboard Layout\Toggle'';
         name = "Layout Hotkey"; type = "String"; data = "3";
+        undo.data = "2";
       };
     };
     script = {

@@ -5,7 +5,8 @@
 # install/lib/windows-stage.sh and install/lib/windows-host.sh (decisions/0020), any machine with bash,
 # git, python3, bsdtar and curl; no Windows, no network. A throwaway repo holds the sources the
 # fixture names, stand-in pins (fonts and cursors fetched from file://) and the render
-# tests/fixtures/cabin-win.manifest.json with its three documents (tests/fixtures/cabin-win/),
+# tests/fixtures/cabin-win.manifest.json with its three documents and one undo document
+# (tests/fixtures/cabin-win/),
 # in the renderer's shape (bin/render-windows.sh): each files[] entry with its source, the
 # documents under build/; each sha256 is filled in from the sources and the stand-ins. It
 # pushes to a stand-in ssh and scp that log every command and play cmd.exe on a directory
@@ -178,6 +179,8 @@ cp -R "$REPO/install" "$SB/"
 cp -R "$REPO/modules/hosts" "$SB/modules/"
 cp "$REPO/system/wsl/wsl.conf" "$SB/system/wsl/" # bin/push-host.sh --wsl stages it beside the bundle
 cp "$REPO"/tests/fixtures/cabin-win/*.winget "$SB/windows/build/cabin-win/"
+mkdir -p "$SB/windows/build/cabin-win/undo"
+cp "$REPO"/tests/fixtures/cabin-win/undo/*.winget "$SB/windows/build/cabin-win/undo/"
 # shellcheck source=install/lib/windows-stage.sh
 . "$REPO/install/lib/windows-stage.sh"
 # every repo file the fixture stages, from this tree
@@ -338,6 +341,9 @@ with_manifest 'm["scripts"][0]["phase"] = "60"' "an unknown phase"
 with_manifest 'm["documents"][0]["phase"] = "50"' "phase 50, which no longer exists"
 with_manifest 'm["documents"].append({"file": "gone.winget", "phase": "10", "scope": "user"})' "a document in neither the render nor files[]"
 with_manifest 'm["documents"][0]["scope"] = "everyone"' "a scope neither machine nor user"
+with_manifest 'm["undo"].append({"file": "undo/gone.winget", "phase": "10", "scope": "machine", "units": []})' "an undo document in neither the render nor files[]"
+with_manifest 'm["undo"][0]["phase"] = "60"' "an undo document in an unknown phase"
+with_manifest 'm["undo"][0]["file"] = "../undo.winget"' "an undo document outside C:\\ProgramData\\dram"
 with_manifest 'm["files"][0]["sha256"] = "f" * 64' "a sha256 that is not the staged file's (a stale render)"
 
 printf '#!/usr/bin/env bash\nexit 3\n' >"$SB/bin/render-windows.sh"
@@ -363,6 +369,7 @@ expect "first push: the incoming dram.ps1 receives, no -DryRun, no apply" '[ "$(
 # files[] (its documents are the render's), the render's manifest, packages.tsv, push.json, dram.ps1, stage.sha256
 expect_eq "first push: every file travels" "$(grep -c . "$T/sent")" "$(($(grep -c '"path"' "$MAN") + 5))"
 expect "first push: the render, the engine and the list travel" 'grep -qx incoming/build/manifest.json "$T/sent" && grep -qx incoming/build/30-machine.winget "$T/sent" && grep -qx incoming/dram.ps1 "$T/sent" && grep -qx incoming/stage.sha256 "$T/sent"'
+expect "first push: the undo document travels with the render, its sha256 listed" 'grep -qx incoming/build/undo/10-machine.winget "$T/sent" && grep -q "  build/undo/10-machine.winget$" "$D/build/files.sha256"'
 expect "every ssh: HostKeyAlias=cabin-win, never multiplexed; the push's own with -n" '[ "$(grep -c . "$T/log.opts")" = "$(grep -c "^ssh " "$T/log")" ] && [ "$(grep -vc -- "HostKeyAlias=cabin-win .*-o ControlMaster=no -o ControlPath=none" "$T/log.opts")" = 0 ] && [ "$(grep -c -- "^ -n " "$T/log.opts")" = "$(($(grep -c "^ssh " "$T/log") - 2 * $(grep -c "^ssh pj@cabin move /y" "$T/log")))" ]' # push-host.sh --wsl: two ssh lines without -n (it runs scp with the same options)
 python3 -I - "$MAN" "$D/build/files.sha256" "$D" >"$T/py.out" 2>&1 <<'PY'
 import hashlib, json, sys

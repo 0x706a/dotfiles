@@ -13,7 +13,8 @@
    "phase": "10",
    "scope": "machine",
    "units": [
-    "fonts-machine"
+    "fonts-machine",
+    "utc-clock"
    ]
   },
   {
@@ -107,6 +108,11 @@
    "path": "build/30-user.winget",
    "sha256": "",
    "source": "render:windows/build/cabin-win/30-user.winget"
+  },
+  {
+   "path": "build/undo/10-machine.winget",
+   "sha256": "",
+   "source": "render:windows/build/cabin-win/undo/10-machine.winget"
   },
   {
    "path": "converge.ps1",
@@ -210,6 +216,16 @@
   {
    "id": "Ubisoft.Connect",
    "unit": "ubisoft-connect"
+  }
+ ],
+ "undo": [
+  {
+   "file": "undo/10-machine.winget",
+   "phase": "10",
+   "scope": "machine",
+   "units": [
+    "utc-clock"
+   ]
   }
  ]
 }

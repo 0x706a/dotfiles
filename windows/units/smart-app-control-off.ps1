@@ -9,7 +9,9 @@
 # makes the code integrity engine reread its policies at once.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $Key = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
 $Name = 'VerifiedAndReputablePolicyState'
@@ -34,8 +36,14 @@ function Set-DramUnit {
   if (Test-Path -LiteralPath $ci) { & $ci -r | Out-Null }
 }
 
+function Clear-DramUnit {
+  # no inverse: Windows turns Smart App Control back on only through a reinstall or a reset
+  Write-Output 'Smart App Control stays off: Windows turns it back on only through a reinstall or a reset'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

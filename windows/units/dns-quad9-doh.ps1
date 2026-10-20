@@ -8,7 +8,9 @@
 # PowerShell 5.1 and 7.
 # Alone, elevated: powershell -File dns-quad9-doh.ps1 -Mode Test, then -Mode Set
 # See: docs/security/network/dns.md
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-DramUnit {
   @{ Result = "dns" }
@@ -60,8 +62,24 @@ function Set-DramUnit {
   Clear-DnsClientCache
 }
 
+function Clear-DramUnit {
+  # the Ethernet adapter asks DHCP's DNS servers again; the four Quad9 addresses are on Windows'
+  # own DoH list (DohWellKnownServers), so they stay on it as Windows ships them, with no
+  # automatic upgrade and no fallback: never removed
+  $nics = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.PhysicalMediaType -eq '802.3' })
+  foreach ($n in $nics) { Set-DnsClientServerAddress -InterfaceIndex $n.ifIndex -ResetServerAddresses -ErrorAction SilentlyContinue }
+  foreach ($a in @('9.9.9.9', '149.112.112.112', '2620:fe::fe', '2620:fe::fe:9')) {
+    if (Get-DnsClientDohServerAddress -ServerAddress $a -ErrorAction SilentlyContinue) {
+      Set-DnsClientDohServerAddress -ServerAddress $a -AutoUpgrade $false -AllowFallbackToUdp $false -ErrorAction SilentlyContinue | Out-Null
+    }
+  }
+  Clear-DnsClientCache
+  Write-Output ('DNS from DHCP again on {0} Ethernet adapter(s); Quad9''s four DoH entries as Windows ships them' -f $nics.Count)
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

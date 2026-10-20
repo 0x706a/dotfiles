@@ -4,7 +4,9 @@
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what it ran inline before it moved to its own file. Windows
 # PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-DramUnit {
   @{ Result = "pointer" }
@@ -72,8 +74,36 @@ function Set-DramUnit {
   New-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name CaretWidth -PropertyType DWord -Value 2 -Force | Out-Null
 }
 
+function Clear-DramUnit {
+  # Windows Default, the scheme a new account gets (HKEY_USERS\.DEFAULT holds the same): its
+  # name, "Scheme Source" 2 (a system scheme) and the files of the machine's own "Windows Aero"
+  # list; the Adwaita scheme leaves Mouse Properties' list, the caret is 1 px again. The
+  # signed-in desktop shows them from the next sign-in
+  $raw = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+  $names = 'Arrow', 'Help', 'AppStarting', 'Wait', 'Crosshair', 'IBeam', 'NWPen', 'No', 'SizeNS', 'SizeWE', 'SizeNWSE', 'SizeNESW', 'SizeAll', 'UpArrow', 'Hand', 'Pin', 'Person'
+  $aero = @()
+  $hk = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes')
+  if ($null -ne $hk) { $aero = @(([string]$hk.GetValue('Windows Aero', '', $raw)) -split ','); $hk.Close() }
+  if ($aero.Count -lt $names.Count) {
+    # a build without the list: the same files by name (Crosshair and IBeam are built in)
+    $f = '%SystemRoot%\cursors\aero_'
+    $aero = @(($f + 'arrow.cur'), ($f + 'helpsel.cur'), ($f + 'working.ani'), ($f + 'busy.ani'), '', '', ($f + 'pen.cur'), ($f + 'unavail.cur'),
+      ($f + 'ns.cur'), ($f + 'ew.cur'), ($f + 'nwse.cur'), ($f + 'nesw.cur'), ($f + 'move.cur'), ($f + 'up.cur'), ($f + 'link.cur'), ($f + 'pin.cur'), ($f + 'person.cur'))
+  }
+  $ck = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Control Panel\Cursors')
+  $ck.SetValue('', '@main.cpl,-1020')
+  $ck.SetValue('Scheme Source', 2, [Microsoft.Win32.RegistryValueKind]::DWord)
+  for ($i = 0; $i -lt $names.Count; $i++) { $ck.SetValue($names[$i], $aero[$i], [Microsoft.Win32.RegistryValueKind]::ExpandString) }
+  $ck.Close()
+  $sk = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors\Schemes', $true)
+  if ($null -ne $sk) { $sk.DeleteValue('Adwaita', $false); $sk.Close() }
+  New-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name CaretWidth -PropertyType DWord -Value 1 -Force | Out-Null
+  Write-Output 'the pointer back to Windows Default and the caret to 1 px (shown from the next sign-in)'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

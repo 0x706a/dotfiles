@@ -3,7 +3,9 @@
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what it ran inline before it moved to its own file. Windows
 # PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 function Get-DramUnit {
   @{ Result = "case-display" }
@@ -23,8 +25,16 @@ function Set-DramUnit {
   Start-ScheduledTask -TaskName 'dram-case-display'
 }
 
+function Clear-DramUnit {
+  # the panel's task goes, stopped first: the panel goes dark
+  Stop-ScheduledTask -TaskName 'dram-case-display' -ErrorAction SilentlyContinue
+  Unregister-ScheduledTask -TaskName 'dram-case-display' -Confirm:$false -ErrorAction SilentlyContinue
+  Write-Output 'the task dram-case-display is gone: the case panel goes dark'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

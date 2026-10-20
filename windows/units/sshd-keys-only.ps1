@@ -20,11 +20,15 @@
 # words) with the declared ones, the file's ACL, and sshd's start type (Automatic).
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 $SshDir = Join-Path $env:ProgramData 'ssh'
 $Conf = Join-Path $SshDir 'sshd_config'
 $Keys = Join-Path $SshDir 'administrators_authorized_keys'
+# the file as it was before dram's first write, kept once by Set: dram forget puts it back
+$Before = Join-Path $SshDir 'sshd_config.before-dram'
 $Restart = 'C:\ProgramData\dram\sshd-restart.ps1'
 $Declared = @(
   '# written by dram (windows/units/sshd-keys-only.ps1): keys only, as Arch''s harden.sh',
@@ -150,8 +154,29 @@ function Set-DramUnit {
   }
 }
 
+function Clear-DramUnit {
+  # the file from before dram's first write, when Set kept one; otherwise the keys-only file
+  # stays: a forget never turns passwords on unless the file before did. No restart here: it
+  # would cut the ssh connection that runs this; sshd reads the file at its next start
+  if (-not (Get-Sshd)) { Write-Output 'no sshd service: nothing to put back'; return }
+  if (-not (Test-Path -LiteralPath $Before)) {
+    Write-Output "sshd_config stays keys-only: there is no copy from before dram ($Before)"
+    return
+  }
+  Copy-Item -LiteralPath $Before -Destination $Conf -Force
+  Protect-File $Conf
+  Remove-Item -LiteralPath $Before -Force
+  $pw = 'yes (sshd''s default)'
+  foreach ($l in @(Get-Effective @(Get-Content -LiteralPath $Conf -ErrorAction SilentlyContinue))) {
+    if ($l -match '^Match ') { break }
+    if ($l -match '^PasswordAuthentication (\S+)$') { $pw = $Matches[1] }
+  }
+  Write-Output ('[!] sshd_config is the file from before dram again, PasswordAuthentication {0}: sshd takes it at its next start (Restart-Service sshd, or a restart)' -f $pw)
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

@@ -12,7 +12,9 @@
 # needs an administrator's approval, so a Warn is a prompt for pj, not a click for a game.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 # rule guid -> action (1 Block, 2 Audit, 6 Warn)
 $rules = [ordered]@{
@@ -79,8 +81,15 @@ function Set-DramUnit {
   if ($p.SubmitSamplesConsent -ne 1) { Set-MpPreference -SubmitSamplesConsent SendSafeSamples }
 }
 
+function Clear-DramUnit {
+  # nothing changes: Defender keeps its hardening after a forget (security stays on);
+  # Set-MpPreference and Remove-MpPreference change it by hand
+  Write-Output 'Defender keeps its hardening (cloud level High, Network Protection, the attack surface reduction rules, Controlled Folder Access on disk sectors): security stays on after a forget'
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

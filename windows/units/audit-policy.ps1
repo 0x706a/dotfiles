@@ -11,7 +11,9 @@
 # Logging only: PowerShell stays in FullLanguage, nothing is transcribed to disk.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
-param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
+# -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
+# for a unit the release before does not have.
+param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set', 'Clear')][string]$Mode)
 
 # subcategory -> what auditpol prints for it when set: 'Success and Failure', 'Success', 'Failure'
 $Want = [ordered]@{
@@ -41,6 +43,34 @@ $Want = [ordered]@{
 }
 $Channel = 'Microsoft-Windows-PowerShell/Operational'
 $ChannelBytes = 67108864
+# the same subcategories as a Windows 11 client ships them (Clear puts these back): logons,
+# account and policy changes and the system's integrity audited, the rest not
+$Shipped = [ordered]@{
+  'Process Creation'                = 'No Auditing'
+  'Credential Validation'           = 'No Auditing'
+  'Logon'                           = 'Success and Failure'
+  'Logoff'                          = 'Success'
+  'Special Logon'                   = 'Success'
+  'Other Logon/Logoff Events'       = 'No Auditing'
+  'Account Lockout'                 = 'Success'
+  'Security Group Management'       = 'Success'
+  'User Account Management'         = 'Success'
+  'Audit Policy Change'             = 'Success'
+  'Authentication Policy Change'    = 'Success'
+  'MPSSVC Rule-Level Policy Change' = 'No Auditing'
+  'Other Policy Change Events'      = 'No Auditing'
+  'Sensitive Privilege Use'         = 'No Auditing'
+  'Security State Change'           = 'Success'
+  'Security System Extension'       = 'No Auditing'
+  'System Integrity'                = 'Success and Failure'
+  'Other System Events'             = 'Success and Failure'
+  'Removable Storage'               = 'No Auditing'
+  'Plug and Play Events'            = 'No Auditing'
+  'File Share'                      = 'No Auditing'
+  'Detailed File Share'             = 'No Auditing'
+  'Other Object Access Events'      = 'No Auditing'
+}
+$ShippedBytes = 15728640
 
 function Get-Current {
   # subcategory -> inclusion setting, from one auditpol call (CSV: Machine Name, Policy Target,
@@ -77,8 +107,22 @@ function Set-DramUnit {
   if ((Get-ChannelSize) -lt $ChannelBytes) { & wevtutil.exe sl $Channel /ms:$ChannelBytes | Out-Null }
 }
 
+function Clear-DramUnit {
+  # the same subcategories as Windows ships them ($Shipped; never auditpol /clear, which would
+  # switch Windows' own logon auditing off too), the PowerShell channel back to 15 MB
+  foreach ($k in $Shipped.Keys) {
+    $s = 'disable'; $f = 'disable'
+    if ($Shipped[$k] -match 'Success') { $s = 'enable' }
+    if ($Shipped[$k] -match 'Failure') { $f = 'enable' }
+    & auditpol.exe /set /subcategory:"$k" /success:$s /failure:$f | Out-Null
+  }
+  & wevtutil.exe sl $Channel /ms:$ShippedBytes 2>&1 | Out-Null
+  Write-Output ('{0} audit subcategories back to Windows'' defaults; the PowerShell/Operational channel at {1} MB' -f $Shipped.Count, [int]((Get-ChannelSize) / 1MB))
+}
+
 switch ($Mode) {
   'Get' { Get-DramUnit }
   'Test' { Test-DramUnit }
   'Set' { Set-DramUnit }
+  'Clear' { Clear-DramUnit }
 }

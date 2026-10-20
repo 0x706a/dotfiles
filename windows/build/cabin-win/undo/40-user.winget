@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+#
+# windows/build/cabin-win/undo/40-user.winget - rendered by bin/render-windows.sh beside 40-user.winget:
+# its registry units put back as Windows ships them (each one's undo, in the role and host
+# files); edit those, never this (decisions/0020). Phase 40, scope user. No apply runs it:
+# dram forget does, last phase first, and dram rollback -Apply the units the release before lacks:
+#   winget configure -f C:\ProgramData\dram\build\undo\40-user.winget --accept-configuration-agreements --disable-interactivity
+properties:
+  configurationVersion: "0.2.0"
+  resources:
+    # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
+    - resource: "PSDscResources/Registry"
+      id: "zebar-autostart"
+      directives:
+        description: "undo of: Zebar starts at sign-in and opens the masthead (autostart.ps1 keeps the Zebar entry on) (the value removed)"
+        allowPrerelease: true
+      settings:
+        Key: "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+        ValueName: "Zebar"
+        Ensure: "Absent"
