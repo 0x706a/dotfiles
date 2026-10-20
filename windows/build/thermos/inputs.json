@@ -27,7 +27,7 @@
     "install/windows/dram-windows/apply-live.ps1": "6e4ee7058c9bf9ffeecc69ec4ce1891100123889f61baf444b8b7189508ba5ef",
     "install/windows/dram-windows/autostart.ps1": "41f789caeb00ce4e16e82e410589ea7f8f9a1a56923d104b2929974a3e3a63b7",
     "install/windows/dram-windows/converge.ps1": "896f3a1dab96487052fcd7064fb9db80d50cff60f9e423dfbd1b97581977dcb4",
-    "install/windows/dram-windows/debloat.ps1": "38e037fdc827cbf7776505eb182275def484ebc877bb6f69714d441eb9592cab",
+    "install/windows/dram-windows/debloat.ps1": "edc58b3352072683b81eb364572255fce4ac900dd88c73180a0ec623071d3458",
     "install/windows/dram-windows/icons.ps1": "34e82e0bdc09dd86c9b00454ebd9af2b54d3c5af9dc88fbc67d5d42fae174fac",
     "install/windows/dram-windows/look.ps1": "b78ea777de5132b811dcb6bcdc7b03eab1188ce07899552bb9c5daad8fe05ea5",
     "install/windows/dram-windows/shell/profile.ps1": "33d0ef198b6cedb3ce066b6a12fe7d97bb25722cfdafd1b310a7fb18ff958890",

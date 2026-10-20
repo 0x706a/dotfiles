@@ -15,8 +15,9 @@
 # the codecs, Edge (a system part), the drivers and their consoles (AMD chipset, Realtek,
 # NVIDIA). A Win32 uninstaller that only works with clicks (Norton's) is opened on the
 # signed-in user's desktop and reported. What no uninstaller removes (MSI Center's
-# services, its MsIo64 driver, Norton's remains after its restart) is declared under
-# $Leftovers and removed directly. What starts at sign-in is autostart.ps1's job.
+# services, its MsIo64 driver, Norton's remains after its restart, the folders and Start-menu
+# entries of apps that left) is declared under $Leftovers and removed directly. What starts at
+# sign-in is autostart.ps1's job.
 # Log: debloat.log beside this script (a dry run writes nothing to it).
 # Exit: 0 when nothing on the list is left, 1 when something is (or a step logged [!]) so
 # dram apply records it; a dry run exits 0.
@@ -40,6 +41,10 @@ $Appx = @(
   # Get Started lives in MicrosoftWindows.Client.CBS beside Windows Backup and Click to Do in
   # the CoreAI system package (switched off by policy: the unit windows-ai-off): both stay
   'Microsoft.WindowsAlarms', 'Microsoft.WindowsSoundRecorder', 'Microsoft.ZuneMusic', 'Microsoft.WindowsCamera',
+  # 2026-10-19: Edge's in-game browser overlay for Game Bar (no Edge policy turns it off, and an
+  # Edge update may provision it again, which the next run removes), and the widgets runtime the
+  # board's removal left behind
+  'Microsoft.Edge.GameAssist', 'Microsoft.WidgetsPlatformRuntime',
   # MSI's bundle
   '9426MICRO-STARINTERNATION.MSICenter', '9426MICRO-STARINTERNATION.MSIGameBar'
 )
@@ -69,9 +74,10 @@ $Leftovers = @(
     Tasks     = @('\MSI Task Host - LEDKeeper2_Host')
     Paths     = @('C:\Program Files (x86)\MSI', 'C:\Program Files\MSI', 'C:\ProgramData\MSI')
   },
-  @{ What     = "EVGA Precision X1's kernel driver and folder (its uninstaller leaves them)"
+  @{ What     = "EVGA Precision X1's kernel driver, folders and Start-menu entry (its uninstaller leaves them)"
     Drivers   = @('Driver|*\EVGA\Kernel\driver-x64.sys')   # the service is called just "Driver": removed only with EVGA's path
-    Paths     = @('C:\Program Files (x86)\EVGA')
+    Paths     = @('C:\Program Files (x86)\EVGA', 'C:\ProgramData\EVGA', (Join-Path $env:LOCALAPPDATA 'EVGA_Co.,_Ltd'),
+      'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\EVGA')
   },
   @{ What     = "XSplit VCam's camera driver (its uninstaller left it registered; SplitmediaLabs)"
     Drivers   = @('VCamVid|*\VCamVid.sys')
@@ -80,6 +86,24 @@ $Leftovers = @(
     Unless    = @('Norton*', 'nll*')
     Tasks     = @('\Norton\*')
     Paths     = @('C:\Program Files\Norton', 'C:\Program Files\Common Files\Norton', 'C:\ProgramData\Norton')
+  },
+  # the folders and Start-menu entries of apps that left (League of Legends and Vortex on
+  # 2026-10-19, decisions/log.md#d149; the others with the lists above): an app that comes back
+  # takes its paths off this list first. The user's paths are the converge's account's, pj's,
+  # as everything per user in this script is
+  @{ What     = "the Riot Client's folders and Start-menu entries (League of Legends left)"
+    Paths     = @((Join-Path $env:APPDATA 'Riot Client'), (Join-Path $env:APPDATA 'riot-client-ux'),
+      'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Riot Games',
+      (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Riot Games'))
+  },
+  @{ What     = "Vortex's folders (its uninstaller leaves them)"
+    Paths     = @('C:\Program Files\Vortex', (Join-Path $env:LOCALAPPDATA 'vortex-updater'))
+  },
+  @{ What     = "OneDrive's folders (the app is uninstalled above)"
+    Paths     = @('C:\ProgramData\Microsoft OneDrive', (Join-Path $env:LOCALAPPDATA 'Microsoft\OneDrive'))
+  },
+  @{ What     = "the folders File Converter and Google's apps left"
+    Paths     = @((Join-Path $env:LOCALAPPDATA 'FileConverter'), 'C:\ProgramData\Google')
   }
 )
 # ---------------------------------------------------------------------------------------
@@ -228,6 +252,10 @@ if (-not $DryRun) {
     $props = (Get-ItemProperty $k -ErrorAction SilentlyContinue).PSObject.Properties | Where-Object { $_.Name -match '^(OneDriveSetup|OneDrive|MicrosoftEdgeAutoLaunch_)' }
     foreach ($pr in $props) { Remove-ItemProperty -Path $k -Name $pr.Name -ErrorAction SilentlyContinue; Say "[ok] start entry removed: $($pr.Name)" }
   }
+  # the Startup-apps switch an uninstalled OneDrive leaves behind, with no Run entry under it
+  $sa = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+  $props = (Get-ItemProperty $sa -ErrorAction SilentlyContinue).PSObject.Properties | Where-Object { $_.Name -match '^(OneDriveSetup|OneDrive)$' }
+  foreach ($pr in $props) { Remove-ItemProperty -Path $sa -Name $pr.Name -ErrorAction SilentlyContinue; Say "[ok] Startup-apps switch removed: $($pr.Name)" }
   & reg.exe load 'HKU\DramDefault' 'C:\Users\Default\NTUSER.DAT' 2>$null | Out-Null
   & reg.exe delete 'HKU\DramDefault\Software\Microsoft\Windows\CurrentVersion\Run' /v OneDriveSetup /f 2>$null | Out-Null
   [gc]::Collect(); & reg.exe unload 'HKU\DramDefault' 2>$null | Out-Null

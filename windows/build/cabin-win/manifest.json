@@ -59,7 +59,7 @@
     {"path":"cursors/progress.ani","sha256":"494ba0f808a81227f64fd1230edb43430ab549d6e9d2e8549a3c34eea51fcf63","source":"pin:install/windows/cursors.pin#AppStarting"},
     {"path":"cursors/text.cur","sha256":"6cb6ac8191a36f3ff0426736fcca02bd9277b428e630ddf9c5dd4696e699d741","source":"pin:install/windows/cursors.pin#IBeam"},
     {"path":"cursors/wait.ani","sha256":"030334cd38279227f3b5a52a7a1eb57634fd6d338d95960ffd0e93c3dff43e7a","source":"pin:install/windows/cursors.pin#Wait"},
-    {"path":"debloat.ps1","sha256":"38e037fdc827cbf7776505eb182275def484ebc877bb6f69714d441eb9592cab","source":"repo:install/windows/dram-windows/debloat.ps1"},
+    {"path":"debloat.ps1","sha256":"edc58b3352072683b81eb364572255fce4ac900dd88c73180a0ec623071d3458","source":"repo:install/windows/dram-windows/debloat.ps1"},
     {"path":"fancyzones-layout.json","sha256":"2086328138d23f267aba74947d44f4fff675f806f99ae2cf7246d6f3520b6ce6","source":"repo:install/windows/fancyzones-layout.json"},
     {"path":"fonts/EBGaramond-Italic[wght].ttf","sha256":"bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e","source":"pin:install/windows/fonts.pin#eb-garamond-italic"},
     {"path":"fonts/EBGaramond[wght].ttf","sha256":"ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027","source":"pin:install/windows/fonts.pin#eb-garamond"},

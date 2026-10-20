@@ -52,6 +52,8 @@ The two tables below are its `$Appx` and `$Win32` lists, name for name, and `tes
 | `Microsoft.WindowsSoundRecorder` | Sound Recorder, for the same reason |
 | `Microsoft.ZuneMusic` | Media Player, for the same reason |
 | `Microsoft.WindowsCamera` | Camera, for the same reason |
+| `Microsoft.Edge.GameAssist` | Edge's in-game browser overlay for Game Bar; no Edge policy turns it off, and an Edge update may provision it again, which the next run removes |
+| `Microsoft.WidgetsPlatformRuntime` | the widgets runtime, left behind when the board went |
 | `9426MICRO-STARINTERNATION.MSICenter` | MSI Center, from MSI's firmware bundle |
 | `9426MICRO-STARINTERNATION.MSIGameBar` | MSI's game bar, from the same bundle |
 
@@ -80,6 +82,18 @@ A program goes by its name in Settings › Apps (`winget uninstall --name`, exac
 | `AutoHotkey*` | ARC Raiders' anti-cheat counts a running AutoHotkey as a detection, and nothing here used it |
 
 What no uninstaller removes is declared under `$Leftovers` and removed directly: MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access, EVGA's kernel driver, XSplit VCam's camera driver, and Norton's remains after its restart.
+The folders and Start-menu entries of apps that left go the same way:
+
+| App | What is left |
+|---|---|
+| EVGA Precision X1 | `C:\Program Files (x86)\EVGA`, `C:\ProgramData\EVGA`, `%LOCALAPPDATA%\EVGA_Co.,_Ltd`, the Start-menu folder `EVGA` |
+| the Riot Client ([D149](../../../decisions/log.md#d149)) | `%APPDATA%\Riot Client`, `%APPDATA%\riot-client-ux`, the Start-menu folders `Riot Games`, the machine's and pj's |
+| Vortex | `C:\Program Files\Vortex`, `%LOCALAPPDATA%\vortex-updater` |
+| OneDrive | `C:\ProgramData\Microsoft OneDrive`, `%LOCALAPPDATA%\Microsoft\OneDrive`, and the Startup-apps switch it left in `HKCU\...\StartupApproved\Run` |
+| File Converter, Chrome and Google Play Games | `%LOCALAPPDATA%\FileConverter`, `C:\ProgramData\Google` |
+
+The user's paths are the converge's account's, pj's.
+An app that comes back takes its paths off `$Leftovers` first, or the next run deletes them.
 
 Kept: the Store, winget, Terminal, Notepad, Paint, Photos, Snipping Tool, Calculator, Game Bar and the Xbox sign-in pieces games use, the codecs, Edge, the drivers and their consoles.
 A Win32 uninstaller that only works with clicks, Norton's, opens on the signed-in user's desktop and is reported.

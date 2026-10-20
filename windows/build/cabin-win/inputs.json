@@ -29,7 +29,7 @@
     "install/windows/dram-windows/boot-guard.ps1": "f32188d416ca15e72a01e2c79d2e2907e08cf3c4cebdccf73d49212268bfdbe4",
     "install/windows/dram-windows/case-display.ps1": "301147f76c520aa9a597f5cc8ffeceba0ef44a86c41bf97296f9cc220828a534",
     "install/windows/dram-windows/converge.ps1": "896f3a1dab96487052fcd7064fb9db80d50cff60f9e423dfbd1b97581977dcb4",
-    "install/windows/dram-windows/debloat.ps1": "38e037fdc827cbf7776505eb182275def484ebc877bb6f69714d441eb9592cab",
+    "install/windows/dram-windows/debloat.ps1": "edc58b3352072683b81eb364572255fce4ac900dd88c73180a0ec623071d3458",
     "install/windows/dram-windows/icons.ps1": "34e82e0bdc09dd86c9b00454ebd9af2b54d3c5af9dc88fbc67d5d42fae174fac",
     "install/windows/dram-windows/look.ps1": "b78ea777de5132b811dcb6bcdc7b03eab1188ce07899552bb9c5daad8fe05ea5",
     "install/windows/dram-windows/shell/profile.ps1": "33d0ef198b6cedb3ce066b6a12fe7d97bb25722cfdafd1b310a7fb18ff958890",
