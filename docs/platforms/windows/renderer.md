@@ -91,7 +91,7 @@ Phases run in order, each phase's documents first, machine then user, then its s
 |---|---|---|
 | 00 debloat | none | `debloat.ps1`: `converge.ps1` runs it only with `-Debloat`; `dram apply` unless `-Phase` leaves 00 out |
 | 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard, Windows Sandbox, the WSL features and policies | none |
-| 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, winget's settings, prompt, keyboard, the clone's `.wslconfig` and ssh stanza | `account-picture.ps1` |
+| 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, winget's settings, Game Bar's recording, prompt, keyboard, the clone's `.wslconfig` and ssh stanza | `account-picture.ps1` |
 | 30 apps | `30-machine.winget` (winget, machine-wide, WSL among them), `30-user.winget` (the Store, VSCodium's Open Remote - SSH, the registered clone) | `icons.ps1`, `look.ps1` |
 | 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry, the clone's receive task) | `autostart.ps1` |
 | 50 ask | none | none; `dram apply` runs 50 only when it is named |

@@ -3,7 +3,8 @@
 # gaming - cabin-win's launchers (packages/winget/gaming.txt; the rulings from
 # decisions/log.md#d92 to #d103): the ones
 # winget installs come from the list; these three need a Script unit. Nothing starts at sign-in
-# (autostart.ps1); emulation stays on Arch (decisions/log.md#d62).
+# (autostart.ps1); emulation stays on Arch (decisions/log.md#d62). Game Bar stays, without its
+# background recording (game-bar-no-dvr).
 {
   windows.role.gaming = {
     # Start's pins from this role (the desktop role's start-pins units write every role's; the
@@ -34,6 +35,12 @@
         elevated = true;
         phase = "30";
         package = "manual:jagex-launcher";
+      };
+      # --- Game Bar stays for Win+G and the Xbox sign-in games use; its background recording,
+      # a frame-time cost in every game, goes (the NVIDIA App and OBS record when asked) ---
+      game-bar-no-dvr = {
+        description = "Game Bar's background recording off: no game capture, no record-what-happened buffer, Game DVR off in the game config store; Game Bar itself stays";
+        elevated = false;
       };
     };
   };

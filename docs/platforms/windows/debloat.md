@@ -9,7 +9,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim,winget-settings}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
+| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim,winget-settings}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file; the gaming role's `windows/units/game-bar-no-dvr.ps1` |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
 | Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey) |
@@ -174,6 +174,7 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 | winget | no telemetry; machine-wide installers preferred where a package offers both, no install notes, logs from warning up: five keys merged into its `settings.json`, the others kept (`winget-settings`) |
 
 The desktop role adds the quiet: no event sounds (`sounds-off`), and Start and Explorer without suggestions or news (`explorer-quiet`).
+The gaming role keeps Game Bar and turns its background recording off (`game-bar-no-dvr`).
 
 Nothing is uninstalled for these, and Windows AI goes by policy instead of by removing its packages: Click to Do lives in the CoreAI package, and removing that has left Explorer on its old ribbon.
 No service is touched except the AI Fabric's, the Downloaded Maps Manager and the four `services-off` disables.

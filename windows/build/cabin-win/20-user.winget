@@ -201,6 +201,16 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sounds-off.ps1'))) -Mode Set"
+    # --- gaming (windows/roles/gaming.nix, packages/winget/gaming.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "game-bar-no-dvr"
+      directives:
+        description: "Game Bar's background recording off: no game capture, no record-what-happened buffer, Game DVR off in the game config store; Game Bar itself stays"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\game-bar-no-dvr.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\game-bar-no-dvr.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\game-bar-no-dvr.ps1'))) -Mode Set"
     # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
     - resource: "PSDscResources/Script"
       id: "wsl-config"

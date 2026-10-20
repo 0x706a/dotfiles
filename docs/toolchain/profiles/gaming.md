@@ -174,6 +174,7 @@ Flathub has no Jagex Launcher (checked 2026-10-06).
 ## On Windows
 
 cabin-win takes the gaming role from `packages/winget/gaming.txt`, and nothing starts at sign-in (`install/windows/dram-windows/autostart.ps1`).
+Game Bar stays for Win+G and the Xbox sign-in games use, without its background recording, which costs frame time in every game: the unit `game-bar-no-dvr` turns game capture, the record-what-happened buffer and Game DVR off, and the NVIDIA App and OBS record when asked.
 
 | Launcher | How | Verdict |
 |---|---|---|
