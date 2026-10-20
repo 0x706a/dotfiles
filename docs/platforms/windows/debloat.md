@@ -9,7 +9,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
+| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim,winget-settings}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
 | Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey) |
@@ -171,6 +171,7 @@ The base role sets Microsoft's own switches, each documented to work on Pro:
 | the kernel | Memory Integrity, the vulnerable-driver blocklist and protected LSA, declared so they stay; kernel shadow stacks in audit, not enforced while a game with a kernel anti-cheat is installed (Easy Anti-Cheat and GameGuard drivers fail under it) |
 | what runs | AutoRun and AutoPlay off for every drive; SmartScreen pinned on (Warn) for Windows and on for Edge, with no way past its warnings; winget's hash override, local manifests, protocol links and experimental features shut |
 | PowerShell 7 | no telemetry |
+| winget | no telemetry; machine-wide installers preferred where a package offers both, no install notes, logs from warning up: five keys merged into its `settings.json`, the others kept (`winget-settings`) |
 
 The desktop role adds the quiet: no event sounds (`sounds-off`), and Start and Explorer without suggestions or news (`explorer-quiet`).
 

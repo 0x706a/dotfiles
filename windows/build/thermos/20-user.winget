@@ -137,6 +137,15 @@ properties:
         ValueType: "Dword"
         ValueData: "1"
         Force: true
+    - resource: "PSDscResources/Script"
+      id: "winget-settings"
+      directives:
+        description: "winget writes no telemetry, prefers a machine-wide installer where a package offers both, shows no install notes, draws the retro progress bar and logs from warning up"
+        allowPrerelease: true
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\winget-settings.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\winget-settings.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\winget-settings.ps1'))) -Mode Set"
     # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
     - resource: "PSDscResources/Script"
       id: "conhost-letterpress"

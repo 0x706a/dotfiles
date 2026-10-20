@@ -541,6 +541,11 @@
         description = "no advertising ID, tailored experiences, web search, suggestions or silently installed apps; no online speech recognition, inking and typing data, typing insights, feedback prompts or app-launch tracking; none of Settings' nags (suggested content, account notifications, the finish-setting-up page, the Suggested and backup-reminder toasts, phone suggestions); websites don't get the language list";
         elevated = false;
       };
+      # --- winget's own settings: five keys merged into its settings.json, the user's others kept ---
+      winget-settings = {
+        description = "winget writes no telemetry, prefers a machine-wide installer where a package offers both, shows no install notes, draws the retro progress bar and logs from warning up";
+        elevated = false;
+      };
       # --- Windows AI: off through Microsoft's policies, never by removing its packages (Click to
       # Do lives in the CoreAI package, and removing that has left Explorer on its old ribbon) ---
       windows-ai-off = {
