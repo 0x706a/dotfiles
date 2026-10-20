@@ -39,7 +39,7 @@ host:  dram update -> dram doctor
 | back up or restore a file | paused until the NAS; the snapshots and a copy by hand until then | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
 | keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/identity/README.md), handbook [8](../records/handbook/08-secrets.md) |
 | reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/network/README.md) |
-| apply Windows from the flake | `bin/render-windows.sh`, then `bin/push-windows.sh cabin-win --apply` | [Platforms › Windows](../platforms/windows/README.md), [dram on Windows](dram/windows.md) |
+| apply Windows from the flake | `bin/render-windows.sh`, then `bin/push-windows.sh cabin-win --apply` | [Platforms › Windows](../platforms/windows/README.md), [dram.ps1](../platforms/windows/dram-ps1.md) |
 | work in Arch from Windows | `bin/push-host.sh --wsl <host> <user>@<pc>`, then `dram update` in the clone | [Platforms › WSL](../platforms/wsl/README.md) |
 | check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/software-supply/README.md) |
 | check the repo | `bash bin/check.sh` on the Mac, `dram check` on a host | [Quality](quality/README.md) |

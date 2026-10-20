@@ -4,12 +4,12 @@
 
 `dram` updates, applies, themes and checks a host.
 It runs on every Arch host and in the WSL clones.
-A Windows PC runs `dram.ps1` under the same name, with the commands that apply there ([dram on Windows](windows.md)).
+A Windows PC runs `dram.ps1` under the same name, with the commands that apply there ([dram.ps1](../../platforms/windows/dram-ps1.md)).
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | dram on Arch | the command, its two shims and its bash completion | `dotfiles/.local/bin/dram`, `dram-switch`, `sysupdate`, `dotfiles/.local/share/bash-completion/completions/dram` | no: it reads this repo's layout ([its README](../../../dotfiles/.local/bin/README.md)) |
-| dram on Windows | receive, apply, doctor and roll back a Windows release | `install/windows/dram-windows/dram.ps1` | no: it applies a render of `windows/` |
+| dram on Windows | receive, apply, doctor and roll back a Windows release ([dram.ps1](../../platforms/windows/dram-ps1.md), under Platforms › Windows) | `install/windows/dram-windows/dram.ps1` | no: it applies a render of `windows/` |
 | Command reference | which command to reach for, and every script's `--help` on one page | `bin/gen-commands-doc.py` writes [Commands](../../commands.md) | yes, with Python 3 and scripts whose header is their `--help` |
 
 ## How the branches fit

@@ -52,7 +52,7 @@
 #         NO_COLOR        plain output (colour is for a terminal only)
 # exit:   0 received (and applied) · 1 a check, the copy, the receive, the apply or the doctor
 #         failed · 2 bad usage
-# see:    docs/operations/releases/pushes.md, docs/operations/dram/windows.md,
+# see:    docs/operations/releases/pushes.md, docs/platforms/windows/dram-ps1.md,
 #         install/windows/dram-windows/dram.ps1
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan

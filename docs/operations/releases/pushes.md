@@ -68,7 +68,7 @@ Each file the manifest lists is staged from the repo, the render or a pinned dow
 
 Only what changed travels.
 The PC's `build\files.sha256` is read first, and a file already there with the same sha256 stays home, which after the first push is most of the fonts.
-The render, `dram.ps1` and the full file list always go, and the incoming `dram.ps1` runs the receive ([dram on Windows](../dram/windows.md)).
+The render, `dram.ps1` and the full file list always go, and the incoming `dram.ps1` runs the receive ([dram.ps1](../../platforms/windows/dram-ps1.md)).
 
 The address is `--to <user>@<addr>`, else `address` and `user` in `windows/hosts/<host>.nix`, else the address of the WSL clone whose `wsl.windowsHost` names the PC (`install/lib/windows-host.sh`, which `bin/win.sh` reads too).
 The host key is checked as `HostKeyAlias <host>` on a connection of its own, not multiplexed.

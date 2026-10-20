@@ -9,12 +9,13 @@ Its commands, options and exit codes mirror Arch's `dram`, so `ssh cabin-win dra
 | | |
 |---|---|
 | Code | `install/windows/dram-windows/dram.ps1`, `converge.ps1`, `apply-live.ps1`, `install/windows/apply-windows.sh`, `bin/win.sh` |
-| Runs on | cabin-win; thermos after its reset |
+| Runs on | cabin-win, since 2026-10-12; thermos after its reset (its build is rendered and pushed nowhere yet) |
 | Needs | Windows PowerShell 5.1, winget 1.28 or later with `winget configure`, Task Scheduler, Windows' OpenSSH server with the Mac's key; tested on cabin-win 2026-10-12 |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md); channels: [decision log](../../../decisions/log.md#d64) |
 
 ## How it works
 
+The flake renders a Windows host into `windows/build/<host>/`: the winget documents, their undo documents and `manifest.json`, which lists every file the release stages ([renderer](renderer.md)).
 On the Mac, `bin/push-windows.sh <host>` stages the committed render and every file its manifest lists in `C:\ProgramData\dram\incoming`, sending only what changed, then runs the receive with the incoming copy of `dram.ps1`.
 The receive checks every file's sha256 against the manifest, parses every `.ps1` with PowerShell 5.1's own parser, and only then switches `C:\ProgramData\dram` to the release.
 So the first push installs `dram`, and a release can change it.
@@ -136,7 +137,7 @@ A font dropped from `install/windows/fonts.pin` leaves the folder, so the fonts 
 
 - Windows' OpenSSH runs cmd.exe, so the push sends plain cmd lines and one `powershell -File …` with nothing after it.
   `;` is no separator there: on 2026-10-12 the rest of such a line became `wsl.ps1`'s arguments, and a dry run ran for real.
-- Windows PowerShell 5.1 and ASCII only: no `??`, ternary or `&&`; a font named `EBGaramond[wght].ttf` goes through .NET or `-LiteralPath`, never `-Path`, which reads the brackets as wildcards.
+- Windows PowerShell 5.1 and ASCII only: no `??`, ternary or `&&`, and `bin/check.sh` §19 fails on a non-ASCII byte; a font named `EBGaramond[wght].ttf` goes through .NET or `-LiteralPath`, never `-Path`, which reads the brackets as wildcards.
 - Every `.ps1` of a release parses before the receive switches to it, and every script an apply starts parses before the first one runs: a merge once left `look.ps1` a brace short.
 - The PC stays awake while `apply` runs (`SetThreadExecutionState`): a sleep cut an SSH session mid-install on 2026-10-12.
 - `apply` exits 0 or 1, never winget's own code, since ssh hands the Mac only the exit code's low byte.
@@ -152,7 +153,8 @@ A font dropped from `install/windows/fonts.pin` leaves the folder, so the fonts 
 
 ## Use it
 
-Bring a PC under `dram`, with someone signed in at it, its OpenSSH up and the build committed:
+Bring a PC under `dram`, with someone signed in at it, its OpenSSH up and the build committed.
+The steps name cabin-win; another PC takes its own host name:
 
 1. `install/windows/apply-windows.sh --dry-run`, then without `--dry-run`: the converge from the render, every document in its desired state.
 2. `bin/push-windows.sh cabin-win --dry-run`: the counts, then `dram receive -DryRun` on the PC, every sha256 checked, every script parsed, "dry run: nothing switched".
@@ -163,6 +165,8 @@ Bring a PC under `dram`, with someone signed in at it, its OpenSSH up and the bu
 6. A role line changed in `windows/hosts/cabin-win.nix`, rendered, committed and pushed with `--apply`: the app comes or goes, `ssh cabin-win dram rollback` prints its uninstall line, and `ssh cabin-win dram harvest` lists what no document declares.
 7. `ssh cabin-win dram apply -IfStale`: `nothing to do` at once on a PC just applied; `ssh cabin-win dram forget -DryRun` lists every step of a forget and changes nothing.
 
+cabin-win came under `dram` this way on 2026-10-12: `bin/push-windows.sh cabin-win --apply` delivered v2026.10.27, the receive checked 187 files by sha256 and parsed 40 scripts, `apply` ran phases 00 to 40 with exit 0, and `dram doctor` found the six documents in state and no drift.
+
 By hand from the Mac, `bin/win.sh cabin-win dram doctor -Brief` runs one command on the PC as the push connects: the address from the host file, `HostKeyAlias cabin-win`, a connection of its own.
 `ssh cabin-win dram …` as written above needs the `Host cabin-win` block in the Mac's private `~/.ssh/config.d/windows.conf`, shown on [Pushes](../../operations/releases/pushes.md#windows-pcs); one multiplexed master to cabin's Arch must never carry a Windows command.
 
@@ -171,7 +175,8 @@ By hand from the Mac, `bin/win.sh cabin-win dram doctor -Brief` runs one command
 | Symptom | Check | Fix |
 |---|---|---|
 | `dram` is not recognized over ssh | the session started before the PATH entry | `C:\ProgramData\dram\bin\dram.cmd`, or a new ssh session |
-| the receive refuses a push | its message names the file, the sha256 or the channel | render and commit again, `dram channel main`, or `-Force` for a push from another branch |
+| the receive refuses a push | its message names the file, the sha256, the channel, or the host the release is for against this PC's name | render and commit again, `dram channel main`, or `-Force` for a push from another branch or to a PC under another name |
+| a script fails to parse | the receive names the file and its first parse error | fix the script on the Mac and push again: nothing switched |
 | `dram doctor` reports drift after a Windows feature update | the documents named out of state; `Windows moved from X to Y since the last apply` | `dram apply`; the update brought defaults back |
 | `the last apply ran phases 10 only; ...` | the last apply was a `-Phase` one | `dram apply` without `-Phase` |
 | a `[!]` from a phase script, exit 1 from `apply` | the script's own log beside it (`debloat.log`, `autostart.log`, `look.log`); `icons.ps1` prints its failed count | fix what it names, `dram apply -Phase <that phase>` |
@@ -183,6 +188,7 @@ By hand from the Mac, `bin/win.sh cabin-win dram doctor -Brief` runs one command
 
 ## Limits
 
+- `dram.ps1` has no PowerShell to run on the Mac: `tests/windows-push.sh` plays its receive with a stand-in.
 - `rollback` and `forget` never uninstall an app: they print its `winget uninstall` line.
 - A Script unit without a Clear stays as it was set after a forget; `forget` lists them, and its table above says what each one with a Clear puts back.
 - The converge still loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery ([renderer](renderer.md#not-yet)).

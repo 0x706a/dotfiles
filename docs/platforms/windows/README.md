@@ -32,7 +32,7 @@ Why Windows comes from the flake at all: [decision 0020](../../../decisions/0020
 | thermos | Lenovo ThinkPad L14 Gen 1 AMD: Ryzen 5 PRO 4650U, 32 GB, a 512 GB NVMe; Windows 11 Pro 25H2 | desktop, chat, office, college, dev, sysadmin, re-lab, wsl | rendered (`windows/build/thermos/`), pushed nowhere: its reset is planned |
 
 The Arch clone in WSL 2 on each PC is the [WSL](../wsl/README.md) division.
-How `dram` on Windows differs from Arch's, from the command's side: [dram on Windows](../../operations/dram/windows.md).
+How `dram` on Windows differs from Arch's: [dram.ps1](dram-ps1.md#on-windows).
 cabin-win types in US and Russian, toggled with Left Alt+Shift, as on Arch.
 
 ## Install a Windows PC

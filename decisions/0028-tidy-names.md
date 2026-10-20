@@ -16,6 +16,7 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 `packages/` and `pkgs/` were the same word twice, one for the lists of what a host installs and one for the recipes `[dram]` builds, and in a Nix flake `pkgs` also reads as the package set every module takes.
 The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away from the other public keys in `keys/`, and `packages/aur.txt`, empty by policy since 2026-10-06, was a list that four readers had to step around.
 `hosts/` held what `dram harvest` records about each machine, while `modules/hosts/` and `windows/hosts/` hold the host files that declare one, so the same word named both the declaration and the record.
+`docs/operations/dram/windows.md` repeated the command table, the folder layout and the rules of `docs/platforms/windows/dram-ps1.md`, so a change to `dram.ps1` had two pages to keep in step.
 
 ## Decision
 
@@ -31,6 +32,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
   The public keys share `keys/`, the repo's as `keys/dram-repo.asc`.
   A list that is empty by policy is removed rather than kept for its readers.
 - "hosts" names the host files that declare a machine, `modules/hosts/` and `windows/hosts/`; what a machine is and has, the harvest and its hand-written page, is its inventory, `inventory/<host>/`.
+- A command has one page, in the division that holds its code: `dram.ps1`'s is `docs/platforms/windows/dram-ps1.md`, and the dram CLI's pages link to it.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -57,6 +59,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 | `pkgs/dram.asc` | `keys/dram-repo.asc` |
 | `packages/aur.txt` | removed |
 | `hosts/` | `inventory/` |
+| `docs/operations/dram/windows.md` | merged into `docs/platforms/windows/dram-ps1.md` |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -93,6 +96,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
   `dram update` ends with the `dram doctor` of the release it started from, and the checkpoint release before the move already reads both layouts, so that first run on the new tree finds the manifest and the key.
 - Only `dram harvest` writes `inventory/` on a host, and it is a call of its own that runs the new checkout's `dram`; `dram update` never reads the folder, so the move needs no release that reads both names.
   A harvest left uncommitted on a host stops `dram update`, as any edit to a tracked file does, so it is committed and pulled to the Mac first; a file the harvest added and git never tracked stays behind in `hosts/<host>/` after the update, and is deleted by hand.
+- The page merge changes nothing on a host: no staged file or render input names either page.
 - A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
 - The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
 
@@ -114,3 +118,4 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - 2026-10-20: the DSC 3 render and its test renamed ([D211](log.md#d211)).
 - 2026-10-20: the package recipes moved to `pkgbuilds/`, the repo key to `keys/dram-repo.asc`, and the empty AUR list was removed ([D212](log.md#d212)).
 - 2026-10-20: the host records moved to `inventory/` ([D213](log.md#d213)).
+- 2026-10-20: the page for `dram` on Windows merged into `docs/platforms/windows/dram-ps1.md`.

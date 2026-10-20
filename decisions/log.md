@@ -1007,7 +1007,7 @@ Decided 2026-10-19 · Platforms › Windows · `install/windows/dram-windows/` (
 `dram.log` trims itself to its last 500 lines once it passes 1 MB, and `dram tidy` trims each other log there the same way.
 `dram doctor` lists the same stray files, so nothing is removed unseen.
 
-Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/operations/dram/windows.md`
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/platforms/windows/dram-ps1.md`
 
 ### D156
 
@@ -1363,7 +1363,7 @@ Decided 2026-10-19 · Platforms › Windows · `windows/options.nix`, `windows/l
 `dram rollback -Apply` first undoes the units only the live release declares, then switches `build` and `build.previous` and applies when every file the release before lists is on the PC with its sha256; otherwise it prints the Mac's way back and exits 1.
 Both take `-DryRun`, which prints each step and changes nothing.
 
-Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/platforms/windows/dram-ps1.md`, `docs/operations/dram/windows.md`, `docs/platforms/windows/operate.md`
+Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/dram.ps1`, `docs/platforms/windows/dram-ps1.md`, `docs/platforms/windows/operate.md`
 
 ### D203
 
