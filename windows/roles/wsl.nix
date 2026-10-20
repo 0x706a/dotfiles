@@ -101,7 +101,7 @@ in
         dependsOn = [ "wsl-config" "microsoft-wsl" ];
       };
       wsl-receive-task = {
-        description = "the task dram-wsl-receive: the staged bundle into the clone's checkout (dram receive) at sign-in and daily at 12:00";
+        description = "the task dram-wsl-receive: the staged bundle into the clone's checkout (dram receive) two minutes after sign-in, in a hidden console";
         elevated = false;
         phase = "40";
         dependsOn = [ "wsl-distro-present" ];

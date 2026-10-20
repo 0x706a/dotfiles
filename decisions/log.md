@@ -1048,7 +1048,7 @@ Decided 2026-10-19 · Operations › Quality · `tests/windows-units.sh`, `bin/c
 
 ### D161
 
-Windows' OpenSSH takes keys only, as Arch's sshd does: the unit `sshd-keys-only` declares the whole `sshd_config`, checks it with `sshd -t`, refuses to write while `administrators_authorized_keys` holds no key, and restarts sshd from a SYSTEM task after the converge, so the connection running it is not cut.
+Windows' OpenSSH takes keys only, as Arch's sshd does: the unit `sshd-keys-only` declares the whole `sshd_config`, checks it with `sshd -t`, refuses to write while `administrators_authorized_keys` holds no key sshd would read (a key in a file others may read, or in UTF-16 or behind a byte-order mark, is ignored by sshd), keeps sshd starting with Windows, and restarts it from a SYSTEM task once no converge has run for half a minute, so the connection running one is never cut.
 cabin-win's sshd took passwords with Windows' stock file from its install on 2026-10-12 until this unit, and `dram doctor` on Windows warns when the file lacks `PasswordAuthentication no`.
 `PubkeyAuthOptions touch-required` waits until the YubiKeys' `sk-` keys are in the keys file and `sshd -t` accepts it.
 
@@ -1177,7 +1177,7 @@ Decided 2026-10-19 · Platforms › Windows · `windows/roles/dev.nix`, `windows
 ### D178
 
 The WSL clone's Windows side is the `wsl` role of the PC's build, and Microsoft's thirteen WSL Group Policy values enforce what [ADR 0021](0021-wsl-clone.md) only agreed, such as WSL 2 only, no `wsl --mount`, Microsoft's kernel, the Hyper-V firewall on and no WSL containers.
-WSL is a winget package pinned in `windows/packages.nix`, not the Store's, so a bump there is its update and `dram upgrade` holds it ([D156](#d156)), and the role's units hold the clone's steady state up to the `dram-wsl-receive` task, which pulls the bundles the push stages ([D159](#d159)) at sign-in and daily.
+WSL is a winget package pinned in `windows/packages.nix`, not the Store's, so a bump there is its update and `dram upgrade` holds it ([D156](#d156)), and the role's units hold the clone's steady state up to the `dram-wsl-receive` task, which pulls the bundles the push stages ([D159](#d159)) two minutes after sign-in, in a hidden console, and never at a fixed hour, when the clone's VM would boot in the middle of a game.
 The first build stays `wsl.ps1` by hand and `dram update` in the clone a step by hand, since both ask for the password, and a role may stage generated text files into the build (`windows.role.<role>.generated.<path>`).
 
 Decided 2026-10-19 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), `windows/roles/wsl.nix`, `windows/units/wsl-receive-task.ps1`, `packages/winget/wsl.txt`, `windows/packages.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/hosts/cabin-win.nix`

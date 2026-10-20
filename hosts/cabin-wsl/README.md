@@ -10,4 +10,4 @@ Converged on 2026-10-12; its first `dram harvest` fills this directory with its 
 | Disk | ext4 VHDX at `C:\WSL\cabin-wsl` on the MX500, capped at 128 GB; sparse by the `wsl-distro-present` unit |
 | Name | `/etc/wsl.conf`: `hostname=cabin-wsl`, systemd on, user pj, `appendWindowsPath=false` |
 | Reach | VSCodium on Windows, Open Remote - SSH to `127.0.0.1:2222`: loopback only, keys only, a touch per login |
-| Updates | a bundle staged in `C:\ProgramData\dram` through Windows' OpenSSH (`HostKeyAlias cabin-win`); the task `dram-wsl-receive` pulls it into the checkout at sign-in and daily, `dram update` in the clone installs it |
+| Updates | a bundle staged in `C:\ProgramData\dram` through Windows' OpenSSH (`HostKeyAlias cabin-win`); the task `dram-wsl-receive` pulls it into the checkout two minutes after sign-in, `dram update` in the clone installs it |

@@ -23,7 +23,8 @@ function Get-DramUnit {
 
 function Test-DramUnit {
   if (-not (Test-Path -LiteralPath $sudo)) { return $true }
-  return [bool]((Get-SudoConfig) -match 'forceNewWindow')
+  # sudo config says "Sudo is currently in Force New Window mode on this machine"
+  return [bool]((Get-SudoConfig) -match 'Force New Window|forceNewWindow')
 }
 
 function Set-DramUnit {

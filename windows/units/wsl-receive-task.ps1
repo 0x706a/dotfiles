@@ -1,10 +1,13 @@
 # wsl-receive-task (windows/roles/wsl.nix): the task dram-wsl-receive, run as the signed-in
-# user at sign-in and daily at 12:00: `wsl.exe -d <distro> -u <user> -- bash -lc 'dram receive'`,
+# user two minutes after sign-in: `wsl.exe -d <distro> -u <user> -- bash -lc 'dram receive'`,
 # which pulls the bundle bin/push-host.sh --wsl staged in C:\ProgramData\dram into the clone's
 # ~/git/dotfiles (no sudo, nothing switched: dram update inside the clone stays the person's
 # step, since it asks for the password). The clone starts for it and stops again when idle.
 # The facts (distro, user) come from the render's wsl\facts.txt. A login shell (bash -l) so the
-# clone's PATH holds dram.
+# clone's PATH holds dram. It runs through conhost --headless, as dram.ps1 starts apply-live:
+# Windows Terminal hosts every console program here, and a window must never open over a game.
+# No daily run either: the clone's VM would boot in the middle of one; a push reaches the clone at
+# the next sign-in.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
@@ -38,17 +41,22 @@ function Test-DramUnit {
   if (-not $f.distro) { return $false }
   $t = Get-Task
   if ($null -eq $t) { return $false }
-  $arg = [string](@($t.Actions)[0].Arguments)
-  return [bool](($t.State -ne 'Disabled') -and ($arg -match 'dram receive') -and ($arg -match ('-d ' + [regex]::Escape($f.distro) + ' ')))
+  $act = @($t.Actions)[0]
+  $arg = [string]$act.Arguments
+  $exe = [string]$act.Execute
+  $triggers = @($t.Triggers)
+  return [bool](($t.State -ne 'Disabled') -and ($exe -match 'conhost\.exe$') -and ($arg -match '^--headless ') -and ($arg -match 'dram receive') -and ($arg -match ('-d ' + [regex]::Escape($f.distro) + ' ')) -and ($triggers.Count -eq 1))
 }
 
 function Set-DramUnit {
   $f = Get-Facts
   if (-not $f.distro) { throw "$Facts is not staged (the render's wsl\facts.txt; the wsl role)" }
   $who = "$env:USERDOMAIN\$env:USERNAME"
-  $a = New-ScheduledTaskAction -Execute (Join-Path $env:windir 'System32\wsl.exe') -Argument ("-d {0} -u {1} -- bash -lc 'dram receive'" -f $f.distro, $f.user)
+  $wsl = Join-Path $env:windir 'System32\wsl.exe'
+  $a = New-ScheduledTaskAction -Execute (Join-Path $env:windir 'System32\conhost.exe') -Argument ("--headless {0} -d {1} -u {2} -- bash -lc 'dram receive'" -f $wsl, $f.distro, $f.user)
   $p = New-ScheduledTaskPrincipal -UserId $who -LogonType Interactive
-  $tr = @((New-ScheduledTaskTrigger -AtLogOn -User $who), (New-ScheduledTaskTrigger -Daily -At '12:00'))
+  $tr = New-ScheduledTaskTrigger -AtLogOn -User $who
+  $tr.Delay = 'PT2M'
   $st = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
   Register-ScheduledTask -TaskName $Task -Action $a -Principal $p -Settings $st -Trigger $tr -Force | Out-Null
 }

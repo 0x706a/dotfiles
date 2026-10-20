@@ -60,6 +60,9 @@ function Get-StalePackageRules($rules) {
   if ($cands.Count -eq 0) { return @() }
   $families = @{}
   foreach ($p in @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue)) { if ($p.PackageFamilyName) { $families[[string]$p.PackageFamilyName] = 1 } }
+  # no package list (the Appx module did not load in this host) is no evidence that the
+  # packages are gone: nothing counts as stale then, or every Store app would lose its rule
+  if ($families.Count -eq 0) { return @() }
   @($cands | Where-Object {
       $full = ([regex]::Match([string]$_.Rule.DisplayName, '^@\{([^?]+)\?')).Groups[1].Value
       $parts = $full -split '_'
@@ -77,7 +80,9 @@ function Get-MsiRules($rules) { @($rules | Where-Object { [string]$_.Rule.Displa
 function Get-DramUnit {
   $rules = @(Get-Rules)
   $e = Get-Ethernet
-  @{ Result = ('ethernet {0}, groups on {1}, port-7000 on {2}, stale rules {3}, stale packages {4}, spare ssh rule {5}, log blocked {6}, inbound default {7}' -f $e.NetworkCategory,
+  $cat = 'none'
+  if ($e) { $cat = [string]$e.NetworkCategory }
+  @{ Result = ('ethernet {0}, groups on {1}, port-7000 on {2}, stale rules {3}, stale packages {4}, spare ssh rule {5}, log blocked {6}, inbound default {7}' -f $cat,
       @(Get-OffGroupRules $rules).Count, @(Get-OffProgramRules $rules).Count, @(Get-StaleRules $rules).Count, @(Get-StalePackageRules $rules).Count, @(Get-SpareSshRule $rules).Count,
       ((Get-NetFirewallProfile | ForEach-Object { $_.LogBlocked }) -join '/'), ((Get-NetFirewallProfile | ForEach-Object { $_.DefaultInboundAction }) -join '/')) }
 }
@@ -106,7 +111,10 @@ function Set-DramUnit {
   if ($e -and $e.NetworkCategory -ne 'Private') { Set-NetConnectionProfile -InterfaceIndex $e.InterfaceIndex -NetworkCategory Private }
   Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow -LogBlocked True -LogMaxSizeKilobytes 16384
   $rules = @(Get-Rules)
-  foreach ($x in @(Get-SpareSshRule $rules)) { Remove-NetFirewallRule -Name $x.Rule.Name }
+  # the spare ssh rule goes only once the Ethernet connection reads Private, where the built-in
+  # sshd rule admits the Mac: on a Public or unknown profile it is the one way in
+  $e = Get-Ethernet
+  if ($e -and [string]$e.NetworkCategory -eq 'Private') { foreach ($x in @(Get-SpareSshRule $rules)) { Remove-NetFirewallRule -Name $x.Rule.Name } }
   foreach ($x in @(Get-MsiRules $rules)) { Remove-NetFirewallRule -Name $x.Rule.Name }
   foreach ($x in @(Get-StaleRules $rules)) { Remove-NetFirewallRule -Name $x.Rule.Name }
   foreach ($x in @(Get-StalePackageRules $rules)) { Remove-NetFirewallRule -Name $x.Rule.Name }

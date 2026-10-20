@@ -24,7 +24,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "wsl-receive-task"
       directives:
-        description: "the task dram-wsl-receive: the staged bundle into the clone's checkout (dram receive) at sign-in and daily at 12:00"
+        description: "the task dram-wsl-receive: the staged bundle into the clone's checkout (dram receive) two minutes after sign-in, in a hidden console"
         allowPrerelease: true
       settings:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-receive-task.ps1'))) -Mode Get"

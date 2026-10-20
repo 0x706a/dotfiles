@@ -5,15 +5,16 @@
 # administrators_authorized_keys (the Mac's key lives there). No AllowUsers line: the Match
 # block admits administrators by their keys and a standard user by .ssh\authorized_keys, and
 # the file is the same on every PC of the repo.
-# Set refuses to write while administrators_authorized_keys holds no key (a fresh PC cannot lock
-# itself out), checks the candidate with sshd.exe -t before it replaces the file, keeps the file
+# Set refuses to write while administrators_authorized_keys holds no key, or holds keys sshd
+# would ignore (a file others may read, or one written as UTF-16 or with a byte-order mark): a
+# PC cannot lock its administrators out. It also keeps sshd starting with Windows. It checks the candidate with sshd.exe -t before it replaces the file, keeps the file
 # readable by SYSTEM and Administrators only, and restarts sshd from a SYSTEM task
 # (dram-windows/sshd-restart.ps1) that waits for the converge to end, so the ssh connection that
 # runs this converge is not cut under it.
 # Keywords Windows' sshd does not know (KbdInteractiveAuthentication, StrictModes,
 # PermitRootLogin, PidFile, PrintMotd, X11Forwarding) never go in: sshd would not start.
 # Test compares the file's effective lines (no comments, no blank lines, one space between
-# words) with the declared ones, and the file's ACL.
+# words) with the declared ones, the file's ACL, and sshd's start type (Automatic).
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
@@ -56,14 +57,29 @@ function Get-KeyCount {
   if (-not (Test-Path -LiteralPath $Keys)) { return 0 }
   @(Get-Content -LiteralPath $Keys -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(ssh-|ecdsa-|sk-)' }).Count
 }
-function Test-Acl {
-  try { $acl = Get-Acl -LiteralPath $Conf -ErrorAction Stop } catch { return $false }
+function Test-Acl([string]$path) {
+  try { $acl = Get-Acl -LiteralPath $path -ErrorAction Stop } catch { return $false }
   foreach ($a in @($acl.Access)) {
     $sid = $null
     try { $sid = $a.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { return $false }
     if ($Owners -notcontains $sid) { return $false }
   }
   return $true
+}
+function Get-KeyFileProblem {
+  # what sshd demands of administrators_authorized_keys before it reads it; a file it ignores
+  # would leave every administrator with no way in once passwords are off
+  if ((Get-KeyCount) -eq 0) { return 'holds no key' }
+  if (-not (Test-Acl $Keys)) { return 'may be read by more than SYSTEM and Administrators (sshd ignores it then)' }
+  $b = [IO.File]::ReadAllBytes($Keys)
+  if ($b.Length -ge 2 -and (($b[0] -eq 0xFF -and $b[1] -eq 0xFE) -or ($b[0] -eq 0xFE -and $b[1] -eq 0xFF))) { return 'is UTF-16 (sshd reads ASCII or UTF-8 without a byte-order mark)' }
+  if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { return 'starts with a byte-order mark (sshd reads it as part of the first key)' }
+  return ''
+}
+function Get-StartType {
+  $s = Get-Service -Name sshd -ErrorAction SilentlyContinue
+  if ($null -eq $s) { return '' }
+  return [string]$s.StartType
 }
 function Protect-File([string]$path) {
   & icacls.exe $path /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F' | Out-Null
@@ -77,7 +93,7 @@ function Get-DramUnit {
     if ($l -match '^Match ') { break }
     if ($l -match '^PasswordAuthentication (\S+)$') { $pw = $Matches[1] }
   }
-  @{ Result = ('PasswordAuthentication {0}, keys in administrators_authorized_keys {1}, acl strict {2}' -f $pw, (Get-KeyCount), (Test-Acl)) }
+  @{ Result = ('PasswordAuthentication {0}, keys in administrators_authorized_keys {1}, acl strict {2}, start {3}' -f $pw, (Get-KeyCount), (Test-Acl $Conf), (Get-StartType)) }
 }
 
 function Test-DramUnit {
@@ -87,14 +103,18 @@ function Test-DramUnit {
   $want = @(Get-Effective $Declared)
   if ($have.Count -ne $want.Count) { return $false }
   for ($i = 0; $i -lt $want.Count; $i++) { if ($have[$i] -cne $want[$i]) { return $false } }
-  return (Test-Acl)
+  if ((Get-StartType) -ne 'Automatic') { return $false }
+  return (Test-Acl $Conf)
 }
 
 function Set-DramUnit {
   if (-not (Get-Sshd)) { return }
-  if ((Get-KeyCount) -eq 0) {
-    throw "sshd-keys-only: $Keys holds no key, so passwords stay on: put the Mac's public key there first (ssh-ed25519 ..., one line), then converge again. Nothing was changed."
+  $problem = Get-KeyFileProblem
+  if ($problem) {
+    throw ("sshd-keys-only: {0} {1}, so passwords stay on: put the Mac's public key there as one ASCII line (ssh-ed25519 ...), readable by SYSTEM and Administrators only (icacls ... /inheritance:r /grant *S-1-5-32-544:F /grant *S-1-5-18:F), then converge again. Nothing was changed." -f $Keys, $problem)
   }
+  # sshd starts with Windows: a restart must never leave the Mac without its way in
+  if ((Get-StartType) -ne 'Automatic') { Set-Service -Name sshd -StartupType Automatic }
   $exe = Get-SshdExe
   if (-not (Test-Path -LiteralPath $exe)) { throw "sshd-keys-only: $exe is missing; the candidate cannot be checked. Nothing was changed." }
   $tmp = Join-Path $SshDir 'sshd_config.dram-candidate'
@@ -105,7 +125,11 @@ function Set-DramUnit {
     Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
     throw ('sshd-keys-only: sshd.exe -t refused the declared sshd_config (exit {0}): {1}. Nothing was changed.' -f $LASTEXITCODE, ($check -join ' | '))
   }
-  Move-Item -LiteralPath $tmp -Destination $Conf -Force
+  # one atomic swap; the first one keeps Windows' own file as sshd_config.before-dram
+  $backup = $Conf + '.before-dram'
+  if (-not (Test-Path -LiteralPath $Conf)) { Move-Item -LiteralPath $tmp -Destination $Conf -Force }
+  elseif (Test-Path -LiteralPath $backup) { [IO.File]::Replace($tmp, $Conf, [NullString]::Value) }
+  else { [IO.File]::Replace($tmp, $Conf, $backup) }
   Protect-File $Conf
   # the restart, detached: a SYSTEM task 20 s from now runs sshd-restart.ps1, which waits while a
   # converge or a doctor is running, restarts sshd, and removes the task; a login already open
@@ -114,7 +138,7 @@ function Set-DramUnit {
     $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $Restart)
     $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
     $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddSeconds(20)
-    $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew
+    $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 13) -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskPath '\dram\' -TaskName 'sshd-restart' -Action $a -Principal $p -Trigger $t -Settings $s -Force | Out-Null
   } else {
     # the script is not staged (a build without it): restart now; this connection may be cut

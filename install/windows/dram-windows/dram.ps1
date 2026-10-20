@@ -677,16 +677,26 @@ function Get-DriftedUnits([string]$log) {
 $StateFiles = @('*.log', '*.before-dram*', 'autostart-report.csv', 'fonts.installed', 'state.json', 'state.json.new',
   'dram.ps1', 'dotfiles.bundle', 'dotfiles.bundle.part', 'wslconfig', 'wsl.conf', 'wsl.ps1')
 function Get-StrayFiles {
+  # the top-level files that are neither the release's nor dram's state; without a readable
+  # files.sha256 and manifest nothing counts as stray, since tasks run scripts from here
+  # (boot-guard.ps1, case-display.ps1, sshd-restart.ps1) and a stale list would name them
   $stray = New-Object System.Collections.ArrayList
   $live = Read-Sums (Join-Path $Build 'files.sha256')
+  $owned = @{}
+  $man = $null
+  try { $man = [IO.File]::ReadAllText((Join-Path $Build 'manifest.json')) | ConvertFrom-Json } catch { }
+  if ($null -ne $man -and $man.PSObject.Properties['files']) {
+    foreach ($e in @($man.files)) { $p = [string]$e.path; if ($p -and $p -notmatch '[/\\]') { $owned[$p] = $true } }
+  }
+  if ($live.order.Count -eq 0 -or $owned.Count -eq 0) { return @{ names = $stray; unknown = $true } }
   foreach ($f in @(Get-ChildItem -LiteralPath $Root -File -Force -ErrorAction SilentlyContinue)) {
     $n = $f.Name
-    if ($live.sha.ContainsKey($n)) { continue }
+    if ($live.sha.ContainsKey($n) -or $owned.ContainsKey($n)) { continue }
     $known = $false
     foreach ($pat in $StateFiles) { if ($n -like $pat) { $known = $true } }
     if (-not $known) { [void]$stray.Add($n) }
   }
-  return @{ names = $stray }
+  return @{ names = $stray; unknown = $false }
 }
 function Complete-Doctor($st, [bool]$save) {
   $nw = 0
@@ -760,7 +770,9 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   }
   if ($diff.Count -eq 0) { Check 'files' 'ok' ('{0} files as received (sha256)' -f $live.order.Count) '' $false }
   else { Check 'files' 'warn' ('{0} of {1} files differ from the release: {2}' -f $diff.Count, $live.order.Count, (@($diff | Select-Object -First 6) -join ', ')) 'bin/push-windows.sh <host> (the Mac) puts them back' $true }
-  $stray = (Get-StrayFiles).names
+  $sf = Get-StrayFiles
+  $stray = $sf.names
+  if ($sf.unknown) { Check 'files' 'info' 'build\files.sha256 or build\manifest.json is missing or empty: stray files are not listed (a push with dram receive writes both)' '' $false }
   if ($stray.Count -gt 0) { Check 'files' 'info' ('{0} file(s) at the top of {1} are neither the release''s nor dram''s state: {2} - dram tidy removes them' -f $stray.Count, $Root, (@($stray | Select-Object -First 6) -join ', ')) '' $false }
 
   $plan = (Get-Plan $man $Build).items
@@ -816,7 +828,12 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
     }
   }
 
-  if (Get-Service -Name sshd -ErrorAction SilentlyContinue) {
+  if ((Get-Service -Name sshd -ErrorAction SilentlyContinue) -and -not $admin) {
+    # sshd-keys-only leaves sshd_config readable by SYSTEM and Administrators only
+    Section 'sshd'
+    Check 'sshd' 'skip' 'not elevated: sshd_config is readable by administrators only' '' $false
+  }
+  elseif (Get-Service -Name sshd -ErrorAction SilentlyContinue) {
     # the unit sshd-keys-only writes the file; the first uncommented value before a Match block
     # is the one sshd takes, and absent means sshd's default, yes
     Section 'sshd'
@@ -1081,6 +1098,8 @@ function Invoke-Upgrade([bool]$dry) {
     if ($LASTEXITCODE -eq 0) { Ok ('pinned {0}' -f $pin.what) } else { Warn ('winget pin add {0}: exit {1}' -f $pin.id, $LASTEXITCODE); $bad++ }
   }
   if ($pins.Count -eq 0) { Write-Host '   no pin declared' }
+  # a pin that did not hold would let its package move: nothing is upgraded then
+  if ($bad -gt 0) { Write-Log ('upgrade: {0} pin(s) failed, nothing upgraded' -f $bad); Die ('{0} pin(s) did not hold (above): nothing was upgraded; winget pin list shows the pins' -f $bad) }
   # the upgrade (a dry run lists what winget would move)
   $ua = @('upgrade', '--accept-source-agreements', '--disable-interactivity')
   if (-not $dry) { $ua = @('upgrade', '--all', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity') }
@@ -1117,7 +1136,9 @@ function Invoke-Tidy([bool]$dry) {
   if ($dry) { $would = 'would '; $how = ' -DryRun' }
   $n = 0
   Say ('dram tidy{0}: {1}' -f $how, $Root)
-  foreach ($name in @((Get-StrayFiles).names)) {
+  $sf = Get-StrayFiles
+  if ($sf.unknown) { Warn 'build\files.sha256 or build\manifest.json is missing or empty: no file is removed (a push with dram receive writes both)' }
+  foreach ($name in @($sf.names)) {
     $f = Join-Path $Root $name
     if ($dry) { Write-Host ('   would remove {0}' -f $name) }
     else {

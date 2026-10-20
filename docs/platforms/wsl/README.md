@@ -122,7 +122,7 @@ On thermos, its reset comes first ([Windows](../windows/README.md#thermos)).
 - The Mac: a release stages the bundle for `cabin-wsl` when cabin runs Windows.
   When cabin runs Arch, Arch's host key answers instead of `cabin-win`'s, so the push is a warning and the clone catches up at the next one.
   By hand: `bin/push-host.sh --wsl cabin-wsl pj@cabin`.
-- Windows: the task `dram-wsl-receive` (the `wsl-receive-task` unit) runs `dram receive` in the clone at sign-in and daily at 12:00, so the checkout holds every staged release and `dram doctor` there shows the newest tag; the clone starts for it and stops again when idle.
+- Windows: the task `dram-wsl-receive` (the `wsl-receive-task` unit) runs `dram receive` in the clone two minutes after sign-in, through a hidden console so no window opens over a game, and never at a fixed time of day, when the clone's VM would boot in the middle of one, so the checkout holds every staged release and `dram doctor` there shows the newest tag; the clone starts for it and stops again when idle.
   `dram update` stays yours: it asks for the password.
 - The clone: `dram update` receives a newer staged bundle first (`dram receive`), then runs as on Arch: the channel's target, the keyring, the cache, `pacman -Syu`, `dram switch`, `dram doctor --brief`.
   Instead of asking to reboot, it asks to restart the distro after `/etc/wsl.conf` changed: from Windows, `wsl.exe --terminate cabin-wsl`, then open it again.
