@@ -8,7 +8,7 @@ It takes a release that `bin/push-windows.sh` staged, checks every file by sha25
 | | |
 |---|---|
 | Code | `install/windows/dram-windows/dram.ps1`; the shim `C:\ProgramData\dram\bin\dram.cmd` it writes |
-| Runs on | cabin-win, since 2026-10-12; thermos once it has a host file |
+| Runs on | cabin-win, since 2026-10-12; thermos from its reset (its host file is rendered) |
 | Needs | Windows PowerShell 5.1, winget (App Installer), Windows' OpenSSH server; an elevated session for `receive`, `update`, `apply` and `channel` |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md), [D64](../../../decisions/log.md#d64) |
 
@@ -104,4 +104,4 @@ To prove a new PC the same way, from the Mac, signed in at the PC with its OpenS
 
 - `dram.ps1` has no PowerShell to run on the Mac: `tests/push-windows.sh` plays its receive with a stand-in.
 - Until the modules are vendored, each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery ([decision 0020](../../../decisions/0020-windows-from-the-flake.md)).
-- thermos has no host file yet (2026-10-13), so cabin-win is the only Windows host `dram` runs on.
+- cabin-win is the only Windows host `dram` runs on until thermos' reset: thermos' host file is rendered (2026-10-19) and pushed nowhere yet.

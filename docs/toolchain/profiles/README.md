@@ -8,13 +8,13 @@ A Windows PC takes the same role names, and a WSL clone takes the terminal half.
 
 | Profile | For | Roles | Arch hosts | Windows | Page |
 |---|---|---|---|---|---|
-| Office | work | `office` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win | [Office](office.md) |
-| College | study | `college` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win | [College](college.md) |
-| Reverse-engineering lab | work | `re-lab`, with `dump-kit` for discs | cabin, lantern, thermos-wsl | thermos, not rendered yet | [Re-lab](re-lab.md) |
+| Office | work | `office` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win, thermos | [Office](office.md) |
+| College | study | `college` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win, thermos | [College](college.md) |
+| Reverse-engineering lab | work | `re-lab`, with `dump-kit` for discs | cabin, lantern, thermos-wsl | thermos | [Re-lab](re-lab.md) |
 | Creator | making videos | `creator`, with `recording` on the recorder | cabin, campfire | cabin-win | [Creator](creator.md) |
 | Gaming | play | `gaming` | cabin, lantern | cabin-win | [Gaming](gaming.md) |
 | Emulation | play | `emulation`, `dump-kit` | cabin; `dump-kit` on lantern too | none | [Emulation](emulation.md) |
-| Chat | play | `chat` | none yet | cabin-win | below |
+| Chat | play | `chat` | none yet | cabin-win, thermos | below |
 
 The [Development](../development/README.md) roles (`dev`, `sysadmin`, `docker`, `ml`) and the `desktop` role sit under every profile; the [Toolchain](../README.md) page has the desktop's app set.
 `packages/roles/README.md` lists every role with its lists in each source.

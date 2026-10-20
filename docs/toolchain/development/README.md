@@ -18,8 +18,8 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 
 | Role | Hosts |
 |---|---|
-| `dev` | cabin, lantern, cabin-wsl, thermos-wsl; natively on cabin-win |
-| `sysadmin` | cabin, lantern, campfire, cabin-wsl, thermos-wsl; natively on cabin-win |
+| `dev` | cabin, lantern, cabin-wsl, thermos-wsl; natively on cabin-win and thermos |
+| `sysadmin` | cabin, lantern, campfire, cabin-wsl, thermos-wsl; natively on cabin-win and thermos |
 | `docker` | cabin |
 | `ml` | cabin |
 | `ml-cuda` | none by default |
@@ -41,7 +41,7 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 `dram switch` installs Open Remote - SSH once, and sets Rust's stable toolchain as rustup's default when none is chosen (`modules/dev.nix`).
 In VSCodium, *Remote Explorer › SSH* reaches `pj@cabin` or `ranger@lantern`.
 On Windows the native VSCodium reaches the WSL clone at `127.0.0.1:2222` ([WSL](../../platforms/wsl/README.md)).
-The dev role on Windows also turns Windows Sandbox on, a throwaway desktop to try an installer in before it gets a register row, and lists Bruno as Postman's swap, which cabin-win holds back until thermos is rendered.
+The dev role on Windows also turns Windows Sandbox on, a throwaway desktop to try an installer in before it gets a register row, and lists Bruno as Postman's swap, which thermos installs and cabin-win holds back.
 The sysadmin role's native half on Windows is Wireshark without Npcap, the OpenVPN GUI, PuTTY, Rufus, WinSCP for SFTP and SCP (it reads PuTTY's saved sessions) and CrystalDiskInfo for the disks' SMART data, smartmontools' twin.
 
 Commits are signed with SSH.

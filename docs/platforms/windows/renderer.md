@@ -39,6 +39,7 @@ It also refuses a dependency on a document that runs later, and a file staged wh
 
 A Windows role carries Arch's role name: its apps are `packages/winget/<role>.txt`, and its settings, if any, `windows/roles/<role>.nix`.
 The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast Startup off, no automatic device encryption, no firmware-pushed installers) are cabin-win's own, in its host file.
+A laptop's (hibernation on battery, a closed lid, sshd started by hand) are thermos' own, in `windows/hosts/thermos.nix` ([Windows](README.md#thermos)).
 
 | Profile | Role on Windows | Native on Windows | In the WSL clone |
 |---|---|---|---|
@@ -48,7 +49,7 @@ The settings that exist because a PC dual-boots with Arch (the UTC clock, Fast S
 | work | office, college | LibreOffice, Zettlr, PDF Arranger, QPDF, calibre; KiCad, Octave, Typst, draw.io, Xournal++, Anki, Arduino CLI, Zotero, PuTTY, Rufus | Taskwarrior, zk, hledger, TeX Live, the HDL toolchains |
 | coding | dev | VSCodium with Open Remote - SSH; Windows Sandbox, a throwaway desktop to try an installer in before it gets a register row; Bruno, Postman's swap, held on cabin-win for thermos | Arch's dev list: Podman, rustup, Go, Node LTS, npm, pnpm, uv, clang |
 | homelab | sysadmin | Wireshark without Npcap, WireGuard, PuTTY, Rufus, WinSCP for SFTP and SCP, CrystalDiskInfo for the disks' SMART data | nmap, tcpdump, mtr, iperf3, kubectl, helm, k9s, kind, talosctl |
-| re-lab (thermos) | re-lab | usbipd-win, x64dbg, System Informer, ImHex, Zadig, PulseView | Ghidra, radare2, pwntools, flashrom, openocd |
+| re-lab (thermos) | re-lab | x64dbg, System Informer, ImHex, Zadig, PulseView; usbipd-win, held until its waiver ([D118](../../../decisions/log.md#d118)) | Ghidra, radare2, pwntools, flashrom, openocd |
 | chat | chat | Mumble, Halloy, TeamSpeak 3, Vesktop | none |
 | WSL clone | wsl | WSL itself, pinned; Microsoft's WSL policies; `.wslconfig`, the ssh stanza, the registered clone with its default user and sparse disk, the `dram-wsl-receive` task | the clone itself ([WSL](../wsl/README.md)) |
 
@@ -189,11 +190,11 @@ Every unit should be "in the described configuration state" except those `dram d
 | `<host>: stale since <file> (changed|gone|new); bin/render-windows.sh <host>` from `--check` (`bin/check.sh` §19, the push) | an input of the build changed, left or arrived since the render | `bin/render-windows.sh <host>`, commit `windows/build/` |
 | `windows/build/<host> has no windows/hosts/<host>.nix (remove it)` | the host file went, its build stayed | `git rm -r windows/build/<host>` |
 | `windows/render-v3.nix: <id>: a Dword's data must be an unsigned integer up to 4294967295, not "..."` | the v3 render types a value's data, where 0.2 passes the string on | write the value's `data` in decimal in its role or host file |
+| `attribute '<host>' missing` from the container's Nix | a new host file git does not track yet: the container is fed the tracked files only | `git add windows/hosts/<host>.nix` (and any new unit), then render |
 
 ## Not yet
 
 - DSC 3's own resources instead of `PSDscResources`, which is archived upstream: the [DSC v3](#dsc-v3) emitter is built behind `windows.schema` and proven against the build and DSC's schema; the switch waits for the test on the PC and the processor's pin, then goes phase by phase, apps last.
   Until then each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery.
 - The autostart phase as data instead of `autostart.ps1`'s lists.
-- thermos' host file ([Windows](README.md#thermos)).
 - The WSL clone's export task (`wsl-export-task`), once BitLocker covers the exports ([WSL](../wsl/README.md#rebuild)).

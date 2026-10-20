@@ -14,6 +14,7 @@ The build itself is rendered from `windows/` ([renderer](../../docs/platforms/wi
 ## What it needs
 
 - For the install: `autounattend.xml` and the `dram-windows` folder on a removable FAT32 stick beside a Windows 11 ISO; Setup reads an answer file only from a removable drive.
+  In that folder, the Mac's public key as `authorized_keys` and `windows/units/sshd-keys-only.ps1` as `units\sshd-keys-only.ps1` let the first sign-in open OpenSSH to the Mac, keys only.
 - For the converge: a committed build in `windows/build/<host>/`, the staging library `install/lib/windows-stage.sh`, and Windows' OpenSSH with the Mac's key in `C:\ProgramData\ssh\administrators_authorized_keys`.
 - Not needed: Nix on the Mac or on the PC; the build is committed.
 
@@ -23,12 +24,13 @@ The build itself is rendered from `windows/` ([renderer](../../docs/platforms/wi
 2. Change the computer name (CABIN-WIN), the time zone (Eastern Standard Time), the local administrator (pj) and the locales; the first-logon script's app list is at its section 3.
 3. Put both on a removable FAT32 stick, with `firstlogon.ps1` in a `dram-windows` folder, and boot the Windows ISO beside it.
 4. Setup asks only for the edition and the disk; the first sign-in runs `firstlogon.ps1`, whose log is `C:\Windows\Setup\Scripts\dram-windows\firstlogon.log`.
+   Its section 5 opens OpenSSH only when the stick also carries a public key as `dram-windows\authorized_keys`, and makes sshd take keys only when it carries this repo's `windows/units/sshd-keys-only.ps1` as `dram-windows\units\sshd-keys-only.ps1`.
 
 ## How it is wired here
 
 | File | What it does | Branch |
 |---|---|---|
-| `autounattend.xml` | installs Windows 11: English (US), the name, US Eastern time, the UTC clock, Fast Startup off, no automatic device encryption, the local administrator pj, one automatic sign-in that runs `firstlogon.ps1` | [Windows](../../docs/platforms/windows/README.md#install-a-windows-pc) |
+| `autounattend.xml` | installs Windows 11: English (US), the name, US Eastern time, the UTC clock, Fast Startup off, no automatic device encryption, the local administrator pj, one automatic sign-in that runs `firstlogon.ps1`, which opens OpenSSH to the Mac, keys only, when the stick carries the Mac's key | [Windows](../../docs/platforms/windows/README.md#install-a-windows-pc) |
 | `dram-windows/` | `dram.ps1`, the converge and its phase scripts ([dram-windows/README.md](dram-windows/README.md)) | [dram.ps1](../../docs/platforms/windows/dram-ps1.md) |
 | `apply-windows.sh` | stages a build over SSH from the Mac or Arch, checks every file's sha256, and runs `converge.ps1` on the PC | [dram.ps1](../../docs/platforms/windows/dram-ps1.md) |
 | `wslconfig` | the PC's `%UserProfile%\.wslconfig` for the WSL clone, one host's sizes per `#:` row; the `wsl` role fills its body for the PC | [WSL](../../docs/platforms/wsl/README.md) |

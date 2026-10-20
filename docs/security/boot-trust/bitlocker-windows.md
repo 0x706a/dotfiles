@@ -8,8 +8,8 @@ Nothing in the build encrypts a volume.
 
 | | |
 |---|---|
-| Code | the `bitlocker-*` registry values in `windows/hosts/cabin-win.nix`; `PreventDeviceEncryption` beside them |
-| Runs on | cabin-win; thermos once it is rendered |
+| Code | the `bitlocker-*` registry values in `windows/hosts/cabin-win.nix` and `windows/hosts/thermos.nix`; `PreventDeviceEncryption` beside them |
+| Runs on | cabin-win; thermos from its reset, with C: alone to encrypt |
 | Needs | Windows 11 Pro, a TPM 2.0 (cabin's AMD fTPM), Secure Boot on; the policy converged first |
 | Decided in | [D3](../../../decisions/log.md#d3) (Arch's disks stay unencrypted), [D75](../../../decisions/log.md#d75), [0024](../../../decisions/0024-secure-boot-custody.md) |
 

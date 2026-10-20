@@ -47,7 +47,7 @@ With `CHECK_PKGDB=1` every name must also resolve in core, extra, multilib or `[
 
 ### The Windows lists
 
-`packages/winget/` holds the Windows PCs' lists under Arch's role names, plus `host-<host>.txt` for what concerns one PC: cabin-win's case panel driver and the NVIDIA App, thermos' work tools.
+`packages/winget/` holds the Windows PCs' lists under Arch's role names, plus `host-<host>.txt` for what concerns one PC: cabin-win's case panel driver and the NVIDIA App; thermos' list is empty so far.
 A line is one prefixed name:
 
 | Prefix | Meaning | Example |

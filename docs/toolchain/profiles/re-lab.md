@@ -7,7 +7,7 @@ The tools to take apart console software and firmware, read and write flash chip
 | | |
 |---|---|
 | Code | `packages/roles/re-lab.txt`, `packages/uv/re-lab.txt`, `packages/ghidra-extensions.tsv`, `dotfiles/.local/bin/re-lab-tools`, `system/re-lab-setup.sh`, `system/udev/70-dram-re-lab.rules`, `pkgs/imhex-bin/`, `pkgs/uefitool-ng/` |
-| Runs on | cabin and lantern; thermos-wsl; on Windows a list for thermos, not rendered yet |
+| Runs on | cabin and lantern; thermos-wsl; on Windows thermos' re-lab list, rendered for its reset (usbipd-win held until its waiver) |
 | Needs | Ghidra 12.1 with JDK 21, uv, the `uucp` group |
 | Decided in | [D21](../../../decisions/log.md#d21) |
 
