@@ -3,7 +3,8 @@
 [Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › Host files
 
 One Nix file per Arch host and WSL clone: its name, roles, hardware flags and address, and nothing else.
-`modules/default.nix` turns those flags into the host's configuration, so adding a host is adding its file ([decision 0006](../../decisions/0006-flake-layout.md)).
+`modules/default.nix` turns those flags into the host's configuration ([decision 0006](../../decisions/0006-flake-layout.md)).
+Adding a host is adding its file ([The host file](../../docs/platforms/arch/install.md#the-host-file)), its `inventory/<host>/` directory from its first `dram harvest` (`bin/check.sh` §2), and for a desktop host its name rendered in `system/boot-screens/host-marks/<host>/` (§11); [handbook chapter 1](../../docs/records/handbook/01-install.md) and [chapter 2](../../docs/records/handbook/02-first-login.md) walk through it.
 
 ## Contents
 

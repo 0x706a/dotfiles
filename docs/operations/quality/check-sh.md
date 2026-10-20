@@ -29,7 +29,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 8 | `flake.lock` | a warning when it is older than 60 days |
 | 9 | `/usr/bin` in Nix | a `/usr/bin/<bin>` in `modules/*.nix` has no package in a list |
 | 10 | Waybar | the `jsonc` files do not parse, or the captions and spacing break the house rules (`bin/check-waybar.py`) |
-| 11 | host flags | a host file lacks `hostName`, a one-line `roles` with a list per role, `isLaptop` or `gpu` |
+| 11 | host flags and marks | a host file lacks `hostName`, a one-line `roles` with a list per role, `isLaptop` or `gpu`, or a desktop host has no `system/boot-screens/host-marks/<name>/` |
 | 12 | `pkgbuilds/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing |
 | 13 | `--help` | a script's `--help` fails or does not start with `usage:`, a bad flag does not exit 2, a script with a `usage:` header is not mode 100755, or `docs/commands.md` is stale |
 | 14 | themes | `/home/pj` appears under `dotfiles/.config`, the tracked theme directories differ in schema (`bin/check-themes.py`), or a committed theme output differs from what its generator renders from the tracked themes (`--check` of `bin/gen-browser-css.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-rofi-themes.py`, `bin/gen-tui-themes.py`, `bin/gen-vscode-themes.py` and `bin/gen-yazi-flavors.py`) |

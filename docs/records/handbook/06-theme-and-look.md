@@ -6,7 +6,8 @@ Seventeen colour themes share that design and are named after drinks. One
 command switches everything that lives in `$HOME`; the boot chain keeps a
 fixed house palette on purpose.
 
-Reference: `docs/design/README.md` (the design contract, every file, every size),
+Reference: `docs/design/README.md` (the rules of the look), `docs/design/themes/README.md`
+(the themes and their files),
 `docs/design/themes/wallpaper.md` (wallpaper, grain shader, day/night, night light),
 `docs/commands.md` (`dram theme --help`, `dram-theme-auto --help`,
 `quote-wallpaper.sh --help`, `wallpaper-menu.sh --help`, `nightlight.sh --help`).

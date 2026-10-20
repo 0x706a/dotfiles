@@ -91,6 +91,17 @@ git commit -m "inventory/<name>: first harvest"
 git pull pj@<address>:git/dotfiles master   # on the Mac (ranger@ for lantern); then bash bin/check.sh
 ```
 
+A new desktop host's name goes in the corner of its boot screens, rendered on the Mac
+(Pillow and the pinned Fraunces), once its host file has arrived. Until its
+`system/boot-screens/host-marks/<name>/` is committed, `bin/check.sh` §11 fails
+([Boot screens](../../design/shell-and-bars/boot-screens.md#use-it)):
+
+```sh
+python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name <name>   # on the Mac
+git add system/boot-screens/host-marks/<name>
+git commit -m "boot-screens: <name> in the corner"
+```
+
 ## 5. The YubiKeys
 
 Once for the fleet (`docs/security/identity/yubikeys.md` has every detail and the reasons), then once per host.
@@ -223,6 +234,7 @@ git repos (this one, `~/documents/vault`, `~/documents/finance`, pulled to the M
 
 - [ ] `kb-layout.sh status` flips between `us` and `ru` with left Alt+Shift
 - [ ] `inventory/<name>/` (and a new host's `modules/hosts/<name>.nix`) committed and pulled to the Mac
+- [ ] a new desktop host: `system/boot-screens/host-marks/<name>/` committed, and `bash bin/check.sh` passes on the Mac
 - [ ] `dram yubikey status` lists both keys, the signing link and `second factor ON`
 - [ ] `sudo true` asks for the password, then a touch
 - [ ] `git log --show-signature -1` after a commit here says `Good "git" signature`

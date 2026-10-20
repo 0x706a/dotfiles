@@ -382,7 +382,7 @@ done
 # hyprland/window + workspaces are wired, style.css names no hex, bars have
 # spacing 0, the `, "battery"` literal laptop.nix strips is intact, the
 # scripts compile.
-sec "10. waybar: *.jsonc parse; captions and spacing (docs/design/README.md → Captions and spacing)"
+sec "10. waybar: *.jsonc parse; captions and spacing (dotfiles/.config/waybar/README.md → Captions and spacing)"
 if out="$(python3 bin/check-waybar.py 2>&1)"; then
   ok "waybar config.jsonc + modules.jsonc parse;${out#  }"
 else

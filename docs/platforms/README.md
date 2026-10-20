@@ -44,7 +44,7 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
   Windows and the bench systems start from their own firmware entries, and rEFInd goes back to the front of the boot order at every boot of Arch and of Windows ([decision 0017](../../decisions/0017-cabin-bench-layout.md), [decision log](../../decisions/log.md#d67)).
   `dram doctor --boot` warns when rEFInd is not first, and `dram doctor` on the PC checks the boot guard's task.
 - A host is a host file with its roles on one line, and its hardware is detected ([decision 0009](../../decisions/0009-roles-and-host-shape.md)).
-  `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and §2 fails a host file without its `inventory/<host>/` directory.
+  `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and a desktop host without its name in `system/boot-screens/host-marks/`; §2 fails a host file without its `inventory/<host>/` directory.
 - The Mac edits, checks and releases.
   The hosts apply what a release brings: `dram update` on Arch and in the clones, `dram apply` through `dram.ps1` on Windows ([decision 0001](../../decisions/0001-approach.md)).
   Nothing checks this rule; the Mac has no Nix and no pacman, so it cannot break it by accident.

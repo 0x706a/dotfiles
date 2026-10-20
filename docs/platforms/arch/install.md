@@ -88,6 +88,7 @@ Add the rest by hand: `user` when the login is not pj, `address` once the host h
 ```
 
 `bin/check.sh` §11 checks the flags without Nix, and `nix flake check` refuses a host file that misses one.
+A desktop host also needs its name rendered for the corner of its boot screens, or §11 fails ([Boot screens](../../design/shell-and-bars/boot-screens.md#use-it)).
 [Handbook chapter 2](../../records/handbook/02-first-login.md) commits the new file back to the Mac with the host's first `dram harvest`.
 
 ## When it breaks

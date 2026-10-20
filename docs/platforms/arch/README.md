@@ -9,7 +9,7 @@ The WSL clones run the same user layer and roles without any of the system layer
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Install](install.md) | puts Arch on a blank disk from the ISO, then bootstraps it into a dram host at first boot | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/` | yes, after changing the user, time zone and mirrors ([install/README.md](../../../install/README.md)) |
-| [Roles](roles.md) | turns a host file and the detected hardware into the package lists the host installs | `modules/hosts/`, `install/lib/roles.sh`, `packages/*.txt` | yes, with your own lists ([packages/README.md](../../../packages/README.md)) |
+| [Roles](roles.md) | turns a host file and the detected hardware into the package lists the host installs | `modules/hosts/`, `install/lib/roles.sh`, `packages/*.txt`, `packages/roles/*.txt` | yes, with your own lists ([packages/README.md](../../../packages/README.md)) |
 | [System hooks](hooks.md) | what `dram apply` converges beside the packages: the role scripts, files in `/etc`, enabled units, pacman hooks and timers | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/` | `maintenance.sh` does; the tables need `dram` ([system/README.md](../../../system/README.md)) |
 | [Boot chain](boot-chain.md) | rEFInd in front of signed UKIs, the Plymouth splash, the ly greeter, snapshots with their own boot entries | `system/boot-screens-setup.sh` and the scripts it runs, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/uki-presets.sh` | yes, on the UKI layout the installer makes |
 

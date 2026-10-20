@@ -61,7 +61,7 @@ on a name in two repo lists, and on an AUR name in a repo list.
 | `base.txt` | every host, headless or not, on metal or in WSL (the implicit base role: the userland) |
 | `metal.txt` | every host on its own hardware, never a WSL clone: the kernel and firmware, the boot chain, disks, power, Wi-Fi, disk health, snapshots, the firewall |
 | `wsl-skip.tsv` | not a list: what a WSL clone leaves out although its roles declare it (the Windows build of an app, the VM kit, the GUIs, printing and scanning, `[dram]` names), one reason per row |
-| `roles/<role>.txt` | every host whose `modules/hosts/<name>.nix` lists the role in `roles = [ … ]` (one line; `decisions/0009-roles-and-host-shape.md`). cabin has every role but the opt-in ml-cuda; lantern desktop, gaming, dump-kit, re-lab, sysadmin, dev, college, office, telephony; campfire desktop, creator, recording, sysadmin; the WSL clones dev, sysadmin, office, college (thermos-wsl also re-lab) |
+| `roles/<role>.txt` | every host whose `modules/hosts/<name>.nix` lists the role in `roles = [ … ]` (one line; `decisions/0009-roles-and-host-shape.md`); `packages/roles/README.md` lists which host has which |
 | `cpu-amd.txt` / `cpu-intel.txt` | cabin / lantern (CPU microcode) |
 | `gpu-nvidia.txt` / `gpu-intel.txt` / `gpu-amd.txt` | cabin / lantern / no host today |
 | `laptop.txt` | lantern (battery, lid, backlight) |

@@ -7,7 +7,7 @@ A host is a hostname, its detected hardware and a list of roles, and that is eno
 
 | | |
 |---|---|
-| Code | `install/lib/roles.sh`, `install/lib/detect.sh`, `modules/hosts/`, `modules/options.nix`, `packages/base.txt`, `packages/metal.txt`, `packages/cpu-*.txt`, `packages/gpu-*.txt`, `packages/laptop.txt`, `packages/host-cabin.txt` |
+| Code | `install/lib/roles.sh`, `install/lib/detect.sh`, `modules/hosts/`, `modules/options.nix`, `packages/base.txt`, `packages/metal.txt`, `packages/cpu-*.txt`, `packages/gpu-*.txt`, `packages/laptop.txt`, `packages/host-cabin.txt`, `packages/roles/` |
 | Runs on | every Arch host and WSL clone |
 | Needs | bash; `lspci` for the GPU |
 | Decided in | [decision 0009](../../../decisions/0009-roles-and-host-shape.md) (roles), [decision 0004](../../../decisions/0004-module-split.md) (host flags), [decision 0021](../../../decisions/0021-wsl-clone.md) (the WSL form) |

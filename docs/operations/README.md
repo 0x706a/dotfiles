@@ -29,9 +29,9 @@ host:  dram update -> dram doctor
 | push without a release | `bin/push-host.sh <user>@<address>` | [Pushes](releases/pushes.md) |
 | go back to the previous build | `dram rollback`; `dram builds` lists the last five | [Releases and pushes](releases/README.md#the-previous-build) |
 | make a host match the repo | `dram apply --dry-run`, then `dram apply` | [dram CLI](dram/README.md#dram-apply) |
-| edit a dotfile | edit it under `dotfiles/`, where the host's link points, and commit | [Platforms › Arch](../platforms/arch/README.md) |
+| edit a dotfile | edit it under `dotfiles/`, where the host's link points, and commit | [dotfiles/](../../dotfiles/README.md) |
 | change the theme | `dram theme` | [Design › Themes](../design/themes/README.md), handbook [6](../records/handbook/06-theme-and-look.md) |
-| add an app | its role's list under `packages/roles/`, then `dram update` | [Toolchain › Packaging](../toolchain/packaging/README.md), handbook [7](../records/handbook/07-packages.md) |
+| add an app | its line in `packages/roles/<role>.txt` and its row in `packages/register.tsv`, then `dram apply` on each host with the role; `dram update` never reads the lists | [packages/roles/](../../packages/roles/README.md), handbook [7](../records/handbook/07-packages.md#adding-or-removing-an-official-package) |
 | update a vendored package | `dram pkgs update <name>`, `build`, `publish` on cabin, then `bin/sync-dram-repo.sh` | [Toolchain › Packaging](../toolchain/packaging/README.md), [Pushes](releases/pushes.md#the-dram-repo) |
 | fix a host after an update | `dram doctor`, then `dram rollback` | handbook [11](../records/handbook/11-troubleshooting.md), [a host that fell behind](releases/README.md#a-host-that-fell-behind) |
 | set up a new machine | the installer from the Arch ISO | handbook [1](../records/handbook/01-install.md) and [2](../records/handbook/02-first-login.md) |
