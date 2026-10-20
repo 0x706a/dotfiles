@@ -40,6 +40,7 @@ It also reads each theme's terminal colors, the syntax inks of `bin/gen-vscode-t
 
 The output is deterministic, with no dates, fixed timestamps inside the VSIX and a version bumped by hand, so `--check` can compare it with the committed files.
 `bin/check.sh` §19 runs `--check` and fails while they differ.
+`--check` puts only the themes git tracks in the Windows Terminal schemes, so a theme a host keeps untracked does not fail it.
 Each text file is ASCII, or the run fails: Windows PowerShell 5.1 reads a file without a byte-order mark in the ANSI code page.
 Each ink that the TeamSpeak, nomacs and Wireshark files set on a paper reads at 4.5:1 or better.
 The generator first moves a weak ink toward the body ink, or a paper toward the page, and fails the run if a pair still does not read.

@@ -890,13 +890,14 @@ see:    docs/security/software-supply/register.md, decisions/0013-software-rules
 
 ### `check-themes.py`
 
-invoked by: by hand
+invoked by: `bin/check.sh` §14
 
 ```
 usage: check-themes.py
 
 The theme-schema invariants, nix-free; run by bin/check.sh §14 (`dram check`).
-Reads every dotfiles/.config/themes/<id>/ and prints every rule that fails.
+Reads every dotfiles/.config/themes/<id>/ that git tracks and prints every rule that
+fails. A theme a host keeps untracked is not read, so it cannot fail `dram check` there.
 
 The apps assume every theme dir has the same shape
 (dotfiles/.config/themes/README.md → "What each theme file controls"; handbook 6
@@ -1068,10 +1069,10 @@ see: dotfiles/.local/share/dram/README.md
 
 ### `gen-browser-css.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-browser-css.py [theme ...]
+usage: gen-browser-css.py [--check] [theme ...]
 
 Writes the browser/mail chrome palette (themes/<t>/browser.css) for every dram theme, or for the named ones. A dev-time generator: run it after editing a theme's palette and commit the output; dram-theme only links the files.
 
@@ -1103,9 +1104,12 @@ Run from anywhere:  python3 bin/gen-browser-css.py [theme ...]
 No arguments = every theme dir. Idempotent; prints the files it rewrote.
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.librewolf/README.md
 ```
 
@@ -1167,10 +1171,10 @@ see:    docs/commands.md, docs/operations/dram/README.md
 
 ### `gen-gtk-css.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-gtk-css.py [theme ...]
+usage: gen-gtk-css.py [--check] [theme ...]
 
 Recolours adw-gtk3 / libadwaita for every dram theme, or for the named ones: writes themes/<t>/gtk.css (GTK4) and gtk3.css (GTK3) from the theme's palette. A dev-time generator; commit the output.
 
@@ -1210,18 +1214,21 @@ No arguments = every theme dir. Idempotent; prints the files it rewrote.
 See docs/design/themes/generators.md ("GTK").
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: docs/design/themes/generators.md
 ```
 
 ### `gen-kitty-tabs.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-kitty-tabs.py [theme ...]
+usage: gen-kitty-tabs.py [--check] [theme ...]
 
 Rewrites the five tab-colour lines of every theme's kitty.conf (or the named themes') from colours the theme already states elsewhere; touches only those five lines and prints the files it rewrote. A dev-time generator; commit the output.
 
@@ -1241,9 +1248,12 @@ No arguments = every theme dir. Idempotent; touches only those five lines and
 prints the files it rewrote.
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.config/kitty/README.md
 ```
 
@@ -1277,10 +1287,10 @@ see: docs/map.tsv, decisions/log.md, docs/records/README.md
 
 ### `gen-rofi-themes.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-rofi-themes.py [theme ...]
+usage: gen-rofi-themes.py [--check] [theme ...]
 
 Writes every theme's rofi.rasi (or the named themes') from one template, dotfiles/.config/rofi/theme.rasi.tmpl, and the theme's palette; prints the files it rewrote. A dev-time generator; commit the output.
 
@@ -1295,18 +1305,21 @@ No arguments = every theme dir. Idempotent; prints the files it rewrote.
 See dotfiles/.config/rofi/README.md ("The generated theme").
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.config/rofi/README.md
 ```
 
 ### `gen-tui-themes.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-tui-themes.py [theme ...]
+usage: gen-tui-themes.py [--check] [theme ...]
 
 Writes every theme's btop.theme and cava.theme (or the named themes') in the Letterpress style from the theme's palette. A dev-time generator; commit the output.
 
@@ -1341,18 +1354,21 @@ No arguments = every theme dir. Idempotent; prints the files it rewrote.
 See docs/design/shell-and-bars/terminal.md ("TUI monitors").
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: docs/design/shell-and-bars/terminal.md
 ```
 
 ### `gen-vscode-themes.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-vscode-themes.py [theme ...]
+usage: gen-vscode-themes.py [--check] [theme ...]
 
 Writes one VS Code colour theme per dram theme (or per named theme) into the local extension dotfiles/.vscode/extensions/letterpress-themes, and its package.json on a full run. A dev-time generator; commit the output; codium-themes-install registers the extension.
 
@@ -1409,9 +1425,13 @@ would rewrite package.json daily.
 See dotfiles/.vscode/extensions/letterpress-themes/README.md.
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks, and also lists a tracked output that
+                no theme renders any more
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.vscode/extensions/letterpress-themes/README.md
 ```
 
@@ -1464,7 +1484,8 @@ build fails otherwise). Without a theme argument it regenerates the theme the di
 made from (washi, the house theme, when there is none).
 
   theme         a theme dir id under dotfiles/.config/themes (default: the recorded one, else washi)
-  --check       write nothing; exit 1 with a diff when the directory is stale
+  --check       write nothing; exit 1 with a diff when the directory is stale. Its Windows
+                Terminal schemes cover the themes git tracks
   --keymap      print KITTY_KEYS as the Markdown table of docs/design/shell-and-bars/terminal.md
   -h, --help    this text
 
@@ -1474,10 +1495,10 @@ see: docs/design/themes/windows.md
 
 ### `gen-yazi-flavors.py`
 
-invoked by: by hand on the Mac (dev-time); commit the output
+invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
 
 ```
-usage: gen-yazi-flavors.py [theme ...]
+usage: gen-yazi-flavors.py [--check] [theme ...]
 
 Writes a Letterpress yazi flavor per dram theme (or per named theme) under dotfiles/.config/yazi/flavors/. A dev-time generator; commit the output.
 
@@ -1524,9 +1545,13 @@ No arguments = every theme dir. Idempotent; prints the files it rewrote.
 See dotfiles/.config/yazi/README.md ("The flavors").
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks, and also lists a tracked output that
+                no theme renders any more
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.config/yazi/README.md
 ```
 

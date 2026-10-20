@@ -4,12 +4,12 @@
 
 Eight Python scripts in `bin/` write the theme files that derive from each theme's hand-written palette, and `bin/check-themes.py` checks the palettes themselves.
 The outputs are committed, so a host only reads them: change a palette on the Mac, run the generators, and commit what they wrote.
-Only the Windows look has a check that fails while its output is stale.
+Each generator's `--check` fails while its output is stale, and `bin/check.sh` runs all eight.
 
 | | |
 |---|---|
 | Code | `bin/gen-rofi-themes.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-tui-themes.py`, `bin/gen-browser-css.py`, `bin/gen-yazi-flavors.py`, `bin/gen-vscode-themes.py`, `bin/gen-windows-look.py`, `bin/check-themes.py` |
-| Runs on | the Mac or a host with the repo, by hand; `bin/check.sh` runs the checker and the Windows check wherever it runs |
+| Runs on | the Mac or a host with the repo, by hand; `bin/check.sh` runs the checker and each generator's `--check` wherever it runs |
 | Needs | Python 3 with its standard library (3.14.8 on cabin, tested 2026-10); bash, which `bin/check-themes.py` uses to source each `meta.sh` |
 | Decided in | the Windows look from Arch's palettes ([decided 2026-10-12](../../../decisions/log.md#d84)); the Arch generators have no record |
 
@@ -22,19 +22,23 @@ The generators write the other six and five lines of `kitty.conf`, and the theme
 
 A generator takes theme ids as arguments and renders each theme when it gets none.
 It writes a file only when the content changed and prints `wrote <path>` for it, so a second run is silent.
+`--check` writes nothing: it renders to memory, prints `<path>: differs` or `<path>: missing` for each output that is not what its theme renders now, and exits 1 if there is one.
+With no ids it renders the themes git tracks.
+`bin/check-themes.py` and `gen-windows-look.py --check` also read only the tracked themes, so a theme a host keeps untracked under `dotfiles/.config/themes/` does not fail `dram check` there.
+`gen-yazi-flavors.py` and `gen-vscode-themes.py` also print `<path>: not generated any more` for a tracked flavor or editor theme that no theme renders, which `git rm` removes.
 A palette that lacks a color the generator reads stops it with exit 1, and the message names the theme, the file and the missing names.
 `--help` prints the script's inputs and its full color mapping.
 How each output looks, and why, is on the app's own page, linked from the table.
 
 | Script | Reads, from each theme | Writes | Check | Run |
 |---|---|---|---|---|
-| `gen-rofi-themes.py` | `waybar.css`: `base`, `surface0`, `surface1`, `text`, `subtext`, `red`, `accent`; the template `dotfiles/.config/rofi/theme.rasi.tmpl` | `rofi.rasi` ([rofi](../../../dotfiles/.config/rofi/README.md#the-generated-theme)) | none | `python3 bin/gen-rofi-themes.py [<id> ...]` |
-| `gen-gtk-css.py` | `waybar.css`: eight colors; `palette.lua`: `accent`; `meta.sh`: `COLOR_SCHEME` | `gtk.css` and `gtk3.css` ([GTK](#gtk)) | none | `python3 bin/gen-gtk-css.py [<id> ...]` |
-| `gen-kitty-tabs.py` | `kitty.conf`: `background`, `cursor_trail_color`; `waybar.css`: `subtext` | the five tab-bar lines of `kitty.conf`, in place ([kitty](../../../dotfiles/.config/kitty/README.md#the-running-head)) | none | `python3 bin/gen-kitty-tabs.py [<id> ...]` |
-| `gen-tui-themes.py` | `waybar.css`: seven colors, and the theme's name from its first line; `palette.lua`: `accent` | `btop.theme` and `cava.theme` ([TUI monitors](../shell-and-bars/terminal.md#tui-monitors)) | none | `python3 bin/gen-tui-themes.py [<id> ...]` |
-| `gen-browser-css.py` | `waybar.css`: twelve colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME` | `browser.css` ([librewolf](../../../dotfiles/.librewolf/README.md)) | none | `python3 bin/gen-browser-css.py [<id> ...]` |
-| `gen-yazi-flavors.py` | `waybar.css`: thirteen colors and the name; `palette.lua`: `accent`, `accent_dim` | four files in `dotfiles/.config/yazi/flavors/letterpress-<id>.yazi/` ([yazi](../../../dotfiles/.config/yazi/README.md#the-flavors)) | none; it stops before writing a flavor that holds a private-use codepoint | `python3 bin/gen-yazi-flavors.py [<id> ...]` |
-| `gen-vscode-themes.py` | `waybar.css`: fifteen colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME`, `MENU_NAME`; `kitty.conf`: `color0` to `color15` | `themes/letterpress-<id>-color-theme.json` in `dotfiles/.vscode/extensions/letterpress-themes/`, and its `package.json` on a run without ids ([letterpress-themes](../../../dotfiles/.vscode/extensions/letterpress-themes/README.md)) | none | `python3 bin/gen-vscode-themes.py [<id> ...]` |
+| `gen-rofi-themes.py` | `waybar.css`: `base`, `surface0`, `surface1`, `text`, `subtext`, `red`, `accent`; the template `dotfiles/.config/rofi/theme.rasi.tmpl` | `rofi.rasi` ([rofi](../../../dotfiles/.config/rofi/README.md#the-generated-theme)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-rofi-themes.py [--check] [<id> ...]` |
+| `gen-gtk-css.py` | `waybar.css`: eight colors; `palette.lua`: `accent`; `meta.sh`: `COLOR_SCHEME` | `gtk.css` and `gtk3.css` ([GTK](#gtk)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-gtk-css.py [--check] [<id> ...]` |
+| `gen-kitty-tabs.py` | `kitty.conf`: `background`, `cursor_trail_color`; `waybar.css`: `subtext` | the five tab-bar lines of `kitty.conf`, in place ([kitty](../../../dotfiles/.config/kitty/README.md#the-running-head)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-kitty-tabs.py [--check] [<id> ...]` |
+| `gen-tui-themes.py` | `waybar.css`: seven colors, and the theme's name from its first line; `palette.lua`: `accent` | `btop.theme` and `cava.theme` ([TUI monitors](../shell-and-bars/terminal.md#tui-monitors)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-tui-themes.py [--check] [<id> ...]` |
+| `gen-browser-css.py` | `waybar.css`: twelve colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME` | `browser.css` ([librewolf](../../../dotfiles/.librewolf/README.md)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-browser-css.py [--check] [<id> ...]` |
+| `gen-yazi-flavors.py` | `waybar.css`: thirteen colors and the name; `palette.lua`: `accent`, `accent_dim` | four files in `dotfiles/.config/yazi/flavors/letterpress-<id>.yazi/` ([yazi](../../../dotfiles/.config/yazi/README.md#the-flavors)) | `--check`; `bin/check.sh` §14 runs it; it stops before writing a flavor that holds a private-use codepoint | `python3 bin/gen-yazi-flavors.py [--check] [<id> ...]` |
+| `gen-vscode-themes.py` | `waybar.css`: fifteen colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME`, `MENU_NAME`; `kitty.conf`: `color0` to `color15` | `themes/letterpress-<id>-color-theme.json` in `dotfiles/.vscode/extensions/letterpress-themes/`, and its `package.json` on a run without ids ([letterpress-themes](../../../dotfiles/.vscode/extensions/letterpress-themes/README.md)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-vscode-themes.py [--check] [<id> ...]` |
 | `gen-windows-look.py` | washi's `kitty.conf`, `waybar.css`, `palette.lua` and `meta.sh`; each theme's terminal colors; the extension above; `install/windows/upstream/`; Waybar's `config.jsonc` and `modules.jsonc` | `install/windows/letterpress/`, and it deletes what it no longer writes ([Windows look](windows.md)) | `--check` writes nothing and exits 1 with a diff while the directory is stale; `bin/check.sh` §19 runs it | `python3 bin/gen-windows-look.py [<id>] [--check]` |
 | `check-themes.py` | each theme directory | nothing | it is the check, and `bin/check.sh` §14 runs it | `python3 bin/check-themes.py` |
 
@@ -98,7 +102,8 @@ Apps that bring their own colors keep them: Chromium, Electron apps, and LibreWo
 ```sh
 python3 bin/gen-gtk-css.py washi          # one theme
 python3 bin/gen-gtk-css.py                # each theme; prints "wrote <path>" per changed file
-python3 bin/check-themes.py               # what bin/check.sh §14 runs
+python3 bin/check-themes.py               # what bin/check.sh §14 runs, with each Arch generator's --check
+python3 bin/gen-gtk-css.py --check        # one of them: lists each stale output, exit 1
 python3 bin/gen-windows-look.py --check   # what bin/check.sh §19 runs
 ```
 
@@ -128,10 +133,11 @@ A new theme needs the same run, after the steps in [Adding a theme](../../../dot
 | §19 of `bin/check.sh` prints `install/windows/letterpress is stale` | a palette, an editor theme or Waybar's configuration changed after the last Windows run | `python3 bin/gen-windows-look.py`, then `bin/render-windows.sh`, and commit both |
 | `gen-windows-look.py: <app> (<id>): <name> <ink> on <paper> reads at <n>:1, under 4.5:1` | an ink in a Windows app does not read on its paper | change the palette, or that app's mapping in the generator |
 | §14 of `bin/check.sh` prints `theme schema (bin/check-themes.py):` | a theme breaks one of the six rules | the indented lines under it name the theme, the file and what is wrong |
+| §14 of `bin/check.sh` prints `theme outputs are stale — python3 bin/gen-<name>.py, then commit:` | a palette or a template changed after that generator last ran, or an output was edited by hand | run that generator, and the ones after it in the order above, and commit what they wrote; `git rm` a path listed as `not generated any more` |
 
 ## Limits
 
-- The seven Arch generators have no `--check`, so `bin/check.sh` passes while a palette is newer than its outputs (2026-10-13).
+- A run without `--check` does not remove what it no longer writes: a theme that is renamed or removed leaves its yazi flavor and its editor theme behind until `git rm` removes them.
 - The generators read colors with regular expressions: `@define-color <name> #rrggbb;` in `waybar.css`, `<key> = "rgba(rrggbbaa)"` in `palette.lua`, `<key> #rrggbb` in `kitty.conf`.
   A color written another way, such as `rgb()` or three hex digits, is not seen.
 - `bin/check-themes.py` measures no contrast: I have not decided about solarized-paper's accent (2026-10-07).

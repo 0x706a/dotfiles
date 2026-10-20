@@ -31,7 +31,10 @@
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers
 #  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
-#      hardcoded nowhere under dotfiles/.config
+#      hardcoded nowhere under dotfiles/.config; every committed theme output is
+#      what its generator renders from the tracked themes (the seven theme
+#      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-kitty-tabs.py,
+#      gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py, gen-yazi-flavors.py)
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
 #      no forbidden name (bin/check-register.py, decisions/0013); swap/pending warn,
 #      and fail under CHECK_ROLLOUT=1 (set it before rebuilding a machine). Windows' lists
@@ -513,7 +516,7 @@ else
   printf '%s\n' "$out" | head -15 | sed 's/^/      /'
 fi
 
-# --- 14) themes: one schema; the home path is spelled out nowhere ---------------------
+# --- 14) themes: one schema; the home path is spelled out nowhere; outputs current ----
 # The GTK stylesheets (waybar, swaync, swayosd, nwg-drawer)
 # @import themes/current RELATIVELY (resolved against the ~/.config/<app>
 # symlink), so `/home/pj` may appear in no tracked file (qt6ct.conf, the one
@@ -524,7 +527,13 @@ fi
 # set per hand-written palette file, a unique MENU_NAME, VSCODIUM_THEME =
 # "Letterpress — <MENU_NAME>", its yazi flavor dir, and one accent hex across
 # the hand-written accent slots (documented exceptions live in the script).
-sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config"
+# The theme outputs (browser.css, gtk.css and gtk3.css, kitty.conf's five tab lines,
+# rofi.rasi, btop.theme and cava.theme, the VSCodium extension's themes, the yazi
+# flavors) are committed generator output. Each generator's --check renders the
+# themes git tracks to memory and lists every file that differs. check-themes.py
+# and gen-windows-look.py --check (§19) also read only the tracked themes, so a
+# theme a host keeps untracked cannot fail `dram check` there.
+sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current"
 hits="$(git grep -l '/home/pj' -- dotfiles/.config)"
 if [ -n "$hits" ]; then
   fail "hardcoded /home/pj (use a relative @import, or \$HOME): $(echo "$hits" | tr '\n' ' ')"
@@ -536,6 +545,17 @@ if out="$(python3 -I bin/check-themes.py 2>&1)"; then
 else
   fail "theme schema (bin/check-themes.py):"
   printf '%s\n' "$out" | sed 's/^/      /'
+fi
+stale=0
+for g in browser-css gtk-css kitty-tabs rofi-themes tui-themes vscode-themes yazi-flavors; do
+  if ! out="$(python3 -I "bin/gen-$g.py" --check 2>&1)"; then
+    stale=1
+    fail "theme outputs are stale — python3 bin/gen-$g.py, then commit:"
+    printf '%s\n' "$out" | head -15 | sed 's/^/      /'
+  fi
+done
+if [ "$stale" = 0 ]; then
+  ok "the theme outputs match what the seven theme generators render (--check)"
 fi
 
 # --- 15) the software register: FOSS / Origin / Community verdicts (decisions/0013) ----

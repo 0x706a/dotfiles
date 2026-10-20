@@ -43,7 +43,8 @@ build fails otherwise). Without a theme argument it regenerates the theme the di
 made from (washi, the house theme, when there is none).
 
   theme         a theme dir id under dotfiles/.config/themes (default: the recorded one, else washi)
-  --check       write nothing; exit 1 with a diff when the directory is stale
+  --check       write nothing; exit 1 with a diff when the directory is stale. Its Windows
+                Terminal schemes cover the themes git tracks
   --keymap      print KITTY_KEYS as the Markdown table of docs/design/shell-and-bars/terminal.md
   -h, --help    this text
 
@@ -69,6 +70,7 @@ REL_OUT = "install/windows/letterpress"
 HOUSE = "washi"
 VERSION = "2026.10.12"   # the themes' @version; bump by hand when the mapping changes
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+CHECK = False   # --check: compare with the committed directory; write nothing
 
 # vendored inputs: path under install/windows/upstream -> (source, sha256). A bump: fetch the
 # new tag's file, update the URL and the hash, regenerate, review the diff.
@@ -109,6 +111,7 @@ class InputError(Exception):
 
 def _load_vscode_generator():
     path = os.path.join(ROOT, "bin", "gen-vscode-themes.py")
+    sys.dont_write_bytecode = True   # the load leaves no bin/__pycache__/ behind
     spec = importlib.util.spec_from_file_location("gen_vscode_themes", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -167,7 +170,10 @@ class Theme:
 
 
 def every_theme():
-    return sorted(t for t in os.listdir(THEMES)
+    """The theme dirs with a palette. --check reads only the ones git tracks, as the Arch
+    generators' --check does, so a theme a host keeps untracked cannot fail `dram check` there."""
+    names = vs.tracked_themes() if CHECK else os.listdir(THEMES)
+    return sorted(t for t in names
                   if t != "current" and os.path.isfile(os.path.join(THEMES, t, "waybar.css")))
 
 
@@ -2260,7 +2266,9 @@ def _parse_args():
 
 
 def main():
+    global CHECK
     args = _parse_args()
+    CHECK = args.check
     if args.keymap:
         sys.stdout.write(keymap_markdown())
         return 0

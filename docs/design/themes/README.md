@@ -40,4 +40,3 @@ Switching, day and night, the wallpaper, adding a theme and changing one color e
 ## Status
 
 - 2026-10-07: contrast is not measured, and solarized-paper's OSD bar keeps a darker yellow than its accent until that is decided (`bin/check-themes.py`).
-- 2026-10-13: only `bin/gen-windows-look.py` has a check, so the other generators' output can drift until they are run again.

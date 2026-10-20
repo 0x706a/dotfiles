@@ -118,6 +118,7 @@ WHEN = [
 ]
 
 # --------------------------------------------------------------- invoked-by (static part)
+THEME_GEN = "by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)"
 INVOKED = {
     "dram": "by hand; the bar's updates badge click (`kitty -e dram update`); `dram-switch`, `sysupdate`, the `upgrade` alias",
     "dram-switch": "by hand (shim onto `dram switch`)",
@@ -127,10 +128,18 @@ INVOKED = {
     "codium-themes-install": "`dram-theme`, on every switch",
     "quote-wallpaper.sh": "`dram-theme`; `wallpaper-hotplug.sh --show`",
     "check-waybar.py": "`bin/check.sh` §10",
+    "check-themes.py": "`bin/check.sh` §14",
     "check-docs.py": "`bin/check.sh` §6 (`links see`), §22 (`map reuse`) and §24 (`private`)",
     "gen-catalogue.py": "`bin/check.sh` §23 (`--check`); by hand after a module README's fact box changes",
     "gen-org-doc.py": "`bin/check.sh` §23 (`--check`); by hand after `docs/map.tsv`, a decision record or `decisions/log.md` changes",
     "gen-commands-doc.py": "`bin/check.sh` §13 (`--check`); by hand after editing a script's header",
+    "gen-browser-css.py": THEME_GEN,
+    "gen-gtk-css.py": THEME_GEN,
+    "gen-kitty-tabs.py": THEME_GEN,
+    "gen-rofi-themes.py": THEME_GEN,
+    "gen-tui-themes.py": THEME_GEN,
+    "gen-vscode-themes.py": THEME_GEN,
+    "gen-yazi-flavors.py": THEME_GEN,
     "gen-windows-look.py": "by hand on the Mac after a palette change (commit the output); `bin/check.sh` §19 (`--check`)",
     "render-windows.sh": "by hand on the Mac (or Arch) after a change under `windows/`, `packages/winget/` or the rice (commit `windows/build/`); `bin/check.sh` §19 (`--check`); `install/windows/apply-windows.sh` (`--check`)",
     "pin-wsl-image.sh": "by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)",

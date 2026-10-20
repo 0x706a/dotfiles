@@ -55,7 +55,7 @@ The files are linked one by one because `~/.config/yazi/theme.toml` is machine s
 
 `bin/check.sh` §14 runs `bin/check-themes.py`, which fails when a theme's `YAZI_FLAVOR` in `meta.sh` is not `letterpress-<id>` or its flavor directory is missing.
 `dram doctor` reports that `package.toml` declares no `ya pkg` dependencies, and warns about one added without a `rev` pin.
-`bin/check.sh` does not compare the committed flavors with a fresh run of the generator (2026-10), so run the generator after a palette change and commit what it writes.
+Run the generator after a palette change and commit what it writes: its `--check`, which `bin/check.sh` §14 runs, fails while a committed flavor is stale.
 
 A host that once ran `ya pkg install` has a real `~/.config/yazi/flavors/` directory, and Home Manager refuses to replace it with the link.
 Remove it once:

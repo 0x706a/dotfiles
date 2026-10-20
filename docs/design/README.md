@@ -37,7 +37,7 @@ Four things mark a Letterpress desktop:
    `bin/check-themes.py`, run by `bin/check.sh` §14, fails otherwise.
 3. Generated files are regenerated, never edited by hand.
    [Generators](themes/generators.md) lists each generator.
-   Only the Windows look has a check of its own: `bin/gen-windows-look.py --check`, run by `bin/check.sh` §19.
+   Each generator's `--check` fails while its output is stale: `bin/check.sh` §14 runs the Arch theme generators', and §19 runs `bin/gen-windows-look.py --check`.
 4. The boot chain does not follow `dram theme`.
    rEFInd, Plymouth and ly keep the house palette, so the screen I debug a broken desktop from looks the same on each host ([Boot screens](shell-and-bars/boot-screens.md)).
    Nothing checks this.

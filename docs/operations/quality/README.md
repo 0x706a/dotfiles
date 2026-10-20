@@ -41,7 +41,7 @@ It downloads the sync databases from a mirror, so it runs only with `CHECK_PKGDB
 | `bin/gen-commands-doc.py` | `docs/commands.md` | `--check`, `bin/check.sh` §13 |
 | `bin/gen-windows-look.py` | `install/windows/letterpress/` | `--check`, `bin/check.sh` §19 |
 | `bin/render-windows.sh` | `windows/build/<host>/` | `--check` re-hashes the inputs, `bin/check.sh` §19; `nix flake check` compares the build with a fresh render |
-| `bin/gen-gtk-css.py` and the other theme generators | each theme's adapter files | nothing yet: commit their output |
+| `bin/gen-gtk-css.py` and the other theme generators | each theme's adapter files | `--check`, `bin/check.sh` §14 |
 | `dotfiles/.local/bin/keybind-cheatsheet.sh --markdown` | `docs/design/shell-and-bars/keybinds.md` | nothing yet |
 
 To change a generated file, edit its source, run the generator, and commit both in one commit.
@@ -64,4 +64,4 @@ As of 2026-10-13:
 
 - The repo has no remote, so CI has never run.
 - `bin/check.sh` §6 checks backticked paths in `docs/*.md` and a few named pages; pages under `docs/<directorate>/` and links are not checked yet.
-- The theme generators and `docs/design/shell-and-bars/keybinds.md` have no `--check`.
+- `docs/design/shell-and-bars/keybinds.md` has no `--check`.

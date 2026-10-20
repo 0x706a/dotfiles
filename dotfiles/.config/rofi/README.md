@@ -57,7 +57,7 @@ These lists are rofi, and each takes this theme:
 | SUPER+X, SUPER+M | the power menu, five lines long | `power-menu.sh` |
 | SUPER+SHIFT+W | the wallpapers | `wallpaper-menu.sh` |
 
-`bin/gen-rofi-themes.py` writes the theme files, and `bin/check.sh` doesn't run it, so a palette change needs a run by hand.
+`bin/gen-rofi-themes.py` writes the theme files after a palette change, and its `--check`, which `bin/check.sh` §14 runs, fails while they are stale.
 `bin/check-themes.py`, which `bin/check.sh` §14 runs, holds each theme to the same file set, so each has a `rofi.rasi`.
 
 ## The search line

@@ -287,7 +287,6 @@ Ctrl+Shift+Enter then opens a split in the current directory, and a new window's
 
 - bash draws no right-hand prompt since ble.sh left on 2026-10-10, so the duration, the battery and the clock do not show ([Prompt](prompt.md#reading-the-prompt)).
   kitty's notification still marks a long command in a window without focus.
-- Nothing checks `btop.theme` and `cava.theme` against their palettes.
 - No step in a WSL clone runs `dram theme`, so btop, yazi and bat keep their stock colors there, while the prompt and fzf follow washi.
 - Windows Terminal stays at opacity 100 without grain: kitty's 92 % has not been tried there with Windows' transparency effects off.
 - Windows Terminal draws washi: the other 16 schemes are in its list, and `look.ps1` sets Washi as the default again at each converge.

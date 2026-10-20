@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""usage: gen-browser-css.py [theme ...]
+"""usage: gen-browser-css.py [--check] [theme ...]
 
 Writes the browser/mail chrome palette (themes/<t>/browser.css) for every dram theme, or for the named ones. A dev-time generator: run it after editing a theme's palette and commit the output; dram-theme only links the files.
 
@@ -31,17 +31,24 @@ Run from anywhere:  python3 bin/gen-browser-css.py [theme ...]
 No arguments = every theme dir. Idempotent; prints the files it rewrote.
 
   theme ...     theme dir ids under dotfiles/.config/themes (default: every theme)
+  --check       write nothing; list each output that is not what its theme renders
+                now, and exit 1 if one is (bin/check.sh §14). With no theme named it
+                reads the themes git tracks
   -h, --help    this text
 
-exit: 0 ok · 1 a theme failed to render · 2 bad usage
+exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 bad usage
 see: dotfiles/.librewolf/README.md
 """
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES = os.path.join(ROOT, "dotfiles", ".config", "themes")
+CHECK = False     # --check: render to memory and compare; write nothing
+STALE = []        # --check: (output, why) for each output that is not current
+RENDERED = set()  # every output this run rendered, relative to the repo
 NEEDED = ["base", "mantle", "crust", "text", "subtext", "overlay",
           "surface0", "surface1", "red", "green", "yellow", "blue"]
 ALPHAS = {"rule": 0.18, "shade": 0.10, "hover": 0.08, "active": 0.14, "faint": 0.55}
@@ -117,6 +124,19 @@ def derive(cols, accent, accent_dim, light):
     return v
 
 
+def write(target, out):
+    rel = os.path.relpath(target, ROOT)
+    RENDERED.add(rel)
+    old = open(target, encoding="utf-8").read() if os.path.exists(target) else None
+    if old == out:
+        return
+    if CHECK:
+        STALE.append((rel, "missing" if old is None else "differs"))
+        return
+    open(target, "w", encoding="utf-8").write(out)
+    print("wrote", rel)
+
+
 def render(theme):
     d = os.path.join(THEMES, theme)
     cols = define_colors(os.path.join(d, "waybar.css"))
@@ -143,10 +163,32 @@ def render(theme):
         out += f"  --lp-{k}: {val};\n"
     out += "}\n"
     target = os.path.join(d, "browser.css")
-    old = open(target, encoding="utf-8").read() if os.path.exists(target) else None
-    if old != out:
-        open(target, "w", encoding="utf-8").write(out)
-        print("wrote", os.path.relpath(target, ROOT))
+    write(target, out)
+
+
+def tracked(pathspec):
+    """The files git tracks under pathspec, relative to the repo."""
+    r = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "--", pathspec],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("git ls-files: " + (r.stderr.strip() or "failed"))
+    return [p for p in r.stdout.split("\0") if p]
+
+
+def tracked_themes():
+    """The theme dirs git tracks. --check reads only these, so a theme a host keeps
+    untracked under dotfiles/.config/themes cannot fail `dram check` there."""
+    return sorted({p.split("/")[3] for p in tracked("dotfiles/.config/themes") if p.count("/") >= 4})
+
+
+def report():
+    """--check: list each stale output; 1 when there is one."""
+    for rel, why in STALE:
+        print(f"{rel}: {why}")
+    if STALE:
+        sys.stdout.flush()
+        print(f"stale: python3 bin/{os.path.basename(__file__)}", file=sys.stderr)
+    return 1 if STALE else 0
 
 
 def _parse_args():
@@ -158,18 +200,21 @@ def _parse_args():
         description="\n".join(doc[1:]).strip(), add_help=False,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-h", "--help", action="help", help=argparse.SUPPRESS)
+    ap.add_argument("--check", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("theme", nargs="*", help=argparse.SUPPRESS)
     return ap.parse_args()
 
 
-def main(argv):
-    themes = argv or sorted(
+def main(args):
+    global CHECK
+    CHECK = args.check
+    themes = args.theme or (tracked_themes() if CHECK else sorted(
         t for t in os.listdir(THEMES)
-        if os.path.isdir(os.path.join(THEMES, t)) and t != "current"
-    )
+        if os.path.isdir(os.path.join(THEMES, t)) and t != "current"))
     for t in themes:
         render(t)
+    return report() if CHECK else 0
 
 
 if __name__ == "__main__":
-    main(_parse_args().theme)
+    sys.exit(main(_parse_args()))

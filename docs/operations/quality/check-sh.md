@@ -32,7 +32,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 11 | host flags | a host file lacks `hostName`, a one-line `roles` with a list per role, `isLaptop` or `gpu` |
 | 12 | `pkgs/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing |
 | 13 | `--help` | a script's `--help` fails or does not start with `usage:`, a bad flag does not exit 2, a script with a `usage:` header is not mode 100755, or `docs/commands.md` is stale |
-| 14 | themes | `/home/pj` appears under `dotfiles/.config`, or the theme directories differ in schema (`bin/check-themes.py`) |
+| 14 | themes | `/home/pj` appears under `dotfiles/.config`, the tracked theme directories differ in schema (`bin/check-themes.py`), or a committed theme output differs from what its generator renders from the tracked themes (`--check` of `bin/gen-browser-css.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-rofi-themes.py`, `bin/gen-tui-themes.py`, `bin/gen-vscode-themes.py` and `bin/gen-yazi-flavors.py`) |
 | 15 | the register | `bin/check-register.py` fails ([Quality](README.md#the-register-checker)) |
 | 16 | Gaming Mode | `tests/gaming-switch.sh` fails, or a `hypr/*.lua` file does not parse |
 | 17 | recording | `tests/rec-websocket.py` fails, or `dotfiles/obs/` holds a stream key, a password or a home path |

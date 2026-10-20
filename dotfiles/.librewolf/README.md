@@ -73,7 +73,7 @@ python3 bin/gen-browser-css.py           # each theme
 python3 bin/gen-browser-css.py washi     # one theme
 ```
 
-`bin/check.sh` does not compare the committed `browser.css` files with a fresh run (2026-10).
+`bin/check.sh` §14 runs `bin/gen-browser-css.py --check`, which fails while a committed `browser.css` is stale.
 
 ## What the chrome looks like
 

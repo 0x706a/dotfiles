@@ -2,7 +2,8 @@
 """usage: check-themes.py
 
 The theme-schema invariants, nix-free; run by bin/check.sh §14 (`dram check`).
-Reads every dotfiles/.config/themes/<id>/ and prints every rule that fails.
+Reads every dotfiles/.config/themes/<id>/ that git tracks and prints every rule that
+fails. A theme a host keeps untracked is not read, so it cannot fail `dram check` there.
 
 The apps assume every theme dir has the same shape
 (dotfiles/.config/themes/README.md → "What each theme file controls"; handbook 6
@@ -104,9 +105,18 @@ def lua_hex(v):
     return "#" + m.group(1).lower() if m else v.lower()
 
 
+def tracked_themes():
+    """The theme dirs git tracks that are on disk."""
+    r = subprocess.run(["git", "-C", REPO, "ls-files", "-z", "--", "dotfiles/.config/themes"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("git ls-files: " + (r.stderr.strip() or "failed"))
+    return sorted({p.split("/")[3] for p in r.stdout.split("\0") if p.count("/") >= 4}
+                  - {"current"})
+
+
 def main():
-    themes = sorted(t for t in os.listdir(THEMES)
-                    if os.path.isdir(os.path.join(THEMES, t)) and t != "current")
+    themes = [t for t in tracked_themes() if os.path.isdir(os.path.join(THEMES, t))]
     if len(themes) < 2:
         fail("fewer than two theme dirs under dotfiles/.config/themes")
         return
