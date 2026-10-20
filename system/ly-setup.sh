@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: apply-ly.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
+# usage: ly-setup.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
 #
 # Writes the ly greeter config from the house palette
 # (system/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
@@ -124,6 +124,8 @@ RAIN="$(hp_ly "$HP_SUBTEXT")"
 HEAD="$(hp_ly "$HP_INK" 01)"
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
+# Both configs' headers still say apply-ly.sh, this script's earlier name (decisions/0028).
+# They change with the next real change to the config, so the rename rewrites nothing.
 
 if [ "$FORMAT" = ini ]; then
   {

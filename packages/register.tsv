@@ -624,7 +624,7 @@ winget:Ventoy.Ventoy	fail	-	Origin: its author (ventoy, longpanda) lists China a
 winget:voidtools.Everything	fail	-	ruled 2026-10-19 (D175): FOSS: binary only; its License.txt is MIT text (David Carpenter, 2018) but no source is published; voidtools PTY LTD (Australia) passes Origin; Command Palette's file search and Explorer's index instead
 winget:winaero.tweaker	fail	-	FOSS and Origin: closed freeware; Wikipedia (uncited) calls its author a Russian software developer, in Penza
 wps-office	fail	-	Origin: Kingsoft, China
-snap-pac	fail	-	Community: no release since 2021; replaced 2026-10-11 by system/hooks/*dram-snap*, which also number the boot entries: two would double every snapshot
+snap-pac	fail	-	Community: no release since 2021; replaced 2026-10-11 by system/pacman-hooks/*dram-snap*, which also number the boot entries: two would double every snapshot
 dosfstools	pass	-	GPL-3.0; dosfstools on GitHub (Andreas Bombe, Pali Rohár; Germany/Slovakia); core; mkfs.fat/fsck.fat for the ESP
 edk2-ovmf	pass	-	BSD-2-Clause-Patent; TianoCore edk2 (Intel, Arm, Red Hat, Microsoft maintainers); extra; UEFI + Secure Boot firmware for VMs
 mtools	pass	-	GPL-3.0; GNU mtools (Alain Knaff, Luxembourg); extra; FAT images without root (tests/windows-vm.sh)

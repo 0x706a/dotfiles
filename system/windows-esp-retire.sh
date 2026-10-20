@@ -8,7 +8,7 @@
 # "Windows Boot Manager" NVRAM entry points at it: archives <ESP>/EFI/Microsoft to
 # /var/lib/dram/backup/efi-microsoft-<stamp>.tar, removes it, and deletes every other
 # "Windows Boot Manager" NVRAM entry (the one MSI's firmware re-adds for any ESP holding
-# bootmgfw.efi, and the old drives'); then runs apply-refind.sh so the Windows tile starts
+# bootmgfw.efi, and the old drives'); then runs refind-setup.sh so the Windows tile starts
 # Windows' own entry. Without WIN-ESP it changes nothing. Idempotent; an `ask` hook of
 # `dram apply`. Root, unless --dry-run.
 #
@@ -104,7 +104,7 @@ done
 
 # the rEFInd tile follows Windows' own entry
 if [ "$DRY" -eq 1 ]; then
-  bash "$REPO/system/apply-refind.sh" --dry-run | grep -iE 'windows|refind.conf' || true
+  bash "$REPO/system/refind-setup.sh" --dry-run | grep -iE 'windows|refind.conf' || true
 else
-  bash "$REPO/system/apply-refind.sh" || die "apply-refind.sh failed"
+  bash "$REPO/system/refind-setup.sh" || die "refind-setup.sh failed"
 fi

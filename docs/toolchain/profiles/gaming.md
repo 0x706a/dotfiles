@@ -214,7 +214,7 @@ If gamescope exits at once with "Failed to connect to wayland socket", it starte
 
 ## Tests
 
-- `tests/gaming-switch.sh`, in `bin/check.sh` §16 on any machine: the name mapping, `ly-prepare` against ini and Lua configs, and `system/apply-ly.sh` keeping the keys.
+- `tests/gaming-switch.sh`, in `bin/check.sh` §16 on any machine: the name mapping, `ly-prepare` against ini and Lua configs, and `system/ly-setup.sh` keeping the keys.
 - `tests/gaming-vm.sh`, a VM on the Mac's QEMU: a real ly 1.4.1, polkit and the switch chain, with a stand-in for Hyprland, because a VM has no GPU.
 - The hardware test on cabin, by hand.
   The driver version and `gamescope --version` go with the results in `hosts/cabin/README.md`.

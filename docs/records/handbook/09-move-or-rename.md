@@ -117,7 +117,7 @@ Everything below is for one host, `OLD` → `NEW`. Each row is a place the hostn
 | 2 | `modules/hosts/OLD.nix` | the file name (= the flake output `<user>@OLD`, by `readDir`) and `hostName = "OLD"` inside it | `git mv` + edit |
 | 3 | `hosts/OLD/` | the harvest directory (`etc/hostname`, `hardware.txt`, the hand-written `README.md`) | `git mv`, then `dram harvest` on the host |
 | 4 | `.sops.yaml` | `# host: OLD` marker, `&OLD` anchor, `- *OLD` reference — the age key itself is unchanged, so no `updatekeys` | edit, three lines |
-| 5 | `/etc/ly/config.ini` | `box_title = OLD` (the greeter's box) | `sudo bash system/apply-ly.sh --anim none` (default: `hostname`) |
+| 5 | `/etc/ly/config.ini` | `box_title = OLD` (the greeter's box) | `sudo bash system/ly-setup.sh --anim none` (default: `hostname`) |
 | 6 | `~/.ssh/id_ed25519.pub` | the comment `<user>@OLD`; the key bytes stay | `ssh-keygen -c` |
 | 7 | GitHub, UniFi | key titles, the WireGuard client name, the reservation name — cosmetic | by hand |
 | 8 | docs | prose naming the host | `git grep -lw OLD -- docs README.md` |
@@ -152,7 +152,7 @@ grep -n "$OLD" /etc/hosts                          # the installer writes 127.0.
 bin/push-host.sh <user>@<address>
 # the host
 dram switch                                        # builds <user>@NEW; ends with the generation number
-sudo bash system/apply-ly.sh --anim none           # prints: … box_title NEW
+sudo bash system/ly-setup.sh --anim none           # prints: … box_title NEW
 ssh-keygen -c -C "$(id -un)@$NEW" -f ~/.ssh/id_ed25519   # prints: Comment '<user>@OLD' changed to '<user>@NEW'
 dram harvest                                       # rewrites hosts/NEW/ (etc/hostname now says NEW); commit it, pull it to the Mac
 ```

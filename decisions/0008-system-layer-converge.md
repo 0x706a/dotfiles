@@ -57,7 +57,7 @@ Add `dram apply`: the role manifests (`decisions/0009`) are the declared set ([D
 - **Who writes `/etc`:** the existing idempotent scripts keep writing their files
   (write-on-change with a `.bak`); `dram apply` runs them as **role hooks** from
   `system/apply-hooks.tsv`. Hooks that can cost remote access or a boot (`harden.sh`,
-  `system-dram.sh`, `dram-builder-setup.sh`) are `ask` hooks and never run with `--yes`.
+  `boot-screens-setup.sh`, `dram-builder-setup.sh`) are `ask` hooks and never run with `--yes`.
   `system/files.tsv` is the inventory of verbatim copies that doctor compares; templated
   files stay with their hooks. Moving `maintenance.sh` itself onto the table is left for
   later — it already converges, and rewriting it untested on a host is the larger risk.

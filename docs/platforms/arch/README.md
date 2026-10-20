@@ -10,14 +10,14 @@ The WSL clones run the same user layer and roles without any of the system layer
 |---|---|---|---|
 | [Install](install.md) | puts Arch on a blank disk from the ISO, then bootstraps it into a dram host at first boot | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/` | yes, after changing the user, time zone and mirrors ([install/README.md](../../../install/README.md)) |
 | [Roles](roles.md) | turns a host file and the detected hardware into the package lists the host installs | `modules/hosts/`, `install/lib/roles.sh`, `packages/*.txt` | yes, with your own lists ([packages/README.md](../../../packages/README.md)) |
-| [System hooks](hooks.md) | what `dram apply` converges beside the packages: the role scripts, files in `/etc`, enabled units, pacman hooks and timers | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/hooks/` | `maintenance.sh` does; the tables need `dram` ([system/README.md](../../../system/README.md)) |
-| [Boot chain](boot-chain.md) | rEFInd in front of signed UKIs, the Plymouth splash, the ly greeter, snapshots with their own boot entries | `system/system-dram.sh` and the scripts it runs, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/uki-presets.sh` | yes, on the UKI layout the installer makes |
+| [System hooks](hooks.md) | what `dram apply` converges beside the packages: the role scripts, files in `/etc`, enabled units, pacman hooks and timers | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/` | `maintenance.sh` does; the tables need `dram` ([system/README.md](../../../system/README.md)) |
+| [Boot chain](boot-chain.md) | rEFInd in front of signed UKIs, the Plymouth splash, the ly greeter, snapshots with their own boot entries | `system/boot-screens-setup.sh` and the scripts it runs, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/uki-presets.sh` | yes, on the UKI layout the installer makes |
 
 ## How the branches fit
 
 `install/arch-install.sh` writes the disk layout, a UKI booted by systemd-boot, the user and the host file with its roles.
 At first boot `install/bootstrap.sh` runs `dram apply`, which reads the roles through `install/lib/roles.sh`, installs each list the host takes, then runs the role hooks of `system/apply-hooks.tsv` from top to bottom.
-Two of those hooks build the boot chain: `system/snapshots-setup.sh` turns on snapshots and their boot entries, and `system/system-dram.sh` puts rEFInd, the splash and the greeter in place once Secure Boot is set up.
+Two of those hooks build the boot chain: `system/snapshots-setup.sh` turns on snapshots and their boot entries, and `system/boot-screens-setup.sh` puts rEFInd, the splash and the greeter in place once Secure Boot is set up.
 The Secure Boot, TPM2 and YubiKey hooks between them belong to [Boot trust](../../security/boot-trust/README.md) and [Identity](../../security/identity/README.md).
 
 ## The layer boundary

@@ -62,7 +62,7 @@ The two directories keep no README of their own.
 It puts `plymouth` after `systemd` in the mkinitcpio file that sets `HOOKS`.
 It adds `quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0` to `/etc/kernel/cmdline`, and writes `/etc/kernel/cmdline.fallback` without those words, so the fallback UKIs boot verbose.
 When something changed, it rebuilds the UKIs with `mkinitcpio -P` and checks that sbctl signed them again.
-`system/system-dram.sh` runs it after `apply-refind.sh` on hosts with the desktop role, as a `dram apply` hook that asks first.
+`system/boot-screens-setup.sh` runs it after `refind-setup.sh` on hosts with the desktop role, as a `dram apply` hook that asks first.
 `sudo bash system/plymouth-setup.sh --theme catppuccin` installs [the old theme](#the-catppuccin-theme) instead.
 `dram doctor --boot` warns when `splash` is missing from the kernel command line, or when the fallback command line has gone stale.
 
@@ -120,7 +120,7 @@ To copy it, install the two files into `/usr/share/plymouth/themes/catppuccin/` 
 Tried as above, three asterisks, mauve, blue and peach, circle the middle of a dark blue-gray screen.
 
 Here, `sudo bash system/plymouth-setup.sh --theme catppuccin` installs it, makes it the default and rebuilds the UKIs.
-`sudo bash system/apply-refind.sh --theme catppuccin` installs the matching rEFInd theme from `system/refind-catppuccin/`.
+`sudo bash system/refind-setup.sh --theme catppuccin` installs the matching rEFInd theme from `system/refind-catppuccin/`.
 `dram apply` runs both scripts with their default, letterpress, so this theme is installed only on request.
 
 | Element | Where | Color |

@@ -42,7 +42,7 @@ Once Windows had booted from its own ESP, `system/windows-esp-retire.sh` on Arch
 
 - `/efi/EFI/Microsoft` archived to `/var/lib/dram/backup/efi-microsoft-<stamp>.tar`, then removed;
 - every other "Windows Boot Manager" entry deleted: MSI's firmware re-adds one for any ESP holding `bootmgfw.efi`, and the old drives had their own;
-- `apply-refind.sh` run again, so the Windows tile starts Windows' own entry (`firmware_bootnum`).
+- `refind-setup.sh` run again, so the Windows tile starts Windows' own entry (`firmware_bootnum`).
 
 Windows never starts through rEFInd: rEFInd's tile hands the firmware Windows' entry, so BitLocker's measurements don't change when rEFInd or Arch's keys do.
 
@@ -78,8 +78,8 @@ sudo bash system/windows-esp-retire.sh --dry-run
 | Symptom | Check | Fix |
 |---|---|---|
 | the PC boots straight into Windows | `bcdedit /enum '{fwbootmgr}'` on Windows, `efibootmgr` on Arch | F11, boot Arch: its service puts rEFInd first; on Windows, run `boot-guard.ps1` |
-| `boot-guard.log` says there is no rEFInd entry | `efibootmgr` on Arch | `sudo bash system/apply-refind.sh` on Arch |
-| the Windows tile does nothing | `dram doctor --boot`: `bcdboot` can recreate Windows' entry under a new number | `sudo bash system/apply-refind.sh`, which finds the entry again |
+| `boot-guard.log` says there is no rEFInd entry | `efibootmgr` on Arch | `sudo bash system/refind-setup.sh` on Arch |
+| the Windows tile does nothing | `dram doctor --boot`: `bcdboot` can recreate Windows' entry under a new number | `sudo bash system/refind-setup.sh`, which finds the entry again |
 | a retired copy is needed back | `/var/lib/dram/backup/efi-microsoft-*.tar` | `tar -xf` it into `<ESP>/EFI/`, then `efibootmgr -c` for its entry |
 
 ## Limits

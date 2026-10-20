@@ -11,7 +11,7 @@
 # signed. Early KMS must exist already (install/bootstrap.sh phase 5: the GPU's modules
 # in /etc/mkinitcpio.conf.d/10-kms.conf, or the `kms` hook) or the splash shows late.
 # Write-on-change with one .bak-<stamp> per file; rebuilds only when something changed.
-# Run by system/system-dram.sh (a `dram apply` hook). Root, unless --dry-run.
+# Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 #
 #   --theme NAME   letterpress (default, the house palette) | catppuccin (the old one)
 #   --dry-run      print what would change; touch nothing

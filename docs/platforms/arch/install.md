@@ -107,7 +107,7 @@ Add the rest by hand: `user` when the login is not pj, `address` once the host h
   `dram switch` seeds it to washi the first time, so this only bites when the flake is bypassed.
 - ly has no plain `ly.service`, only the template: the unit is `ly@tty2.service`, and `systemctl enable ly` fails with "not-found".
 - ly's `dur_file` animation is banned: it crashed the boot twice on lantern on 2026-07-02 and forced a recovery from the ISO.
-  `system/apply-ly.sh` accepts only `none` and `matrix`; bootstrap sets `none`, and `sudo bash system/apply-ly.sh --anim matrix` switches to the rain.
+  `system/ly-setup.sh` accepts only `none` and `matrix`; bootstrap sets `none`, and `sudo bash system/ly-setup.sh --anim matrix` switches to the rain.
 - The lock screen and the bar show a Russian date.
   Run `sudo bash system/locale-setup.sh` once to enable `en_US.UTF-8` and `ru_RU.UTF-8`; without it the date falls back to English.
 - `system/harden.sh` allows SSH from one subnet only, the `define LAN` line at the top of `system/nftables.conf`.

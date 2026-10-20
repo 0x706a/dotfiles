@@ -5,7 +5,7 @@
 # SSH and LocalSend from the LAN only), makes sshd keys-only and adds the YubiKeys'
 # keys from keys/ssh.pub as /etc/ssh/authorized_keys.d/<login>, sets sysctl limits,
 # turns on DNS over TLS where the resolver offers it and turns off LLMNR and mDNS,
-# configures faillock and sudo, sets up the ly greeter on tty2 through apply-ly.sh, and
+# configures faillock and sudo, sets up the ly greeter on tty2 through ly-setup.sh, and
 # installs pacman-contrib, arch-audit and rsync. Re-run after editing nftables.conf or
 # keys/ssh.pub. Root, unless --dry-run.
 #
@@ -295,12 +295,12 @@ rm -f "$tmp_sudo"
 
 # --- 6. ly greeter -----------------------------------------------------------
 say "ly greeter: enforce no-empty-password, enable on tty2"
-# apply-ly.sh writes allow_empty_password = false on every run (ini or lua,
+# ly-setup.sh writes allow_empty_password = false on every run (ini or lua,
 # whichever the installed ly reads) and is write-on-change, so this is a no-op
 # when the greeter is already in the house configuration.
 ly_args=(--anim none)
 if [ "$DRY" -eq 1 ]; then ly_args+=(--dry-run); fi
-bash "$REPO/system/apply-ly.sh" "${ly_args[@]}" || echo "  !! apply-ly.sh failed — check /etc/ly"
+bash "$REPO/system/ly-setup.sh" "${ly_args[@]}" || echo "  !! ly-setup.sh failed — check /etc/ly"
 run systemctl enable ly@tty2.service 2>/dev/null || true
 echo "  (greeter takes effect next boot)"
 

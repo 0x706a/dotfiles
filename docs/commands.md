@@ -2065,63 +2065,6 @@ see:    docs/security/identity/yubikeys.md
 
 The system layer (`/etc`, the ESP, the initramfs): `sudo bash system/<script>`; every writer has `--dry-run`.
 
-### `apply-ly.sh`
-
-invoked by: `system-dram.sh`, `harden.sh` step 6, `install/bootstrap.sh`; by hand
-
-```
-usage: apply-ly.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
-
-Writes the ly greeter config from the house palette
-(system/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
-that (autodetected). Write-on-change; the previous file is kept once as
-config.<ext>.bak-<stamp>. The ly `dur` animation is refused and scrubbed
-every run: it faulted the greeter at boot twice and forced an external-ISO
-recovery. Root, unless --dry-run.
-
-  --anim none|matrix   animation; default none (`none` / `matrix` also accepted bare)
-  --dry-run            no root needed; shows what would change
-  --format ini|lua     override the format autodetection
-  --config PATH        write somewhere else (tests); the format follows the extension
-  --hostname NAME      box_title; default `hostname`
-  -h, --help           this text
-
-exit: 0 ok · 1 not root, refused animation, or write failed · 2 bad usage
-see: docs/platforms/arch/boot-chain.md
-```
-
-### `apply-refind.sh`
-
-invoked by: `system-dram.sh` (a `dram apply` hook); by hand
-
-```
-usage: apply-refind.sh [--theme letterpress|catppuccin] [--dry-run]
-
-rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
-decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
--> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
-by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
-/usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-installed here); system/refind-<theme>/ as the theme; a refind.conf with one entry per
-boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
-(systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
-(label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
-rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry
-"rEFInd" first in BootOrder; systemd-boot's entry stays behind it, so the firmware
-falls back to systemd-boot if rEFInd ever fails. The MSI firmware reshuffles BootOrder
-when drives come or go: dram-refind-first.service (installed and enabled here) puts
-rEFInd first again at every boot, moving nothing else. Write-on-change with one .bak-<stamp>.
-Run by system/system-dram.sh (a `dram apply` hook). Root, unless --dry-run.
-
-  --theme NAME   letterpress (default) | catppuccin (the old theme)
-  --dry-run      print what would change; touch nothing
-  -h, --help     this text
-
-exit: 0 ok · 1 not root, no UKIs on the ESP, Secure Boot on without sbctl keys, or a
-      step failed · 2 bad usage
-see: docs/platforms/arch/boot-chain.md
-```
-
 ### `backup-eva.sh`
 
 invoked by: the `backup-eva` alias; by hand
@@ -2174,6 +2117,30 @@ Each installer then only picks its partition and mounts BENCH-ESP without format
 
 exit: 0 ok · 1 refused or a step failed · 2 bad usage
 see: decisions/0017-cabin-bench-layout.md, docs/platforms/bench/README.md
+```
+
+### `boot-screens-setup.sh`
+
+invoked by: by hand
+
+```
+usage: boot-screens-setup.sh [--dry-run]
+
+sudo-required system ricing, a thin orchestrator of the boot look, in boot order:
+1) rEFInd as the themed menu in front of the UKIs, signed (system/refind-setup.sh);
+2) the Plymouth splash on the UKIs, the fallback UKIs left verbose
+(system/plymouth-setup.sh); 3) the ly greeter in the house palette
+(system/ly-setup.sh); 4) collapse the two Hyprland sessions into one. Steps 1-3 are
+write-on-change with a single .bak-<stamp>; step 4 is idempotent. 1 and 2 need a UKI
+host (install/arch-install.sh) and, with Secure Boot on, sbctl's keys: their hook row
+runs after system/secureboot-setup.sh and the LUKS enrolments, which edit the kernel
+command line. --dry-run is passed through to 1-3 and skips 4. Root, unless --dry-run.
+
+  --dry-run     no root needed; shows the diffs, changes nothing
+  -h, --help    this text
+
+exit: 0 ok · 1 not root or a step failed · 2 bad usage
+see: docs/platforms/arch/boot-chain.md
 ```
 
 ### `creator-setup.sh`
@@ -2460,7 +2427,7 @@ Hardens an Arch host, idempotently: installs system/nftables.conf (default deny,
 SSH and LocalSend from the LAN only), makes sshd keys-only and adds the YubiKeys'
 keys from keys/ssh.pub as /etc/ssh/authorized_keys.d/<login>, sets sysctl limits,
 turns on DNS over TLS where the resolver offers it and turns off LLMNR and mDNS,
-configures faillock and sudo, sets up the ly greeter on tty2 through apply-ly.sh, and
+configures faillock and sudo, sets up the ly greeter on tty2 through ly-setup.sh, and
 installs pacman-contrib, arch-audit and rsync. Re-run after editing nftables.conf or
 keys/ssh.pub. Root, unless --dry-run.
 
@@ -2496,6 +2463,31 @@ after a pacdiff that commented en_US out. Root, unless --dry-run.
 
 exit: 0 ok · 1 not root or locale-gen failed · 2 bad usage
 see: docs/platforms/arch/install.md
+```
+
+### `ly-setup.sh`
+
+invoked by: `boot-screens-setup.sh`, `harden.sh` step 6, `install/bootstrap.sh`; by hand
+
+```
+usage: ly-setup.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
+
+Writes the ly greeter config from the house palette
+(system/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
+that (autodetected). Write-on-change; the previous file is kept once as
+config.<ext>.bak-<stamp>. The ly `dur` animation is refused and scrubbed
+every run: it faulted the greeter at boot twice and forced an external-ISO
+recovery. Root, unless --dry-run.
+
+  --anim none|matrix   animation; default none (`none` / `matrix` also accepted bare)
+  --dry-run            no root needed; shows what would change
+  --format ini|lua     override the format autodetection
+  --config PATH        write somewhere else (tests); the format follows the extension
+  --hostname NAME      box_title; default `hostname`
+  -h, --help           this text
+
+exit: 0 ok · 1 not root, refused animation, or write failed · 2 bad usage
+see: docs/platforms/arch/boot-chain.md
 ```
 
 ### `maintenance.sh`
@@ -2597,7 +2589,7 @@ see: docs/toolchain/packaging/README.md
 
 ### `plymouth-setup.sh`
 
-invoked by: `system-dram.sh` (a `dram apply` hook); by hand
+invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
 
 ```
 usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--dry-run]
@@ -2612,7 +2604,7 @@ UKIs with `mkinitcpio -P` (sbctl's initcpio hook re-signs them) and checks they 
 signed. Early KMS must exist already (install/bootstrap.sh phase 5: the GPU's modules
 in /etc/mkinitcpio.conf.d/10-kms.conf, or the `kms` hook) or the splash shows late.
 Write-on-change with one .bak-<stamp> per file; rebuilds only when something changed.
-Run by system/system-dram.sh (a `dram apply` hook). Root, unless --dry-run.
+Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 
   --theme NAME   letterpress (default, the house palette) | catppuccin (the old one)
   --dry-run      print what would change; touch nothing
@@ -2685,6 +2677,38 @@ firewall. Root, unless --dry-run.
 
 exit: 0 ok · 1 not root, a bad ruleset, or a step failed · 2 bad usage
 see: docs/toolchain/profiles/creator.md, system/nftables.conf
+```
+
+### `refind-setup.sh`
+
+invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
+
+```
+usage: refind-setup.sh [--theme letterpress|catppuccin] [--dry-run]
+
+rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
+decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
+-> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
+by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
+/usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
+installed here); system/refind-<theme>/ as the theme; a refind.conf with one entry per
+boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
+(systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
+(label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
+rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry
+"rEFInd" first in BootOrder; systemd-boot's entry stays behind it, so the firmware
+falls back to systemd-boot if rEFInd ever fails. The MSI firmware reshuffles BootOrder
+when drives come or go: dram-refind-first.service (installed and enabled here) puts
+rEFInd first again at every boot, moving nothing else. Write-on-change with one .bak-<stamp>.
+Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
+
+  --theme NAME   letterpress (default) | catppuccin (the old theme)
+  --dry-run      print what would change; touch nothing
+  -h, --help     this text
+
+exit: 0 ok · 1 not root, no UKIs on the ESP, Secure Boot on without sbctl keys, or a
+      step failed · 2 bad usage
+see: docs/platforms/arch/boot-chain.md
 ```
 
 ### `secrets-bootstrap.sh`
@@ -2812,30 +2836,6 @@ ext4 hosts). Root, unless --dry-run.
 
 exit: 0 ok (or skipped) · 1 not root or a step failed · 2 bad usage
 see: decisions/0011-disk-boot-secure-boot-snapshots.md
-```
-
-### `system-dram.sh`
-
-invoked by: by hand
-
-```
-usage: system-dram.sh [--dry-run]
-
-sudo-required system ricing, a thin orchestrator of the boot look, in boot order:
-1) rEFInd as the themed menu in front of the UKIs, signed (system/apply-refind.sh);
-2) the Plymouth splash on the UKIs, the fallback UKIs left verbose
-(system/plymouth-setup.sh); 3) the ly greeter in the house palette
-(system/apply-ly.sh); 4) collapse the two Hyprland sessions into one. Steps 1-3 are
-write-on-change with a single .bak-<stamp>; step 4 is idempotent. 1 and 2 need a UKI
-host (install/arch-install.sh) and, with Secure Boot on, sbctl's keys: their hook row
-runs after system/secureboot-setup.sh and the LUKS enrolments, which edit the kernel
-command line. --dry-run is passed through to 1-3 and skips 4. Root, unless --dry-run.
-
-  --dry-run     no root needed; shows the diffs, changes nothing
-  -h, --help    this text
-
-exit: 0 ok · 1 not root or a step failed · 2 bad usage
-see: docs/platforms/arch/boot-chain.md
 ```
 
 ### `tpm2-enroll.sh`
@@ -2967,7 +2967,7 @@ Only when Windows' own ESP (FAT label WIN-ESP) holds \EFI\Microsoft\Boot\bootmgf
 "Windows Boot Manager" NVRAM entry points at it: archives <ESP>/EFI/Microsoft to
 /var/lib/dram/backup/efi-microsoft-<stamp>.tar, removes it, and deletes every other
 "Windows Boot Manager" NVRAM entry (the one MSI's firmware re-adds for any ESP holding
-bootmgfw.efi, and the old drives'); then runs apply-refind.sh so the Windows tile starts
+bootmgfw.efi, and the old drives'); then runs refind-setup.sh so the Windows tile starts
 Windows' own entry. Without WIN-ESP it changes nothing. Idempotent; an `ask` hook of
 `dram apply`. Root, unless --dry-run.
 
@@ -2996,7 +2996,7 @@ nothing. In order:
      has stopped: `wsl.exe --terminate <distro>` from Windows (the last line says so)
   2) the units Microsoft lists as breaking WSL stay masked (networkd, resolved,
      NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off;
-     fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim-wsl.conf)
+     fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim.conf)
   3) linger for the login: its user manager (the agent bridge, rootless Podman) runs
      without a terminal open
   4) rootless Podman: subordinate ids for the login, the file capabilities of

@@ -43,7 +43,7 @@ wireguard-tools
 
 # --- boot safety (decisions/0011) ---------------------------------------------
 # snapper: pre/post snapshots of / on every pacman transaction (our own hooks,
-# system/hooks/*dram-snap*; snap-pac is not used) + the /home timeline
+# system/pacman-hooks/*dram-snap*; snap-pac is not used) + the /home timeline
 snapper
 # sbctl: our Secure Boot keys (+ Microsoft's), signing of systemd-boot and the UKIs
 sbctl

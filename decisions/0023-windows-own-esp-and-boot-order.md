@@ -19,9 +19,9 @@ I want Windows at the mercy of Arch: Arch owns the boot chain and the firmware's
   `install/windows/dram-windows/own-esp.ps1` turns WinRE off and removes its partition, shrinks C: by 1 GB, rebuilds WinRE right after C:, makes a FAT32 ESP last on the disk, runs `bcdboot C:\Windows /s <ESP> /f UEFI`, points `{bootmgr}` at the new ESP and turns WinRE back on.
   Once Windows has booted from it, `system/windows-esp-retire.sh` archives `/efi/EFI/Microsoft` under `/var/lib/dram/backup/`, removes it, and deletes every other "Windows Boot Manager" entry in NVRAM.
 - Windows starts only from its firmware entry ([D66](log.md#d66)).
-  rEFInd's Windows tile uses `firmware_bootnum` (a BootNext and a reboot) and `dram boot-to windows` sets BootNext (`system/apply-refind.sh`); rEFInd never loads `bootmgfw.efi`.
+  rEFInd's Windows tile uses `firmware_bootnum` (a BootNext and a reboot) and `dram boot-to windows` sets BootNext (`system/refind-setup.sh`); rEFInd never loads `bootmgfw.efi`.
 - A guard on every OS keeps rEFInd first, and Arch owns NVRAM ([D67](log.md#d67)).
-  On Arch it is `refind-first` (`system/apply-refind.sh`); on Windows, `boot-guard.ps1`, run by the SYSTEM task `\dram\boot-guard` at every start (the unit `boot-guard-task`), which puts rEFInd first and Windows Boot Manager last when the order is wrong.
+  On Arch it is `refind-first` (`system/refind-setup.sh`); on Windows, `boot-guard.ps1`, run by the SYSTEM task `\dram\boot-guard` at every start (the unit `boot-guard-task`), which puts rEFInd first and Windows Boot Manager last when the order is wrong.
 - Arch's and the bench's disks are offline in Windows, disk by disk by GUID, and never by the SAN policy `offlineAll`, which would also take USB disks such as eva offline ([D68](log.md#d68)).
   This one is not built yet.
 - Windows-side opt-outs ([D69](log.md#d69)), in `windows/hosts/cabin-win.nix`: no Microsoft-managed Secure Boot variable rollout (`HighConfidenceOptOut`), the PCA 2011, SVN and SBAT bits kept out of `AvailableUpdates` (the unit `secureboot-no-revocations`), the Firmware device class denied to Windows Update, and nothing run that a firmware table hands Windows (`DisableWpbtExecution`).

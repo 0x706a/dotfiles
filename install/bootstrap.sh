@@ -350,23 +350,23 @@ if phase_wanted 4 && [ "$PLATFORM" != wsl ]; then
   say "4) System ricing — rEFInd theme, ly greeter, single session"
   if [ "$BOOTLOADER" = systemd-boot ]; then
     info "systemd-boot + UKIs (install/arch-install.sh): the rEFInd menu and the Plymouth splash"
-    info "come with dram apply (system/system-dram.sh, after Secure Boot is set up)"
+    info "come with dram apply (system/boot-screens-setup.sh, after Secure Boot is set up)"
   else
-    warn "this host does not boot UKIs: system/apply-refind.sh and plymouth-setup.sh handle only"
+    warn "this host does not boot UKIs: system/refind-setup.sh and plymouth-setup.sh handle only"
     warn "the UKI chain now (decisions/0011); reinstall with install/arch-install.sh"
   fi
   if [ "$ASSUME" = 1 ] || ask "Configure and enable the ly greeter on tty2?"; then
     warn "ly's 'dur_file' animation is BANNED. It crashed the boot twice on lantern"
-    warn "(2026-07-02) and forced an external-ISO recovery. apply-ly.sh refuses it."
-    run "sudo bash '$REPO/system/apply-ly.sh' --anim none" || die "apply-ly.sh failed"
+    warn "(2026-07-02) and forced an external-ISO recovery. ly-setup.sh refuses it."
+    run "sudo bash '$REPO/system/ly-setup.sh' --anim none" || die "ly-setup.sh failed"
     # ly ships ONLY a templated unit on this build. There is no plain ly.service.
     run "sudo systemctl enable ly@tty2.service" || die "could not enable ly@tty2.service"
     info "Collapsing duplicate Hyprland sessions (keeping hyprland.desktop)"
     if [ "$BOOTLOADER" = systemd-boot ]; then
-      # system-dram.sh also themes rEFInd; on a systemd-boot machine do only its session step
+      # boot-screens-setup.sh also themes rEFInd; on a systemd-boot machine do only its session step
       run "sudo rm -f /usr/share/wayland-sessions/hyprland-uwsm.desktop"
     else
-      run "sudo bash '$REPO/system/system-dram.sh'" || warn "system-dram.sh reported problems"
+      run "sudo bash '$REPO/system/boot-screens-setup.sh'" || warn "boot-screens-setup.sh reported problems"
     fi
     # Make it stick: without NoExtract every hyprland upgrade re-created
     # hyprland-uwsm.desktop and two sessions reappeared in the greeter.
@@ -418,7 +418,7 @@ if phase_wanted 5 && [ "$PLATFORM" != wsl ]; then
     run "sudo bash '$REPO/system/uki-presets.sh'" || warn "uki-presets.sh failed (its last line says why): a kernel may have no boot entry — dram doctor --boot"
     # UKI machines: early KMS goes into a mkinitcpio drop-in and /etc/kernel/cmdline,
     # then the UKIs are rebuilt. The splash itself comes later with dram apply
-    # (system/system-dram.sh -> plymouth-setup.sh), after Secure Boot is set up.
+    # (system/boot-screens-setup.sh -> plymouth-setup.sh), after Secure Boot is set up.
     if [ "$ASSUME" = 1 ] || ask "Write early KMS for this GPU (mkinitcpio drop-in + kernel cmdline) and rebuild the UKIs?"; then
       [ -n "$KMS_MODULES" ] && run "echo 'MODULES=($KMS_MODULES)' | sudo tee /etc/mkinitcpio.conf.d/10-kms.conf >/dev/null"
       [ "$DROP_KMS_HOOK" = 1 ] && run "sudo sed -i 's/ kms / /' /etc/mkinitcpio.conf.d/dram.conf"

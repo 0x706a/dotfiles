@@ -87,7 +87,7 @@ fi
 say "dram-snapshot helper + pacman hooks"
 run install -Dm755 "$REPO/system/dram-snapshot.sh" /usr/local/lib/dram/dram-snapshot && ok "/usr/local/lib/dram/dram-snapshot"
 for h in 00-dram-snap-pre.hook zz-dram-snap-post.hook; do
-  run install -Dm644 "$REPO/system/hooks/$h" "/etc/pacman.d/hooks/$h" && ok "/etc/pacman.d/hooks/$h"
+  run install -Dm644 "$REPO/system/pacman-hooks/$h" "/etc/pacman.d/hooks/$h" && ok "/etc/pacman.d/hooks/$h"
 done
 # what systemd.volatile=overlay needs in the snapshot entries' initramfs (dram-snapshot -A)
 run install -Dm644 "$REPO/system/initcpio/dram-volatile" /etc/initcpio/install/dram-volatile && ok "/etc/initcpio/install/dram-volatile"

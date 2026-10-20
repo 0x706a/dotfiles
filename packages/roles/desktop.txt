@@ -56,7 +56,7 @@ plymouth
 qt5-wayland
 qt6-wayland
 qutebrowser
-# refind: the themed boot menu in front of the UKIs (system/apply-refind.sh, decisions/0011)
+# refind: the themed boot menu in front of the UKIs (system/refind-setup.sh, decisions/0011)
 refind
 rofi
 # rtkit: realtime scheduling for pipewire/wireplumber (rtkit-daemon, D-Bus activated)

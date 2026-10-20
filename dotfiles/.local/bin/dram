@@ -1450,11 +1450,11 @@ doctor_boot_sdboot() {
   if have efibootmgr; then
     out="$(efibootmgr 2>/dev/null)"
     first="$(awk '/^BootOrder:/{split($2,a,","); print a[1]}' <<<"$out")"
-    # rEFInd fronts the UKIs when system/apply-refind.sh put it there (2026-10-12);
+    # rEFInd fronts the UKIs when system/refind-setup.sh put it there (2026-10-12);
     # otherwise systemd-boot is first
     if grep -qiE "^Boot${first}\*? rEFInd" <<<"$out"; then
       if grep -qiE "^Boot[0-9A-F]{4}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: rEFInd boots first (Boot$first), systemd-boot is there behind it"; else dwarn "efibootmgr: rEFInd boots first but there is no Linux Boot Manager entry to fall back to" "sudo bootctl install  (then sudo bash $REPO/system/secureboot-setup.sh)"; fi
-    elif grep -qiE "^Boot${first}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: systemd-boot boots first (Boot$first)"; else dwarn "efibootmgr: the first boot entry is neither rEFInd nor systemd-boot ($(grep "^Boot${first}" <<<"$out" | cut -c1-60))" "sudo bash $REPO/system/apply-refind.sh  (or: sudo efibootmgr -o <rEFInd>,<Linux Boot Manager>,…; dram boot-to list shows the numbers)"; fi
+    elif grep -qiE "^Boot${first}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: systemd-boot boots first (Boot$first)"; else dwarn "efibootmgr: the first boot entry is neither rEFInd nor systemd-boot ($(grep "^Boot${first}" <<<"$out" | cut -c1-60))" "sudo bash $REPO/system/refind-setup.sh  (or: sudo efibootmgr -o <rEFInd>,<Linux Boot Manager>,…; dram boot-to list shows the numbers)"; fi
   else dwarn "efibootmgr not installed" "dram apply (packages/metal.txt)"; fi
   sb="$(od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')"
   sm="$(od -An -t u1 /sys/firmware/efi/efivars/SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')"
@@ -1485,7 +1485,7 @@ doctor_boot_sdboot() {
     if [ -z "$wbn" ]; then
       dwarn "no NVRAM entry starts Windows' own ESP (WIN-ESP)" "boot Windows once from the F11 menu, or: sudo efibootmgr -c -d <disk> -p <part> -L 'Windows Boot Manager' -l '\\EFI\\Microsoft\\Boot\\bootmgfw.efi'"
     elif [ "${tile^^}" != "${wbn^^}" ]; then
-      dwarn "rEFInd's Windows tile starts Boot${tile:-none}, but Windows' own entry is Boot$wbn (bcdboot recreated it?)" "sudo bash $REPO/system/apply-refind.sh"
+      dwarn "rEFInd's Windows tile starts Boot${tile:-none}, but Windows' own entry is Boot$wbn (bcdboot recreated it?)" "sudo bash $REPO/system/refind-setup.sh"
     else dok "rEFInd's Windows tile starts Windows' own entry (Boot$wbn)"; fi
   fi
   # the splash (system/plymouth-setup.sh): on the UKIs' command line, verbose in the fallback's

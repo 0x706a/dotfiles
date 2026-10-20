@@ -10,7 +10,7 @@ It is an `ask` hook of `dram apply` on every host on its own hardware, because a
 |---|---|
 | Code | `system/harden.sh`, `system/nftables.conf`, `keys/ssh.pub` |
 | Runs on | every Arch host on its own hardware (`system/apply-hooks.tsv`: role `metal`, mode `ask`) |
-| Needs | nftables, openssh, systemd-resolved, sudo, and ly through `system/apply-ly.sh`; tested 2026-10 |
+| Needs | nftables, openssh, systemd-resolved, sudo, and ly through `system/ly-setup.sh`; tested 2026-10 |
 | Decided in | written 2026-10-05, applied 2026-10-06; the YubiKeys' keys file since [decision 0019](../../../decisions/0019-yubikeys.md) |
 
 ## What it changes
@@ -23,7 +23,7 @@ It is an `ask` hook of `dram apply` on every host on its own hardware, because a
 | 3. DNS | `/etc/systemd/resolved.conf.d/dot.conf` | Quad9 over TLS where offered, LLMNR and mDNS off ([DNS](dns.md)) |
 | 4. faillock | `/etc/security/faillock.conf` | 5 tries, then a 10-minute lock |
 | 5. sudo | `/etc/sudoers.d/10-hardening`, checked with `visudo -c` first | a 10-minute ticket per terminal, no password echo |
-| 6. Greeter | ly through `system/apply-ly.sh` | no empty password at ly, enabled on tty2 |
+| 6. Greeter | ly through `system/ly-setup.sh` | no empty password at ly, enabled on tty2 |
 | 7. Tools | pacman-contrib, arch-audit, rsync | `pacdiff`, the CVE check, the backup transport |
 
 Run it again after editing `system/nftables.conf` or `keys/ssh.pub`.

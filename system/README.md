@@ -32,9 +32,9 @@ A single script carries its facts in its header; this page indexes them and desc
 | Entry | What it does | Branch |
 |---|---|---|
 | `apply-hooks.tsv`, `files.tsv`, `units.tsv` | the hooks, the `/etc` files and the units each role takes | [System hooks](../docs/platforms/arch/hooks.md) |
-| `maintenance.sh`, `hooks/50-pkglist.hook`, `hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/hooks.md) |
-| `system-dram.sh`, `apply-refind.sh`, `99-refind.hook`, `plymouth-setup.sh`, `apply-ly.sh`, `uki-presets.sh` | the boot chain from rEFInd to the greeter | [Boot chain](../docs/platforms/arch/boot-chain.md) |
-| `snapshots-setup.sh`, `dram-snapshot.sh`, `snapper/`, `initcpio/dram-volatile`, `hooks/00-dram-snap-pre.hook`, `hooks/zz-dram-snap-post.hook` | snapshots and their boot entries | [Boot chain](../docs/platforms/arch/boot-chain.md#snapshots) |
+| `maintenance.sh`, `pacman-hooks/50-pkglist.hook`, `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/hooks.md) |
+| `boot-screens-setup.sh`, `refind-setup.sh`, `pacman-hooks/99-refind.hook`, `plymouth-setup.sh`, `ly-setup.sh`, `uki-presets.sh` | the boot chain from rEFInd to the greeter | [Boot chain](../docs/platforms/arch/boot-chain.md) |
+| `snapshots-setup.sh`, `dram-snapshot.sh`, `snapper/`, `initcpio/dram-volatile`, `pacman-hooks/00-dram-snap-pre.hook`, `pacman-hooks/zz-dram-snap-post.hook` | snapshots and their boot entries | [Boot chain](../docs/platforms/arch/boot-chain.md#snapshots) |
 | `locale-setup.sh` | generates `en_US.UTF-8` and `ru_RU.UTF-8`, run by hand once | [Install](../docs/platforms/arch/install.md) |
 | `decommission.sh` | a host's local teardown before a reinstall or retirement | [handbook chapter 10](../docs/records/handbook/10-teardown.md) |
 | `bench-disk.sh` | lays out cabin's bench disk | [Bench OSes](../docs/platforms/bench/README.md) |
@@ -66,11 +66,11 @@ A role column takes a role, `base`, `metal`, `wsl`, `!role` in `units.tsv`, or s
 | | |
 |---|---|
 | Needs | refind, plymouth, ly, mkinitcpio, systemd-boot with UKIs at `/efi/EFI/Linux`, sbctl once Secure Boot is set up; the themes from `system/refind-letterpress/` and `system/plymouth-letterpress/` |
-| Copy alone | yes, on a UKI layout: copy the scripts with `house-palette.sh` and the theme directories, then `sudo bash system/system-dram.sh --dry-run` |
+| Copy alone | yes, on a UKI layout: copy the scripts with `house-palette.sh` and the theme directories, then `sudo bash system/boot-screens-setup.sh --dry-run` |
 | License | MIT; the vendored Catppuccin themes are MIT, Catppuccin's |
 
-`system-dram.sh` runs the other three in boot order and collapses the greeter's two Hyprland sessions into one.
-`apply-refind.sh` also installs `dram-refind-first.service`, which puts rEFInd first at every boot, and `99-refind.hook`, which signs rEFInd again after each upgrade.
+`boot-screens-setup.sh` runs the other three in boot order and collapses the greeter's two Hyprland sessions into one.
+`refind-setup.sh` also installs `dram-refind-first.service`, which puts rEFInd first at every boot, and `99-refind.hook`, which signs rEFInd again after each upgrade.
 
 ### Snapshots
 

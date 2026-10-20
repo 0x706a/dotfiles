@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D209, one section each.
+Every numbered decision behind this repo, D1 to D210, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, and D209 the rule for names of 2026-10-20 and its record of renames.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, and D210 the same day's names in `system/`.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -178,7 +178,7 @@ Decided 2026-10-10 · Toolchain › Profiles · `modules/office.nix`, `dotfiles/
 `dram apply` reports undeclared packages and removes them only when asked, and the old `apply-packages.sh` script is retired.
 The snapshot hooks are the repo's own: snap-pac failed the Community rule and was replaced before the first rebuild.
 
-Decided 2026-10-10, amended on 2026-10-11 · Platforms › Arch Linux · [ADR 0008](0008-system-layer-converge.md), [ADR 0011](0011-disk-boot-secure-boot-snapshots.md), `system/hooks/00-dram-snap-pre.hook`
+Decided 2026-10-10, amended on 2026-10-11 · Platforms › Arch Linux · [ADR 0008](0008-system-layer-converge.md), [ADR 0011](0011-disk-boot-secure-boot-snapshots.md), `system/pacman-hooks/00-dram-snap-pre.hook`
 
 ### D26
 
@@ -440,7 +440,7 @@ Decided 2026-10-12 · Platforms › Windows · [ADR 0023](0023-windows-own-esp-a
 
 Windows starts only from its own firmware entry, and rEFInd never chain-loads `bootmgfw.efi`.
 
-Decided 2026-10-12 · Platforms › Arch Linux · [ADR 0023](0023-windows-own-esp-and-boot-order.md), `system/apply-refind.sh`
+Decided 2026-10-12 · Platforms › Arch Linux · [ADR 0023](0023-windows-own-esp-and-boot-order.md), `system/refind-setup.sh`
 
 ### D67
 
@@ -1189,7 +1189,7 @@ The clone's root account is locked (`passwd -l root`): `wsl -d <distro> -u root`
 The default user is set in the registry with `wsl --manage --set-default-user`, so a broken `/etc/wsl.conf` cannot make every shell root, and whether the disk is sparse, which `fstrim.timer` needs to give freed blocks back to C:, is reported and not set, since WSL 2.5.6 put `--set-sparse` behind `--allow-unsafe`, which neither `wsl.ps1` nor a converge passes.
 `/etc/wsl.conf` and `.wslconfig` are compared without their comment lines, no unit runs `wsl --shutdown`, since WSL's VM stops by itself a minute after its last distribution and reads `.wslconfig` at its next start, and `--terminate` runs only while no distribution runs, an error from `wsl.exe` counting as one running: otherwise the unit reports pending.
 
-Decided 2026-10-19, amended on 2026-10-19 · Platforms › WSL clone · `install/windows/dram-windows/wsl.ps1`, `system/wsl-setup.sh`, `system/wsl/fstrim-wsl.conf`, `windows/units/wsl-distro-present.ps1`, `windows/units/wsl-config.ps1`, `dotfiles/.local/bin/dram`
+Decided 2026-10-19, amended on 2026-10-19 · Platforms › WSL clone · `install/windows/dram-windows/wsl.ps1`, `system/wsl-setup.sh`, `system/wsl/fstrim.conf`, `windows/units/wsl-distro-present.ps1`, `windows/units/wsl-config.ps1`, `dotfiles/.local/bin/dram`
 
 ### D180
 
@@ -1413,3 +1413,12 @@ A test, tool or folder is named for its subject, not for its tier: the tests bec
 [ADR 0028](0028-tidy-names.md) lists each rename with its old name.
 
 Decided 2026-10-20 · Office of Records · [ADR 0028](0028-tidy-names.md), `tests/README.md`, `bin/mac-launchd.sh`
+
+### D210
+
+The boot look's setup scripts take the `<topic>-setup.sh` form the other sixteen setup scripts in `system/` already had: they become `system/boot-screens-setup.sh`, `system/refind-setup.sh` and `system/ly-setup.sh`.
+The scripts that harden, maintain or enrol a host, such as `system/harden.sh`, `system/maintenance.sh` and `system/tpm2-enroll.sh`, keep names for what they do.
+The pacman hooks share `system/pacman-hooks/`, `99-refind.hook` included, so "hooks" alone means the `dram apply` hooks of `system/apply-hooks.tsv`; the WSL clone's fstrim drop-in becomes `system/wsl/fstrim.conf`.
+The files those scripts write onto a host keep naming the old scripts until their next real change, so the renames rewrite none of them ([ADR 0028](0028-tidy-names.md)).
+
+Decided 2026-10-20 · Platforms › Arch Linux · [ADR 0028](0028-tidy-names.md), `system/apply-hooks.tsv`, `system/files.tsv`, `system/pacman-hooks/README.md`

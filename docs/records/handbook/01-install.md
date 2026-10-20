@@ -211,7 +211,7 @@ The `ask` hooks of `dram apply` (each asks "Run it?"):
 | `system/secureboot-setup.sh` | `y`: creates the keys and signs systemd-boot and the UKIs; it enrolls only in Setup Mode, where it asks you to type `microsoft` (§8) |
 | `system/tpm2-enroll.sh`, `system/fido2-enroll.sh` (laptop) | `n` now — after Secure Boot is on (§8) and the YubiKeys are enrolled (chapter 2) |
 | `system/yubikey-setup.sh` (desktop) | `y` is harmless: with no YubiKey listed it asks for nothing (chapter 2 switches it on) |
-| `system/system-dram.sh` (desktop) | `y`: ly in the house palette, one Hyprland session |
+| `system/boot-screens-setup.sh` (desktop) | `y`: ly in the house palette, one Hyprland session |
 | `system/dram-builder-setup.sh` (cabin) | `y`: the clean build chroot and `/srv/dram` (chapter 7, "`[dram]` from scratch") |
 | `system/recording-setup.sh` (campfire) | `y`: the firewall opening for OBS from cabin |
 

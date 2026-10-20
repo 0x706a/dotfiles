@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: apply-refind.sh [--theme letterpress|catppuccin] [--dry-run]
+# usage: refind-setup.sh [--theme letterpress|catppuccin] [--dry-run]
 #
 # rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
 # decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
@@ -15,7 +15,7 @@
 # falls back to systemd-boot if rEFInd ever fails. The MSI firmware reshuffles BootOrder
 # when drives come or go: dram-refind-first.service (installed and enabled here) puts
 # rEFInd first again at every boot, moving nothing else. Write-on-change with one .bak-<stamp>.
-# Run by system/system-dram.sh (a `dram apply` hook). Root, unless --dry-run.
+# Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 #
 #   --theme NAME   letterpress (default) | catppuccin (the old theme)
 #   --dry-run      print what would change; touch nothing
@@ -149,6 +149,9 @@ windows_entry() {
     entry "Windows" os_win.png /EFI/Microsoft/Boot/bootmgfw.efi
   fi
 }
+# The headers written into refind.conf, the two helpers and the unit still say
+# apply-refind.sh, this script's earlier name (decisions/0028). They change with the next
+# real change to those files, so the rename rewrites nothing on a host.
 {
   cat <<EOF
 # refind.conf - written by dotfiles/system/apply-refind.sh; do not edit by hand, re-run
@@ -188,7 +191,7 @@ fi
 exec install -m 644 /usr/share/refind/refind_x64.efi "$dest"
 EOF
 put "$HELPER" "$TMP/refind-update" 755
-put "$HOOK" "$DIR/99-refind.hook"
+put "$HOOK" "$DIR/pacman-hooks/99-refind.hook"
 
 say "rEFInd first after every boot (the firmware reshuffles BootOrder)"
 cat >"$TMP/refind-first" <<'EOF'

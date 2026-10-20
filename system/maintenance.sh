@@ -112,14 +112,14 @@ fi
 
 # --- 2) pacman hooks ----------------------------------------------------------
 say "Pacman hooks"
-install_file "$REPO/system/hooks/50-pkglist.hook" /etc/pacman.d/hooks/50-pkglist.hook
+install_file "$REPO/system/pacman-hooks/50-pkglist.hook" /etc/pacman.d/hooks/50-pkglist.hook
 # Upstream proton-pass ships chrome-sandbox setuid root; unprivileged user
 # namespaces make that unnecessary (docs/security/software-supply/README.md), and
 # pkgs/proton-pass-bin already strips the bit in package(). The hook is belt
 # and braces: it re-strips after every install/upgrade of the package in case
 # a build ever ships it set, and the chmod below does it once now if the
 # binary on this box still carries it.
-install_file "$REPO/system/hooks/70-proton-pass-sandbox.hook" /etc/pacman.d/hooks/70-proton-pass-sandbox.hook
+install_file "$REPO/system/pacman-hooks/70-proton-pass-sandbox.hook" /etc/pacman.d/hooks/70-proton-pass-sandbox.hook
 if [ -u /opt/proton-pass/chrome-sandbox ]; then
   run chmod u-s /opt/proton-pass/chrome-sandbox && ok "stripped setuid from /opt/proton-pass/chrome-sandbox" \
     || failed "could not strip setuid from /opt/proton-pass/chrome-sandbox"
@@ -131,13 +131,13 @@ if [ -f /usr/share/libalpm/hooks/rebuild-detector.hook ]; then
 else
   warn "no /usr/share/libalpm/hooks/rebuild-detector.hook — rebuild-detector not installed yet?"
 fi
-# rEFInd's ESP copy is renewed by 99-refind.hook (system/apply-refind.sh installs both)
+# rEFInd's ESP copy is renewed by 99-refind.hook (system/refind-setup.sh installs both)
 if [ ! -d /usr/share/refind ]; then
   ok "no rEFInd on this host"
 elif [ -f /etc/pacman.d/hooks/99-refind.hook ]; then
-  ok "99-refind.hook present (system/apply-refind.sh)"
+  ok "99-refind.hook present (system/refind-setup.sh)"
 else
-  warn "99-refind.hook missing — sudo bash $REPO/system/apply-refind.sh installs it"
+  warn "99-refind.hook missing — sudo bash $REPO/system/refind-setup.sh installs it"
 fi
 
 # --- 3) config files ----------------------------------------------------------

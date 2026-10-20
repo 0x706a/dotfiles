@@ -416,7 +416,7 @@ the checkout` → `dram update  (dram changelog for the notes)`.
 ## 10. The system — snapshots, booting one, rolling back
 
 Every pacman transaction (`dram update`, `dram apply`, a `pacman -S`) takes a snapper
-**pre** snapshot of `/` before and a **post** after (`system/hooks/00-dram-snap-pre.hook`,
+**pre** snapshot of `/` before and a **post** after (`system/pacman-hooks/00-dram-snap-pre.hook`,
 `zz-dram-snap-post.hook`), and the newest five pre snapshots get a signed boot entry each,
 built from that snapshot's own kernel and modules (`system/dram-snapshot.sh`). systemd-boot
 lists them below **Arch Linux** as `Arch snapshot <n> — <date> <description>`; they are

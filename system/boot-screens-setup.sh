@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# usage: system-dram.sh [--dry-run]
+# usage: boot-screens-setup.sh [--dry-run]
 #
 # sudo-required system ricing, a thin orchestrator of the boot look, in boot order:
-# 1) rEFInd as the themed menu in front of the UKIs, signed (system/apply-refind.sh);
+# 1) rEFInd as the themed menu in front of the UKIs, signed (system/refind-setup.sh);
 # 2) the Plymouth splash on the UKIs, the fallback UKIs left verbose
 # (system/plymouth-setup.sh); 3) the ly greeter in the house palette
-# (system/apply-ly.sh); 4) collapse the two Hyprland sessions into one. Steps 1-3 are
+# (system/ly-setup.sh); 4) collapse the two Hyprland sessions into one. Steps 1-3 are
 # write-on-change with a single .bak-<stamp>; step 4 is idempotent. 1 and 2 need a UKI
 # host (install/arch-install.sh) and, with Secure Boot on, sbctl's keys: their hook row
 # runs after system/secureboot-setup.sh and the LUKS enrolments, which edit the kernel
@@ -47,8 +47,8 @@ DRYFLAG=()
 # a machine install/arch-install.sh made boots UKIs from /efi (decisions/0011); rEFInd
 # fronts them since 2026-10-12, systemd-boot stays behind it for the snapshots
 if grep -qx 'BOOTLOADER=systemd-boot' /etc/dram/install-facts.env 2>/dev/null; then
-  say "rEFInd menu + theme (apply-refind.sh)"
-  bash "$DIR/apply-refind.sh" "${DRYFLAG[@]}" || warn "apply-refind.sh failed — read its last line; the firmware still starts systemd-boot"
+  say "rEFInd menu + theme (refind-setup.sh)"
+  bash "$DIR/refind-setup.sh" "${DRYFLAG[@]}" || warn "refind-setup.sh failed — read its last line; the firmware still starts systemd-boot"
   say "Plymouth splash (plymouth-setup.sh)"
   bash "$DIR/plymouth-setup.sh" "${DRYFLAG[@]}" || warn "plymouth-setup.sh failed — read its last line before rebooting"
 else
@@ -56,8 +56,8 @@ else
 fi
 
 # --- 3) ly ---------------------------------------------------------------------
-say "ly greeter (apply-ly.sh)"
-bash "$DIR/apply-ly.sh" --anim none "${DRYFLAG[@]}" || warn "apply-ly.sh failed"
+say "ly greeter (ly-setup.sh)"
+bash "$DIR/ly-setup.sh" --anim none "${DRYFLAG[@]}" || warn "ly-setup.sh failed"
 
 # --- 4) one Hyprland session -------------------------------------------------
 say "Collapse duplicate Hyprland sessions"

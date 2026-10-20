@@ -9,7 +9,7 @@ Nothing on a host updates unattended; the timers only trim the cache, rank mirro
 
 | | |
 |---|---|
-| Code | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/hooks/50-pkglist.hook`, `system/hooks/70-proton-pass-sandbox.hook`, `system/pacman-contrib.conf`, `system/reflector.conf`, `system/reflector-tolerant.conf` |
+| Code | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/50-pkglist.hook`, `system/pacman-hooks/70-proton-pass-sandbox.hook`, `system/pacman-contrib.conf`, `system/reflector.conf`, `system/reflector-tolerant.conf` |
 | Runs on | every Arch host; a WSL clone takes the `base` and `wsl` rows and skips what Windows owns |
 | Needs | pacman-contrib, reflector, arch-audit, rebuild-detector, all in `packages/base.txt` |
 | Decided in | [decision 0008](../../../decisions/0008-system-layer-converge.md) |
@@ -35,7 +35,7 @@ The hooks this division owns:
 | `system/maintenance.sh` | base | auto | the pacman upkeep below |
 | `system/snapshots-setup.sh` | metal | auto | snapper, the snapshot pacman hooks, a boot entry per snapshot ([Boot chain](boot-chain.md#snapshots)) |
 | `system/uki-presets.sh` | metal | auto | a UKI for every installed kernel |
-| `system/system-dram.sh` | desktop | ask | rEFInd, the splash, the greeter, one Hyprland session ([Boot chain](boot-chain.md)) |
+| `system/boot-screens-setup.sh` | desktop | ask | rEFInd, the splash, the greeter, one Hyprland session ([Boot chain](boot-chain.md)) |
 | `system/windows-esp-retire.sh` | desktop | ask | Windows' boot files off Arch's ESP once Windows has its own ([boot guard](../windows/boot-guard.md)) |
 | `system/wsl-setup.sh` | wsl | auto | the clone's own system half ([WSL](../wsl/README.md)) |
 
@@ -62,8 +62,8 @@ User units belong to Home Manager.
 | Piece | Where it goes | Effect |
 |---|---|---|
 | pacman-contrib, reflector, arch-audit, rebuild-detector | installed with `pacman -S --needed` when missing | the tools below |
-| `system/hooks/50-pkglist.hook` | `/etc/pacman.d/hooks/` | after every transaction, `pacman -Qqe` and `-Qqm` into `/var/lib/pacman/pkglist.txt` and `aurlist.txt` |
-| `system/hooks/70-proton-pass-sandbox.hook` | `/etc/pacman.d/hooks/` | after each `proton-pass-bin` install, removes the setuid bit from its `chrome-sandbox`: unprivileged user namespaces sandbox Electron on Arch |
+| `system/pacman-hooks/50-pkglist.hook` | `/etc/pacman.d/hooks/` | after every transaction, `pacman -Qqe` and `-Qqm` into `/var/lib/pacman/pkglist.txt` and `aurlist.txt` |
+| `system/pacman-hooks/70-proton-pass-sandbox.hook` | `/etc/pacman.d/hooks/` | after each `proton-pass-bin` install, removes the setuid bit from its `chrome-sandbox`: unprivileged user namespaces sandbox Electron on Arch |
 | rebuild-detector's own hook | shipped by the package | `checkrebuild` after every transaction; checked, not copied |
 | `system/pacman-contrib.conf` | `/etc/conf.d/pacman-contrib` | the weekly `paccache.timer` keeps two versions of each package, for an offline downgrade |
 | `system/reflector.conf` | `/etc/xdg/reflector/reflector.conf` | the weekly `reflector.timer` writes the ten newest https mirrors in `MAINT_COUNTRY`, sorted by rate |
@@ -111,7 +111,7 @@ dram doctor                                                   # drift: files, un
 | a unit is not enabled | its row in `system/units.tsv` | `dram apply` |
 | `arch-audit.service` shows failed | `systemctl cat arch-audit.service` has no `10-dram.conf` drop-in | `sudo bash system/maintenance.sh` |
 | bootstrap warns that `maintenance.sh` reported problems | the `[x]` lines in its output | run it again after the first `dram update` |
-| two Hyprland sessions in the greeter | `grep NoExtract /etc/pacman.conf` | `sudo bash system/maintenance.sh`, or `system/system-dram.sh` |
+| two Hyprland sessions in the greeter | `grep NoExtract /etc/pacman.conf` | `sudo bash system/maintenance.sh`, or `system/boot-screens-setup.sh` |
 
 ## Limits
 

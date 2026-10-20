@@ -8,7 +8,7 @@ The snapper configurations of the metal hosts, one per snapshotted subvolume, in
 
 | File | Subvolume | Snapshots |
 |---|---|---|
-| `root` | `/` | from the pacman hooks in `system/hooks/`, one pair per transaction, kept by number; none from the clock |
+| `root` | `/` | from the pacman hooks in `system/pacman-hooks/`, one pair per transaction, kept by number; none from the clock |
 | `home` | `/home` | a light daily and weekly timeline |
 
 ## How it is wired here

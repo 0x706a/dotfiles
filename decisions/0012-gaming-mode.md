@@ -63,7 +63,7 @@ gamescope's DRM backend has open bugs on NVIDIA (overlay artifacts #1964, HDR/mo
   session only) → `/run/dram/ly-next-session` + a transient unit that ends the session and
   restarts `ly@tty2` → `ly-prepare` (an `ExecStartPre` drop-in) sets ly's
   `auto_login_session`/`auto_login_user` for that one start and clears them on the next.
-  `/etc/dram/gaming-mode` = `gamescope` is the promotion switch. `system/apply-ly.sh`
+  `/etc/dram/gaming-mode` = `gamescope` is the promotion switch. `system/ly-setup.sh`
   carries the two keys over. Keys: `SUPER+CTRL+G` (desktop, gaming hosts only),
   `SUPER+CTRL+D` / `SUPER+SHIFT+Escape` (Gaming Mode).
 - **Per-host gamescope settings**: `dram.gaming.*` → `modules/gaming.nix` →

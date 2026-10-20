@@ -55,7 +55,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 | Test | Tier | Covers | Runs |
 |---|---|---|---|
-| `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgs/dram-gaming-mode`, `system/apply-ly.sh`) | `bin/check.sh` §16 |
+| `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgs/dram-gaming-mode`, `system/ly-setup.sh`) | `bin/check.sh` §16 |
 | `rec-websocket.py` | T0 | `rec` against a mock obs-websocket server | `bin/check.sh` §17 |
 | `yubikey-offline.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |
 | `windows-push.sh` | T0 | `bin/push-windows.sh`, `bin/win.sh`, `install/windows/apply-windows.sh`, `install/lib/windows-stage.sh` and `install/lib/windows-host.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |

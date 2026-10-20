@@ -30,7 +30,7 @@ The files here only make sense inside this repo's clone.
 | `sshd.conf` | `/etc/ssh/sshd_config.d/10-dram-wsl.conf` | sshd on `127.0.0.1:2222` for VSCodium's Open Remote - SSH: keys only, a touch for a security key |
 | `dram-wsl-rshared.service` | `/etc/systemd/system/` | makes `/` a shared mount at boot, which rootless Podman needs |
 | `70-dram-wsl-yubikey.rules` | `/etc/udev/rules.d/` | a YubiKey attached with `usbipd`: its hidraw node for wheel |
-| `fstrim-wsl.conf` | `/etc/systemd/system/fstrim.timer.d/wsl.conf` and `fstrim.service.d/wsl.conf` | clears `ConditionVirtualization=!container`, which keeps the weekly trim from running in WSL; with the VHDX sparse, the freed blocks go back to C: |
+| `fstrim.conf` | `/etc/systemd/system/fstrim.timer.d/wsl.conf` and `fstrim.service.d/wsl.conf` | clears `ConditionVirtualization=!container`, which keeps the weekly trim from running in WSL; with the VHDX sparse, the freed blocks go back to C: |
 
 `wsl-setup.sh` also keeps the units Microsoft lists as breaking WSL masked, turns linger on for the login, restores the file capabilities of `newuidmap` and `newgidmap`, locks root's password (`wsl -u root` is the console and needs none) and writes the YubiKeys' keys from `keys/ssh.pub` for sshd.
 It compares `/etc/wsl.conf` with the repo's file comments aside, so a header that moved with the docs is no reason to rewrite it and restart the distro.

@@ -21,8 +21,8 @@ Windows' boot manager is signed by Microsoft too.
 | KEK | my key, Microsoft's KEK CAs 2011 and 2023, MSI's | Arch | yes; mine alone is open ([D71](../../../decisions/log.md#d71)) |
 | db | my key, Microsoft's five CAs, MSI's | Arch | yes |
 | dbx | 291 hashes, Microsoft's x64 list, where the board's own default list (`dbxDefault`) has 431 | Arch | the union, written from Arch, is open ([D70](../../../decisions/log.md#d70)) |
-| boot order | rEFInd first, systemd-boot behind it | Arch's `apply-refind.sh`, and Windows' boot guard at every Windows start | yes |
-| starting Windows | Windows' own firmware entry, by BootNext; rEFInd never chain-loads Windows' boot manager ([D66](../../../decisions/log.md#d66)) | `apply-refind.sh` (the tile's `firmware_bootnum`) | yes |
+| boot order | rEFInd first, systemd-boot behind it | Arch's `refind-setup.sh`, and Windows' boot guard at every Windows start | yes |
+| starting Windows | Windows' own firmware entry, by BootNext; rEFInd never chain-loads Windows' boot manager ([D66](../../../decisions/log.md#d66)) | `refind-setup.sh` (the tile's `firmware_bootnum`) | yes |
 | the firmware | MSI's BIOS by M-Flash only; Windows Update's Firmware class denied | by hand; cabin-win's registry | yes |
 | the TPM | Windows provisions cabin's fTPM; lantern's TPM2 holds its disk key | Windows; `system/tpm2-enroll.sh` | yes |
 

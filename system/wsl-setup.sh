@@ -11,7 +11,7 @@
 #      has stopped: `wsl.exe --terminate <distro>` from Windows (the last line says so)
 #   2) the units Microsoft lists as breaking WSL stay masked (networkd, resolved,
 #      NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off;
-#      fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim-wsl.conf)
+#      fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim.conf)
 #   3) linger for the login: its user manager (the agent bridge, rootless Podman) runs
 #      without a terminal open
 #   4) rootless Podman: subordinate ids for the login, the file capabilities of
@@ -147,7 +147,7 @@ ok "Microsoft's list is masked; no metal unit is enabled"
 # as one: the weekly trim never ran, and a sparse VHDX never gave its freed blocks back
 FSTRIM_CHANGED=0
 for d in fstrim.timer.d fstrim.service.d; do
-  install_file "$REPO/system/wsl/fstrim-wsl.conf" "/etc/systemd/system/$d/wsl.conf" && FSTRIM_CHANGED=1
+  install_file "$REPO/system/wsl/fstrim.conf" "/etc/systemd/system/$d/wsl.conf" && FSTRIM_CHANGED=1
 done
 if [ "$FSTRIM_CHANGED" -eq 1 ] && [ "$DRY" -eq 0 ]; then
   systemctl daemon-reload 2>/dev/null || true

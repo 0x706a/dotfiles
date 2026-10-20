@@ -49,7 +49,7 @@ The palette and the design behind it are in [Boot screens](../../docs/design/she
 
 ## How it is wired here
 
-`system/apply-refind.sh` copies this directory whole to `<ESP>/EFI/refind/themes/letterpress/` whenever `diff -rq` finds a difference, so this README travels to the ESP as well.
+`system/refind-setup.sh` copies this directory whole to `<ESP>/EFI/refind/themes/letterpress/` whenever `diff -rq` finds a difference, so this README travels to the ESP as well.
 rEFInd reads only the files `theme.conf` names.
 The script writes `refind.conf` itself: `timeout 3`, `use_nvram false`, `scanfor manual`, `default_selection "Arch Linux"`, the `include` line, and one entry for each boot target it finds on the ESP.
 
@@ -60,9 +60,9 @@ The script writes `refind.conf` itself: `timeout 3`, `use_nvram false`, `scanfor
 | Windows | `os_win.png` | Windows' own firmware entry when Windows has its own ESP, else `bootmgfw.efi` on this one |
 | Snapshots & recovery | `os_systemd.png` | systemd-boot, whose menu holds the fallback and snapshot UKIs |
 
-`system/system-dram.sh` runs `apply-refind.sh` on hosts with the desktop role, as a `dram apply` hook that asks first.
+`system/boot-screens-setup.sh` runs `refind-setup.sh` on hosts with the desktop role, as a `dram apply` hook that asks first.
 cabin has booted through this menu since 2026-10-12.
-`sudo bash system/apply-refind.sh --theme catppuccin` installs the old Catppuccin theme from `system/refind-catppuccin/` instead.
+`sudo bash system/refind-setup.sh --theme catppuccin` installs the old Catppuccin theme from `system/refind-catppuccin/` instead.
 `dram doctor --boot` checks that rEFInd boots first with systemd-boot behind it, and that the Windows tile starts Windows' own entry.
 It does not look at the theme.
 The chain itself, its signing and its recovery: [Boot chain](../../docs/platforms/arch/boot-chain.md).
@@ -103,7 +103,7 @@ The rest are there for a copier's menu, where rEFInd picks an icon by the operat
 | `icons/` | the 90 icons, in ink and gray ([The icons](#the-icons)) |
 | `system/gen-boot-assets.py` | renders the images and recolors the icons |
 | `system/house-palette.sh` | the boot chain's five colors |
-| `system/apply-refind.sh` | installs the theme and writes `refind.conf` |
+| `system/refind-setup.sh` | installs the theme and writes `refind.conf` |
 
 ## License
 

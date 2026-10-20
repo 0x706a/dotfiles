@@ -89,15 +89,15 @@ packages/	platforms	arch	roles	docs/platforms/arch/README.md
 system/	platforms	arch	system-hooks	docs/platforms/arch/README.md
 system/decommission.sh	platforms	arch	install	docs/platforms/arch/README.md
 system/locale-setup.sh	platforms	arch	install	docs/platforms/arch/README.md
-system/99-refind.hook	platforms	arch	boot-chain	docs/platforms/arch/README.md
-system/apply-refind.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
-system/apply-ly.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
-system/system-dram.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
+system/pacman-hooks/99-refind.hook	platforms	arch	boot-chain	docs/platforms/arch/README.md
+system/refind-setup.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
+system/ly-setup.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
+system/boot-screens-setup.sh	platforms	arch	boot-chain	docs/platforms/arch/README.md
 system/initcpio/	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/snapper/	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/snapshots-setup.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/dram-snapshot.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
-system/hooks/*dram-snap-*.hook	platforms	arch	snapshots	docs/platforms/arch/README.md
+system/pacman-hooks/*dram-snap-*.hook	platforms	arch	snapshots	docs/platforms/arch/README.md
 # Windows: the renderer, the units, dram.ps1, debloat, the boot guard, install media
 /windows/	platforms	windows	renderer	docs/platforms/windows/README.md
 bin/render-windows.sh	platforms	windows	renderer	docs/platforms/windows/README.md
@@ -322,7 +322,7 @@ secrets/	security	identity	secrets	docs/security/identity/README.md
 modules/secrets.nix	security	identity	secrets	docs/security/identity/README.md
 system/secrets-bootstrap.sh	security	identity	secrets	docs/security/identity/README.md
 dotfiles/.local/share/applications/proton-pass.desktop	security	identity	secrets	docs/security/identity/README.md
-system/hooks/70-proton-pass-sandbox.hook	security	identity	secrets	docs/security/identity/README.md
+system/pacman-hooks/70-proton-pass-sandbox.hook	security	identity	secrets	docs/security/identity/README.md
 pkgs/proton-pass-*/	security	identity	secrets	docs/security/identity/README.md
 # Boot trust: Secure Boot, UKIs, TPM2, Windows' own ESP
 system/secureboot-*.sh	security	boot-trust	secure-boot	docs/security/boot-trust/README.md

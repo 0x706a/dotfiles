@@ -4,7 +4,7 @@
 # Test tier T0 for Gaming Mode switching (decisions/0012), any machine with bash: the
 # session names os-session-select maps to, and ly-prepare's one-shot autologin against
 # throwaway ini and Lua configs (a fresh request, a stale one, a bad session, a bad
-# user, the clear on the next start), and system/apply-ly.sh carrying the two keys over.
+# user, the clear on the next start), and system/ly-setup.sh carrying the two keys over.
 # Changes nothing outside a temp dir. bin/check.sh runs it.
 #
 #   -h, --help    this text
@@ -103,10 +103,10 @@ fi
 prep "$T/c.lua"
 expect_eq "lua: the next start clears both keys" "$(keys "$T/c.lua")" 0
 
-# --- apply-ly.sh carries the keys ------------------------------------------------------
+# --- ly-setup.sh carries the keys ------------------------------------------------------
 printf 'animation = none\nauto_login_session = dram-gaming\nauto_login_user = %s\n' "$me" >"$T/a.ini"
-bash "$REPO/system/apply-ly.sh" --config "$T/a.ini" --hostname t --dry-run >"$T/a.out" 2>&1
-if grep -q '^-auto_login' "$T/a.out"; then bad "apply-ly.sh keeps ly-prepare's keys (ini)"; else ok "apply-ly.sh keeps ly-prepare's keys (ini)"; fi
+bash "$REPO/system/ly-setup.sh" --config "$T/a.ini" --hostname t --dry-run >"$T/a.out" 2>&1
+if grep -q '^-auto_login' "$T/a.out"; then bad "ly-setup.sh keeps ly-prepare's keys (ini)"; else ok "ly-setup.sh keeps ly-prepare's keys (ini)"; fi
 
 [ "$FAILS" -eq 0 ] || {
   echo "gaming-switch: $FAILS check(s) failed" >&2

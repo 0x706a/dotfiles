@@ -52,7 +52,7 @@ host:  dram update -> dram doctor
 2. **Never** change `home.stateVersion` in `modules/core.nix` (26.05).
    Nothing checks this.
 3. **Never** set ly's `dur_file` animation: it crashed the boot twice and forced a recovery from the ISO.
-   `system/apply-ly.sh` refuses it and blanks `dur_file_path`.
+   `system/ly-setup.sh` refuses it and blanks `dur_file_path`.
 4. **Never** run `pacman -Sy <pkg>`: that is a partial upgrade.
    Use `pacman -Syu`, and `dram apply` refuses to install after a bare `-Sy`.
 5. **Do not** run `system/harden.sh` before `define LAN` in `system/nftables.conf` names your subnet.

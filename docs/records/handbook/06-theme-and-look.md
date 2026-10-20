@@ -95,10 +95,10 @@ What it does not touch:
 - The greeter. ly uses the fixed house palette in `system/house-palette.sh` (dark paper
   `#1c140f`, ink `#e6d6cb`, vermilion `#c0442b`), identical on every host and independent
   of the desktop theme: it is what is left when the desktop is broken. Changing a value
-  there is a deliberate act followed by `sudo bash system/apply-ly.sh`. The boot menu
-  (rEFInd, `system/apply-refind.sh`) and the splash (Plymouth, `system/plymouth-setup.sh`)
+  there is a deliberate act followed by `sudo bash system/ly-setup.sh`. The boot menu
+  (rEFInd, `system/refind-setup.sh`) and the splash (Plymouth, `system/plymouth-setup.sh`)
   use the same palette (`docs/platforms/arch/boot-chain.md`); `dram apply` runs both through
-  `system/system-dram.sh`.
+  `system/boot-screens-setup.sh`.
 - Flatpak apps (the sandbox has its own fontconfig and GTK) and Steam. There is
   no folder-icon accent any more: Papirus and `papirus-folders` left 2026-10-10
   (`decisions/0013`).

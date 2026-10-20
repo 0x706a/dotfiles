@@ -29,7 +29,7 @@ It shows Catppuccin's icons on a flat gray `#222222` screen, and its icons are a
 The directory is catppuccin/refind as of commit e92ad6f (2025-03-01), <https://github.com/catppuccin/refind>, with the Latte, Frappé and Macchiato flavors, the editor settings and the upstream README left out.
 Three files differ from that commit: `assets/mocha/icons/os_linux.png` is a copy of `os_arch.png`, `assets/mocha/background.png` is flat gray, and `mocha.conf` no longer hides the labels.
 
-`sudo bash system/apply-refind.sh --theme catppuccin` copies the directory to the ESP and includes `mocha.conf` from `refind.conf`.
+`sudo bash system/refind-setup.sh --theme catppuccin` copies the directory to the ESP and includes `mocha.conf` from `refind.conf`.
 `dram apply` installs the Letterpress theme instead, so this one is installed only on request.
 `system/gen-boot-assets.py` reads `assets/mocha/icons/` to recolor the Letterpress icons in `system/refind-letterpress/icons/`.
 The design notes are in [Boot screens](../../docs/design/shell-and-bars/boot-screens.md#the-catppuccin-themes).

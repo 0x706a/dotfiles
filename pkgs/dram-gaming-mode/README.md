@@ -31,7 +31,7 @@ It adds Desktop and Gaming Mode, both Hyprland, beside the gamescope session, an
 ## How it is wired here
 
 `packages/roles/gaming.txt` lists it, so `dram apply` installs it from `[dram]` on each host with the gaming role.
-`system/apply-ly.sh` keeps ly's autologin keys when it rewrites ly's config.
+`system/ly-setup.sh` keeps ly's autologin keys when it rewrites ly's config.
 `modules/gaming.nix` writes the gamescope session's per-host settings, and `hyprland.lua` binds `SUPER+CTRL+G` to the switch.
 `bin/check.sh` §16 runs `tests/gaming-switch.sh` against these files, and `tests/gaming-vm.sh` runs the switch chain in a VM.
 `dram doctor` checks the package, ly's drop-in, `uinput` and which session is the default.
