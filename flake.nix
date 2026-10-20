@@ -66,7 +66,7 @@
         else nixpkgs.legacyPackages.${system}.runCommand "windows-${h}-render-current" { } "touch $out";
 
       # statix + deadnix on *.nix, shellcheck on every bash script, with the same
-      # exclusions as bin/check.sh §4 and treefmt.toml: superseded files, harvested
+      # exclusions as bin/check.sh §4 and treefmt.toml: the vendored recipes, harvested
       # machine state, vendored theme dirs. nixfmt/shfmt/stylua are NOT hooks yet:
       # the shell scripts are shfmt-clean (bin/check.sh §4 enforces it) but *.nix
       # and the Lua files are not formatted (treefmt.toml says so) and formatting them is a

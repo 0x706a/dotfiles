@@ -31,7 +31,11 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --name)
-      NAME="${2:-}"
+      [ -n "${2:-}" ] || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      NAME="$2"
       shift
       ;;
     --dry-run) DRY=1 ;;
@@ -51,10 +55,12 @@ case "$THEME" in letterpress | catppuccin) ;; *)
   exit 2
   ;;
 esac
-case "$NAME" in *[!a-z0-9-]*)
-  sed -n '2s/^# \{0,1\}//p' "$0" >&2
-  exit 2
-  ;;
+case "$NAME" in
+  "") ;;
+  [!a-z]* | *[!a-z0-9-]*)
+    sed -n '2s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+    ;;
 esac
 
 set -uo pipefail

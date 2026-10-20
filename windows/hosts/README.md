@@ -16,8 +16,8 @@ The flake evaluates each one as `windowsConfigurations.<host>`, and `bin/render-
 
 The file's basename is the host's name everywhere: `windows.host` in the file (the render refuses another), `windows/build/<host>/`, `packages/winget/host-<host>.txt` for the PC's own list, and the `HostKeyAlias` the Mac's ssh uses for the PC.
 The PC's name without `-win` (cabin-win to cabin) is the name the Arch side and `dram.ps1` use for the same machine.
-It is `windows.pc`, which a file sets as `pc = "<name>";` on one line only when the PC's name is something else; the wallpaper, the lock screen and the sign-in screen show it in their corner, and the WSL clone's check reads it.
-`dram.ps1` and `HostKeyAlias` do not read `windows.pc`: they always take the host without `-win`.
+It is `windows.pc`, which a file sets as `pc = "<name>";` on one line only when the PC's name is something else; the wallpaper, the lock screen and the sign-in screen show it in their corner.
+`dram.ps1`, `HostKeyAlias` and the wsl role's pairing with the WSL clone do not read `windows.pc`: they always take the host without `-win`.
 
 | Reader | What it reads |
 |---|---|

@@ -150,10 +150,10 @@ in
       address = mkOption { type = types.str; default = ""; description = "The PC's LAN address, as reached from the Mac."; };
       user = mkOption { type = types.strMatching "[a-z_][a-z0-9_-]*"; default = "pj"; description = "The administrator the Mac signs in as."; };
       # the PC's name, one name per PC whatever it boots: cabin-win is cabin. The wallpaper and
-      # the lock and sign-in screens show it in their corner (system/boot-screens/host-marks/<pc>/),
-      # and the wsl role reads it; gen-boot-assets.py and bin/check.sh read the same rule with
-      # sed, so a host that sets it keeps it on one line, quoted. HostKeyAlias and dram.ps1 do
-      # not read it: they always take the host without -win
+      # the lock and sign-in screens show it in their corner (system/boot-screens/host-marks/<pc>/);
+      # gen-boot-assets.py and bin/check.sh read the same rule with sed, so a host that sets it
+      # keeps it on one line, quoted. HostKeyAlias, dram.ps1 and the wsl role do not read it:
+      # they always take the host without -win
       pc = mkOption {
         type = types.strMatching "[a-z][a-z0-9-]*";
         default = lib.removeSuffix "-win" config.windows.host;

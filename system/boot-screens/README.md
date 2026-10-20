@@ -19,7 +19,7 @@ The setup scripts that install them sit one level up in `system/`, and [Boot scr
 
 ## How it is wired here
 
-`system/refind-setup.sh` copies `refind-<theme>/` whole to `<ESP>/EFI/refind/themes/<theme>/`, its README with it, and puts the PC's `host-marks/<name>/background.png` in place of letterpress's unmarked one.
+`system/refind-setup.sh` copies the files of `refind-<theme>/` without its README to `<ESP>/EFI/refind/themes/<theme>/`, so a README edit never writes the ESP, and puts the PC's `host-marks/<name>/background.png` in place of letterpress's unmarked one.
 `system/plymouth-setup.sh` installs the files of `plymouth-<theme>/` without its README into `/usr/share/plymouth/themes/<theme>/`, so a README edit never rebuilds the UKIs, and puts the PC's `host-marks/<name>/mark.png` in place of letterpress's blank one.
 `system/ly-setup.sh` sources `house-palette.sh`, and `system/boot-screens-setup.sh` runs the three as the `dram apply` hook for the boot look.
 The destinations take their names from the theme, not from this folder.

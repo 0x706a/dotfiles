@@ -18,7 +18,9 @@
 # the distro runs in pj's context (elevated = false): a SYSTEM task cannot see pj's distro.
 let
   w = config.windows;
-  inherit (w) pc;
+  # the PC as its clone names it: the Windows host without -win (cabin-win -> cabin), as
+  # bin/push-windows.sh and HostKeyAlias pair them; windows.pc names the screens only
+  pc = lib.removeSuffix "-win" w.host;
   on = lib.elem "wsl" w.roles;
   c = if w.wsl.clone == "" then null else wlib.wslClone pc w.wsl.clone;
   policy = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\WSL'';
@@ -134,7 +136,7 @@ in
     }
     {
       assertion = !on || c == null || c.windowsHost == pc;
-      message = "windows.wsl.clone = ${w.wsl.clone}: its wsl.windowsHost is ${toString c.windowsHost}, not ${pc}, this PC's windows.pc";
+      message = "windows.wsl.clone = ${w.wsl.clone}: its wsl.windowsHost is ${toString c.windowsHost}, not ${pc}, this PC's name without -win";
     }
     {
       assertion = !on || c == null || c.user != null;

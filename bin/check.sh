@@ -140,7 +140,7 @@ dotfile_refs() {
   [ "$#" -gt 0 ] || return 0
   {
     grep -ohE '(^|[^A-Za-z0-9_-])link "[^"]+"' "$@" | sed 's/.*link "//; s/"$//'
-    grep -ohE '[}"]/dotfiles/[^"]*' "$@" | sed 's|^./dotfiles/||'
+    grep -ohE '[}"]/dotfiles/[^" ]*' "$@" | sed 's|^./dotfiles/||'
     grep -ohE '[.][.]/dotfiles/[^] ;)"]+' "$@" | sed 's|^[.][.]/dotfiles/||'
   } | sed 's/[$][{].*//' | sort -u
 }

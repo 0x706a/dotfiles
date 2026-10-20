@@ -50,7 +50,7 @@ The palette and the design behind it are in [Boot screens](../../../docs/design/
 
 ## How it is wired here
 
-`system/refind-setup.sh` copies this directory whole to `<ESP>/EFI/refind/themes/letterpress/` whenever `diff -rq` finds a difference, so this README travels to the ESP as well.
+`system/refind-setup.sh` copies this directory, without this README, to `<ESP>/EFI/refind/themes/letterpress/` whenever `diff -rq` finds a difference.
 On the way it puts the PC's own page, `system/boot-screens/host-marks/<name>/background.png`, in place of `background.png`, the name taken from `/etc/hostname`, as `dram` does, or `--name`; a PC with no page gets the plain one and a warning.
 rEFInd reads only the files `theme.conf` names.
 The script writes `refind.conf` itself: `timeout 3`, `use_nvram false`, `scanfor manual`, `default_selection "Arch Linux"`, the `include` line, and one entry for each boot target it finds on the ESP.

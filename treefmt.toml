@@ -36,8 +36,10 @@ includes = ["*.lua"]
 
 [global]
 excludes = [
-  # harvested machine state and vendored themes are not ours to format
+  # harvested machine state, the vendored recipes and the vendored themes are
+  # not ours to format (a recipe's sources are checksummed in its PKGBUILD)
   "inventory/**",
+  "pkgbuilds/**",
   "system/boot-screens/plymouth-catppuccin/**",
   "system/boot-screens/refind-catppuccin/**",
   "*.md",

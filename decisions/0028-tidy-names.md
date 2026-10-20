@@ -94,7 +94,7 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 ## Consequences
 
 - No host runs a test, so these renames change nothing on a host.
-- The `system/` renames change no installed file except the rEFInd theme on the ESP: `system/refind-setup.sh` copies the rEFInd theme folder (then `system/refind-letterpress/`, now `system/boot-screens/refind-letterpress/`) whole whenever it differs, and its README and a `theme.conf` comment name the new scripts, so the next accepted boot-look hook copies the theme once more.
+- The `system/` renames change no installed file except the rEFInd theme on the ESP: `system/refind-setup.sh` copies the rEFInd theme folder (then `system/refind-letterpress/`, now `system/boot-screens/refind-letterpress/`) whenever it differs, and a `theme.conf` comment names the new scripts, so the next accepted boot-look hook copies the theme once more.
   `dram` reads `system/apply-hooks.tsv` and `system/files.tsv` from the same checkout as the scripts, so an update or a rollback to an older tag gets the names and the tables together.
   Each installed hook and `/etc/systemd/system/fstrim.*.d/wsl.conf` keeps its target name and bytes, so `dram doctor` sees no drift.
   `system/harden.sh` now calls `system/ly-setup.sh`. `dram apply` asks before every run of an `ask` hook, changed or not, and `ly-setup.sh` writes the same config as before, so the edit neither makes the hardening run nor changes the greeter.
@@ -111,9 +111,9 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
 - The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
 - The boot screens' destinations take their names from the theme, so `<ESP>/EFI/refind/themes/letterpress/` and `/usr/share/plymouth/themes/letterpress/` stay where they are.
-  `system/plymouth-setup.sh` compares the theme without its README with the installed copy, and the splash's files moved unchanged, so the move rebuilds no UKI.
-  The rEFInd theme differs only in its README and a `theme.conf` comment, so the next accepted boot-look hook copies it to the ESP once more.
-  cabin-win and thermos stage the same bytes as `letterpress.png` from the new path, so only `inputs.json` and the manifest's source change, and an older tag's scripts find the themes in their own tree.
+  `system/plymouth-setup.sh` compares the theme without its README with the installed copy, so the move alone rebuilds no UKI; the same release gives the splash the PC's `mark.png` ([D215](log.md#d215)), so the UKIs rebuild once.
+  `system/refind-setup.sh` stages the rEFInd theme with the PC's page as its `background.png` and without its README, so the next accepted boot-look hook copies it to the ESP once more and the README leaves the ESP.
+  cabin-win and thermos stage the PC's page as `wallpaper.png`, a new path, and `letterpress.png` leaves the manifest, so both PCs set the wallpaper once, with `bin/push-windows.sh --apply`; an older tag's scripts find the themes in their own tree.
 
 ## How it is checked
 

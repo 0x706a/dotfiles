@@ -6,9 +6,9 @@
 # -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 # by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 # /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-# installed here); system/boot-screens/refind-<theme>/ as the theme, and for letterpress the
-# PC's name in the corner: system/boot-screens/host-marks/<name>/background.png as the theme's
-# background.png (without one, the theme's own unmarked page); a refind.conf with one
+# installed here); system/boot-screens/refind-<theme>/, without its README, as the theme, and
+# for letterpress the PC's name in the corner: system/boot-screens/host-marks/<name>/background.png
+# as the theme's background.png (without one, the theme's own unmarked page); a refind.conf with one
 # entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 # (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 # (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
@@ -36,7 +36,11 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --name)
-      NAME="${2:-}"
+      [ -n "${2:-}" ] || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      NAME="$2"
       shift
       ;;
     --dry-run) DRY=1 ;;
@@ -59,10 +63,12 @@ case "$THEME" in
     exit 2
     ;;
 esac
-case "$NAME" in *[!a-z0-9-]*)
-  sed -n '2s/^# \{0,1\}//p' "$0" >&2
-  exit 2
-  ;;
+case "$NAME" in
+  "") ;;
+  [!a-z]* | *[!a-z0-9-]*)
+    sed -n '2s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+    ;;
 esac
 
 set -uo pipefail
@@ -137,6 +143,8 @@ if [ "$THEME" = letterpress ]; then
     warn "no system/boot-screens/host-marks/$NAME/: the menu shows no name (python3 system/boot-screens/gen-boot-assets.py --font <ttf> --name $NAME)"
   fi
 fi
+# the theme's README stays in the repo; rEFInd reads only the files theme.conf names
+find "$ST" -name '*.md' -type f -delete
 if [ -d "$TD" ] && diff -rq "$ST" "$TD" >/dev/null 2>&1; then ok "$TD up to date"; elif [ "$DRY" = 1 ]; then
   echo "  [dry-run] copy $DIR/boot-screens/refind-$THEME (as staged for $NAME) -> $TD"
 else

@@ -2706,9 +2706,9 @@ decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or syst
 -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-installed here); system/boot-screens/refind-<theme>/ as the theme, and for letterpress the
-PC's name in the corner: system/boot-screens/host-marks/<name>/background.png as the theme's
-background.png (without one, the theme's own unmarked page); a refind.conf with one
+installed here); system/boot-screens/refind-<theme>/, without its README, as the theme, and
+for letterpress the PC's name in the corner: system/boot-screens/host-marks/<name>/background.png
+as the theme's background.png (without one, the theme's own unmarked page); a refind.conf with one
 entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by

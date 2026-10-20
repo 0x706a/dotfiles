@@ -77,8 +77,8 @@ rec {
   # reads it (comment lines dropped, the first `<key> = "..."` of a line) - and the PC's `#:`
   # row of install/windows/wslconfig. Pure: a function of the two files. They are the render's
   # inputs, with system/wsl/wsl.conf, which windows/roles/wsl.nix fills in for the clone. `pc` is
-  # windows.pc, by default the Windows host without its -win (cabin-win -> cabin, as HostKeyAlias
-  # and dram.ps1 name the PC).
+  # the Windows host without its -win (cabin-win -> cabin), as bin/push-windows.sh and
+  # HostKeyAlias pair the clone, never windows.pc.
   wslClone = pc: clone:
     let
       hostFile = repo + "/modules/hosts/${clone}.nix";
