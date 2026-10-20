@@ -4,7 +4,8 @@
 # Test tier T2 for Gaming Mode switching (decisions/0012), best-effort on the Mac: boots a
 # COPY of the disk tests/t2-vm.sh installed, installs ly, polkit, Hyprland, gamescope and
 # the built [dram] packages (gamescope-session, gamescope-session-steam, dram-gaming-mode
-# from PKGDIR, default ~/vm-bench/b5build/out), then drives a real switch:
+# from PKGDIR, default ~/vm-bench/gaming/pkgs, where the built packages are copied), then
+# drives a real switch:
 #   1. a request for "Desktop" + a restart of ly@tty2 -> ly 1.4.1 autologins pj;
 #   2. inside that session the real `steamos-session-select gaming` -> os-session-select
 #      -> pkexec (polkit: the active session, no password) -> session-switch, which
@@ -32,7 +33,7 @@ case "${1:-}" in
 esac
 
 set -uo pipefail
-PKGDIR="${1:-$HOME/vm-bench/b5build/out}"
+PKGDIR="${1:-$HOME/vm-bench/gaming/pkgs}"
 W="$HOME/vm-bench/gaming"
 T2="$HOME/vm-bench/t2/disk.qcow2"
 FW=/opt/homebrew/share/qemu

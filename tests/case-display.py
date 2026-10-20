@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usage: case-display.py
 
-Test tier T0 for pkgs/dram-case-display (docs/platforms/arch/case-display.md), on any machine with Python 3
+Test tier T0 for pkgs/dram-case-display (pkgs/dram-case-display/README.md), on any machine with Python 3
 and no panel: the frame encoder against the protocol's four test vectors; the usbfs ioctl
 numbers against linux/usbdevice_fs.h on x86_64; the panel and k10temp's Tctl found in a fake
 sysfs (revision A: OUT 0x03, no driver; revision B: IN 0x81 + OUT 0x02, usbhid); NVML through

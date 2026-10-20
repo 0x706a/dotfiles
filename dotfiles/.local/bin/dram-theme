@@ -229,13 +229,13 @@ fi
 # VS Code: keep the editor color theme in lockstep with the dram. VSCODIUM_THEME
 # is "Letterpress — <MENU_NAME>", one of the 17 themes the local extension
 # pj.letterpress-themes contributes (bin/gen-vscode-themes.py; linked at
-# ~/.vscode/extensions by desktop.nix). settings.json is JSONC (it has //
+# ~/.vscode-oss/extensions by desktop.nix). settings.json is JSONC (it has //
 # comments) so we CANNOT json-parse it — patch the single "workbench.colorTheme"
 # line with a regex, inserting it after the opening brace if absent; the label
 # goes through json.dumps (the em dash is plain UTF-8, nothing to escape). A
 # running window hot-reloads settings.json, so this applies live; no reload
 # signal is needed. Guarded so a missing file never breaks a theme switch.
-# The extension itself must be REGISTERED in ~/.vscode/extensions/extensions.json
+# The extension itself must be REGISTERED in ~/.vscode-oss/extensions/extensions.json
 # (VS Code ignores an unlisted folder): codium-themes-install does that,
 # idempotently, every switch — a window already open sees it after a reload.
 VSCODIUM_SETTINGS="$HOME/.config/VSCodium/User/settings.json"

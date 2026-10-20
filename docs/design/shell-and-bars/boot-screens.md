@@ -136,7 +136,7 @@ With the same font file, a second render writes byte-identical PNGs.
 ## The Catppuccin themes
 
 The themes from before Letterpress stay in the repo, and each apply script installs its own on request.
-`system/refind-catppuccin/` is catppuccin/refind as of commit e92ad6f (2025-03-01), with its `LICENSE` (MIT, Catppuccin, 2021) and its four flavors.
+`system/refind-catppuccin/` is catppuccin/refind as of commit e92ad6f (2025-03-01), with its `LICENSE` (MIT, Catppuccin, 2021) and its Mocha flavor alone ([its README](../../../system/refind-catppuccin/README.md)).
 Three of its files differ from that commit: `os_linux.png`, a copy of `os_arch.png`, and `mocha.conf` and `background.png`.
 `apply-refind.sh --theme catppuccin` installs it with `mocha.conf`, and its mocha icons are the source of the Letterpress icons.
 51 of those 90 icons are rEFInd's own stock icons, unchanged, under rEFInd's licenses: mostly CC-BY-SA-3.0, with `os_devuan` under CC-BY-SA-4.0 and `os_endeavouros` under GPL-3.0.

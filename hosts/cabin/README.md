@@ -1,5 +1,7 @@
 # cabin
 
+[Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › cabin
+
 The desktop: every role but ml-cuda, the `[dram]` package builder, and the bench for every operating system ([decision 0017](../../decisions/0017-cabin-bench-layout.md)).
 Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed beside it on its own disk on 2026-10-12.
 
@@ -14,6 +16,9 @@ Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed b
 | Case | Antec Flux Pro (Noctua Edition); its panel shows the CPU and GPU temperatures from `dram-case-display` on Arch and `case-display.ps1` on Windows ([pkgs/dram-case-display/README.md](../../pkgs/dram-case-display/README.md)) |
 | Packages | the `[dram]` builder (`/srv/dram`, chroot `/var/lib/archbuild/dram-x86_64`), signing key `044DFA31C5CD72299A1460B56EF00BFB391BD348` (2026-10-11, expires 2028-10-10) |
 | YubiKeys | the primary enrolled for SSH and age; its pam-u2f line and the spare key come next ([YubiKeys](../../docs/security/identity/yubikeys.md)) |
+
+`hardware.txt`, `packages/`, `systemd/` and `etc/` are what `dram harvest` last recorded on cabin ([Host records](../README.md)).
+`secureboot-baseline-2026-10-12.txt` holds cabin's Secure Boot variables as read from Windows on 2026-10-12, the reference for every later change ([Secure Boot](../../docs/security/boot-trust/secure-boot.md)).
 
 ## Monitors
 

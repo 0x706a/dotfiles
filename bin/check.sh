@@ -14,7 +14,8 @@
 #      metal host reads metal.txt and its hardware lists, a WSL clone neither);
 #      with CHECK_PKGDB=1, every name must resolve in core/extra/multilib or [dram]
 #      (bin/check-pkgnames.py; downloads the sync databases, so it is opt-in)
-#   4. shellcheck + shfmt -i 2 -ci -bn -d on every bash script (legacy/ excluded)
+#   4. shellcheck + shfmt -i 2 -ci -bn -d on every bash script (pkgs/ and the vendored
+#      Catppuccin themes excluded)
 #   5. no python program hiding behind a .sh name
 #   6. docs at any depth: every relative Markdown link and #anchor resolves, every
 #      backticked repo path exists, every see: line of a script header names a real
@@ -38,24 +39,25 @@
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
 #      no forbidden name (bin/check-register.py, decisions/0013); swap/pending warn,
 #      and fail under CHECK_ROLLOUT=1 (set it before rebuilding a machine). Windows' lists
-#      (packages/winget/) too: every WinGetPackage unit in install/windows/*.winget is
+#      (packages/winget/) too: every WinGetPackage unit in windows/build/<host>/*.winget is
 #      listed, and a "= <name> (Arch)" row keeps that Arch row's verdict and date
 #  16. Gaming Mode switching (tests/gaming-switch.sh); hypr/*.lua parse
 #  17. recording: rec against a mock obs-websocket; dotfiles/obs/ holds no keys
 #  18. YubiKeys: keys/ssh.pub and keys/pam-u2f.txt formats, one label per key across
 #      them and .sops.yaml; the pam_u2f hook and --register-yubikey (tests/yubikey-t0.sh)
 #  19. Windows: install/windows/letterpress/ matches what bin/gen-windows-look.py renders
-#      from the palettes; every build in windows/build/ is current - the stamp: each file its
-#      inputs.json lists hashed again, the directories it read listed again (bin/render-windows.sh
-#      --check, no Nix; `nix flake check` compares the build itself, decisions/0020); every
-#      *.ps1, *.winget and build file under install/windows and windows is ASCII (Windows
-#      PowerShell 5.1 reads a BOM-less file as the ANSI code page); bin/push-windows.sh,
-#      install/windows/apply-windows.sh and install/lib/windows-stage.sh against a stand-in
-#      ssh/scp (tests/push-windows.sh, T0); the PowerShell's own rules read off its text -
-#      no PowerShell 7 syntax, each unit's shape, -DryRun declared, the documents YAML, the
-#      manifests JSON - then PowerShell's own parser: pwsh when it is here, else PowerShell 7
-#      in a container under Colima, which also fails 5.1-only syntax (tests/ps-parse.sh);
-#      skipped with neither (tests/windows-units.sh, T0)
+#      from the palettes; every build in windows/build/ is current - the stamp: each file
+#      its inputs.json lists hashed again, the directories it read listed again
+#      (bin/render-windows.sh --check, no Nix; `nix flake check` compares the build itself,
+#      decisions/0020); every *.ps1 under install/windows and windows and every build file
+#      (the *.winget among them) is ASCII (Windows PowerShell 5.1 reads a BOM-less file as
+#      the ANSI code page); bin/push-windows.sh, install/windows/apply-windows.sh and
+#      install/lib/windows-stage.sh against a stand-in ssh/scp (tests/push-windows.sh, T0);
+#      the PowerShell's own rules read off its text - no PowerShell 7 syntax, each unit's
+#      shape, -DryRun declared, the documents YAML, the manifests JSON - then PowerShell's
+#      own parser: pwsh when it is here, else PowerShell 7 in a container under Colima,
+#      which also fails 5.1-only syntax (tests/ps-parse.sh); skipped with neither
+#      (tests/windows-units.sh, T0)
 #  20. the case display (pkgs/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
@@ -217,7 +219,8 @@ fi
 # way `dram apply` does it (cpu/gpu vendor, form), plus the host's roles from
 # modules/hosts/<h>.nix — the builder role included, which system/dram-builder-setup.sh
 # installs — plus packages/host-<h>.txt when the host has one. Both rules WARN, not fail:
-# hosts/ holds the pre-wipe harvests until each machine is rebuilt.
+# a harvest is what the host had when it last ran `dram harvest`, so it lags a list
+# change until the host applies it and harvests again.
 host_lists() { # host_lists <h>: the packages/*.txt files host <h> reads, one per line
   local hw="hosts/$1/hardware.txt" cpu gpu
   echo packages/base.txt
@@ -283,7 +286,7 @@ sec "4. bash scripts: shellcheck + shfmt"
 SCRIPTS=""
 # pkgs/ is vendored upstream code kept byte-identical for review diffs (pkgs/README.md),
 # excluded here as in flake.nix's shellcheck hook
-for f in $(git ls-files | grep -vE '^legacy/|^pkgs/|/(plymouth|refind)-catppuccin/'); do
+for f in $(git ls-files | grep -vE '^pkgs/|/(plymouth|refind)-catppuccin/'); do
   [ -f "$f" ] || continue
   if head -1 "$f" 2>/dev/null | grep -qE '^#!.*\bbash\b'; then SCRIPTS="$SCRIPTS $f"; fi
 done
@@ -316,7 +319,7 @@ else warn "shfmt not installed — skipped"; fi
 # --- 5) python behind a .sh name --------------------------------------------------
 sec "5. interpreter vs extension"
 bad=0
-for f in $(git ls-files '*.sh' | grep -v '^legacy/'); do
+for f in $(git ls-files '*.sh'); do
   if head -1 "$f" | grep -q python; then
     style "$f is a python program with a .sh name (rename to .py: the modules/*.nix link + every caller)"
     bad=1
@@ -654,7 +657,7 @@ else
 fi
 
 # --- 19) Windows: the generated Letterpress files, the rendered builds, the push; ASCII ----
-sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1, *.winget and the builds are ASCII; tests/push-windows.sh and tests/windows-units.sh (T0)"
+sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1 and the builds are ASCII; tests/push-windows.sh and tests/windows-units.sh (T0)"
 if out="$(python3 bin/gen-windows-look.py --check 2>&1)"; then
   ok "install/windows/letterpress matches the palettes (bin/gen-windows-look.py)"
 else
@@ -671,7 +674,7 @@ else
 fi
 # windows/build/*/* is each build's files; a page directly under windows/build/ is never staged
 # shellcheck disable=SC2016 # the python program is single-quoted on purpose
-if out="$(git ls-files 'install/windows/*.ps1' 'install/windows/*.winget' 'windows/*.ps1' 'windows/build/*/*' | python3 -c '
+if out="$(git ls-files 'install/windows/*.ps1' 'windows/*.ps1' 'windows/build/*/*' | python3 -c '
 import sys
 bad = []
 for p in sys.stdin.read().split():
@@ -681,7 +684,7 @@ for p in sys.stdin.read().split():
 print(" ".join(bad[:10]))
 sys.exit(1 if bad else 0)
 ' 2>&1)"; then
-  ok "install/windows and windows: every *.ps1, *.winget and build file is ASCII"
+  ok "install/windows and windows: every *.ps1 and build file is ASCII"
 else
   fail "non-ASCII bytes in Windows sources (use [char]0x2014 and friends): $out"
 fi

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""usage: gen-windows-look.py [theme] [--check]
 
-Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; install/windows/apply-windows.sh copies the directory to C:\ProgramData\dram\letterpress, where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows.md).
+Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; bin/push-windows.sh stages the directory as C:\ProgramData\dram\letterpress (install/windows/apply-windows.sh does the same), where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows.md).
 
     dotfiles/.config/themes/<t>/kitty.conf   color0-15, foreground, background, cursor, selection
   + dotfiles/.config/themes/<t>/waybar.css   base mantle crust text subtext overlay surface0/1, hues

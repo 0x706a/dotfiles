@@ -1,62 +1,53 @@
-<h3 align="center">
-	<img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/logos/exports/1544x1544_circle.png" width="100" alt="Logo"/><br/>
-	<img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/misc/transparent.png" height="30" width="0px"/>
-	Catppuccin for <a href="https://www.rodsbooks.com/refind/">rEFInd</a>
-	<img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/misc/transparent.png" height="30" width="0px"/>
-</h3>
+# refind-catppuccin
 
-<p align="center">
-	<a href="https://github.com/catppuccin/refind/stargazers"><img src="https://img.shields.io/github/stars/catppuccin/refind?colorA=363a4f&colorB=b7bdf8&style=for-the-badge"></a>
-	<a href="https://github.com/catppuccin/refind/issues"><img src="https://img.shields.io/github/issues/catppuccin/refind?colorA=363a4f&colorB=f5a97f&style=for-the-badge"></a>
-	<a href="https://github.com/catppuccin/refind/contributors"><img src="https://img.shields.io/github/contributors/catppuccin/refind?colorA=363a4f&colorB=a6da95&style=for-the-badge"></a>
-</p>
+[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/shell-and-bars/README.md) › Boot screens
 
-<p align="center">
-	<img src="assets/previews/overview.webp"/>
-</p>
+The rEFInd theme from before Letterpress: Catppuccin's theme for rEFInd, in its Mocha flavor only.
+It shows Catppuccin's icons on a flat gray `#222222` screen, and its icons are also the source of the Letterpress icons.
 
-## Previews
+| | |
+|---|---|
+| Needs | rEFInd with theme support (0.14.2 from Arch's `extra` repo here, 2026-10) |
+| Copy alone | yes; keep `LICENSE`, and rEFInd's `icons/README` for its 51 stock icons |
+| License | MIT (Catppuccin), except rEFInd's own icons: mostly CC-BY-SA-3.0 |
 
-<details>
-<summary>🌻 Latte</summary>
-<img src="assets/previews/latte.webp"/>
-</details>
-<details>
-<summary>🪴 Frappé</summary>
-<img src="assets/previews/frappe.webp"/>
-</details>
-<details>
-<summary>🌺 Macchiato</summary>
-<img src="assets/previews/macchiato.webp"/>
-</details>
-<details>
-<summary>🌿 Mocha</summary>
-<img src="assets/previews/mocha.webp"/>
-</details>
+## What it needs
 
-## Usage
+- rEFInd, with this directory on the ESP beside `refind.conf` as `themes/catppuccin/`.
+- No fonts and no other file from this repo.
+- Not needed: Nix, Home Manager or `dram`.
 
-1. Locate your rEFInd installation folder (e.g. /boot/EFI/refind)
-2. Create a folder called `themes` inside it, if it doesn't already exist
-3. Clone this repo into the `themes` folder:  
-  `git clone https://github.com/catppuccin/refind.git catppuccin`
-4. Add `include themes/catppuccin/flavour.conf` to `refind.conf` (replace flavour with latte/frappe/macchiato/mocha)
+## Copy it alone
 
-## 💝 Thanks to
+1. Copy this directory into rEFInd's own directory on the ESP as `themes/catppuccin/`: for example `/boot/EFI/refind/themes/catppuccin/`.
+   `mocha.conf` names its files as `themes/catppuccin/assets/mocha/…`, so keep that name, or change its four paths to match yours.
+2. Add `include themes/catppuccin/mocha.conf` to `refind.conf`, below your own global options.
+3. Reboot. The menu shows the icons on the gray screen, with Mocha's blue, `#89b4fa`, marking the selected entry.
 
-- [fapfaff](https://github.com/fapfaff)
-- [refind-ambience](https://github.com/lukechilds/refind-ambience)
+## How it is wired here
 
-&nbsp;
+The directory is catppuccin/refind as of commit e92ad6f (2025-03-01), <https://github.com/catppuccin/refind>, with the Latte, Frappé and Macchiato flavors, the editor settings and the upstream README left out.
+Three files differ from that commit: `assets/mocha/icons/os_linux.png` is a copy of `os_arch.png`, `assets/mocha/background.png` is flat gray, and `mocha.conf` no longer hides the labels.
 
-<p align="center">
-	<img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/footers/gray0_ctp_on_line.svg?sanitize=true" />
-</p>
+`sudo bash system/apply-refind.sh --theme catppuccin` copies the directory to the ESP and includes `mocha.conf` from `refind.conf`.
+`dram apply` installs the Letterpress theme instead, so this one is installed only on request.
+`system/gen-boot-assets.py` reads `assets/mocha/icons/` to recolor the Letterpress icons in `system/refind-letterpress/icons/`.
+The design notes are in [Boot screens](../../docs/design/shell-and-bars/boot-screens.md#the-catppuccin-themes).
 
-<p align="center">
-	Copyright &copy; 2021-present <a href="https://github.com/catppuccin" target="_blank">Catppuccin Org</a>
-</p>
+## Files
 
-<p align="center">
-	<a href="https://github.com/catppuccin/catppuccin/blob/main/LICENSE"><img src="https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=MIT&logoColor=d9e0ee&colorA=363a4f&colorB=b7bdf8"/></a>
-</p>
+| File | What it does |
+|---|---|
+| `mocha.conf` | the settings: hints, arrows, badges and the single-user, safe-mode and hardware-test options hidden; the icons, the background, the two selection images; a power-off tile as the only tool |
+| `assets/mocha/background.png` | 32×32 of `#222222`, which `banner_scale fillscreen` stretches over the screen |
+| `assets/mocha/selection_big.png` | the 256 px mark behind a selected entry, in `#89b4fa` on transparent |
+| `assets/mocha/selection_small.png` | the same at 64 px, behind a selected tool |
+| `assets/mocha/icons/` | the 90 icons |
+| `LICENSE` | Catppuccin's MIT license |
+
+## License
+
+The theme is MIT, © 2021 Catppuccin (`LICENSE`).
+51 of the 90 icons are rEFInd's own stock icons, unchanged, under rEFInd's licenses: mostly CC-BY-SA-3.0, with `os_devuan` under CC-BY-SA-4.0 and `os_endeavouros` under GPL-3.0.
+[The Letterpress theme's README](../refind-letterpress/README.md#license) lists each icon's license, and `REUSE.toml` records them.
+This README is MIT, © 2026 Patrick Jordan.

@@ -1,5 +1,7 @@
 # lantern
 
+[Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › lantern
+
 The travel laptop, an Intel machine with Arch Linux and Hyprland.
 Until its reinstall from this repo it runs its old install, under the name panasonic, and this directory holds that install's records.
 The reinstall takes the laptop preset: LUKS2 with TPM2 and a PIN, btrfs, hibernation, systemd-boot with signed UKIs ([Install](../../docs/platforms/arch/install.md)).
@@ -18,6 +20,8 @@ The reinstall takes the laptop preset: LUKS2 with TPM2 and a PIN, btrfs, hiberna
 | Network | systemd-networkd and iwd, no NetworkManager; a USB Ethernet dongle and Wi-Fi |
 | Firewall and SSH | nftables with policy `drop`; `system/harden.sh` applied 2026-10-06: SSH and LocalSend from the LAN, sshd keys-only. The ruleset it replaced carried SIP and RTP rules (UDP 5060, 16384 to 32768) for the Yate lab that `system/nftables.conf` doesn't have; add them there if that work resumes |
 | Packages | takes the `[dram]` repo built on cabin through `bin/sync-dram-repo.sh` from the Mac; no foreign packages |
+
+`hardware.txt`, `packages/`, `systemd/` and `etc/` are what `dram harvest` last recorded on the old install ([Host records](../README.md)).
 
 ## Fixed on 2026-10-05
 

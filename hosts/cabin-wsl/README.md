@@ -1,5 +1,7 @@
 # cabin-wsl
 
+[Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › cabin-wsl
+
 Arch in WSL 2 on cabin's Windows 11 (`modules/hosts/cabin-wsl.nix`, `form = "wsl"`): the user layer and the dev, sysadmin, office and college roles, converged by `dram apply` and Home Manager, never the system layer.
 Their terminal tools live here; the GUIs are Windows', so `packages/wsl-skip.tsv` leaves them out ([WSL](../../docs/platforms/wsl/README.md)).
 Converged on 2026-10-12; its first `dram harvest` fills this directory with its package lists, enabled units, `/etc` copies and a `hardware.txt` that says `form: wsl`.

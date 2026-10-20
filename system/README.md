@@ -85,4 +85,5 @@ After a pacman transaction, `/usr/local/lib/dram/dram-snapshot list` shows the n
 ## License
 
 MIT, Patrick Jordan.
-`refind-catppuccin/` and `plymouth-catppuccin/` are Catppuccin's, MIT; the recolored icons in `refind-letterpress/icons/` come from them.
+`refind-catppuccin/` is Catppuccin's, MIT, with rEFInd's own stock icons under their licenses, as `REUSE.toml` records; the recolored icons in `refind-letterpress/icons/` come from it.
+`plymouth-catppuccin/` is mine, in Catppuccin Mocha's colors.

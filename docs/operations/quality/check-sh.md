@@ -85,6 +85,5 @@ A run takes about 40 seconds on the Mac.
 
 ## Limits
 
-- §6 reads one level of `docs/`, so pages under `docs/<directorate>/` and module READMEs are not checked yet, and neither are Markdown links or paths under `windows/`, `tests/`, `keys/` and `templates/`.
-- No section checks that a `see:` line in a script header names a file that exists.
+- §6 reads Markdown pages and the `see:` lines of script headers. A path in any other comment, an echoed string, a TSV comment or a `.ps1` string is not checked.
 - §13 does not run `dram boot-to`, which exits 1 for a bad flag on a machine without `efibootmgr`.

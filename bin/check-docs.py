@@ -48,8 +48,7 @@ TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles"
            "decisions", "pkgs", "secrets", "windows", "tests", "keys", "templates",
            ".github", "LICENSES")
 # Pages that describe another tree on purpose: frozen history, a rename table.
-LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"),
-              re.compile(r"^system/refind-catppuccin/"))
+LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"))
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",
               ".otf", ".woff", ".woff2", ".crt", ".der", ".cer", ".p7b", ".vsix", ".zip",
               ".gz", ".xz", ".zst", ".tar", ".pdf", ".mp4", ".webm", ".ogg", ".wav", ".bin"}

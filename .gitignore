@@ -3,7 +3,6 @@
 *.pem
 id_*
 !id_*.pub
-.ssh/config.d/
 # sops: only ciphertext (secrets/*.yaml) is tracked; anything decrypted by hand
 # or any API token file stays out. The old `*secret*` / `*token*` globs also hid
 # modules/secrets.nix, the secrets page and secrets/README.md
@@ -24,9 +23,6 @@ secrets/**/*.plain
 result
 result-*
 
-# logs / generated
-dotfiles/.config/hypr/*.log
-# nix build artifacts
 # runtime theme state written by dram-theme on every switch (not source):
 # ~/.config/gtk-{3,4}.0 are symlinks into this repo, and dram-theme links the
 # user stylesheets there at themes/current/gtk3.css and gtk.css (assets and
@@ -49,6 +45,8 @@ dotfiles/.config/gtk-4.0/settings.ini
 dotfiles/.config/satty/config.toml
 # the theme pointer dram-theme relinks on every switch
 dotfiles/.config/themes/current
+# the file manager's bookmarks, written into the linked ~/.config/gtk-3.0
+dotfiles/.config/gtk-3.0/bookmarks
 # never commit secrets
 dotfiles/.ssh/config.d/*.conf
 # python bytecode cache

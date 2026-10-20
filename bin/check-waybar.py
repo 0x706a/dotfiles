@@ -3,7 +3,7 @@
 
 The waybar masthead invariants, nix-free; run by bin/check.sh §10 (`dram check`). Reads dotfiles/.config/waybar/ and the waybar-*.sh scripts and prints every rule that fails.
 
-Run by bin/check.sh §10 (`dram check`); exit 1 on any failure.
+It exits 1 on any failure.
 
 The rules (dotfiles/.config/waybar/README.md → Captions and spacing). The bar
 is words, not icons: a Nerd glyph that slips in brings back the font-metric

@@ -24,7 +24,10 @@ includes = [
   "dotfiles/.local/bin/dram-theme",
   # (dram-theme-auto is Python — not here)
   "dotfiles/.local/bin/codium-themes-install",
+  "dotfiles/.local/bin/office-init",
+  "dotfiles/.local/bin/re-lab-tools",
   "dotfiles/.local/share/bash-completion/completions/dram",
+  "system/initcpio/dram-volatile",
 ]
 
 [formatter.stylua]
@@ -33,8 +36,6 @@ includes = ["*.lua"]
 
 [global]
 excludes = [
-  # superseded files, kept verbatim with an explanation
-  "legacy/**",
   # harvested machine state and vendored themes are not ours to format
   "hosts/**",
   "system/plymouth-catppuccin/**",

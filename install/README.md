@@ -40,7 +40,8 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `lib/detect.sh` | CPU, GPU, laptop or desktop, WSL or metal, boot mode; sourced, not run |
 | `lib/roles.sh` | the only reader of a host's roles and lists; sourced by bootstrap, `dram`, `bin/check.sh` and the Mac's tools |
 | `lib/luks.sh` | the LUKS2 helpers the installer and the TPM2 and YubiKey enrolments share |
-| `lib/windows-stage.sh` | stages a Windows build; sourced by `bin/push-windows.sh` and `install/windows/apply-windows.sh` ([Releases](../docs/operations/releases/README.md)) |
+| `lib/windows-stage.sh` | stages a Windows build; sourced by `bin/push-windows.sh` and `install/windows/apply-windows.sh`, and by `bin/render-windows.sh` to fetch the pinned fonts for `fonts.lock` ([Releases](../docs/operations/releases/README.md)) |
+| `lib/windows-host.sh` | where a Windows PC is and who signs in: `address` and `user` from `windows/hosts/<pc>.nix`, else its WSL clone's address; sourced by `bin/push-windows.sh`, `bin/win.sh` and `bin/forget-host.sh` |
 | `get-iso.sh`, `iso.pin` | downloads the pinned ISO and checks its sha256 and Arch's release signature |
 | `mirrorlist` | the mirrors the installer and a new host use until reflector ranks them |
 | `nix-install.sha256` | the pinned Nix installer bootstrap checks before running it |

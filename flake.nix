@@ -1,5 +1,5 @@
 {
-  description = "pj's Arch Linux dram — multi-host Home Manager config (dotfiles + user packages)";
+  description = "pj's dram: Home Manager for the Arch hosts and WSL clones, and the Windows builds";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -39,8 +39,8 @@
       pkgs = nixpkgs.legacyPackages.${hostSystem};
 
       # One host = one file in modules/hosts/. The file only sets the `dram.*`
-      # flags (hostName, backup peer, isLaptop, gpu); modules/default.nix turns
-      # them into config (decisions/0004-module-split.md). Adding a host is
+      # flags (bin/check.sh §11 names the ones every host sets); modules/default.nix
+      # turns them into config (decisions/0004-module-split.md). Adding a host is
       # adding that file — nothing here changes (decisions/0006-flake-layout.md).
       hosts = map (lib.removeSuffix ".nix") (builtins.attrNames (lib.filterAttrs
         (name: type: type == "regular" && lib.hasSuffix ".nix" name)
@@ -89,7 +89,7 @@
               excludes = [ "^pkgs/" "^dotfiles/\\.config/themes/[^/]+/meta\\.sh$" ];
             };
           };
-          excludes = [ "^legacy/" "^hosts/" "^system/plymouth-catppuccin/" "^system/refind-catppuccin/" ];
+          excludes = [ "^hosts/" "^system/plymouth-catppuccin/" "^system/refind-catppuccin/" ];
         };
     in {
       # Apply with the helper:  dram switch

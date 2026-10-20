@@ -15,7 +15,7 @@
 # holds NTFS, BitLocker or a Windows boot manager is refused; you type the
 # disk's serial number to confirm (or pass it with --yes-wipe).
 #
-#   --preset NAME         install/presets/NAME.env: desktop | laptop | admin | vm-test
+#   --preset NAME         install/presets/NAME.env: desktop | bench | laptop | admin | vm-test
 #   --disk PATH           the target, ideally /dev/disk/by-id/...
 #   --hostname NAME       the new host's name (modules/hosts/NAME.nix)
 #   --roles "A B"         roles for a new host file (asked when missing and the

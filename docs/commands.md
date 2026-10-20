@@ -93,7 +93,7 @@ usage: codium-themes-install [--marketplace]
 Makes the editor's dram themes available: registers the local Letterpress
 extension (dotfiles/.vscode/extensions/letterpress-themes, one generated VS
 Code theme per dram theme, bin/gen-vscode-themes.py) in
-~/.vscode/extensions/extensions.json, and with --marketplace also installs
+~/.vscode-oss/extensions/extensions.json, and with --marketplace also installs
 the pinned historical marketplace themes. Works for VS Code (~/.vscode) and
 VSCodium (~/.vscode-oss); the name is historical. Needs no editor binary for
 the default. Idempotent; dram-theme runs it on every switch.
@@ -936,7 +936,7 @@ usage: check-waybar.py
 
 The waybar masthead invariants, nix-free; run by bin/check.sh §10 (`dram check`). Reads dotfiles/.config/waybar/ and the waybar-*.sh scripts and prints every rule that fails.
 
-Run by bin/check.sh §10 (`dram check`); exit 1 on any failure.
+It exits 1 on any failure.
 
 The rules (dotfiles/.config/waybar/README.md → Captions and spacing). The bar
 is words, not icons: a Nerd glyph that slips in brings back the font-metric
@@ -1442,7 +1442,7 @@ invoked by: by hand on the Mac after a palette change (commit the output); `bin/
 ```
 usage: gen-windows-look.py [theme] [--check]
 
-Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; install/windows/apply-windows.sh copies the directory to C:\ProgramData\dram\letterpress, where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows.md).
+Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; bin/push-windows.sh stages the directory as C:\ProgramData\dram\letterpress (install/windows/apply-windows.sh does the same), where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows.md).
 
     dotfiles/.config/themes/<t>/kitty.conf   color0-15, foreground, background, cursor, selection
   + dotfiles/.config/themes/<t>/waybar.css   base mantle crust text subtext overlay surface0/1, hues
@@ -3046,7 +3046,7 @@ Safety: every disk is listed first and only --disk is touched; a disk that
 holds NTFS, BitLocker or a Windows boot manager is refused; you type the
 disk's serial number to confirm (or pass it with --yes-wipe).
 
-  --preset NAME         install/presets/NAME.env: desktop | laptop | admin | vm-test
+  --preset NAME         install/presets/NAME.env: desktop | bench | laptop | admin | vm-test
   --disk PATH           the target, ideally /dev/disk/by-id/...
   --hostname NAME       the new host's name (modules/hosts/NAME.nix)
   --roles "A B"         roles for a new host file (asked when missing and the

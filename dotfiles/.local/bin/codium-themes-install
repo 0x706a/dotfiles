@@ -4,7 +4,7 @@
 # Makes the editor's dram themes available: registers the local Letterpress
 # extension (dotfiles/.vscode/extensions/letterpress-themes, one generated VS
 # Code theme per dram theme, bin/gen-vscode-themes.py) in
-# ~/.vscode/extensions/extensions.json, and with --marketplace also installs
+# ~/.vscode-oss/extensions/extensions.json, and with --marketplace also installs
 # the pinned historical marketplace themes. Works for VS Code (~/.vscode) and
 # VSCodium (~/.vscode-oss); the name is historical. Needs no editor binary for
 # the default. Idempotent; dram-theme runs it on every switch.
@@ -18,7 +18,7 @@
 # DEFAULT — the local extension. Every dram theme has a generated VS Code
 # theme ("Letterpress — <MENU_NAME>", bin/gen-vscode-themes.py) in the
 # extension folder dotfiles/.vscode/extensions/letterpress-themes, which
-# modules/desktop.nix links at ~/.vscode/extensions/pj.letterpress-themes.
+# modules/desktop.nix links at ~/.vscode-oss/extensions/pj.letterpress-themes.
 # A folder alone is NOT enough: since the profiles rewrite (VS Code >= 1.74)
 # the extensions dir has a manifest, extensions.json, and the scanner reads
 # ONLY the entries in it — a folder it does not list is ignored. (Verified

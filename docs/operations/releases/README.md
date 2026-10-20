@@ -46,7 +46,7 @@ It runs these steps in order:
 1. It checks that the tree is clean, on `master`, and that `bash bin/check.sh` passes.
 2. It computes the next tag for this month from the existing `v*` tags.
 3. It writes a section at the top of `CHANGELOG.md`: the tag, the date, the summary, and the commits since the previous tag.
-   The commits are grouped `dram`, `docs`, `pkgs` and `other` by their subject's prefix when any commit has one.
+   The commits are grouped Removed, Added, Changed, Fixed and Security by each commit's `Changelog:` trailer; a commit without one is Changed, and `Changelog: skip` leaves it out ([Changelog](../../records/changelog.md)).
 4. It commits that file as `release vX: <summary>` and tags the commit, with the summary as the annotation.
 5. It runs `bin/push-host.sh <user>@<address>` for every `modules/hosts/*.nix` that sets `dram.address`, and `bin/push-host.sh --wsl` for a WSL clone.
 

@@ -2,7 +2,8 @@
 
 [Platforms](../docs/platforms/README.md) › Host records
 
-One directory per host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
+One directory per Arch or WSL host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
+A Windows PC has no directory here: its hardware is on the page of the Arch host on the same machine, as cabin-win's is on cabin's, and its host file is `windows/hosts/<pc>.nix`.
 The records are evidence, not configuration: nothing reads them to decide what a host installs.
 `bin/check.sh` compares them with the package lists, and `bin/diff-hosts.sh` compares two hosts.
 

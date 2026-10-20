@@ -1,5 +1,7 @@
 # thermos-wsl
 
+[Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › thermos-wsl
+
 Arch in WSL 2 on thermos, the ThinkPad L14 with Windows 11 (`modules/hosts/thermos-wsl.nix`, `form = "wsl"`): the user layer and the dev, sysadmin, re-lab, office and college roles.
 Their terminal tools live here; the GUIs are Windows', so `packages/wsl-skip.tsv` leaves them out ([WSL](../../docs/platforms/wsl/README.md)).
 Not created yet: it follows thermos' reset from this repo, then `dram harvest` in the clone fills this directory.

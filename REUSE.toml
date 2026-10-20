@@ -32,9 +32,10 @@ precedence = "override"
 SPDX-FileCopyrightText = "The authors of the Arch Linux packages that ship each file"
 SPDX-License-Identifier = "LicenseRef-Arch-Package-Files"
 
-# The rEFInd Catppuccin theme, vendored unmodified (its LICENSE is in the directory).
+# The rEFInd Catppuccin theme's Mocha flavor, vendored with three files changed (its
+# LICENSE is in the directory; system/refind-catppuccin/README.md is mine).
 [[annotations]]
-path = "system/refind-catppuccin/**"
+path = ["system/refind-catppuccin/LICENSE", "system/refind-catppuccin/mocha.conf", "system/refind-catppuccin/assets/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2021 Catppuccin"
 SPDX-License-Identifier = "MIT"
@@ -105,6 +106,14 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 motiop", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "MIT"
 
+# DSC's published schemas and winget's printed one, kept byte for byte for tests/windows-v3.sh
+# (tests/schemas/dsc/schemas.pin, which is mine, names each file's source).
+[[annotations]]
+path = ["tests/schemas/dsc/config/**", "tests/schemas/dsc/definitions/**", "tests/schemas/dsc/resources/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Microsoft Corporation"
+SPDX-License-Identifier = "MIT"
+
 # Package recipes from the Arch package sources and the AUR (pkgs/<name>/): each keeps
 # its source's terms; the maintainers are named in each PKGBUILD's header.
 [[annotations]]
@@ -139,7 +148,7 @@ precedence = "override"
 SPDX-FileCopyrightText = "Jagex Ltd"
 SPDX-License-Identifier = "LicenseRef-Jagex-EULA"
 
-# rEFInd's own stock icons, in the Catppuccin theme's four flavors and recolored in the
+# rEFInd's own stock icons, in the Catppuccin theme's Mocha flavor and recolored in the
 # Letterpress theme (system/refind-letterpress/README.md lists each one): the AwOken and
 # Ubuntu icons are CC-BY-SA-3.0, the ones rEFInd's author drew are LGPL-3.0 or later or
 # CC-BY-SA-3.0, Devuan's is CC-BY-SA-4.0 and EndeavourOS's GPL-3.0. Recoloring keeps the license.
