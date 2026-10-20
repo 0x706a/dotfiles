@@ -1601,7 +1601,7 @@ function Invoke-Tidy([bool]$dry) {
   if (-not $dry) { Assert-Admin 'tidy' }
   $would = ''
   $how = ''
-  if ($dry) { $would = 'would '; $how = ' -DryRun' }
+  if ($dry) { $would = 'would be '; $how = ' -DryRun' }
   $n = 0
   Say ('dram tidy{0}: {1}' -f $how, $Root)
   $sf = Get-StrayFiles
