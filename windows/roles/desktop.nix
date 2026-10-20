@@ -33,7 +33,7 @@ in
         # the look on the signed-in desktop at once: converge.ps1 and dram.ps1 start it there
         # after the phases, whenever it is staged
         "apply-live.ps1".source = repo + "/install/windows/dram-windows/apply-live.ps1";
-        "letterpress.png".source = repo + "/system/refind-letterpress/background.png";
+        "letterpress.png".source = repo + "/system/boot-screens/refind-letterpress/background.png";
         # the cursor units read the pin itself (roles and sums); GNOME's licence asks for the NOTICE
         "cursors/cursors.pin".source = repo + "/install/windows/cursors.pin";
         "cursors/NOTICE".source = repo + "/install/windows/cursors.notice";

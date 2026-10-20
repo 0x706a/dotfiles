@@ -6,8 +6,8 @@
 # -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 # by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 # /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-# installed here); system/refind-<theme>/ as the theme; a refind.conf with one entry per
-# boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
+# installed here); system/boot-screens/refind-<theme>/ as the theme; a refind.conf with one
+# entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 # (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 # (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
 # rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry
@@ -85,7 +85,7 @@ put() {
 }
 
 [ "$DRY" = 1 ] || [ "$(id -u)" -eq 0 ] || die "run with sudo (or --dry-run)"
-[ -d "$DIR/refind-$THEME" ] || die "theme source missing: $DIR/refind-$THEME"
+[ -d "$DIR/boot-screens/refind-$THEME" ] || die "theme source missing: $DIR/boot-screens/refind-$THEME"
 ESP="$(bootctl --print-esp-path 2>/dev/null)"
 ESP="${ESP:-/efi}"
 [ -f "$ESP/EFI/Linux/arch-linux.efi" ] || die "no $ESP/EFI/Linux/arch-linux.efi: not a UKI host (install/arch-install.sh)"
@@ -113,10 +113,10 @@ fi
 
 say "theme $THEME"
 TD="$ESP/EFI/refind/themes/$THEME"
-if [ -d "$TD" ] && diff -rq "$DIR/refind-$THEME" "$TD" >/dev/null 2>&1; then ok "$TD up to date"; elif [ "$DRY" = 1 ]; then
-  echo "  [dry-run] copy $DIR/refind-$THEME -> $TD"
+if [ -d "$TD" ] && diff -rq "$DIR/boot-screens/refind-$THEME" "$TD" >/dev/null 2>&1; then ok "$TD up to date"; elif [ "$DRY" = 1 ]; then
+  echo "  [dry-run] copy $DIR/boot-screens/refind-$THEME -> $TD"
 else
-  if ! { rm -rf "$TD" && install -d "$TD" && cp -r "$DIR/refind-$THEME/." "$TD/"; }; then die "could not copy the theme"; fi
+  if ! { rm -rf "$TD" && install -d "$TD" && cp -r "$DIR/boot-screens/refind-$THEME/." "$TD/"; }; then die "could not copy the theme"; fi
   ok "theme copied"
 fi
 

@@ -83,7 +83,7 @@ These folders take none:
 | `install/windows/upstream/<app>/` | vendored files, pinned by sha256 in `bin/gen-windows-look.py` and licensed by path in `REUSE.toml` |
 | `tests/schemas/dsc/` and below | `tests/windows-dsc3.sh` refuses a file `schemas.pin` does not name; `tests/schemas/` itself is fine |
 | `pkgbuilds/<name>/` of a vendored recipe | its `REVIEW.md` is the page, and the catalogue reads it; my own packages have a module README beside it, and `pkgbuilds/game-devices-udev/keys/` holds only the vendored signing keys |
-| `system/plymouth-catppuccin/`, `system/plymouth-letterpress/` | `system/plymouth-setup.sh` installs every file of the folder as the boot splash theme in `/usr/share/plymouth/themes` |
-| `system/refind-letterpress/icons/` | `system/gen-boot-assets.py` writes each icon there and checks each file it finds as one of its outputs |
+| `system/boot-screens/refind-letterpress/icons/` | `system/boot-screens/gen-boot-assets.py` writes each icon there and checks each file it finds as one of its outputs |
 
 A folder the Windows render reads or stages whole (`packages/winget/`, `dotfiles/.local/share/dram/avatar/`) can hold a README: `windows/lib.nix` stages no Markdown, and `bin/render-windows.sh --check` reads no Markdown page as an input.
+A Plymouth theme in `system/boot-screens/` can hold one too: `system/plymouth-setup.sh` installs the theme without its Markdown, so the README never reaches a UKI.

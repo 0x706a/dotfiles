@@ -17,6 +17,8 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away from the other public keys in `keys/`, and `packages/aur.txt`, empty by policy since 2026-10-06, was a list that four readers had to step around.
 `hosts/` held what `dram harvest` records about each machine, while `modules/hosts/` and `windows/hosts/` hold the host files that declare one, so the same word named both the declaration and the record.
 `docs/operations/dram/windows.md` repeated the command table, the folder layout and the rules of `docs/platforms/windows/dram-ps1.md`, so a change to `dram.ps1` had two pages to keep in step.
+The boot screens' palette, their four themes and the script that renders their images sat loose among the setup scripts and `/etc` files of `system/`.
+The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away from the theme, because `system/plymouth-setup.sh` installed every file of the folder and a README there would have ridden in every UKI.
 
 ## Decision
 
@@ -33,6 +35,8 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
   A list that is empty by policy is removed rather than kept for its readers.
 - "hosts" names the host files that declare a machine, `modules/hosts/` and `windows/hosts/`; what a machine is and has, the harvest and its hand-written page, is its inventory, `inventory/<host>/`.
 - A command has one page, in the division that holds its code: `dram.ps1`'s is `docs/platforms/windows/dram-ps1.md`, and the dram CLI's pages link to it.
+- The parts of one look share a folder: the boot screens' palette, themes and generator are `system/boot-screens/`, while the setup scripts that install them stay flat in `system/` with the other setup scripts.
+  A theme's page is the README in its folder; `system/plymouth-setup.sh` installs a Plymouth theme without its Markdown.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -60,6 +64,13 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 | `packages/aur.txt` | removed |
 | `hosts/` | `inventory/` |
 | `docs/operations/dram/windows.md` | merged into `docs/platforms/windows/dram-ps1.md` |
+| `system/refind-letterpress/` | `system/boot-screens/refind-letterpress/` |
+| `system/refind-catppuccin/` | `system/boot-screens/refind-catppuccin/` |
+| `system/plymouth-letterpress/` | `system/boot-screens/plymouth-letterpress/` |
+| `system/plymouth-catppuccin/` | `system/boot-screens/plymouth-catppuccin/` |
+| `system/house-palette.sh` | `system/boot-screens/house-palette.sh` |
+| `system/gen-boot-assets.py` | `system/boot-screens/gen-boot-assets.py` |
+| `docs/design/shell-and-bars/plymouth.md` | `system/boot-screens/plymouth-letterpress/README.md`, its Catppuccin section `system/boot-screens/plymouth-catppuccin/README.md` |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -99,6 +110,10 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - The page merge changes nothing on a host: no staged file or render input names either page.
 - A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
 - The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
+- The boot screens' destinations take their names from the theme, so `<ESP>/EFI/refind/themes/letterpress/` and `/usr/share/plymouth/themes/letterpress/` stay where they are.
+  `system/plymouth-setup.sh` compares the theme without its README with the installed copy, and the splash's files moved unchanged, so the move rebuilds no UKI.
+  The rEFInd theme differs only in its README and a `theme.conf` comment, so the next accepted boot-look hook copies it to the ESP once more.
+  cabin-win and thermos stage the same bytes as `letterpress.png` from the new path, so only `inputs.json` and the manifest's source change, and an older tag's scripts find the themes in their own tree.
 
 ## How it is checked
 
@@ -109,6 +124,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - §19 fails when a build's `inputs.json` still names `windows/render-v3.nix`, and `tests/windows-dsc3.sh` renders cabin-win in DSC 3's form through the renamed file.
 - §6 reads backticked paths under `pkgbuilds/`, which replaced `pkgs/` in its list of top-level folders, so a page left naming `pkgs/` is no longer matched as a path; `git grep` covers it.
   §12 runs `bin/pkgs.sh check` against `pkgbuilds/`, §4 leaves `pkgbuilds/` out of shellcheck as it left out `pkgs/`, and §3 reads the harvested `inventory/<host>/packages/aur.txt` for AUR names.
+- §13 runs `--help` on `system/boot-screens/gen-boot-assets.py`, and `bin/gen-commands-doc.py` lists it with the `system/` scripts; §22 places the folder under Shell & bars, its icons under Iconography and its palette under Themes, as before; the pre-commit and treefmt excludes and `REUSE.toml` name the vendored themes at their new paths.
 - §2 pairs each `modules/hosts/<host>.nix` with an `inventory/<host>/`, §6 reads backticked paths under `inventory/`, which replaced `hosts/` in its list of top-level folders, and the pre-commit, treefmt and `.editorconfig` excludes and `REUSE.toml` name `inventory/`.
 
 ## History
@@ -119,3 +135,4 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - 2026-10-20: the package recipes moved to `pkgbuilds/`, the repo key to `keys/dram-repo.asc`, and the empty AUR list was removed ([D212](log.md#d212)).
 - 2026-10-20: the host records moved to `inventory/` ([D213](log.md#d213)).
 - 2026-10-20: the page for `dram` on Windows merged into `docs/platforms/windows/dram-ps1.md`.
+- 2026-10-20: the boot screens' palette, themes and generator gathered in `system/boot-screens/`, and the Plymouth theme's page moved into its folder ([D214](log.md#d214)).

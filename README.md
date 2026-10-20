@@ -7,9 +7,9 @@ Packages come from per-role lists and a signed pacman repo I build on cabin.
 The look is Letterpress: a printed page with one accent color and words in place of icons.
 The command that runs all of it is `dram`, a measure of whiskey, after the drink-named themes.
 
-![The rEFInd background from system/refind-letterpress/: dark paper and the pj wordmark in the lower left.](system/refind-letterpress/background.png)
+![The rEFInd background from system/boot-screens/refind-letterpress/: dark paper and the pj wordmark in the lower left.](system/boot-screens/refind-letterpress/background.png)
 
-The boot menu's background, drawn by `system/gen-boot-assets.py` from the house palette.
+The boot menu's background, drawn by `system/boot-screens/gen-boot-assets.py` from the house palette.
 
 ## Take a piece
 
@@ -21,7 +21,7 @@ Each one's README says what it needs, how to copy it without the rest of this re
 |---|---|---|
 | Letterpress Waybar masthead | `dotfiles/.config/waybar/` | Waybar, three fonts, a palette file |
 | 17 themes and their generators | `dotfiles/.config/themes/`, `bin/gen-*.py` | Python 3 |
-| rEFInd and Plymouth themes | `system/refind-letterpress/`, `system/plymouth-letterpress/` | rEFInd, Plymouth |
+| rEFInd and Plymouth themes | `system/boot-screens/refind-letterpress/`, `system/boot-screens/plymouth-letterpress/` | rEFInd, Plymouth |
 | Firewall and host hardening | `system/nftables.conf`, `system/harden.sh` | Arch, nftables |
 | Secure Boot with your own keys | `system/secureboot-setup.sh`, `system/secureboot-test.sh` | sbctl, systemd-boot |
 | Snapshots with boot entries | `system/snapshots-setup.sh`, `system/snapper/` | btrfs, snapper |

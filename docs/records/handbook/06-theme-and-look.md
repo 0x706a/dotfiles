@@ -92,7 +92,7 @@ What it does not touch:
 - Apps that read their style once at start: GTK and Qt apps already open,
   Chromium, LibreWolf, Thunderbird (restart them); rofi (the power menu too) and hyprlock
   pick the theme up on their next open. The toast says so.
-- The greeter. ly uses the fixed house palette in `system/house-palette.sh` (dark paper
+- The greeter. ly uses the fixed house palette in `system/boot-screens/house-palette.sh` (dark paper
   `#1c140f`, ink `#e6d6cb`, vermilion `#c0442b`), identical on every host and independent
   of the desktop theme: it is what is left when the desktop is broken. Changing a value
   there is a deliberate act followed by `sudo bash system/ly-setup.sh`. The boot menu

@@ -12,7 +12,7 @@ The pointer is GNOME's Adwaita on both systems, and a "pj" seal stands for me wh
 | Windows icons | redraws each app's icon in the accent's shades on a dark tile, tints the folders, quiets the Start menu | `install/windows/dram-windows/icons.ps1` | yes, after changing its colors |
 | The pointer | Adwaita's cursors on Arch and Windows | `install/windows/cursors.pin`, `cursors.notice`, `windows/units/cursors-machine.ps1`, `pointer-adwaita.ps1` | yes, with the pin file |
 | The seal | the "pj" mark as the account picture | [`dotfiles/.local/share/dram/`](../../../dotfiles/.local/share/dram/README.md), `bin/gen-avatar.sh`, `install/windows/dram-windows/account-picture.ps1` | yes, after replacing the letters |
-| Boot icons | rEFInd's icons recolored to the house palette | [`system/refind-letterpress/icons/`](../../../system/refind-letterpress/README.md), `system/gen-boot-assets.py` | yes, with the icons' notices |
+| Boot icons | rEFInd's icons recolored to the house palette | [`system/boot-screens/refind-letterpress/icons/`](../../../system/boot-screens/refind-letterpress/README.md), `system/boot-screens/gen-boot-assets.py` | yes, with the icons' notices |
 
 ## The icon rule
 
@@ -78,10 +78,10 @@ Its files and how to render it: [the seal's README](../../../dotfiles/.local/sha
 
 ## Boot icons
 
-rEFInd's icons are Catppuccin's mocha set from `system/refind-catppuccin/`, recolored by `system/gen-boot-assets.py`.
+rEFInd's icons are Catppuccin's mocha set from `system/boot-screens/refind-catppuccin/`, recolored by `system/boot-screens/gen-boot-assets.py`.
 The operating systems' icons are printed in ink and the tools' icons in the subtext gray, and the full-color ones are printed in one tone onto paper.
 Catppuccin drew 39 of the 90, under MIT.
-The other 51 are rEFInd's own stock icons, mostly under CC-BY-SA-3.0, and [the rEFInd theme's README](../../../system/refind-letterpress/README.md) lists each icon's license.
+The other 51 are rEFInd's own stock icons, mostly under CC-BY-SA-3.0, and [the rEFInd theme's README](../../../system/boot-screens/refind-letterpress/README.md) lists each icon's license.
 
 ## Operating it
 

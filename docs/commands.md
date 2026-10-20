@@ -1153,12 +1153,12 @@ usage: gen-commands-doc.py [--check]
 
 Writes docs/commands.md from the scripts' own `usage:` headers: the "which
 command when" tables (data in this file), then every script under
-dotfiles/.local/bin, bin/, system/ and install/ with its usage block verbatim
-and what invokes it (keybinds parsed from hyprland.lua, bar modules from
-waybar/modules.jsonc, timers and callers from a table here), then the shell
-aliases from modules/shell.nix. Deterministic and idempotent: running it twice
-produces no diff. Needs only python3 and the repo; runs on the Mac. bin/check.sh
-§13 runs it with --check.
+dotfiles/.local/bin, bin/, system/ (with system/boot-screens/) and install/
+with its usage block verbatim and what invokes it (keybinds parsed from
+hyprland.lua, bar modules from waybar/modules.jsonc, timers and callers from a
+table here), then the shell aliases from modules/shell.nix. Deterministic and
+idempotent: running it twice produces no diff. Needs only python3 and the repo;
+runs on the Mac. bin/check.sh §13 runs it with --check.
 
   --check       write nothing; exit 1 (with a diff) when docs/commands.md is stale
   -h, --help    this text
@@ -2384,17 +2384,16 @@ invoked by: by hand on the Mac (dev-time); commit the output
 ```
 usage: gen-boot-assets.py [--font PATH] [--check] [--icons-from DIR]
 
-Renders the committed PNGs for the boot chain: Plymouth and rEFInd cannot load fonts, so the wordmark is pre-rendered here from system/house-palette.sh and committed. Re-run only when the palette or the wordmark changes; the outputs are deterministic (seeded grain), so a re-run with the same font produces byte-identical files. Needs Pillow.
+Renders the committed PNGs for the boot chain. Plymouth and rEFInd cannot load
+fonts, so the wordmark is pre-rendered here from system/boot-screens/house-palette.sh
+and committed. Re-run only when the palette or the wordmark changes; the outputs
+are deterministic (seeded grain), so a re-run with the same font produces
+byte-identical files.
 
-Plymouth and rEFInd cannot load fonts, so the wordmark is pre-rendered here
-and committed. Re-run only when the palette (system/house-palette.sh) or the
-wordmark changes; the outputs are deterministic (seeded grain) so a re-run
-with the same font produces byte-identical files.
+    python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf
+    python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
-    python3 system/gen-boot-assets.py --font /path/to/Fraunces.ttf
-    python3 system/gen-boot-assets.py --check      # just report sizes
-
-Outputs (all under system/):
+Outputs (all under system/boot-screens/):
   plymouth-letterpress/wordmark.png   "pj", ink, transparent  (Plymouth, 1:1)
   plymouth-letterpress/bar.png        240x1 accent strip      (progress rule)
   plymouth-letterpress/track.png      240x1 subtext strip     (rule track)
@@ -2410,7 +2409,7 @@ docs/design/shell-and-bars/boot-screens.md when it changes.
 
   --font PATH       TTF/OTF to render the wordmark with (Fraunces preferred; else the first serif found)
   --check           only list the output files and their sizes
-  --icons-from DIR  source icons (default: system/refind-catppuccin/assets/mocha/icons)
+  --icons-from DIR  source icons (default: system/boot-screens/refind-catppuccin/assets/mocha/icons)
   -h, --help        this text
 
 exit: 0 ok · 1 Pillow missing or a render failed · 2 bad usage
@@ -2474,7 +2473,7 @@ invoked by: `boot-screens-setup.sh`, `harden.sh` step 6, `install/bootstrap.sh`;
 usage: ly-setup.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
 
 Writes the ly greeter config from the house palette
-(system/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
+(system/boot-screens/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
 that (autodetected). Write-on-change; the previous file is kept once as
 config.<ext>.bak-<stamp>. The ly `dur` animation is refused and scrubbed
 every run: it faulted the greeter at boot twice and forced an external-ISO
@@ -2596,9 +2595,9 @@ invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
 usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--dry-run]
 
 The boot splash on the UKI chain (docs/platforms/arch/boot-chain.md; decisions/0011): firmware ->
-rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/plymouth-<theme>/ to
-/usr/share/plymouth/themes/ and makes it the default; puts the `plymouth` hook right
-after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
+rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/boot-screens/plymouth-<theme>/,
+without its README, to /usr/share/plymouth/themes/ and makes it the default; puts the
+`plymouth` hook right after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
 /etc/kernel/cmdline and writes /etc/kernel/cmdline.fallback without them, which every
 preset's fallback UKI is built from (the safety net stays verbose); then rebuilds the
 UKIs with `mkinitcpio -P` (sbctl's initcpio hook re-signs them) and checks they are
@@ -2692,8 +2691,8 @@ decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or syst
 -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-installed here); system/refind-<theme>/ as the theme; a refind.conf with one entry per
-boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
+installed here); system/boot-screens/refind-<theme>/ as the theme; a refind.conf with one
+entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
 rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry

@@ -130,7 +130,7 @@
     {"path":"fonts/SymbolsNerdFontMono-Regular.ttf","sha256":"fe471e538392f51910faab985fa8e192a39dd3426125edd15b71b3680df0e749","source":"pin:install/windows/fonts.pin#nerd-symbols"},
     {"path":"icons.ps1","sha256":"34e82e0bdc09dd86c9b00454ebd9af2b54d3c5af9dc88fbc67d5d42fae174fac","source":"repo:install/windows/dram-windows/icons.ps1"},
     {"path":"letterpress-colors.css","sha256":"7c873670be68d85adf20e82e76a67de42d7cff1a00282e3960baf48593f8eb6f","source":"repo:dotfiles/.config/themes/washi/browser.css"},
-    {"path":"letterpress.png","sha256":"2a9b0409cfe126f1d51f4b72fc9b3b6a9eb06eafaff0406243eac1f02ebf9579","source":"repo:system/refind-letterpress/background.png"},
+    {"path":"letterpress.png","sha256":"2a9b0409cfe126f1d51f4b72fc9b3b6a9eb06eafaff0406243eac1f02ebf9579","source":"repo:system/boot-screens/refind-letterpress/background.png"},
     {"path":"letterpress/accent.json","sha256":"746372c59777df414dffc10c264d8d32ba061bf1388c81a77c7569967b7aa305","source":"repo:install/windows/letterpress/accent.json"},
     {"path":"letterpress/calibre/palette.json","sha256":"387edea0cef15bb7674b87361731401714d3ba5e08e5c0971a69001fc72e7b36","source":"repo:install/windows/letterpress/calibre/palette.json"},
     {"path":"letterpress/cmdpal.json","sha256":"6c4e78f60cd0b339eae92267bb244db88c1b41177cda56fb90d04549dd9557be","source":"repo:install/windows/letterpress/cmdpal.json"},

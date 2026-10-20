@@ -254,7 +254,7 @@ have = {os.path.relpath(os.path.join(d, n), sys.argv[2]).replace(os.sep, "/") fo
 sys.exit(0 if want == have else 1)' "$MAN" "$L"
 expect_eq "lib: exactly the manifest's files, at its paths" "$?" 0
 expect "lib: the documents under build/, a unit's file under units/" '[ -f "$L/build/30-machine.winget" ] && [ -f "$L/units/battle-net.ps1" ] && [ -f "$L/look.ps1" ]'
-if cmp -s "$L/letterpress.png" "$SB/system/refind-letterpress/background.png"; then ok "lib: letterpress.png is the rEFInd art"; else bad "lib: letterpress.png is the rEFInd art"; fi
+if cmp -s "$L/letterpress.png" "$SB/system/boot-screens/refind-letterpress/background.png"; then ok "lib: letterpress.png is the rEFInd art"; else bad "lib: letterpress.png is the rEFInd art"; fi
 if cmp -s "$L/starship.toml" "$SB/dotfiles/.config/starship.toml"; then ok "lib: starship.toml byte for byte"; else bad "lib: starship.toml byte for byte"; fi
 expect "lib: the archive's member is taken" '[ -f "$L/fonts/MonaspaceXenon-Regular.otf" ]'
 expect "lib: --exclude drops a matching member" '[ ! -e "$L/fonts/MonaspaceXenonWide-Regular.otf" ]'

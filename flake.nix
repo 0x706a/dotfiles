@@ -89,7 +89,7 @@
               excludes = [ "^pkgbuilds/" "^dotfiles/\\.config/themes/[^/]+/meta\\.sh$" ];
             };
           };
-          excludes = [ "^inventory/" "^system/plymouth-catppuccin/" "^system/refind-catppuccin/" ];
+          excludes = [ "^inventory/" "^system/boot-screens/plymouth-catppuccin/" "^system/boot-screens/refind-catppuccin/" ];
         };
     in {
       # Apply with the helper:  dram switch

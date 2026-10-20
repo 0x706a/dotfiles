@@ -71,7 +71,7 @@ The units in `windows/roles/desktop.nix` set the shell:
 | `letterpress-look` | the taskbar on the left without the Task View and Copilot buttons, and Start without suggestions, recent files or account notices |
 | `letterpress-look` | no desktop icons, as Hyprland has none: `HideIcons`, which `apply-live.ps1` makes the desktop reread by posting Explorer's own "Show desktop icons" toggle to the desktop's view while the icon list is still visible (the Desktop folder itself is unchanged) |
 | `letterpress-look` | file extensions shown, Explorer opening on This PC, and no mouse acceleration, for games |
-| `letterpress-wallpaper` | the Letterpress art of the rEFInd theme, `system/refind-letterpress/background.png`, as the wallpaper, set to fill |
+| `letterpress-wallpaper` | the Letterpress art of the rEFInd theme, `system/boot-screens/refind-letterpress/background.png`, as the wallpaper, set to fill |
 | `letterpress-lock-screen` | the same art on the lock screen, through the elevated converge |
 | `conhost-letterpress` | the classic console's 16 colors and its default pair, from `conhost.json`, for a console outside Windows Terminal |
 | `signin-clear`, `startup-sound-off`, `sounds-off` | a sign-in screen without the acrylic blur, no startup sound, and the No Sounds scheme ([decided 2026-10-12](../../../decisions/log.md#d88)) |

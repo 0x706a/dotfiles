@@ -8,7 +8,7 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 
 | | |
 |---|---|
-| Code | `system/house-palette.sh`, [`system/refind-letterpress/`](../../../system/refind-letterpress/README.md), `system/plymouth-letterpress/` ([Plymouth themes](plymouth.md)), `system/ly-setup.sh`, `system/gen-boot-assets.py`; the old themes in `system/refind-catppuccin/` and `system/plymouth-catppuccin/` |
+| Code | [`system/boot-screens/`](../../../system/boot-screens/README.md): `system/boot-screens/house-palette.sh`, [`system/boot-screens/refind-letterpress/`](../../../system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](../../../system/boot-screens/plymouth-letterpress/README.md), `system/boot-screens/gen-boot-assets.py`, and the old themes in `system/boot-screens/refind-catppuccin/` and `system/boot-screens/plymouth-catppuccin/`; `system/ly-setup.sh` and the other setup scripts beside the folder |
 | Runs on | the Arch hosts with the desktop role (cabin, lantern, campfire) |
 | Needs | rEFInd 0.14.2, Plymouth 26.134.222 and ly 1.4.1 from pacman, tested 2026-10; Python 3 with Pillow and a Fraunces font file to render the images again |
 | Decided in | rEFInd in front of the UKIs and Plymouth on them ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), amended 2026-10-12); the labels kept under rEFInd's icons, 2026-10-05 |
@@ -17,17 +17,17 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 
 | Screen | Drawn by | Its look |
 |---|---|---|
-| the boot menu | rEFInd | `system/refind-letterpress/`: a background, two selection frames and 90 icons, as PNGs |
-| the splash | Plymouth's script plugin | `system/plymouth-letterpress/`: the wordmark and the rule as PNGs, the gradient and the text colors in the script |
+| the boot menu | rEFInd | `system/boot-screens/refind-letterpress/`: a background, two selection frames and 90 icons, as PNGs |
+| the splash | Plymouth's script plugin | `system/boot-screens/plymouth-letterpress/`: the wordmark and the rule as PNGs, the gradient and the text colors in the script |
 | the greeter | ly on tty2 | `/etc/ly/config.ini`, which `system/ly-setup.sh` writes from the house palette |
 
-Neither rEFInd nor Plymouth can set the wordmark in Fraunces, so `system/gen-boot-assets.py` renders it and the other images, and the PNGs are committed.
+Neither rEFInd nor Plymouth can set the wordmark in Fraunces, so `system/boot-screens/gen-boot-assets.py` renders it and the other images, and the PNGs are committed.
 `system/boot-screens-setup.sh` applies the three in boot order: `refind-setup.sh`, then `plymouth-setup.sh`, which rebuilds the UKIs, then `ly-setup.sh`.
 `dram apply` runs it as a hook on hosts with the desktop role, and asks first.
 
 ## The house palette
 
-`system/house-palette.sh` holds five colors as `HP_NAME=rrggbb` lines.
+`system/boot-screens/house-palette.sh` holds five colors as `HP_NAME=rrggbb` lines.
 `ly-setup.sh` sources it, and `gen-boot-assets.py` reads the same lines for the PNGs.
 The Plymouth script and the comment at the top of rEFInd's `theme.conf` repeat the values by hand.
 
@@ -49,7 +49,7 @@ Nothing checks that the three screens match `house-palette.sh`.
 
 ## The rEFInd theme
 
-`system/refind-letterpress/` follows the layout of the rEFInd-minimal theme.
+`system/boot-screens/refind-letterpress/` follows the layout of the rEFInd-minimal theme.
 `refind-setup.sh` copies it to `<ESP>/EFI/refind/themes/letterpress/`, and the `refind.conf` it writes includes `theme.conf`.
 `banner` puts `background.png` behind the menu, and `banner_scale fillscreen` stretches it to the screen.
 The image is 2560 × 1440 px of the paper gradient with a faint grain, and a small "pj" in subtext at the bottom left.
@@ -59,14 +59,14 @@ The entries show `os_arch.png` for both Arch kernels, `os_win.png` for Windows a
 `hideui singleuser,hints,arrows,badges` keeps the label under each icon: on 2026-10-05, `hideui label` left five icons on cabin without names.
 `theme.conf` sets no `font`, so the labels are in rEFInd's built-in font.
 
-The 90 icons are those of `system/refind-catppuccin/assets/mocha/icons/`, recolored.
+The 90 icons are those of `system/boot-screens/refind-catppuccin/assets/mocha/icons/`, recolored.
 A one-tone icon becomes flat ink for an operating system (`os_*`) and flat subtext for the rest.
 A full-color icon is printed in one tone, its brightness mapped from the bottom paper to ink.
-[Iconography](../iconography/README.md) has the icon rule, and [the theme's README](../../../system/refind-letterpress/README.md) has its files, which icons Catppuccin drew, and their licenses.
+[Iconography](../iconography/README.md) has the icon rule, and [the theme's README](../../../system/boot-screens/refind-letterpress/README.md) has its files, which icons Catppuccin drew, and their licenses.
 
 ## The Plymouth splash
 
-`system/plymouth-letterpress/` is a script theme, which `plymouth-setup.sh` installs as `/usr/share/plymouth/themes/letterpress/` and makes the default.
+`system/boot-screens/plymouth-letterpress/` is a script theme, which `plymouth-setup.sh` installs as `/usr/share/plymouth/themes/letterpress/` and makes the default.
 The script paints the paper gradient, `#1c140f` at the top to `#100c09` at the bottom, and centers `wordmark.png`: "pj" in ink, 281 × 267 px, shown at its own size.
 A 1 px rule runs 28 px under the wordmark.
 It is `bar.png`, a 240 × 1 accent strip scaled to the boot's progress and growing from the center, over `track.png`, a subtext strip at 35 % opacity.
@@ -78,7 +78,7 @@ A LUKS prompt shows `password` and a star per typed character in Sans at 14, 48 
 Both handlers come from the Catppuccin script.
 An error in the script costs the splash and leaves the boot alone: Plymouth keeps the background, and the kernel carries on.
 The colors are written into the script, so a palette change means editing its two background calls and the ink of its two text handlers.
-[Plymouth themes](plymouth.md) has its files and how to copy it.
+[The theme's README](../../../system/boot-screens/plymouth-letterpress/README.md) has its files and how to copy it.
 
 ## ly's look
 
@@ -111,7 +111,7 @@ The greeter shows a change at the next logout.
 
 ## The boot assets
 
-`system/gen-boot-assets.py` renders the PNGs from `house-palette.sh` and a serif font.
+`system/boot-screens/gen-boot-assets.py` renders the PNGs from `house-palette.sh` and a serif font.
 The committed files date from 2026-10-06 and are set in Fraunces (OFL), the variable font from the Google Fonts repository.
 I fetched it into a scratch directory for the render: the Mac I render on has no Fraunces, and the repo does not keep it.
 The script sets the font's axes to `opsz` 144, `wght` 600, `SOFT` 100 and `WONK` 1, each held within the font's range.
@@ -136,26 +136,26 @@ With the same font file, a second render writes byte-identical PNGs.
 ## The Catppuccin themes
 
 The themes from before Letterpress stay in the repo, and each apply script installs its own on request.
-`system/refind-catppuccin/` is catppuccin/refind as of commit e92ad6f (2025-03-01), with its `LICENSE` (MIT, Catppuccin, 2021) and its Mocha flavor alone ([its README](../../../system/refind-catppuccin/README.md)).
+`system/boot-screens/refind-catppuccin/` is catppuccin/refind as of commit e92ad6f (2025-03-01), with its `LICENSE` (MIT, Catppuccin, 2021) and its Mocha flavor alone ([its README](../../../system/boot-screens/refind-catppuccin/README.md)).
 Three of its files differ from that commit: `os_linux.png`, a copy of `os_arch.png`, and `mocha.conf` and `background.png`.
 `refind-setup.sh --theme catppuccin` installs it with `mocha.conf`, and its mocha icons are the source of the Letterpress icons.
 51 of those 90 icons are rEFInd's own stock icons, unchanged, under rEFInd's licenses: mostly CC-BY-SA-3.0, with `os_devuan` under CC-BY-SA-4.0 and `os_endeavouros` under GPL-3.0.
-[The rEFInd theme's README](../../../system/refind-letterpress/README.md) lists each icon's license.
-`system/plymouth-catppuccin/` is the splash I wrote in Catppuccin Mocha's colors on 2026-07-02, and `plymouth-setup.sh --theme catppuccin` installs it ([Plymouth themes](plymouth.md#the-catppuccin-theme)).
+[The rEFInd theme's README](../../../system/boot-screens/refind-letterpress/README.md) lists each icon's license.
+`system/boot-screens/plymouth-catppuccin/` is the splash I wrote in Catppuccin Mocha's colors on 2026-07-02, and `plymouth-setup.sh --theme catppuccin` installs it ([its README](../../../system/boot-screens/plymouth-catppuccin/README.md)).
 
 ## Use it
 
 ```sh
-bash system/boot-screens-setup.sh --dry-run               # each screen's diff; writes nothing, needs no root
-python3 system/gen-boot-assets.py --check                 # the committed PNGs and their sizes
-python3 system/gen-boot-assets.py --font <Fraunces.ttf>   # renders them again and prints the font file it used
-sudo bash system/boot-screens-setup.sh                    # rEFInd, Plymouth with a UKI rebuild, ly, one Hyprland session
+bash system/boot-screens-setup.sh --dry-run                          # each screen's diff; writes nothing, needs no root
+python3 system/boot-screens/gen-boot-assets.py --check                 # the committed PNGs and their sizes
+python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf>   # renders them again and prints the font file it used
+sudo bash system/boot-screens-setup.sh                               # rEFInd, Plymouth with a UKI rebuild, ly, one Hyprland session
 ```
 
 To change the palette:
 
-1. Change the five lines of `system/house-palette.sh`.
-2. Change the same colors in `system/plymouth-letterpress/letterpress.script`, in its two background calls and the ink of its message and password text, and in the comment at the top of `system/refind-letterpress/theme.conf`.
+1. Change the five lines of `system/boot-screens/house-palette.sh`.
+2. Change the same colors in `system/boot-screens/plymouth-letterpress/letterpress.script`, in its two background calls and the ink of its message and password text, and in the comment at the top of `system/boot-screens/refind-letterpress/theme.conf`.
 3. Render the PNGs again with `gen-boot-assets.py --font`, and commit them with the two files.
 4. Render cabin-win again with `bin/render-windows.sh cabin-win`, since `background.png` is its wallpaper.
 5. On each host, answer yes when `dram apply` asks about the boot look, or run `sudo bash system/boot-screens-setup.sh`.

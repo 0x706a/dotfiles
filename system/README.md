@@ -40,7 +40,8 @@ A single script carries its facts in its header; this page indexes them and desc
 | `bench-disk.sh` | lays out cabin's bench disk | [Bench OSes](../docs/platforms/bench/README.md) |
 | `windows-esp-retire.sh` | takes Windows' boot files off Arch's ESP once Windows has its own | [Boot guard](../docs/platforms/windows/boot-guard.md) |
 | `wsl-setup.sh`, `wsl/` | a WSL clone's system half | [wsl/README.md](wsl/README.md) |
-| `house-palette.sh`, `gen-boot-assets.py`, `refind-letterpress/`, `refind-catppuccin/`, `plymouth-letterpress/`, `plymouth-catppuccin/`, `limits-hyprland.conf` | the boot screens' palette and themes; Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
+| [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
+| `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
 | `harden.sh`, `nftables.conf`, `network-setup.sh`, `networkmanager/` | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
 | `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/boot-trust/README.md) |
 | `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/identity/README.md) |
@@ -65,8 +66,8 @@ A role column takes a role, `base`, `metal`, `wsl`, `!role` in `units.tsv`, or s
 
 | | |
 |---|---|
-| Needs | refind, plymouth, ly, mkinitcpio, systemd-boot with UKIs at `/efi/EFI/Linux`, sbctl once Secure Boot is set up; the themes from `system/refind-letterpress/` and `system/plymouth-letterpress/` |
-| Copy alone | yes, on a UKI layout: copy the scripts with `house-palette.sh` and the theme directories, then `sudo bash system/boot-screens-setup.sh --dry-run` |
+| Needs | refind, plymouth, ly, mkinitcpio, systemd-boot with UKIs at `/efi/EFI/Linux`, sbctl once Secure Boot is set up; the themes from `system/boot-screens/refind-letterpress/` and `system/boot-screens/plymouth-letterpress/` |
+| Copy alone | yes, on a UKI layout: copy the scripts with the `boot-screens/` folder beside them, then `sudo bash system/boot-screens-setup.sh --dry-run` |
 | License | MIT; the vendored Catppuccin themes are MIT, Catppuccin's |
 
 `boot-screens-setup.sh` runs the other three in boot order and collapses the greeter's two Hyprland sessions into one.
@@ -85,5 +86,5 @@ After a pacman transaction, `/usr/local/lib/dram/dram-snapshot list` shows the n
 ## License
 
 MIT, Patrick Jordan.
-`refind-catppuccin/` is Catppuccin's, MIT, with rEFInd's own stock icons under their licenses, as `REUSE.toml` records; the recolored icons in `refind-letterpress/icons/` come from it.
-`plymouth-catppuccin/` is mine, in Catppuccin Mocha's colors.
+`boot-screens/refind-catppuccin/` is Catppuccin's, MIT, with rEFInd's own stock icons under their licenses, as `REUSE.toml` records; the recolored icons in `boot-screens/refind-letterpress/icons/` come from it.
+`boot-screens/plymouth-catppuccin/` is mine, in Catppuccin Mocha's colors.

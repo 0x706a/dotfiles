@@ -12,9 +12,9 @@
 #      the ly dur_file crash were both debugged from this screen).
 #  After changing a value here, change the same colors in
 #  plymouth-letterpress/letterpress.script, render the images again with
-#  gen-boot-assets.py, and re-run the three apply scripts.
+#  gen-boot-assets.py, and re-run the three setup scripts.
 #
-#  Source it:   . "$(dirname "$0")/house-palette.sh"
+#  Source it from a script in system/:   . "$DIR/boot-screens/house-palette.sh"
 #  Python reads it too (gen-boot-assets.py parses the HP_* lines), so keep the
 #  format exactly `HP_NAME=rrggbb` — no quotes, no '#', one per line.
 # =============================================================================

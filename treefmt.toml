@@ -38,8 +38,8 @@ includes = ["*.lua"]
 excludes = [
   # harvested machine state and vendored themes are not ours to format
   "inventory/**",
-  "system/plymouth-catppuccin/**",
-  "system/refind-catppuccin/**",
+  "system/boot-screens/plymouth-catppuccin/**",
+  "system/boot-screens/refind-catppuccin/**",
   "*.md",
   "*.lock",
 ]

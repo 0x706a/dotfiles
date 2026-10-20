@@ -2,7 +2,7 @@
 # usage: ly-setup.sh [--anim none|matrix] [--dry-run] [--format ini|lua] [--config PATH] [--hostname NAME]
 #
 # Writes the ly greeter config from the house palette
-# (system/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
+# (system/boot-screens/house-palette.sh): /etc/ly/config.ini, or config.lua where ly reads
 # that (autodetected). Write-on-change; the previous file is kept once as
 # config.<ext>.bak-<stamp>. The ly `dur` animation is refused and scrubbed
 # every run: it faulted the greeter at boot twice and forced an external-ISO
@@ -44,8 +44,8 @@
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR
-# shellcheck source=house-palette.sh
-. "$DIR/house-palette.sh"
+# shellcheck source=boot-screens/house-palette.sh
+. "$DIR/boot-screens/house-palette.sh"
 
 ANIM=none DRY=0 FORMAT="" CONF="" BOX_TITLE=""
 while [ $# -gt 0 ]; do

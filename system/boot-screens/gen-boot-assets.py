@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """usage: gen-boot-assets.py [--font PATH] [--check] [--icons-from DIR]
 
-Renders the committed PNGs for the boot chain: Plymouth and rEFInd cannot load fonts, so the wordmark is pre-rendered here from system/house-palette.sh and committed. Re-run only when the palette or the wordmark changes; the outputs are deterministic (seeded grain), so a re-run with the same font produces byte-identical files. Needs Pillow.
+Renders the committed PNGs for the boot chain. Plymouth and rEFInd cannot load
+fonts, so the wordmark is pre-rendered here from system/boot-screens/house-palette.sh
+and committed. Re-run only when the palette or the wordmark changes; the outputs
+are deterministic (seeded grain), so a re-run with the same font produces
+byte-identical files.
 
-Plymouth and rEFInd cannot load fonts, so the wordmark is pre-rendered here
-and committed. Re-run only when the palette (system/house-palette.sh) or the
-wordmark changes; the outputs are deterministic (seeded grain) so a re-run
-with the same font produces byte-identical files.
+    python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf
+    python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
-    python3 system/gen-boot-assets.py --font /path/to/Fraunces.ttf
-    python3 system/gen-boot-assets.py --check      # just report sizes
-
-Outputs (all under system/):
+Outputs (all under system/boot-screens/):
   plymouth-letterpress/wordmark.png   "pj", ink, transparent  (Plymouth, 1:1)
   plymouth-letterpress/bar.png        240x1 accent strip      (progress rule)
   plymouth-letterpress/track.png      240x1 subtext strip     (rule track)
@@ -27,7 +26,7 @@ docs/design/shell-and-bars/boot-screens.md when it changes.
 
   --font PATH       TTF/OTF to render the wordmark with (Fraunces preferred; else the first serif found)
   --check           only list the output files and their sizes
-  --icons-from DIR  source icons (default: system/refind-catppuccin/assets/mocha/icons)
+  --icons-from DIR  source icons (default: system/boot-screens/refind-catppuccin/assets/mocha/icons)
   -h, --help        this text
 
 exit: 0 ok · 1 Pillow missing or a render failed · 2 bad usage
@@ -226,9 +225,12 @@ def main():
         else:
             print(f"!! icon source missing: {args.icons_from} — icons/ not written", file=sys.stderr)
 
-    outputs += [os.path.join(ref, "icons", f) for f in sorted(os.listdir(os.path.join(ref, "icons")))
-                if os.path.isdir(os.path.join(ref, "icons"))]
     bad = 0
+    icons = os.path.join(ref, "icons")
+    if os.path.isdir(icons):
+        outputs += [os.path.join(icons, f) for f in sorted(os.listdir(icons))]
+    else:
+        print(f"MISSING {os.path.relpath(icons, HERE)}/"); bad += 1
     for p in outputs:
         if not os.path.exists(p):
             print(f"MISSING {os.path.relpath(p, HERE)}"); bad += 1; continue

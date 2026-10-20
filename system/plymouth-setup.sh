@@ -2,9 +2,9 @@
 # usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--dry-run]
 #
 # The boot splash on the UKI chain (docs/platforms/arch/boot-chain.md; decisions/0011): firmware ->
-# rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/plymouth-<theme>/ to
-# /usr/share/plymouth/themes/ and makes it the default; puts the `plymouth` hook right
-# after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
+# rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/boot-screens/plymouth-<theme>/,
+# without its README, to /usr/share/plymouth/themes/ and makes it the default; puts the
+# `plymouth` hook right after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
 # /etc/kernel/cmdline and writes /etc/kernel/cmdline.fallback without them, which every
 # preset's fallback UKI is built from (the safety net stays verbose); then rebuilds the
 # UKIs with `mkinitcpio -P` (sbctl's initcpio hook re-signs them) and checks they are
@@ -47,7 +47,7 @@ esac
 
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC="$DIR/plymouth-$THEME"
+SRC="$DIR/boot-screens/plymouth-$THEME"
 DEST="/usr/share/plymouth/themes/$THEME"
 CMDLINE=/etc/kernel/cmdline
 FALLBACK=/etc/kernel/cmdline.fallback
@@ -88,10 +88,16 @@ presets="$(grep -l '^default_uki=' /etc/mkinitcpio.d/*.preset 2>/dev/null)"
 command -v plymouth-set-default-theme >/dev/null || die "plymouth is not installed (packages/roles/desktop.txt: dram apply)"
 
 say "theme $THEME -> $DEST"
-if [ -d "$DEST" ] && diff -rq "$SRC" "$DEST" >/dev/null 2>&1; then ok "$DEST up to date"; else
+# the theme as installed: its files without the README, which would ride in every UKI
+install -d "$TMP/theme"
+for f in "$SRC"/*; do
+  case "$f" in *.md) continue ;; esac
+  [ -f "$f" ] && cp "$f" "$TMP/theme/"
+done
+if [ -d "$DEST" ] && diff -rq "$TMP/theme" "$DEST" >/dev/null 2>&1; then ok "$DEST up to date"; else
   CHANGED=1
-  if [ "$DRY" = 1 ]; then echo "  [dry-run] install $(cd "$SRC" && echo *) -> $DEST"; else
-    if ! { rm -rf "$DEST" && install -d "$DEST" && install -m 644 "$SRC"/* "$DEST/"; }; then die "could not install the theme"; fi
+  if [ "$DRY" = 1 ]; then echo "  [dry-run] install $(cd "$TMP/theme" && echo *) -> $DEST"; else
+    if ! { rm -rf "$DEST" && install -d "$DEST" && install -m 644 "$TMP/theme"/* "$DEST/"; }; then die "could not install the theme"; fi
     ok "theme installed"
   fi
 fi

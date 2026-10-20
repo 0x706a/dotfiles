@@ -145,7 +145,6 @@ docs/design/shell-and-bars/keybinds.md	design	shell-and-bars	keybinds	docs/desig
 docs/case-display.md	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
 # Themes: the palettes, their generators, the switcher, day and night, wallpaper, app themes
 dotfiles/.config/themes/	design	themes	palette	docs/design/themes/README.md
-system/house-palette.sh	design	themes	palette	docs/design/themes/README.md
 bin/check-themes.py	design	themes	palette	docs/design/themes/README.md
 bin/gen-*.py	design	themes	generators	docs/design/themes/README.md
 bin/gen-windows-look.py	design	themes	windows-look	docs/design/themes/README.md
@@ -206,11 +205,9 @@ dotfiles/.config/yazi/	design	shell-and-bars	terminal	docs/design/shell-and-bars
 dotfiles/.config/yazi/flavors/	design	themes	app-themes	docs/design/themes/README.md
 windows/units/conhost-letterpress.ps1	design	shell-and-bars	terminal	docs/design/shell-and-bars/README.md
 dotfiles/.config/starship.toml	design	shell-and-bars	prompt	docs/design/shell-and-bars/README.md
-system/gen-boot-assets.py	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
-system/refind-letterpress/	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
-system/refind-letterpress/icons/	design	iconography	boot-icons	docs/design/iconography/README.md
-system/refind-catppuccin/	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
-system/plymouth-*/	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
+system/boot-screens/	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
+system/boot-screens/refind-letterpress/icons/	design	iconography	boot-icons	docs/design/iconography/README.md
+system/boot-screens/house-palette.sh	design	themes	palette	docs/design/themes/README.md
 system/plymouth-setup.sh	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
 install/windows/dram-windows/case-display.ps1	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
 windows/units/case-display-*.ps1	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md

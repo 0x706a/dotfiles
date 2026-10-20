@@ -32,16 +32,16 @@ SPDX-FileCopyrightText = "The authors of the Arch Linux packages that ship each 
 SPDX-License-Identifier = "LicenseRef-Arch-Package-Files"
 
 # The rEFInd Catppuccin theme's Mocha flavor, vendored with three files changed (its
-# LICENSE is in the directory; system/refind-catppuccin/README.md is mine).
+# LICENSE is in the directory; system/boot-screens/refind-catppuccin/README.md is mine).
 [[annotations]]
-path = ["system/refind-catppuccin/LICENSE", "system/refind-catppuccin/mocha.conf", "system/refind-catppuccin/assets/**"]
+path = ["system/boot-screens/refind-catppuccin/LICENSE", "system/boot-screens/refind-catppuccin/mocha.conf", "system/boot-screens/refind-catppuccin/assets/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2021 Catppuccin"
 SPDX-License-Identifier = "MIT"
 
-# The Letterpress boot icons: Catppuccin's Mocha icons, recolored by system/gen-boot-assets.py.
+# The Letterpress boot icons: Catppuccin's Mocha icons, recolored by system/boot-screens/gen-boot-assets.py.
 [[annotations]]
-path = "system/refind-letterpress/icons/**"
+path = "system/boot-screens/refind-letterpress/icons/**"
 precedence = "override"
 SPDX-FileCopyrightText = ["2021 Catppuccin", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "MIT"
@@ -148,79 +148,79 @@ SPDX-FileCopyrightText = "Jagex Ltd"
 SPDX-License-Identifier = "LicenseRef-Jagex-EULA"
 
 # rEFInd's own stock icons, in the Catppuccin theme's Mocha flavor and recolored in the
-# Letterpress theme (system/refind-letterpress/README.md lists each one): the AwOken and
+# Letterpress theme (system/boot-screens/refind-letterpress/README.md lists each one): the AwOken and
 # Ubuntu icons are CC-BY-SA-3.0, the ones rEFInd's author drew are LGPL-3.0 or later or
 # CC-BY-SA-3.0, Devuan's is CC-BY-SA-4.0 and EndeavourOS's GPL-3.0. Recoloring keeps the license.
 [[annotations]]
 path = [
-  "system/refind-letterpress/icons/arrow_left.png",
-  "system/refind-letterpress/icons/arrow_right.png",
-  "system/refind-letterpress/icons/boot_linux.png",
-  "system/refind-letterpress/icons/func_bootorder.png",
-  "system/refind-letterpress/icons/func_install.png",
-  "system/refind-letterpress/icons/os_artful.png",
-  "system/refind-letterpress/icons/os_bionic.png",
-  "system/refind-letterpress/icons/os_chakra.png",
-  "system/refind-letterpress/icons/os_chrome.png",
-  "system/refind-letterpress/icons/os_clover.png",
-  "system/refind-letterpress/icons/os_crunchbang.png",
-  "system/refind-letterpress/icons/os_frugalware.png",
-  "system/refind-letterpress/icons/os_hwtest.png",
-  "system/refind-letterpress/icons/os_lubuntu.png",
-  "system/refind-letterpress/icons/os_mageia.png",
-  "system/refind-letterpress/icons/os_mandriva.png",
-  "system/refind-letterpress/icons/os_network.png",
-  "system/refind-letterpress/icons/os_opensuse.png",
-  "system/refind-letterpress/icons/os_slackware.png",
-  "system/refind-letterpress/icons/os_suse.png",
-  "system/refind-letterpress/icons/os_trusty.png",
-  "system/refind-letterpress/icons/os_uefi.png",
-  "system/refind-letterpress/icons/os_xenial.png",
-  "system/refind-letterpress/icons/os_xubuntu.png",
-  "system/refind-letterpress/icons/os_zesty.png",
-  "system/refind-letterpress/icons/tool_netboot.png",
-  "system/refind-letterpress/icons/tool_part.png",
-  "system/refind-letterpress/icons/tool_shell.png",
-  "system/refind-letterpress/icons/tool_windows_rescue.png",
-  "system/refind-letterpress/icons/vol_efi.png",
-  "system/refind-letterpress/icons/vol_external.png",
-  "system/refind-letterpress/icons/vol_internal.png",
-  "system/refind-letterpress/icons/vol_net.png",
-  "system/refind-letterpress/icons/vol_optical.png",
-  "system/refind-catppuccin/assets/mocha/icons/arrow_left.png",
-  "system/refind-catppuccin/assets/mocha/icons/arrow_right.png",
-  "system/refind-catppuccin/assets/mocha/icons/boot_linux.png",
-  "system/refind-catppuccin/assets/mocha/icons/func_bootorder.png",
-  "system/refind-catppuccin/assets/mocha/icons/func_install.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_artful.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_bionic.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_chakra.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_chrome.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_clover.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_crunchbang.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_frugalware.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_hwtest.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_lubuntu.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_mageia.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_mandriva.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_network.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_opensuse.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_slackware.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_suse.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_trusty.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_uefi.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_xenial.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_xubuntu.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_zesty.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_netboot.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_part.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_shell.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_windows_rescue.png",
-  "system/refind-catppuccin/assets/mocha/icons/vol_efi.png",
-  "system/refind-catppuccin/assets/mocha/icons/vol_external.png",
-  "system/refind-catppuccin/assets/mocha/icons/vol_internal.png",
-  "system/refind-catppuccin/assets/mocha/icons/vol_net.png",
-  "system/refind-catppuccin/assets/mocha/icons/vol_optical.png",
+  "system/boot-screens/refind-letterpress/icons/arrow_left.png",
+  "system/boot-screens/refind-letterpress/icons/arrow_right.png",
+  "system/boot-screens/refind-letterpress/icons/boot_linux.png",
+  "system/boot-screens/refind-letterpress/icons/func_bootorder.png",
+  "system/boot-screens/refind-letterpress/icons/func_install.png",
+  "system/boot-screens/refind-letterpress/icons/os_artful.png",
+  "system/boot-screens/refind-letterpress/icons/os_bionic.png",
+  "system/boot-screens/refind-letterpress/icons/os_chakra.png",
+  "system/boot-screens/refind-letterpress/icons/os_chrome.png",
+  "system/boot-screens/refind-letterpress/icons/os_clover.png",
+  "system/boot-screens/refind-letterpress/icons/os_crunchbang.png",
+  "system/boot-screens/refind-letterpress/icons/os_frugalware.png",
+  "system/boot-screens/refind-letterpress/icons/os_hwtest.png",
+  "system/boot-screens/refind-letterpress/icons/os_lubuntu.png",
+  "system/boot-screens/refind-letterpress/icons/os_mageia.png",
+  "system/boot-screens/refind-letterpress/icons/os_mandriva.png",
+  "system/boot-screens/refind-letterpress/icons/os_network.png",
+  "system/boot-screens/refind-letterpress/icons/os_opensuse.png",
+  "system/boot-screens/refind-letterpress/icons/os_slackware.png",
+  "system/boot-screens/refind-letterpress/icons/os_suse.png",
+  "system/boot-screens/refind-letterpress/icons/os_trusty.png",
+  "system/boot-screens/refind-letterpress/icons/os_uefi.png",
+  "system/boot-screens/refind-letterpress/icons/os_xenial.png",
+  "system/boot-screens/refind-letterpress/icons/os_xubuntu.png",
+  "system/boot-screens/refind-letterpress/icons/os_zesty.png",
+  "system/boot-screens/refind-letterpress/icons/tool_netboot.png",
+  "system/boot-screens/refind-letterpress/icons/tool_part.png",
+  "system/boot-screens/refind-letterpress/icons/tool_shell.png",
+  "system/boot-screens/refind-letterpress/icons/tool_windows_rescue.png",
+  "system/boot-screens/refind-letterpress/icons/vol_efi.png",
+  "system/boot-screens/refind-letterpress/icons/vol_external.png",
+  "system/boot-screens/refind-letterpress/icons/vol_internal.png",
+  "system/boot-screens/refind-letterpress/icons/vol_net.png",
+  "system/boot-screens/refind-letterpress/icons/vol_optical.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/arrow_left.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/arrow_right.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/boot_linux.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/func_bootorder.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/func_install.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_artful.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_bionic.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_chakra.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_chrome.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_clover.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_crunchbang.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_frugalware.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_hwtest.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_lubuntu.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_mageia.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_mandriva.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_network.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_opensuse.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_slackware.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_suse.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_trusty.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_uefi.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_xenial.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_xubuntu.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_zesty.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_netboot.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_part.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_shell.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_windows_rescue.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/vol_efi.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/vol_external.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/vol_internal.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/vol_net.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/vol_optical.png",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = ["Alessandro Roncone (AwOken)", "Canonical Ltd.", "Roderick W. Smith", "2026 Patrick Jordan"]
@@ -228,36 +228,36 @@ SPDX-License-Identifier = "CC-BY-SA-3.0"
 
 [[annotations]]
 path = [
-  "system/refind-letterpress/icons/boot_win.png",
-  "system/refind-letterpress/icons/func_csr_rotate.png",
-  "system/refind-letterpress/icons/mouse.png",
-  "system/refind-letterpress/icons/os_gummiboot.png",
-  "system/refind-letterpress/icons/os_haiku.png",
-  "system/refind-letterpress/icons/os_legacy.png",
-  "system/refind-letterpress/icons/os_netbsd.png",
-  "system/refind-letterpress/icons/os_redhat.png",
-  "system/refind-letterpress/icons/os_refind.png",
-  "system/refind-letterpress/icons/os_refit.png",
-  "system/refind-letterpress/icons/tool_apple_rescue.png",
-  "system/refind-letterpress/icons/tool_fwupdate.png",
-  "system/refind-letterpress/icons/tool_memtest.png",
-  "system/refind-letterpress/icons/tool_rescue.png",
-  "system/refind-letterpress/icons/transparent.png",
-  "system/refind-catppuccin/assets/mocha/icons/boot_win.png",
-  "system/refind-catppuccin/assets/mocha/icons/func_csr_rotate.png",
-  "system/refind-catppuccin/assets/mocha/icons/mouse.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_gummiboot.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_haiku.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_legacy.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_netbsd.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_redhat.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_refind.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_refit.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_apple_rescue.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_fwupdate.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_memtest.png",
-  "system/refind-catppuccin/assets/mocha/icons/tool_rescue.png",
-  "system/refind-catppuccin/assets/mocha/icons/transparent.png",
+  "system/boot-screens/refind-letterpress/icons/boot_win.png",
+  "system/boot-screens/refind-letterpress/icons/func_csr_rotate.png",
+  "system/boot-screens/refind-letterpress/icons/mouse.png",
+  "system/boot-screens/refind-letterpress/icons/os_gummiboot.png",
+  "system/boot-screens/refind-letterpress/icons/os_haiku.png",
+  "system/boot-screens/refind-letterpress/icons/os_legacy.png",
+  "system/boot-screens/refind-letterpress/icons/os_netbsd.png",
+  "system/boot-screens/refind-letterpress/icons/os_redhat.png",
+  "system/boot-screens/refind-letterpress/icons/os_refind.png",
+  "system/boot-screens/refind-letterpress/icons/os_refit.png",
+  "system/boot-screens/refind-letterpress/icons/tool_apple_rescue.png",
+  "system/boot-screens/refind-letterpress/icons/tool_fwupdate.png",
+  "system/boot-screens/refind-letterpress/icons/tool_memtest.png",
+  "system/boot-screens/refind-letterpress/icons/tool_rescue.png",
+  "system/boot-screens/refind-letterpress/icons/transparent.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/boot_win.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/func_csr_rotate.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/mouse.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_gummiboot.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_haiku.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_legacy.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_netbsd.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_redhat.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_refind.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_refit.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_apple_rescue.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_fwupdate.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_memtest.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/tool_rescue.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/transparent.png",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = ["Roderick W. Smith", "2026 Patrick Jordan"]
@@ -265,8 +265,8 @@ SPDX-License-Identifier = "LGPL-3.0-or-later OR CC-BY-SA-3.0"
 
 [[annotations]]
 path = [
-  "system/refind-letterpress/icons/os_devuan.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_devuan.png",
+  "system/boot-screens/refind-letterpress/icons/os_devuan.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_devuan.png",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = ["Dyne.org foundation", "2026 Patrick Jordan"]
@@ -274,8 +274,8 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
 path = [
-  "system/refind-letterpress/icons/os_endeavouros.png",
-  "system/refind-catppuccin/assets/mocha/icons/os_endeavouros.png",
+  "system/boot-screens/refind-letterpress/icons/os_endeavouros.png",
+  "system/boot-screens/refind-catppuccin/assets/mocha/icons/os_endeavouros.png",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = ["The EndeavourOS team", "2026 Patrick Jordan"]

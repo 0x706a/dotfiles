@@ -443,7 +443,7 @@ for b in ssh hyprctl rofi home-manager borgmatic pacman notify-send; do
 done
 HPATH="$STUB:$REPO/dotfiles/.local/bin:$PATH"
 bad=0 n=0
-for f in dotfiles/.local/bin/* bin/*.sh bin/*.py system/*.sh system/*.py install/*.sh; do
+for f in dotfiles/.local/bin/* bin/*.sh bin/*.py system/*.sh system/*.py system/boot-screens/*.py install/*.sh; do
   [ -f "$f" ] || continue
   case "$f" in */house-palette.sh | bin/check.sh) continue ;; esac
   if head -1 "$f" | grep -q python; then interp=python3; elif head -1 "$f" | grep -q bash; then interp=bash; else continue; fi

@@ -1,6 +1,6 @@
 # refind-catppuccin
 
-[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
 
 The rEFInd theme from before Letterpress: Catppuccin's theme for rEFInd, in its Mocha flavor only.
 It shows Catppuccin's icons on a flat gray `#222222` screen, and its icons are also the source of the Letterpress icons.
@@ -31,8 +31,8 @@ Three files differ from that commit: `assets/mocha/icons/os_linux.png` is a copy
 
 `sudo bash system/refind-setup.sh --theme catppuccin` copies the directory to the ESP and includes `mocha.conf` from `refind.conf`.
 `dram apply` installs the Letterpress theme instead, so this one is installed only on request.
-`system/gen-boot-assets.py` reads `assets/mocha/icons/` to recolor the Letterpress icons in `system/refind-letterpress/icons/`.
-The design notes are in [Boot screens](../../docs/design/shell-and-bars/boot-screens.md#the-catppuccin-themes).
+`system/boot-screens/gen-boot-assets.py` reads `assets/mocha/icons/` to recolor the Letterpress icons in `system/boot-screens/refind-letterpress/icons/`.
+The design notes are in [Boot screens](../../../docs/design/shell-and-bars/boot-screens.md#the-catppuccin-themes).
 
 ## Files
 

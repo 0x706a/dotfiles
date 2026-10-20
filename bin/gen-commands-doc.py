@@ -3,12 +3,12 @@
 
 Writes docs/commands.md from the scripts' own `usage:` headers: the "which
 command when" tables (data in this file), then every script under
-dotfiles/.local/bin, bin/, system/ and install/ with its usage block verbatim
-and what invokes it (keybinds parsed from hyprland.lua, bar modules from
-waybar/modules.jsonc, timers and callers from a table here), then the shell
-aliases from modules/shell.nix. Deterministic and idempotent: running it twice
-produces no diff. Needs only python3 and the repo; runs on the Mac. bin/check.sh
-§13 runs it with --check.
+dotfiles/.local/bin, bin/, system/ (with system/boot-screens/) and install/
+with its usage block verbatim and what invokes it (keybinds parsed from
+hyprland.lua, bar modules from waybar/modules.jsonc, timers and callers from a
+table here), then the shell aliases from modules/shell.nix. Deterministic and
+idempotent: running it twice produces no diff. Needs only python3 and the repo;
+runs on the Mac. bin/check.sh §13 runs it with --check.
 
   --check       write nothing; exit 1 (with a diff) when docs/commands.md is stale
   -h, --help    this text
@@ -46,6 +46,8 @@ DIRS = [
      "The Arch installer and the first-boot bootstrap."),
 ]
 SKIP = {"house-palette.sh", "__pycache__", "check.sh"}
+# folders listed with their parent's section (basenames stay unique across them)
+SUBDIRS = {"system": ["system/boot-screens"]}
 
 # --------------------------------------------------------------- which command when
 # Hand-written data: the inventory of 2026-10-06. Keep each row one line.
@@ -181,10 +183,12 @@ def header_of(path):
 
 
 def scripts(rel_dir):
-    d = os.path.join(ROOT, rel_dir)
+    found = []
+    for rel in [rel_dir] + SUBDIRS.get(rel_dir, []):
+        d = os.path.join(ROOT, rel)
+        found += [(name, os.path.join(d, name)) for name in os.listdir(d)]
     out = []
-    for name in sorted(os.listdir(d)):
-        p = os.path.join(d, name)
+    for name, p in sorted(found):
         if name in SKIP or not os.path.isfile(p):
             continue
         with open(p, "rb") as f:

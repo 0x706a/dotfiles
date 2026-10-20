@@ -172,7 +172,7 @@
   {
    "path": "letterpress.png",
    "sha256": "",
-   "source": "repo:system/refind-letterpress/background.png"
+   "source": "repo:system/boot-screens/refind-letterpress/background.png"
   },
   {
    "path": "letterpress/accent.json",
