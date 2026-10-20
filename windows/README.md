@@ -38,10 +38,10 @@ The build is committed in `build/<host>/`, so neither the Mac nor the PC needs N
 | `render.nix` | writes the units as documents, one per phase and scope, plus `manifest.json` and `inputs.json` |
 | `render-dsc3.nix` | the same documents in DSC 3's form, for a host whose `windows.schema` is `"0.3"`; no host is yet ([Renderer](../docs/platforms/windows/renderer.md#dsc-v3)) |
 | `packages.nix` | what a list line can't say: unit id, description, pinned version, how a manual app arrives |
-| `roles/<role>.nix` | a role's settings and Start pins: base, desktop, chat, college, creator, dev, gaming, office, wsl |
-| `hosts/<host>.nix` | a PC: its roles, address, held and unmanaged apps, and its own settings beside Arch |
-| `units/<id>.ps1` | each Script unit's PowerShell, with Get, Test and Set, and Clear where the unit has an inverse (`dram forget` runs it) |
-| `build/<host>/` | the committed render: six documents, their undo documents in `undo/` (the registry values put back as Windows ships them), `manifest.json`, `inputs.json`, and for a PC with the wsl role the WSL clone's files in `wsl/` |
+| [`roles/<role>.nix`](roles/README.md) | a role's settings and Start pins: base, desktop, chat, college, creator, dev, gaming, office, wsl |
+| [`hosts/<host>.nix`](hosts/README.md) | a PC: its roles, address, held and unmanaged apps, and its own settings beside Arch |
+| [`units/<id>.ps1`](units/README.md) | each Script unit's PowerShell, with Get, Test and Set, and Clear where the unit has an inverse (`dram forget` runs it) |
+| [`build/<host>/`](build/README.md) | the committed render: six documents, their undo documents in `undo/` (the registry values put back as Windows ships them), `manifest.json`, `inputs.json`, and for a PC with the wsl role the WSL clone's files in `wsl/` |
 
 `bin/check.sh` §19 runs `bin/render-windows.sh --check`, which hashes every file `inputs.json` lists and lists the directories it read again, without Nix; `nix flake check` compares the build with a fresh render.
 Markdown files are never render inputs, so this README doesn't make the build stale.

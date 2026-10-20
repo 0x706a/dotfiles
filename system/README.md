@@ -32,9 +32,9 @@ A single script carries its facts in its header; this page indexes them and desc
 | Entry | What it does | Branch |
 |---|---|---|
 | `apply-hooks.tsv`, `files.tsv`, `units.tsv` | the hooks, the `/etc` files and the units each role takes | [System hooks](../docs/platforms/arch/system-hooks.md) |
-| `maintenance.sh`, `pacman-hooks/50-pkglist.hook`, `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/system-hooks.md) |
+| `maintenance.sh`, [`pacman-hooks/50-pkglist.hook`](pacman-hooks/README.md), `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/system-hooks.md) |
 | `boot-screens-setup.sh`, `refind-setup.sh`, `pacman-hooks/99-refind.hook`, `plymouth-setup.sh`, `ly-setup.sh`, `uki-presets.sh` | the boot chain from rEFInd to the greeter | [Boot chain](../docs/platforms/arch/boot-chain.md) |
-| `snapshots-setup.sh`, `dram-snapshot.sh`, `snapper/`, `initcpio/dram-volatile`, `pacman-hooks/00-dram-snap-pre.hook`, `pacman-hooks/zz-dram-snap-post.hook` | snapshots and their boot entries | [Boot chain](../docs/platforms/arch/boot-chain.md#snapshots) |
+| `snapshots-setup.sh`, `dram-snapshot.sh`, [`snapper/`](snapper/README.md), [`initcpio/dram-volatile`](initcpio/README.md), `pacman-hooks/00-dram-snap-pre.hook`, `pacman-hooks/zz-dram-snap-post.hook` | snapshots and their boot entries | [Boot chain](../docs/platforms/arch/boot-chain.md#snapshots) |
 | `locale-setup.sh` | generates `en_US.UTF-8` and `ru_RU.UTF-8`, run by hand once | [Install](../docs/platforms/arch/install.md) |
 | `decommission.sh` | a host's local teardown before a reinstall or retirement | [handbook chapter 10](../docs/records/handbook/10-teardown.md) |
 | `bench-disk.sh` | lays out cabin's bench disk | [Bench OSes](../docs/platforms/bench/README.md) |
@@ -42,11 +42,11 @@ A single script carries its facts in its header; this page indexes them and desc
 | `wsl-setup.sh`, `wsl/` | a WSL clone's system half | [wsl/README.md](wsl/README.md) |
 | [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, each PC's name in `host-marks/`, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
 | `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
-| `harden.sh`, `nftables.conf`, `network-setup.sh`, `networkmanager/` | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
+| `harden.sh`, `nftables.conf`, `network-setup.sh`, [`networkmanager/`](networkmanager/README.md) | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
 | `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/boot-trust/README.md) |
 | `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/identity/README.md) |
 | `pacman-dram-repo.sh`, `dram-builder-setup.sh`, `flatpak-setup.sh` | the `[dram]` repo, its builder, Flatpak | [Packaging](../docs/toolchain/packaging/README.md) |
-| `gaming-setup.sh`, `emulation-setup.sh`, `creator-setup.sh`, `recording-setup.sh`, `re-lab-setup.sh`, `printing-setup.sh`, `virt-setup.sh`, `udev/`, `v4l2loopback.conf`, `v4l2loopback-load.conf` | the work and play roles' setup | [Profiles](../docs/toolchain/profiles/README.md) |
+| `gaming-setup.sh`, `emulation-setup.sh`, `creator-setup.sh`, `recording-setup.sh`, `re-lab-setup.sh`, `printing-setup.sh`, `virt-setup.sh`, [`udev/`](udev/README.md), `v4l2loopback.conf`, `v4l2loopback-load.conf` | the work and play roles' setup | [Profiles](../docs/toolchain/profiles/README.md) |
 | `backup-eva.sh` | the optional copy to the eva drive | [Backups](../docs/operations/backups/README.md) |
 
 ### The convergence tables and `maintenance.sh`

@@ -30,6 +30,8 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 | `gen-commands-doc.py` | `docs/commands.md`, from each script's `usage:` header | §13 (`--check`) |
 | `gen-org-doc.py` | `decisions/README.md` and the chart in `README.md` and `docs/README.md` | §23 (`--check`) |
 
+One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-assets.py`](../system/boot-screens/README.md) renders the boot screens' PNGs and each desktop PC's name, by hand, and §11 fails a desktop host without its name.
+
 ### Hosts and releases
 
 | Script | What it does |

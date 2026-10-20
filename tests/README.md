@@ -45,8 +45,8 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 - `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
-- `fixtures/` holds a small render for `windows-push.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
-- `schemas/dsc/` holds DSC's configuration document schema and the resources' schemas that `windows-dsc3.sh` validates against, each file's source and sha256 in `schemas.pin`.
+- [`fixtures/`](fixtures/README.md) holds a small render for `windows-push.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
+- [`schemas/dsc/`](schemas/README.md) holds DSC's configuration document schema and the resources' schemas that `windows-dsc3.sh` validates against, each file's source and sha256 in `schemas.pin`.
   They are Microsoft's, MIT, as `REUSE.toml` records.
   `windows-dsc3.sh` renders, so it runs by hand, not from `bin/check.sh`, until a host's committed build is in DSC 3's form.
 - The later tests leave the T2 disk unwritten: `bootstrap-vm.sh`, `rollback-vm.sh` and `gaming-vm.sh` work on a copy or an overlay.

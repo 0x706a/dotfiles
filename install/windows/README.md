@@ -43,9 +43,9 @@ A file here reaches a PC only when a role stages it by path, and each build's `i
 | `fonts.pin`, `fonts.lock` | the house fonts the build stages, pinned by sha256 | [Design](../../docs/design/README.md) |
 | `cursors.pin`, `cursors.notice` | Arch's Adwaita pointer for Windows, pinned, with its license notice | [Design](../../docs/design/README.md) |
 | `modules.pin` | the shell's PowerShell modules (PSFzf), each a PowerShell Gallery package pinned by sha256 | [Terminal](../../docs/design/shell-and-bars/terminal.md#windows) |
-| `letterpress/` | the generated per-app themes and the Zebar pack, written by `bin/gen-windows-look.py` | [Design](../../docs/design/README.md) |
+| [`letterpress/`](letterpress/README.md) | the generated per-app themes and the Zebar pack, written by `bin/gen-windows-look.py` | [Design](../../docs/design/README.md) |
 | `fancyzones-layout.json` | FancyZones' Letterpress layout, two columns, which `look.ps1` keeps among the user's custom layouts; hand-written, since nothing in it comes from the palette | [Zebar masthead](../../docs/design/shell-and-bars/zebar.md#limits) |
-| `upstream/` | the third-party theme sources the generator starts from | [Design](../../docs/design/README.md) |
+| [`upstream/`](upstream/README.md) | the third-party theme sources the generator starts from | [Design](../../docs/design/README.md) |
 
 `tests/windows-vm.sh` installs the ISO with the answer file in a VM on cabin first; its replacement of the windowsPE block between the `dram:pe` markers is the only change it makes.
 `tests/windows-push.sh` checks `apply-windows.sh` and the push against a stand-in ssh, in `bin/check.sh` §19.

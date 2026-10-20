@@ -13,8 +13,6 @@ One folder per name, and one name per PC: cabin's Arch and cabin-win's Windows b
 | `<name>/background.png` | the 2560 × 1440 rEFInd page, paper and grain, with the name in subtext 96 px in from the bottom-left corner |
 | `<name>/mark.png` | the name alone on transparent, the same pixels as that corner, for the Plymouth splash |
 
-The names are `cabin`, `campfire`, `lantern` and `thermos`.
-
 ## How it is wired here
 
 The names come from the host files whose one-line roles list has `"desktop"`: an Arch host's `hostName` in `modules/hosts/`, and a Windows host's `pc` in `windows/hosts/`, which is its `host` without `-win` unless the file sets it.
@@ -29,3 +27,6 @@ python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name <nam
 ```
 
 `gen-boot-assets.py --check` lists a folder whose name no desktop host has any more as stale.
+
+A new or changed name reaches the screens in three steps: `bin/render-windows.sh` renders the Windows builds again, a release carries the folder to the hosts, and the boot-look hook of `dram apply` installs it on each Arch host ([Boot screens](../../../docs/design/shell-and-bars/boot-screens.md#use-it)).
+A renamed host takes the new name's folder in place of the old one ([handbook chapter 9](../../../docs/records/handbook/09-move-or-rename.md#rename-same-house-new-hostname)).

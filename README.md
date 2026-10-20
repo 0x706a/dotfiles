@@ -9,7 +9,7 @@ The command that runs all of it is `dram`, a measure of whiskey, after the drink
 
 ![cabin's rEFInd background from system/boot-screens/host-marks/: dark paper and the name cabin in the lower left.](system/boot-screens/host-marks/cabin/background.png)
 
-cabin's boot menu background, drawn by `system/boot-screens/gen-boot-assets.py` from the house palette with the PC's name in the corner.
+cabin's boot menu background, drawn by [`system/boot-screens/gen-boot-assets.py`](system/boot-screens/README.md) from the house palette with the PC's name in the corner; [Boot screens](docs/design/shell-and-bars/boot-screens.md#use-it) says how to change it.
 
 ## Take a piece
 
@@ -19,16 +19,16 @@ Each one's README says what it needs, how to copy it without the rest of this re
 
 | Piece | Where | Needs |
 |---|---|---|
-| Letterpress Waybar masthead | `dotfiles/.config/waybar/` | Waybar, three fonts, a palette file |
-| 17 themes and their generators | `dotfiles/.config/themes/`, `bin/gen-*.py` | Python 3 |
-| rEFInd and Plymouth themes | `system/boot-screens/refind-letterpress/`, `system/boot-screens/plymouth-letterpress/` | rEFInd, Plymouth |
-| Firewall and host hardening | `system/nftables.conf`, `system/harden.sh` | Arch, nftables |
-| Secure Boot with your own keys | `system/secureboot-setup.sh`, `system/secureboot-test.sh` | sbctl, systemd-boot |
-| Snapshots with boot entries | `system/snapshots-setup.sh`, `system/snapper/` | btrfs, snapper |
-| A signed pacman repo | `pkgbuilds/` | devtools, GnuPG |
-| A software register and its check | `packages/register.tsv`, `bin/check-register.py` | Python 3 |
-| Windows settings from a Nix flake | `windows/` | Nix, winget |
-| yazi flavors | `dotfiles/.config/yazi/flavors/` | yazi |
+| Letterpress Waybar masthead | [`dotfiles/.config/waybar/`](dotfiles/.config/waybar/README.md) | Waybar under Hyprland, four fonts, a palette file, three scripts |
+| 17 themes and their generators | [`dotfiles/.config/themes/`](dotfiles/.config/themes/README.md), [`bin/gen-*.py`](bin/README.md#generators) | Python 3 |
+| rEFInd and Plymouth themes | [`system/boot-screens/refind-letterpress/`](system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](system/boot-screens/plymouth-letterpress/README.md) | rEFInd, Plymouth |
+| Firewall and host hardening | [`system/nftables.conf`](system/nftables.conf), [`system/harden.sh`](system/harden.sh) | Arch, nftables |
+| Secure Boot with your own keys | [`system/secureboot-setup.sh`](system/secureboot-setup.sh), [`system/secureboot-test.sh`](system/secureboot-test.sh) | sbctl, systemd-boot |
+| Snapshots with boot entries | [`system/snapshots-setup.sh`](system/snapshots-setup.sh), [`system/snapper/`](system/snapper/README.md) | btrfs, snapper |
+| A signed pacman repo | [`pkgbuilds/`](pkgbuilds/README.md) | devtools, GnuPG |
+| A software register and its check | [`packages/register.tsv`](packages/register.tsv), [`bin/check-register.py`](bin/check-register.py) | Python 3 |
+| Windows settings from a Nix flake | [`windows/`](windows/README.md) | Nix, winget |
+| yazi flavors | [`dotfiles/.config/yazi/flavors/`](dotfiles/.config/yazi/README.md#the-flavors) | yazi |
 
 ## How it is organized
 
@@ -45,6 +45,28 @@ The pages follow an org chart, and [Organization](docs/README.md) explains the k
 | [Operations](docs/operations/README.md) | [dram CLI](docs/operations/dram/README.md) · [Releases & pushes](docs/operations/releases/README.md) · [Backups](docs/operations/backups/README.md) · [Quality](docs/operations/quality/README.md) |
 | [Office of Records](docs/records/README.md) | [Decisions](decisions/README.md) · [Changelog](docs/records/changelog.md) · [Handbook](docs/records/handbook/README.md) |
 <!-- /chart -->
+
+### The folders
+
+| Folder | What it holds |
+|---|---|
+| [`bin/`](bin/README.md) | the repo's own tools: the checks, the generators, and the scripts that carry the repo to the hosts and the Windows PCs |
+| [`decisions/`](decisions/README.md) | why the repo is the way it is: the decision records and the log of every numbered decision |
+| [`docs/`](docs/README.md) | the pages of the org chart above, and `docs/map.tsv`, which places every file |
+| [`dotfiles/`](dotfiles/README.md) | the files Home Manager links into `$HOME`, at the same paths below `dotfiles/` as below `~` |
+| [`install/`](install/README.md) | the Arch installer and the first-boot bootstrap, and in `install/windows/` what a Windows PC takes besides its build |
+| [`inventory/`](inventory/README.md) | one directory per Arch or WSL host: what `dram harvest` last recorded there, and a page on its hardware |
+| [`keys/`](keys/README.md) | the public keys the hosts trust: the YubiKeys' SSH keys and pam-u2f credentials, and the `[dram]` repo's signing key |
+| [`modules/`](modules/README.md) | the Home Manager modules each host's configuration is built from, and the host files in `modules/hosts/` |
+| [`packages/`](packages/README.md) | every package list: what each host installs on Arch, in WSL and on Windows |
+| [`pkgbuilds/`](pkgbuilds/README.md) | the reviewed, pinned recipes of the signed `[dram]` pacman repo |
+| [`secrets/`](secrets/README.md) | sops-encrypted YAML that sops-nix decrypts at login; only ciphertext is tracked |
+| [`system/`](system/README.md) | the system layer of an Arch host: idempotent root scripts, the files they install under `/etc`, and the tables `dram apply` reads |
+| [`templates/`](templates/README.md) | starting points a command copies out once, after which the copy is the user's own |
+| [`tests/`](tests/README.md) | the tests behind the tiers T0 to T4, from static checks to smoke tests on the machines |
+| [`windows/`](windows/README.md) | the Windows PCs declared in Nix, and each PC's committed render in `windows/build/` |
+
+At the top level, [`flake.nix`](flake.nix) builds the Arch hosts' Home Manager configurations and the Windows PCs' renders, [`CHANGELOG.md`](CHANGELOG.md) says what changed in each release, and [`REUSE.toml`](REUSE.toml) names the license of each file from another project.
 
 ## Machines
 
@@ -63,6 +85,7 @@ Each platform's page says how its machines are installed and kept: [Platforms](d
 [The handbook](docs/records/handbook/README.md) takes a fresh Arch install to a `dram` host and back out again, one chapter per task, with real output and a "Done when" list.
 Three commands to know first: `dram --help`, `dram doctor`, `dram update --check`.
 [Operations](docs/operations/README.md) has the everyday commands and the rules that have each cost a machine once.
+To change something, [Common tasks](docs/operations/README.md#common-tasks) names the command and the page for each job.
 
 ## Records
 
