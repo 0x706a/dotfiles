@@ -19,6 +19,9 @@ manual:battle.net
 manual:ubisoft-connect
 # not in winget: the signed installer from jagex.com opens on the desktop for its clicks
 manual:jagex-launcher
+# Helldivers 2, through Steam: nProtect GameGuard, its kernel anti-cheat, comes in the game's
+# own folder and runs only while the game does (waived 2026-10-19, decisions/log.md#d208)
+manual:helldivers-2
 # OSRS
 winget:RuneLite.RuneLite
 # Minecraft: Prism Launcher fetches the Java each version needs

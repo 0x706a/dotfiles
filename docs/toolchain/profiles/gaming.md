@@ -191,6 +191,7 @@ Game Bar stays for Win+G and the Xbox sign-in games use, without its background 
 | Playnite | winget; one library over Steam, Battle.net, Epic, Ubisoft and the EA app, its plugins signed into the stores' own sessions; a trial since 2026-10-19, its theme later | pass |
 
 League of Legends, with the Riot Client and Vanguard, and Blitz left cabin-win on 2026-10-19 ([D149](../../../decisions/log.md#d149)); CurseForge and Overwolf left the same day ([D150](../../../decisions/log.md#d150)), and so did Marvel Rivals ([D151](../../../decisions/log.md#d151)) and Vortex, unused.
+WARDOGS left that evening, since Elytra, the kernel anti-cheat it brought, is signed in Hong Kong ([D207](../../../decisions/log.md#d207)); Helldivers 2 stays under a waiver, with GameGuard, which runs only while the game does ([D208](../../../decisions/log.md#d208)).
 Emulation stays on Arch ([D62](../../../decisions/log.md#d62)).
 
 ## Opt-in, not installed

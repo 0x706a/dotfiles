@@ -77,6 +77,8 @@
     # the ubisoft-connect unit runs Ubisoft's own installer; winget then lists the app under
     # its own id, which dram harvest would call undeclared
     "manual:ubisoft-connect".claims = [ "Ubisoft.Connect" ];
+    # a game with a kernel anti-cheat, waived by name (WARDOGS left for its Hong Kong one, D207)
+    "manual:helldivers-2".byHand = "through Steam; nProtect GameGuard, its kernel anti-cheat, comes in the game's own folder and runs only while the game does (waived: decisions/log.md#d208)";
 
     # --- office and college: the work and finance profiles' GUI half
     # (docs/platforms/windows/renderer.md), each the project Arch installs (its register row the Arch row's twin); winget

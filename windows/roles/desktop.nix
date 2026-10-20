@@ -96,8 +96,8 @@ in
       # other role files), and windows/lower.nix joins them in the host's role order into the one
       # line of JSON these two values carry; a host whose roles pin nothing gets neither.
       # applyOnce false: Start takes the list again at every sign-in, so a pin made by hand lasts
-      # until the next one (docs/design/themes/windows.md#start). UNVERIFIED until a sign-in on
-      # cabin-win shows them ---
+      # until the next one (docs/design/themes/windows.md#start). A sign-in on cabin-win (26H2)
+      # showed them on 2026-10-19 ---
       start-pins = lib.mkIf (config.windows.startPinsJson != null) {
         description = "Start's pinned list is the build's (Configure Start Pins), taken again at every sign-in";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer'';

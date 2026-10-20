@@ -451,7 +451,7 @@ properties:
       settings:
         id: "Zettlr.Zettlr"
         source: "winget"
-    # --- college (packages/winget/college.txt) ---
+    # --- college (windows/roles/college.nix, packages/winget/college.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "anki"
       directives:

@@ -95,17 +95,19 @@ A role the host doesn't play pins nothing, and Start shows a pin only once its a
 | gaming | Steam, Battle.net, WowUp, Prism Launcher |
 | creator | OBS Studio |
 | office | LibreOffice's Start Center, Zettlr |
+| college | Zotero |
 | dev | VSCodium |
 
-Sixteen pins keep the grid readable.
+Seventeen pins keep the grid readable.
 Settings stays off it, since Win+I, Win+X and Quick Settings reach it.
-Zotero joins as college's pin once it is installed and its link can be read on the PC.
+Zotero became college's pin once it was installed and its link could be read on the PC.
 The links and AUMIDs are the ones on cabin-win on 2026-10-19 (`Get-StartApps` and the two Start menu folders).
 
 `applyOnce` is false: Start takes the list again at every sign-in, so a pin made by hand lasts only until the next one ([D183](../../../decisions/log.md#d183)).
 With `true`, Start would take the list once and keep what is pinned by hand afterwards.
 The policy is read at sign-in, so a sign-out after the converge applies it.
-To check it, `Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer` lists both values, and Start shows the sixteen pins in this order.
+To check it, `Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer` lists both values, and Start shows the seventeen pins in this order.
+A sign-in on cabin-win (26H2, build 26300) showed the first sixteen on 2026-10-19, with Start responsive.
 
 Not yet seen working on cabin-win.
 Reports from 24H2 and 25H2 PCs say the machine policy did nothing on some, and that the user policy, or a file path in the value, left Start unresponsive ([comments on Peter van der Woude's post](https://petervanderwoude.nl/post/customizing-only-the-initial-start-menu-layout), [administrator.de](https://administrator.de/forum/windows11-startmenue-layoutmodification-gpo-677739.html)).

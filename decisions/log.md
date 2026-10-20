@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D206, one section each.
+Every numbered decision behind this repo, D1 to D208, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, and D193 to D206 the privacy and debloat pass, the way back out of dram, and a fix from the first apply.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, and D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1218,10 +1218,11 @@ Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-
 ### D183
 
 Start's pinned grid is declared: each Windows role names its pins in `windows/roles/<role>.nix` (`startPins`, a Start menu link or a Store app's AUMID), the render joins them in the host's role order with base first, and the desktop role writes them as the machine policy Configure Start Pins.
-`applyOnce` is false, so Start takes the list again at each sign-in and a pin made by hand lasts until the next one.
-cabin-win pins sixteen apps, with Settings off the grid and Zotero waiting for its install, and the policy is unconfirmed until a sign-in on cabin-win shows the pins, since 24H2 and 25H2 PCs have been reported where it did nothing or, in its user form, left Start unresponsive.
+`applyOnce` is false, so Start takes the list again at each sign-in and a pin made by hand lasts until the next one; I kept it so once I had seen it work.
+cabin-win pins seventeen apps, with Settings off the grid and Zotero added once it was installed.
+A sign-in on cabin-win (26H2, build 26300) showed the first sixteen on 2026-10-19, with Start responsive, where 24H2 and 25H2 PCs have been reported on which the policy did nothing or, in its user form, left Start unresponsive.
 
-Decided 2026-10-19 · Design › Themes · `windows/options.nix`, `windows/lower.nix`, `windows/roles/desktop.nix`, `windows/roles/base.nix`, `docs/design/themes/windows.md`
+Decided 2026-10-19, amended on 2026-10-19 · Design › Themes · `windows/options.nix`, `windows/lower.nix`, `windows/roles/desktop.nix`, `windows/roles/base.nix`, `windows/roles/college.nix`, `docs/design/themes/windows.md`
 
 ### D184
 
@@ -1391,3 +1392,17 @@ Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-
 `CiTool -r`, which has Windows reread its code integrity policies once `smart-app-control-off` has written its value ([D162](#d162)), sat for ten minutes under cabin-win's first converge on 2026-10-19, so the unit runs it with no input and waits a minute at most, and Smart App Control is off from the next restart either way.
 
 Decided 2026-10-19 · Platforms › Windows · `windows/units/smart-app-control-off.ps1`
+
+### D207
+
+WARDOGS leaves cabin-win: Elytra, the kernel anti-cheat Steam installed with it on 2026-10-12, is signed by Vaiiya Corporate Limited of Sheung Wan, Hong Kong, so it fails the Origin rule as XSplit VCam did ([D93](#d93)), and since [D151](#d151) no game with a kernel anti-cheat from a waived origin stays; `manual:wardogs` is a `fail` row.
+I uninstall the game through Steam, and `debloat.ps1` uninstalls the Elytra Anti-Cheat Framework, whose service stayed up with no game running, wherever it is left.
+
+Decided 2026-10-19 · Security › Software supply · `packages/register.tsv` (`manual:wardogs`), `install/windows/dram-windows/debloat.ps1`, `docs/platforms/windows/debloat.md`
+
+### D208
+
+Helldivers 2 stays on cabin-win under a waiver, re-checked 2027-10-19: the game and nProtect GameGuard, its kernel anti-cheat, are closed, but neither fails Origin, since Arrowhead Game Studios of Sweden makes it, Sony Interactive Entertainment publishes it and INCA Internet of South Korea signs GameGuard, which comes in the game's own folder and runs only while the game does.
+Kernel shadow stacks stay in audit while it is installed ([D165](#d165)).
+
+Decided 2026-10-19 · Security › Software supply · `packages/register.tsv` (`manual:helldivers-2`), `packages/winget/gaming.txt`, `windows/packages.nix`

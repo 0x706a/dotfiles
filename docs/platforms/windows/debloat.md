@@ -12,7 +12,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 | Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim,winget-settings}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file; the gaming role's `windows/units/game-bar-no-dvr.ps1` |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
-| Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey), [D193](../../../decisions/log.md#d193) to [D200](../../../decisions/log.md#d200) (telemetry, privacy and the leftovers) |
+| Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey), [D193](../../../decisions/log.md#d193) to [D200](../../../decisions/log.md#d200) (telemetry, privacy and the leftovers), [D207](../../../decisions/log.md#d207) (Elytra) |
 
 ## How it works
 
@@ -79,6 +79,7 @@ A program goes by its name in Settings › Apps (`winget uninstall --name`, exac
 | `EVGA Precision X1` | it loads a kernel driver at every boot |
 | `*iUnity*` | Antec's case software; `case-display.ps1` drives the panel instead |
 | `AutoHotkey*` | ARC Raiders' anti-cheat counts a running AutoHotkey as a detection, and nothing here used it |
+| `Elytra Anti-Cheat Framework` | the kernel anti-cheat WARDOGS brought, signed by Vaiiya Corporate Limited (Hong Kong); the game left on 2026-10-19 |
 
 What no uninstaller removes is declared under `$Leftovers` and removed directly: MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access, EVGA's kernel driver, XSplit VCam's camera driver, and Norton's remains after its restart.
 The folders and Start-menu entries of apps that left go the same way:

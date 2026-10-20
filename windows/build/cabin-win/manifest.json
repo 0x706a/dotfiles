@@ -36,9 +36,9 @@
     {"path":"avatar/pj-64.png","sha256":"23cc72c064efb1240941d080f25c67d7228505b482a2f0fcd71b54b2244bf222","source":"repo:dotfiles/.local/share/dram/avatar/pj-64.png"},
     {"path":"avatar/pj-96.png","sha256":"df836f2e1f3197318e76b2805693ca142da8849eb8ecdd3eae6caf27fc9b4601","source":"repo:dotfiles/.local/share/dram/avatar/pj-96.png"},
     {"path":"boot-guard.ps1","sha256":"f32188d416ca15e72a01e2c79d2e2907e08cf3c4cebdccf73d49212268bfdbe4","source":"repo:install/windows/dram-windows/boot-guard.ps1"},
-    {"path":"build/10-machine.winget","sha256":"c2dee4d4a9bdfbdae360e32e2362a8fd6e661b994c045f86d8fc62d424a055a0","source":"render:windows/build/cabin-win/10-machine.winget"},
+    {"path":"build/10-machine.winget","sha256":"758e76a3853dc4e8e0a49d228fec35795dc9a6ff13aa9fff7d59ae75ffe554cb","source":"render:windows/build/cabin-win/10-machine.winget"},
     {"path":"build/20-user.winget","sha256":"e66a501021ab88a62bee34e0ebf94b08d71163fb48c1da218b9793ac8e9a4f35","source":"render:windows/build/cabin-win/20-user.winget"},
-    {"path":"build/30-machine.winget","sha256":"a6dd74819b558177a835b10fab5977939962104c2947408ca9df01ec726b78dc","source":"render:windows/build/cabin-win/30-machine.winget"},
+    {"path":"build/30-machine.winget","sha256":"1dce00eae2bb85952da7202b35325ec3834c85b09db7fd37cb6a8eee34377278","source":"render:windows/build/cabin-win/30-machine.winget"},
     {"path":"build/30-user.winget","sha256":"85bf0e7067682dc63862a10b561df56bdad09801fcd87771189a72dc5ffcc3d0","source":"render:windows/build/cabin-win/30-user.winget"},
     {"path":"build/40-machine.winget","sha256":"b48fa28657668266e2aa46a67f5729dcf5119e7675b56d9158aa77dd157da06b","source":"render:windows/build/cabin-win/40-machine.winget"},
     {"path":"build/40-user.winget","sha256":"22dac69ece0268e0dabf7ffc7c6d4d5a35cace4b06393448906d9930c0db3ea4","source":"render:windows/build/cabin-win/40-user.winget"},
@@ -62,7 +62,7 @@
     {"path":"cursors/progress.ani","sha256":"494ba0f808a81227f64fd1230edb43430ab549d6e9d2e8549a3c34eea51fcf63","source":"pin:install/windows/cursors.pin#AppStarting"},
     {"path":"cursors/text.cur","sha256":"6cb6ac8191a36f3ff0426736fcca02bd9277b428e630ddf9c5dd4696e699d741","source":"pin:install/windows/cursors.pin#IBeam"},
     {"path":"cursors/wait.ani","sha256":"030334cd38279227f3b5a52a7a1eb57634fd6d338d95960ffd0e93c3dff43e7a","source":"pin:install/windows/cursors.pin#Wait"},
-    {"path":"debloat.ps1","sha256":"ab254642599f63f4399f7d845caf2800d5419e49a24406a3e4f9bc0d6ce2d119","source":"repo:install/windows/dram-windows/debloat.ps1"},
+    {"path":"debloat.ps1","sha256":"baef6f183dc348357c1d2a7491331312d0a69a94d5c4e2d06c8618a713fd6fed","source":"repo:install/windows/dram-windows/debloat.ps1"},
     {"path":"fancyzones-layout.json","sha256":"2086328138d23f267aba74947d44f4fff675f806f99ae2cf7246d6f3520b6ce6","source":"repo:install/windows/fancyzones-layout.json"},
     {"path":"fonts/EBGaramond-Italic[wght].ttf","sha256":"bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e","source":"pin:install/windows/fonts.pin#eb-garamond-italic"},
     {"path":"fonts/EBGaramond[wght].ttf","sha256":"ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027","source":"pin:install/windows/fonts.pin#eb-garamond"},
@@ -240,6 +240,7 @@
   ],
   "byHand": [
     {"how":"nothing by hand: PSFzf 2.7.12 is pinned by sha256 in install/windows/modules.pin, staged as modules\\PSFzf.2.7.12.nupkg and expanded into psmodules\\ by look.ps1","name":"manual:psfzf","role":"base"},
+    {"how":"through Steam; nProtect GameGuard, its kernel anti-cheat, comes in the game's own folder and runs only while the game does (waived: decisions/log.md#d208)","name":"manual:helldivers-2","role":"gaming"},
     {"how":"by hand from nvidia.com (not in winget); the driver itself comes from Windows Update (decisions/log.md#d102)","name":"manual:nvidia-app","role":"host-cabin-win"}
   ],
   "unmanaged": [],

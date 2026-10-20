@@ -59,7 +59,11 @@ $Win32 = @(
   # Antec's iUnity (case-display.ps1 drives the case's panel instead), AutoHotkey (ARC Raiders'
   # anti-cheat counts a running AutoHotkey as a detection, and nothing here used it)
   'VCam', 'qBittorrent', 'File Converter', 'NVIDIA GeForce NOW*', 'EVGA Precision X1', '*iUnity*',
-  'AutoHotkey*'
+  'AutoHotkey*',
+  # 2026-10-19: WARDOGS left (decisions/log.md#d207), and the anti-cheat it brought has an
+  # uninstall entry of its own: Elytra, signed by Vaiiya Corporate Limited (Hong Kong), whose
+  # service stayed up with no game running (a WiX bundle: winget runs its quiet uninstall)
+  'Elytra Anti-Cheat Framework'
 )
 # a name may carry * and ? (-like): every installed program it matches is uninstalled
 # What no uninstaller removes: services (stopped, deleted), kernel drivers (deleted; a loaded
