@@ -94,9 +94,9 @@ Phases run in order, each phase's documents first, machine then user, then its s
 | 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, winget's settings, Game Bar's recording, prompt, keyboard, the clone's `.wslconfig` and ssh stanza | `account-picture.ps1` |
 | 30 apps | `30-machine.winget` (winget, machine-wide, WSL among them), `30-user.winget` (the Store, VSCodium's Open Remote - SSH, the registered clone) | `icons.ps1`, `look.ps1` |
 | 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry, the clone's receive task) | `autostart.ps1` |
-| 50 ask | none | none; `dram apply` runs 50 only when it is named |
 
 A machine document's units all run elevated and none writes HKCU; a user document runs in pj's own context, never as SYSTEM.
+There was a phase 50, for steps that need pj at the desktop; nothing used it, and it went on 2026-10-19 (BitLocker stays a hand step, [decision log](../../../decisions/log.md#d75)).
 
 ## The manifest
 

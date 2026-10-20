@@ -57,7 +57,6 @@ let
     "20" = "user, pj's settings";
     "30" = "apps";
     "40" = "autostart, what starts by itself";
-    "50" = "ask, what needs pj at the desktop";
   };
   scopes = {
     machine = "every unit elevated, none writing HKCU";

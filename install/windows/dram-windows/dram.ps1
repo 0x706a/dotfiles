@@ -54,7 +54,7 @@ $StateFile = Join-Path $Root 'state.json'
 $BinDir = Join-Path $Root 'bin'
 $LogFile = Join-Path $Root 'dram.log'
 $PSExe = Join-Path $env:windir 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$PhaseNames = [ordered]@{ '00' = 'debloat'; '10' = 'system'; '20' = 'user'; '30' = 'apps'; '40' = 'autostart'; '50' = 'ask' }
+$PhaseNames = [ordered]@{ '00' = 'debloat'; '10' = 'system'; '20' = 'user'; '30' = 'apps'; '40' = 'autostart' }
 $StateKeys = 'host', 'channel', 'version', 'tagged', 'ahead', 'build', 'commit', 'branch', 'date', 'pushed_at', 'received_at', 'render', 'applied', 'previous', 'doctor'
 # what winget configure prints that says something (converge.ps1's filter); a unit's state is
 # "in the desired state" up to winget 1.28 and "in the described configuration state" from 1.29
@@ -78,10 +78,10 @@ usage: dram <command> [options]   (Windows: C:\ProgramData\dram\dram.ps1)
   update [-Force]          receive what is staged (when something is), then apply
   apply [-DryRun] [-Phase <list>]
                            converge to the live release: each phase's documents (winget configure),
-                           then its scripts, then the look on the signed-in desktop; phase 50 (ask)
-                           only when named. -DryRun: winget configure test and the scripts' -DryRun,
-                           nothing applied. Phases, by number or name, comma-separated: 00 debloat,
-                           10 system, 20 user, 30 apps, 40 autostart, 50 ask
+                           then its scripts, then the look on the signed-in desktop. -DryRun:
+                           winget configure test and the scripts' -DryRun, nothing applied. Phases,
+                           by number or name, comma-separated: 00 debloat, 10 system, 20 user,
+                           30 apps, 40 autostart
   doctor [-Json] [-Brief]  read-only drift report: winget configure test per document, the scripts'
                            -DryRun lines, every file's sha256, the boot guard, the case panel, the
                            masthead; every warning names its fix; exit 1 when one fired
@@ -245,7 +245,7 @@ function Get-WindowsBuild {
   if (-not $cv) { return '' }
   return ('{0}.{1}' -f $cv.CurrentBuild, $cv.UBR)
 }
-# the default phases an apply without -Phase runs (50, ask, only when named)
+# the phases an apply without -Phase runs: every one
 $DefaultPhases = @('00', '10', '20', '30', '40')
 # the default phases the last apply left out: a -Phase apply is recorded as partial
 function Get-SkippedPhases($ap) {
@@ -357,7 +357,7 @@ function Remove-EmptyDirs([string]$d) {
 }
 function Test-Entry([string]$kind, $e, $stage, $bad) {
   $f = ([string]$e.file) -replace '\\', '/'
-  if (-not $PhaseNames.Contains([string]$e.phase)) { [void]$bad.Add(('{0} {1}: phase "{2}" is none of 00 10 20 30 40 50' -f $kind, $f, $e.phase)) }
+  if (-not $PhaseNames.Contains([string]$e.phase)) { [void]$bad.Add(('{0} {1}: phase "{2}" is none of {3}' -f $kind, $f, $e.phase, (@($PhaseNames.Keys) -join ' '))) }
   if (-not ($stage.sha.ContainsKey("build/$f") -or $stage.sha.ContainsKey($f))) { [void]$bad.Add("$kind $f is not in the release") }
 }
 function Invoke-Receive([bool]$dry, [bool]$force) {
@@ -571,13 +571,13 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
   $man = Read-Json (Join-Path $Build 'manifest.json')
   if (-not $man) { Die "no release here yet ($Build\manifest.json) - from the Mac: bin/push-windows.sh <host>" }
   $st = Get-State
-  # the phases: the ones named, else every one but 50 (ask)
+  # the phases: the ones named, else every one
   $run = @()
   foreach ($word in ($phaseArg -split '[,\s]+')) {
     if (-not $word) { continue }
     $code = $null
     foreach ($k in $PhaseNames.Keys) { if ($word -eq $k -or $word -eq $PhaseNames[$k]) { $code = $k } }
-    if (-not $code) { Show-Usage "-Phase ${word}: one of 00 10 20 30 40 50 (debloat system user apps autostart ask)" }
+    if (-not $code) { Show-Usage "-Phase ${word}: one of 00 10 20 30 40 (debloat system user apps autostart)" }
     $run += $code
   }
   if ($run.Count -eq 0) { $run = $DefaultPhases }
@@ -606,11 +606,7 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
   }
   foreach ($ph in $PhaseNames.Keys) {
     $items = (Get-PhaseItems $plan $ph).items
-    if ($items.Count -eq 0) { continue }
-    if ($run -notcontains $ph) {
-      if ($ph -eq '50') { foreach ($it in $items) { Write-Host ('[ask] phase 50: {0} - dram apply -Phase 50 runs it' -f (Format-Item $it)) } }
-      continue
-    }
+    if ($items.Count -eq 0 -or $run -notcontains $ph) { continue }
     Write-Host ''
     Write-Host ('== phase {0} ({1})' -f $ph, $PhaseNames[$ph])
     foreach ($it in $items) {
@@ -786,7 +782,6 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
       & $w configure test -f $it.path --accept-configuration-agreements --disable-interactivity *> $log
       $code = $LASTEXITCODE
       if ($code -eq 0) { Check 'documents' 'ok' ('{0}: in the desired state' -f (Format-Item $it)) '' $false }
-      elseif ($it.phase -eq '50') { Check 'documents' 'info' ('{0}: phase 50 (ask), not in its state{1} - dram apply -Phase 50 when wanted' -f (Format-Item $it), (Get-DriftedUnits $log)) '' $false }
       else { Check 'documents' 'warn' ('{0}: not in the desired state (exit {1}){2}' -f (Format-Item $it), $code, (Get-DriftedUnits $log)) "dram apply (log: $log)" $true }
     }
   }
@@ -795,7 +790,7 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   if (-not $admin) { Check 'scripts' 'skip' 'not elevated' '' $false }
   else {
     foreach ($it in $plan) {
-      if ($it.kind -ne 'script' -or $it.phase -eq '50') { continue }
+      if ($it.kind -ne 'script') { continue }
       if (-not $it.path) { Check 'scripts' 'warn' "$($it.file) is not in the release" 'bin/push-windows.sh <host>' $true; continue }
       if (-not (Test-DryRunParam $it.path)) { Check 'scripts' 'skip' ('{0}: it has no -DryRun' -f (Format-Item $it)) '' $false; continue }
       $sa = [string[]](@($it.args) + '-DryRun')

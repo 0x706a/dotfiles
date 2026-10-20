@@ -43,7 +43,7 @@
     {"path":"build/40-machine.winget","sha256":"17216b1141eff9a2396e2ec526d27dc423b3eab8ad86938aa1e7de1a900f2ac7","source":"render:windows/build/cabin-win/40-machine.winget"},
     {"path":"build/40-user.winget","sha256":"22dac69ece0268e0dabf7ffc7c6d4d5a35cace4b06393448906d9930c0db3ea4","source":"render:windows/build/cabin-win/40-user.winget"},
     {"path":"case-display.ps1","sha256":"301147f76c520aa9a597f5cc8ffeceba0ef44a86c41bf97296f9cc220828a534","source":"repo:install/windows/dram-windows/case-display.ps1"},
-    {"path":"converge.ps1","sha256":"896f3a1dab96487052fcd7064fb9db80d50cff60f9e423dfbd1b97581977dcb4","source":"repo:install/windows/dram-windows/converge.ps1"},
+    {"path":"converge.ps1","sha256":"e8cbf4cb768723b34b68805ea7b74027bbfe5f092d10e053178fd8c60f34e718","source":"repo:install/windows/dram-windows/converge.ps1"},
     {"path":"cursors/NOTICE","sha256":"149740ef6e26c27cf7b94bc59017dfffbb2c1482a4359cef05b98d0d4169801b","source":"repo:install/windows/cursors.notice"},
     {"path":"cursors/all-scroll.cur","sha256":"f07e8fdeb2b0f9c908c481bb57f912d21d5cec7b6c778de57460f027ed271fe5","source":"pin:install/windows/cursors.pin#SizeAll"},
     {"path":"cursors/crosshair.cur","sha256":"a080981739f1d0bfe69a6179859d2927d39487cca813679e695fe8827701efd7","source":"pin:install/windows/cursors.pin#Crosshair"},

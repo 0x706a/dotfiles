@@ -17,9 +17,9 @@
 #   windows.role.desktop.registry.no-widgets = lib.mkForce null;
 let
   inherit (lib) mkOption types;
-  # 00 debloat · 10 system · 20 user · 30 apps · 40 autostart · 50 ask: documents
-  # and scripts run phase by phase, in this order
-  phase = types.enum [ "00" "10" "20" "30" "40" "50" ];
+  # 00 debloat · 10 system · 20 user · 30 apps · 40 autostart: documents and scripts run
+  # phase by phase, in this order
+  phase = types.enum [ "00" "10" "20" "30" "40" ];
 
   registry = types.submodule {
     options = {

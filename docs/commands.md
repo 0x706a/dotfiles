@@ -1741,8 +1741,8 @@ so Arch answering at the same address is refused, not written to. Needs a clean 
 
   --apply          then dram apply: each phase's documents and scripts, the desktop step
   --phase <list>   dram apply -Phase <list> (00 debloat, 10 system, 20 user, 30 apps, 40
-                   autostart, 50 ask; by number or name, comma-separated): a partial apply,
-                   which dram records as one; implies --apply
+                   autostart; by number or name, comma-separated): a partial apply, which
+                   dram records as one; implies --apply
   --doctor         after the apply, dram doctor -Brief: exit 1 when it found drift
   --dry-run        nothing on Windows changes but dram's staging area: without --apply the
                    release is checked in incoming\ (dram receive -DryRun), not switched; with

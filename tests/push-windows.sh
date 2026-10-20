@@ -335,6 +335,7 @@ with_manifest 'm["files"].append({"path": "icons/evil.ico", "sha256": "0" * 64})
 with_manifest 'm["files"].append({"path": "letterpress/nope.json", "sha256": "0" * 64})' "a file nothing stages"
 with_manifest 'm["host"] = "thermos"' "a manifest for another host"
 with_manifest 'm["scripts"][0]["phase"] = "60"' "an unknown phase"
+with_manifest 'm["documents"][0]["phase"] = "50"' "phase 50, which no longer exists"
 with_manifest 'm["documents"].append({"file": "gone.winget", "phase": "10", "scope": "user"})' "a document in neither the render nor files[]"
 with_manifest 'm["documents"][0]["scope"] = "everyone"' "a scope neither machine nor user"
 with_manifest 'm["files"][0]["sha256"] = "f" * 64' "a sha256 that is not the staged file's (a stale render)"

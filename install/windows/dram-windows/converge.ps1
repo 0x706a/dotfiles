@@ -7,7 +7,7 @@
 # and every file the manifest lists. Each listed file is checked against its sha256 first; a
 # missing or changed one stops the run before anything is applied (stage the build again).
 # Then winget's extended features are enabled once (they come from the Store) and the build's
-# phases run in order, 00 debloat, 10 system, 20 user, 30 apps, 40 autostart, 50 ask: each
+# phases run in order, 00 debloat, 10 system, 20 user, 30 apps, 40 autostart: each
 # phase's documents through `winget configure` (machine, then user; both from this elevated
 # session, so HKCU is this user's, pj's), every unit's result printed, then the phase's scripts
 # - debloat.ps1 (only with -Debloat), account-picture.ps1, look.ps1 and icons.ps1 (the look
@@ -57,7 +57,7 @@ $first = Join-Path $Build (@($m.documents)[0].file)
 & $w configure validate -f $first --disable-interactivity *> $null
 if ($LASTEXITCODE -eq -1978335127) { & $w configure --enable *> $null; Write-Output "[ok] winget configure: extended features enabled (exit $LASTEXITCODE)" }
 
-foreach ($phase in '00', '10', '20', '30', '40', '50') {
+foreach ($phase in '00', '10', '20', '30', '40') {
   foreach ($d in @($m.documents | Where-Object { $_.phase -eq $phase })) {
     $log = Join-Path $Here ('configure-' + [IO.Path]::GetFileNameWithoutExtension($d.file) + '.log')
     $cargs = @('configure') + @(if ($DryRun) { 'test' }) + @('-f', (Join-Path $Build $d.file), '--accept-configuration-agreements', '--disable-interactivity')
