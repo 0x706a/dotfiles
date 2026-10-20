@@ -26,7 +26,7 @@ Each bar reserves the top edge of its monitor, and maximized windows stop under 
 
 | Side | What it shows |
 |---|---|
-| Left | the seal, "pj" in EB Garamond italic inside a vermilion ring, then the PC's name |
+| Left | the seal, "pj" in EB Garamond italic inside a vermilion ring, then the PC's name, the computer name in lower case without `-win` (`cabin` on cabin-win) |
 | Center | the clock and the Russian date, with the full date as its tooltip |
 | Right | now playing, `en` or `ru`, `цп` and `озу`, `сеть`, `звук`, the battery where there is one, and the tray |
 

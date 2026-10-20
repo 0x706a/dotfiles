@@ -18,6 +18,7 @@ The file's basename is the host's name everywhere: `windows.host` in the file (t
 The PC's name without `-win` (cabin-win to cabin) is the name the Arch side and `dram.ps1` use for the same machine.
 It is `windows.pc`, which a file sets as `pc = "<name>";` on one line only when the PC's name is something else; the wallpaper, the lock screen and the sign-in screen show it in their corner.
 `dram.ps1`, `HostKeyAlias` and the wsl role's pairing with the WSL clone do not read `windows.pc`: they always take the host without `-win`.
+Zebar's bar does the same at run time: it shows the computer name in lower case without `-win`.
 
 | Reader | What it reads |
 |---|---|

@@ -1969,7 +1969,9 @@ const BUILD = {
     m.hidden = true;
     provider({ type: 'host', refreshInterval: CONFIG.every.host }, function (o) {
       if (o && o.hostname) {
-        m.textContent = o.hostname.toLowerCase();
+        // The PC's name without -win (CABIN-WIN shows cabin), the rule
+        // dram.ps1 and HostKeyAlias follow; thermos shows as it is.
+        m.textContent = o.hostname.toLowerCase().replace(/-win$/, '');
         show(m, true);
       }
     });

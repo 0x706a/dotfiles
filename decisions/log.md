@@ -1461,5 +1461,6 @@ One PC has one name: cabin's Arch and cabin-win's Windows both show `cabin`, fro
 Each name is rendered into `system/boot-screens/host-marks/<name>/`, the theme folders keep a page with no name for a PC without one, and `bin/check.sh` §11 fails for a desktop host whose name is not rendered.
 The account picture stays the "pj" seal ([D91](#d91)): it stands for the user, not the PC.
 Windows stages the page as `wallpaper.png`, a new path, so both units set it again once instead of leaving Windows on the copy it cached of the old picture.
+Zebar's bar shows the same name: it takes the computer name in lower case without `-win`, since one masthead serves every PC.
 
 Decided 2026-10-20 · Design › Shell & bars · `system/boot-screens/host-marks/README.md`, `system/boot-screens/gen-boot-assets.py`, `windows/options.nix`, `docs/design/shell-and-bars/boot-screens.md`

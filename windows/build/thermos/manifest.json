@@ -164,7 +164,7 @@
     {"path":"letterpress/wt-settings.json","sha256":"15aa20ddb23b174f1b5defd09a141a651ad5c1c687fc3157c5ad8c2ffbcf14ec","source":"repo:install/windows/letterpress/wt-settings.json"},
     {"path":"letterpress/zebar/letterpress/masthead.css","sha256":"7c28f36846e8cfcddc20e8a07f6b66abfb883454a7bfa2b0e3f8ef89e32abfa1","source":"repo:install/windows/letterpress/zebar/letterpress/masthead.css"},
     {"path":"letterpress/zebar/letterpress/masthead.html","sha256":"34d1ca955e7afe77a9b0cbe927eaa20be6b3e7d17e6401d805d3216f0febfb09","source":"repo:install/windows/letterpress/zebar/letterpress/masthead.html"},
-    {"path":"letterpress/zebar/letterpress/masthead.js","sha256":"672eeb9e6e75ba2b609c14743f7fba60899925e35b24db3b746cde45bd149030","source":"repo:install/windows/letterpress/zebar/letterpress/masthead.js"},
+    {"path":"letterpress/zebar/letterpress/masthead.js","sha256":"dc866ca97c217693ac5f8a4249cec0ba71fb877289f7432abe45095e185191ff","source":"repo:install/windows/letterpress/zebar/letterpress/masthead.js"},
     {"path":"letterpress/zebar/letterpress/zpack.json","sha256":"ca557433d63f1a92278f17f7accf1ac18fc20092462a4e8b3b77d22a69f66900","source":"repo:install/windows/letterpress/zebar/letterpress/zpack.json"},
     {"path":"letterpress/zebar/settings.json","sha256":"a5331c4f02d9cca06398ab4701ce8d9a5745c25521d77310b5a43ebdc43f87c6","source":"repo:install/windows/letterpress/zebar/settings.json"},
     {"path":"librewolf/librewolf.overrides.cfg","sha256":"826e9f9e4c21f1443086cabf706d80d444b83660beaccef97511b96e26eb3e91","source":"repo:dotfiles/.librewolf/librewolf.overrides.cfg"},
