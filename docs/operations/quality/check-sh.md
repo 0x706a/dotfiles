@@ -19,7 +19,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 
 | § | Checks | Fails when |
 |---|---|---|
-| 1 | dotfile link targets | a `link "…"` in `modules/*.nix` has no file under `dotfiles/`, gitignored runtime seeds excepted |
+| 1 | dotfile link targets | a path under `dotfiles/` that a Nix file in `modules/` or `windows/` names (a `link "…"` call, a `${dram.repo}/dotfiles/…` or `repo + "/dotfiles/…"` string, a `../dotfiles/…` literal) does not exist, gitignored runtime seeds excepted |
 | 2 | hosts | `modules/hosts/<h>.nix` and `hosts/<h>/` do not pair up |
 | 3 | package lists | a list has an inline comment, two names on a line, a duplicate, or an AUR name; it warns on a declared name no host installed and an explicit package no list declares |
 | 4 | bash scripts | shellcheck finds a warning, or `shfmt -i 2 -ci -bn` would change a script |
@@ -40,7 +40,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 19 | Windows | `install/windows/letterpress/` or `windows/build/` is stale, a Windows source has a non-ASCII byte, or `tests/push-windows.sh` fails |
 | 20 | the case display | `tests/case-display.py` fails |
 | 21 | WSL clones | a `packages/wsl-skip.tsv` row has no reason or names nothing, or a clone's plan holds a metal, hardware or `[dram]` name or a session role |
-| 22 | the org chart | `docs/map.tsv` leaves a tracked path to the catch-all row, or a directorate or division of the chart has no page (`bin/check-docs.py map`) |
+| 22 | the org chart | `docs/map.tsv` leaves a tracked path to the catch-all row, has a rule that places no path, or a directorate or division of the chart has no page (`bin/check-docs.py map`); a path pattern of `REUSE.toml` matches no tracked file (`bin/check-docs.py reuse`) |
 | 23 | generated records pages | `docs/catalogue.md`, `decisions/README.md` or the chart in `README.md` and `docs/README.md` differs from what its generator writes |
 | 24 | private words | tracked text holds a word from the clone's own list in `.git/info/private.tsv` (`bin/check-docs.py private`) |
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""usage: check-docs.py [--strict] [--list] [map|links|see|private ...] [-- <file> ...]
+"""usage: check-docs.py [--strict] [--list] [map|reuse|links|see|private ...] [-- <file> ...]
 
 Checks that the documentation holds together, with the standard library only.
 
   map      every tracked path matches a rule of docs/map.tsv other than the catch-all;
-           every directorate and division of the chart has its page; every page a rule
-           names exists
+           every rule places at least one path (a rule that matches nothing, or whose
+           every path a later rule takes, is reported); every directorate and division
+           of the chart has its page; every page a rule names exists
+  reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
            exists; docs/history/ (frozen pages) and decisions/0007 (old paths
@@ -16,18 +18,18 @@ Checks that the documentation holds together, with the standard library only.
            addresses, serial numbers, mail addresses and any other term its owner lists
            in <git dir>/info/private.tsv, outside the repo, since a list in the repo
            would publish what it guards; a clone without that file checks nothing
-  (none)   all four
+  (none)   all five
 
   --strict      findings are failures (FAIL lines, exit 1); without it they are warnings
   --list        map: print every tracked path with its directorate, division and branch
   -- <file>...  links, see, private: only these files
   -h, --help    this text
 
-Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (map) and
-§24 (private) run this, in the mode its DOCS_GUARDS switch sets.
+Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (map, reuse)
+and §24 (private) run this, in the mode its DOCS_GUARDS switch sets.
 
 exit: 0 no failures · 1 failures (with --strict) · 2 bad usage
-see: docs/map.tsv, docs/records/style.md, docs/records/README.md
+see: docs/map.tsv, REUSE.toml, docs/records/style.md, docs/records/README.md
 """
 import os
 import posixpath
@@ -38,6 +40,7 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = "docs/map.tsv"
+REUSE = "REUSE.toml"
 SELF = "bin/check-docs.py"
 
 # Top-level directories whose paths the docs cite in backticks and on see: lines.
@@ -336,14 +339,6 @@ def load_map(report):
     return chart, rules
 
 
-def placement(rules, f):
-    hit = None
-    for r in rules:
-        if r[1].match(f):
-            hit = r
-    return hit
-
-
 def check_map(paths, files, report, listing=False):
     chart, rules = load_map(report)
     if not rules:
@@ -364,12 +359,34 @@ def check_map(paths, files, report, listing=False):
         lines = missing[page]
         report("%s does not exist (named on %d line(s) of %s, the first %d)" % (page, len(lines), MAP, lines[0]))
     unmapped = []
+    matched = {}  # map line -> how many paths the rule matches
+    taken = {}  # map line -> the lines of the rules that win the paths it matches
+    won = set()  # the map lines that place at least one path
     for f in files:
-        r = placement(rules, f)
+        hits = [r for r in rules if r[1].match(f)]
+        r = hits[-1] if hits else None  # the last rule that matches places the path
         if listing:
             print("%s\t%s" % (f, "\t".join(r[2:5]) if r else "-"))
         if r is None or r is catch_all:
             unmapped.append(f)
+        if r is not None:
+            won.add(r[6])
+        for h in hits:
+            matched[h[6]] = matched.get(h[6], 0) + 1
+            taken.setdefault(h[6], set()).add(r[6])
+    # a rule that places nothing: a pattern a rename left behind, or a row that a later,
+    # broader row overrides; the catch-all places nothing by design
+    for r in rules[1:]:
+        pat, n = r[0], r[6]
+        if n in won:
+            continue
+        if not matched.get(n):
+            report("%s:%d: %s matches no tracked path" % (MAP, n, pat))
+        else:
+            by = sorted(taken[n])
+            shown = ", ".join(str(x) for x in by[:4]) + (", ..." if len(by) > 4 else "")
+            report("%s:%d: %s places none of the %d path(s) it matches: later rows win them (%s %s)"
+                   % (MAP, n, pat, matched[n], "line" if len(by) == 1 else "lines", shown))
     if unmapped:
         groups = {}
         for f in unmapped:
@@ -380,6 +397,70 @@ def check_map(paths, files, report, listing=False):
             report("unmapped (only the catch-all row matches): %s/: %s" % (d, shown))
     return "%d tracked path(s), %d chart node(s), %d rule(s); %d unmapped" % (
         len(files), len(chart), len(rules), len(unmapped))
+
+
+# --------------------------------------------------------------------------- REUSE.toml
+STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
+ESCAPE = re.compile(r"\\(.)")  # a TOML basic string's escapes: \\ is one backslash
+
+
+def reuse_paths(report):
+    """(lineno, pattern) for every path of every [[annotations]] table in REUSE.toml.
+
+    A line parser, so the check needs no tomllib: `path = "<glob>"`, `path = ["<glob>", ...]`
+    on one line, or a list that runs to a line holding `]`.
+    """
+    out, inlist = [], False
+    path = os.path.join(ROOT, REUSE)
+    if not os.path.isfile(path):
+        report("%s is missing" % REUSE)
+        return out
+    with open(path, encoding="utf-8") as fh:
+        for n, raw in enumerate(fh, 1):
+            # a comment starts at the first # outside a string
+            cut = STRING.sub(lambda m: " " * len(m.group(0)), raw).find("#")
+            body = (raw[:cut] if cut >= 0 else raw).strip()
+            if not inlist:
+                m = re.match(r"path\s*=\s*(.*)$", body)
+                if not m:
+                    continue
+                body = m.group(1)
+                if not body.startswith(("[", '"')):
+                    report("%s:%d: path is a string or a list of strings" % (REUSE, n))
+                    continue
+                inlist = body.startswith("[")
+            for s in STRING.findall(body):
+                out.append((n, ESCAPE.sub(lambda m: m.group(1), s)))
+            if inlist and "]" in STRING.sub("", body):
+                inlist = False
+    if inlist:
+        report("%s: a path list does not close with ]" % REUSE)
+    return out
+
+
+def reuse_pattern(glob):
+    # REUSE.toml globs: `*` stays inside one directory, `**` crosses directories, and a
+    # backslash escapes the next character
+    out, i = "", 0
+    while i < len(glob):
+        if glob.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif glob[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif glob[i] == "\\" and i + 1 < len(glob):
+            out, i = out + re.escape(glob[i + 1]), i + 2
+        else:
+            out, i = out + re.escape(glob[i]), i + 1
+    return re.compile("^" + out + "$")
+
+
+def check_reuse(files, report):
+    globs = reuse_paths(report)
+    for n, glob in globs:
+        rx = reuse_pattern(glob)
+        if not any(rx.match(f) for f in files):
+            report("%s:%d: %s matches no tracked file" % (REUSE, n, glob))
+    return "%d path pattern(s) in %s" % (len(globs), REUSE)
 
 
 # --------------------------------------------------------------------------- private
@@ -460,11 +541,11 @@ def main(argv):
         elif a == "--":
             only = args
             args = []
-        elif a in ("map", "links", "see", "private"):
+        elif a in ("map", "reuse", "links", "see", "private"):
             checks.append(a)
         else:
             usage("unknown argument: %s" % a)
-    checks = checks or ["map", "links", "see", "private"]
+    checks = checks or ["map", "reuse", "links", "see", "private"]
     os.chdir(ROOT)
     files = tracked()
     paths = Paths(files)
@@ -477,6 +558,8 @@ def main(argv):
         found = []
         if c == "map":
             summary = check_map(paths, files, found.append, listing)
+        elif c == "reuse":
+            summary = check_reuse(files, found.append)
         elif c == "links":
             summary = check_links(paths, scope, found.append)
         elif c == "see":

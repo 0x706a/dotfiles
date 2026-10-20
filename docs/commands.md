@@ -776,16 +776,18 @@ Repo tooling: checks, generators, the Mac-side host tools.
 
 ### `check-docs.py`
 
-invoked by: `bin/check.sh` §6 (`links see`), §22 (`map`) and §24 (`private`)
+invoked by: `bin/check.sh` §6 (`links see`), §22 (`map reuse`) and §24 (`private`)
 
 ```
-usage: check-docs.py [--strict] [--list] [map|links|see|private ...] [-- <file> ...]
+usage: check-docs.py [--strict] [--list] [map|reuse|links|see|private ...] [-- <file> ...]
 
 Checks that the documentation holds together, with the standard library only.
 
   map      every tracked path matches a rule of docs/map.tsv other than the catch-all;
-           every directorate and division of the chart has its page; every page a rule
-           names exists
+           every rule places at least one path (a rule that matches nothing, or whose
+           every path a later rule takes, is reported); every directorate and division
+           of the chart has its page; every page a rule names exists
+  reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
            exists; docs/history/ (frozen pages) and decisions/0007 (old paths
@@ -796,18 +798,18 @@ Checks that the documentation holds together, with the standard library only.
            addresses, serial numbers, mail addresses and any other term its owner lists
            in <git dir>/info/private.tsv, outside the repo, since a list in the repo
            would publish what it guards; a clone without that file checks nothing
-  (none)   all four
+  (none)   all five
 
   --strict      findings are failures (FAIL lines, exit 1); without it they are warnings
   --list        map: print every tracked path with its directorate, division and branch
   -- <file>...  links, see, private: only these files
   -h, --help    this text
 
-Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (map) and
-§24 (private) run this, in the mode its DOCS_GUARDS switch sets.
+Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (map, reuse)
+and §24 (private) run this, in the mode its DOCS_GUARDS switch sets.
 
 exit: 0 no failures · 1 failures (with --strict) · 2 bad usage
-see: docs/map.tsv, docs/records/style.md, docs/records/README.md
+see: docs/map.tsv, REUSE.toml, docs/records/style.md, docs/records/README.md
 ```
 
 ### `check-pkgnames.py`

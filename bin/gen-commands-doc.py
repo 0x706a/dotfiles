@@ -127,7 +127,7 @@ INVOKED = {
     "codium-themes-install": "`dram-theme`, on every switch",
     "quote-wallpaper.sh": "`dram-theme`; `wallpaper-hotplug.sh --show`",
     "check-waybar.py": "`bin/check.sh` §10",
-    "check-docs.py": "`bin/check.sh` §6 (`links see`), §22 (`map`) and §24 (`private`)",
+    "check-docs.py": "`bin/check.sh` §6 (`links see`), §22 (`map reuse`) and §24 (`private`)",
     "gen-catalogue.py": "`bin/check.sh` §23 (`--check`); by hand after a module README's fact box changes",
     "gen-org-doc.py": "`bin/check.sh` §23 (`--check`); by hand after `docs/map.tsv`, a decision record or `decisions/log.md` changes",
     "gen-commands-doc.py": "`bin/check.sh` §13 (`--check`); by hand after editing a script's header",

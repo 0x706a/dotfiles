@@ -2,8 +2,9 @@
 # check.sh — repo invariants that need NO nix, runnable on the Mac (bash 3.2)
 # or any host. `dram check` runs this, then `nix flake check` where nix exists.
 #
-#   1. every link "..." target in modules/*.nix exists under dotfiles/
-#      (gitignored runtime seeds excepted)
+#   1. every path under dotfiles/ that modules/**/*.nix and windows/**/*.nix name exists:
+#      link "..." calls, ${dram.repo}/dotfiles/... and repo + "/dotfiles/..." strings,
+#      ../dotfiles/... literals (gitignored runtime seeds excepted)
 #   2. hosts agree: modules/hosts/<h>.nix <-> hosts/<h>/ (flake.nix derives its
 #      outputs from the directory)
 #   3. packages/*.txt + packages/roles/*.txt: no inline comments, no duplicates, no AUR
@@ -57,8 +58,10 @@
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
 #      something a list declares; a clone's plan (base + roles + the [dram] every-host set,
 #      minus wsl-skip) holds no metal/hardware name and no [dram] name; no session role
-#  22. the org chart: docs/map.tsv places every tracked path; every directorate and
-#      division of the chart has its page (bin/check-docs.py map)
+#  22. the org chart: docs/map.tsv places every tracked path, and every rule places at
+#      least one; every directorate and division of the chart has its page
+#      (bin/check-docs.py map); every path pattern of REUSE.toml matches a tracked file
+#      (bin/check-docs.py reuse)
 #  23. the generated records pages are current: docs/catalogue.md (bin/gen-catalogue.py,
 #      from each module README's fact box), decisions/README.md and the chart in README.md
 #      and docs/README.md (bin/gen-org-doc.py)
@@ -118,9 +121,23 @@ docs_check() {
 }
 
 # --- 1) link targets ------------------------------------------------------------
-sec "1. dotfile link targets (modules/*.nix -> dotfiles/)"
+sec "1. dotfile link targets (modules/ and windows/ *.nix -> dotfiles/)"
+# Every way a Nix file names a path under dotfiles/: a link "..." call (dram.link and
+# lib.mkDefault (link ...) as well), a "${dram.repo}/dotfiles/..." or repo + "/dotfiles/..."
+# string, and a ../dotfiles/... path literal. An interpolated path is checked up to its
+# first ${ (dotfiles/obs/ for dotfiles/obs/${role}), the part a rename can break.
+dotfile_refs() {
+  # shellcheck disable=SC2046 # tracked Nix paths hold no spaces
+  set -- $(git ls-files 'modules/*.nix' 'windows/*.nix')
+  [ "$#" -gt 0 ] || return 0
+  {
+    grep -ohE '(^|[^A-Za-z0-9_-])link "[^"]+"' "$@" | sed 's/.*link "//; s/"$//'
+    grep -ohE '[}"]/dotfiles/[^"]*' "$@" | sed 's|^./dotfiles/||'
+    grep -ohE '[.][.]/dotfiles/[^] ;)"]+' "$@" | sed 's|^[.][.]/dotfiles/||'
+  } | sed 's/[$][{].*//' | sort -u
+}
 n=0 bad=0
-for p in $(grep -ohE '= link "[^"]+"' modules/*.nix modules/hosts/*.nix | sed 's/= link "//; s/"$//' | sort -u); do
+for p in $(dotfile_refs); do
   n=$((n + 1))
   if [ -e "dotfiles/$p" ]; then continue; fi
   if git check-ignore -q "dotfiles/$p"; then continue; fi # runtime seed (themes/current, cava/config...)
@@ -632,8 +649,9 @@ else
   fail "windows/build is stale — bin/render-windows.sh, then commit windows/build:"
   printf '%s\n' "$out" | head -15 | sed 's/^/      /'
 fi
+# windows/build/*/* is each build's files; a page directly under windows/build/ is never staged
 # shellcheck disable=SC2016 # the python program is single-quoted on purpose
-if out="$(git ls-files 'install/windows/*.ps1' 'install/windows/*.winget' 'windows/*.ps1' 'windows/build/*' | python3 -c '
+if out="$(git ls-files 'install/windows/*.ps1' 'install/windows/*.winget' 'windows/*.ps1' 'windows/build/*/*' | python3 -c '
 import sys
 bad = []
 for p in sys.stdin.read().split():
@@ -729,11 +747,13 @@ done
 
 # --- 22) the org chart: every tracked path has a place (docs/map.tsv) -----------------
 # The last matching row of docs/map.tsv places a path in a directorate, a division and a
-# branch; a path that only the catch-all row matches is unmapped. Every directorate and
-# division of the chart, and every page a row names, must exist. DOCS_GUARDS sets warn or
-# fail. `python3 bin/check-docs.py map --list` prints every path with its place.
-sec "22. the org chart: docs/map.tsv places every tracked path (bin/check-docs.py map; $DOCS_GUARDS)"
-docs_check map
+# branch; a path that only the catch-all row matches is unmapped, and a row other than the
+# catch-all that places no path is left over from a rename or shadowed by a later row.
+# Every directorate and division of the chart, and every page a row names, must exist.
+# REUSE.toml's path patterns go stale the same way when a file moves. DOCS_GUARDS sets warn
+# or fail. `python3 bin/check-docs.py map --list` prints every path with its place.
+sec "22. the org chart: docs/map.tsv places every tracked path; REUSE.toml names only tracked paths (bin/check-docs.py map reuse; $DOCS_GUARDS)"
+docs_check map reuse
 
 # --- 23) the generated records pages ---------------------------------------------------
 # docs/catalogue.md is written from the fact box at the top of each module README;

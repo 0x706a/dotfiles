@@ -21,12 +21,12 @@ It also keeps the pieces every other directorate relies on: the map that places 
 | [Decision index](../../decisions/README.md) | the records, the open decisions, the decisions of each division | `bin/gen-org-doc.py`, §23 |
 | [Style guide](style.md) | how pages, records, headers and comments are written | review |
 | [Templates](templates/README.md) | the directorate, division, branch and module README pages | review |
-| `LICENSE`, `LICENSES/`, `REUSE.toml` | MIT for my own work; each third-party file under its own license | review; `reuse lint` where it is installed |
+| `LICENSE`, `LICENSES/`, `REUSE.toml` | MIT for my own work; each third-party file under its own license | review; §22 (each `REUSE.toml` path matches a tracked file); `reuse lint` where it is installed |
 | `docs/history/` | dated pages about how the hosts got here, frozen | left out of §6 |
 
 ## Rules
 
-- Every tracked path has a place in `docs/map.tsv`; a path that only the catch-all row matches is reported (`bin/check.sh` §22).
+- Every tracked path has a place in `docs/map.tsv`; a path that only the catch-all row matches is reported, and so is a row that places no path, whether it matches nothing or later rows win every path it matches (`bin/check.sh` §22).
 - Every relative link and anchor in a page resolves, and so does each repo path a page puts in backticks or a script names on its `see:` line (§6).
 - A generated page equals what its generator writes: `docs/commands.md` (§13), the catalogue, the decision index and the chart (§23).
 - Tracked text carries no private word: no address, serial number or mail address, from a list each clone keeps outside the repo (§24).
