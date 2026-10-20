@@ -16,4 +16,5 @@ Each action is pinned to a commit, with its tag in a comment, so a moved tag can
 
 Actions reads only the `*.yml` files of this folder, so this README runs nothing.
 No README goes one level up in `.github/`: GitHub would show it in place of the repo's own front page.
-A pull request that `update-lock.yml` opens with the default token starts no `check.yml` run, so the bumped lock is checked by the next weekly run, after the merge.
+A pull request that `update-lock.yml` opens with the default token starts no `check.yml` run.
+A merge by hand is a person's push, and it runs `check.yml` on master; a merge made with the default token, by auto-merge or a workflow, starts none, and the next weekly run checks the lock.

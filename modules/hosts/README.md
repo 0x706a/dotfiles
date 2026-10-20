@@ -9,7 +9,7 @@ One Nix file per Arch host and WSL clone: its name, roles, hardware flags and ad
 
 | File | Host |
 |---|---|
-| `cabin.nix` | the bench: an AMD and NVIDIA desktop with every role |
+| `cabin.nix` | the bench: an AMD and NVIDIA desktop with every role but the opt-in ml-cuda |
 | `lantern.nix` | the laptop |
 | `campfire.nix` | the recorder, a desktop not installed yet |
 | `cabin-wsl.nix` | the Arch clone in WSL 2 on cabin's Windows (`form = "wsl"`) |

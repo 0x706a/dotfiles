@@ -47,3 +47,5 @@ A new division or directorate is a chart row in `docs/map.tsv` (a line that star
 
 [`docs/history/`](history/README.md) holds dated pages about how the hosts got where they are.
 They describe an older tree with the names and commands of their time, are not maintained, and the link check leaves them out.
+
+[`case-display.md`](case-display.md) only points to [the package's README](../pkgbuilds/dram-case-display/README.md); it stays because the packaged script's `see:` line names it, until that package's next release changes the line.

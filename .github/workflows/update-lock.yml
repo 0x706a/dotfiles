@@ -5,8 +5,10 @@
 # any push/pull_request workflow) on a PR an Action opened — the action's README
 # says so ("close and reopen the pull request manually to kick off CI"). Until a
 # fine-grained PAT (Contents + Pull requests: read/write) lives in a repo secret
-# and is passed as `with: token:`, the bumped lock is only evaluated by check.yml's
-# weekly schedule run, i.e. after the PR is merged.
+# and is passed as `with: token:`, the bumped lock is first evaluated after the merge:
+# a merge by hand is a person's push and runs check.yml on master; a merge made with
+# the default token (auto-merge, a workflow) starts none, and check.yml's weekly
+# schedule run checks it.
 name: update-flake-lock
 
 on:

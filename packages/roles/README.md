@@ -1,6 +1,6 @@
 # roles
 
-[Toolchain](../../docs/toolchain/README.md) › [Packaging](../../docs/toolchain/packaging/README.md) › Role lists
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Roles](../../docs/platforms/arch/roles.md) › Role lists
 
 One pacman package list per role: a host takes a role by naming it in its host file, and gets the role's packages.
 The same role name also names the role's lists for Flatpak, winget and uv, so one word in a host file installs everything a job needs.
@@ -28,6 +28,7 @@ The same role name also names the role's lists for Flatpak, winget and uv, so on
 
 A host file's `roles` line names its roles, on one line, because `install/lib/roles.sh` reads it with grep ([decision 0009](../../decisions/0009-roles-and-host-shape.md)).
 `install/bootstrap.sh` and `dram apply` install `packages/base.txt`, the hardware lists and each role's list.
+The builder role's list is the exception: `install/lib/roles.sh` leaves it out, and `system/dram-builder-setup.sh` installs it with the build chroot.
 `modules/options.nix` builds the list of valid roles from the `*.txt` files here, so a role exists for Home Manager exactly when its pacman list exists.
 A role with a setup script also has a row in `system/apply-hooks.tsv`, which `dram apply` runs.
 `system/flatpak-setup.sh` installs `packages/flatpak/<role>.txt` for each role a host has ([Flatpak](../flatpak/README.md)).
@@ -44,22 +45,23 @@ The checks:
 | Role | For | pacman | Flatpak | winget | Hosts | Page |
 |---|---|---|---|---|---|---|
 | `builder` | the `[dram]` builder | `builder.txt` | | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
-| `chat` | voice and IRC | planned | | `chat.txt` | cabin-win | [Profiles](../../docs/toolchain/profiles/README.md) |
-| `college` | coursework | `college.txt` | | `college.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win | [College](../../docs/toolchain/profiles/college.md) |
+| `chat` | voice and IRC | planned | | `chat.txt` | cabin-win, thermos | [Profiles](../../docs/toolchain/profiles/README.md) |
+| `college` | coursework | `college.txt` | | `college.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [College](../../docs/toolchain/profiles/college.md) |
 | `creator` | OBS and the virtual camera | `creator.txt` | | `creator.txt` | cabin, campfire, cabin-win | [Creator](../../docs/toolchain/profiles/creator.md) |
-| `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire, cabin-win | [Toolchain](../../docs/toolchain/README.md) |
-| `dev` | the programmer's kit | `dev.txt` | | `dev.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win | [Development](../../docs/toolchain/development/README.md) |
+| `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire, cabin-win, thermos | [Toolchain](../../docs/toolchain/README.md) |
+| `dev` | the programmer's kit | `dev.txt` | | `dev.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [Development](../../docs/toolchain/development/README.md) |
 | `docker` | Docker, by opt-in | `docker.txt` | | | cabin | [Development](../../docs/toolchain/development/README.md) |
 | `dump-kit` | reading discs and images | `dump-kit.txt` | | | cabin, lantern | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `emulation` | emulators | `emulation.txt` | `emulation.txt` | | cabin | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `gaming` | Steam and Gaming Mode | `gaming.txt` | | `gaming.txt` | cabin, lantern, cabin-win | [Gaming](../../docs/toolchain/profiles/gaming.md) |
 | `ml` | local models | `ml.txt` | | | cabin | [Development](../../docs/toolchain/development/README.md) |
 | `ml-cuda` | the CUDA toolkit, by opt-in | `ml-cuda.txt` | | | none | [Development](../../docs/toolchain/development/README.md) |
-| `office` | tasks, notes, money | `office.txt` | | `office.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win | [Office](../../docs/toolchain/profiles/office.md) |
-| `re-lab` | reverse engineering | `re-lab.txt` | | `re-lab.txt` | cabin, lantern, thermos-wsl | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
+| `office` | tasks, notes, money | `office.txt` | | `office.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [Office](../../docs/toolchain/profiles/office.md) |
+| `re-lab` | reverse engineering | `re-lab.txt` | | `re-lab.txt` | cabin, lantern, thermos-wsl, thermos | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
 | `recording` | editing on the recorder | `recording.txt` | | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
-| `sysadmin` | the homelab kit | `sysadmin.txt` | | `sysadmin.txt` | cabin, lantern, campfire, cabin-wsl, thermos-wsl, cabin-win | [Development](../../docs/toolchain/development/README.md) |
+| `sysadmin` | the homelab kit | `sysadmin.txt` | | `sysadmin.txt` | cabin, lantern, campfire, cabin-wsl, thermos-wsl, cabin-win, thermos | [Development](../../docs/toolchain/development/README.md) |
 | `telephony` | the Yate lab | `telephony.txt` | | | cabin, lantern | [Development](../../docs/toolchain/development/README.md) |
+| `wsl` | the PC's Arch clone in WSL 2 | | | `wsl.txt` | cabin-win, thermos | [WSL](../../docs/platforms/wsl/README.md) |
 
 The re-lab role also has per-user lists, which `re-lab-tools` installs: `packages/uv/re-lab.txt` (uv tools, `name==version`) and `packages/ghidra-extensions.tsv` (Ghidra extensions, with their sha256).
 base is no role: each host reads `packages/base.txt`, and a metal host its hardware lists too (`packages/metal.txt`, `cpu-*.txt`, `gpu-*.txt`, `laptop.txt`, `host-<host>.txt`).

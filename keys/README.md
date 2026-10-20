@@ -2,9 +2,9 @@
 
 [Security](../docs/security/README.md) › [Identity](../docs/security/identity/README.md) › [YubiKeys](../docs/security/identity/yubikeys.md)
 
-The public halves of my two YubiKeys: their SSH keys and their pam-u2f credentials.
-Every host reads them to let a key log in over SSH and to ask for a touch after the password at sudo, polkit, the greeter and the lock screen.
-Beside them is the public half of the `[dram]` repo's signing key, which every Arch host trusts for its packages.
+The public keys the hosts trust: my two YubiKeys' SSH keys and pam-u2f credentials, and the `[dram]` repo's signing key.
+Every host reads the YubiKeys' halves to let a key log in over SSH and to ask for a touch after the password at sudo, polkit, the greeter and the lock screen.
+Every Arch host trusts the repo's key for the packages of `[dram]`.
 
 | | |
 |---|---|

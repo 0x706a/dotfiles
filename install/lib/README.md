@@ -33,7 +33,7 @@ Each one is sourced, not run, and defines functions.
 | File | What it answers | Sourced by |
 |---|---|---|
 | `detect.sh` | the CPU, the GPUs, metal or WSL, laptop or desktop, the boot mode, the root device | `install/arch-install.sh`, `install/bootstrap.sh`, `dram`, `system/maintenance.sh` and other system scripts |
-| `roles.sh` | a host's roles, the package lists it reads, its form, its address, the hosts with a role; the only reader of a host's roles ([decision 0009](../../decisions/0009-roles-and-host-shape.md)) | `install/bootstrap.sh`, `dram`, `bin/check.sh`, and the Mac's tools that walk the hosts |
+| `roles.sh` | a host's roles, the package lists it reads, its form, its address, the hosts with a role; the only reader of a host's roles ([decision 0009](../../decisions/0009-roles-and-host-shape.md)) | `install/arch-install.sh`, `install/bootstrap.sh`, `dram`, `bin/check.sh`, and the Mac's tools that walk the hosts |
 | `luks.sh` | the tokens a LUKS2 volume holds, the `rd.luks.options=` they call for, the TPM2 keyslot's priority | `system/tpm2-enroll.sh`, `system/fido2-enroll.sh`; `tests/yubikey-offline.sh` drives it with a saved header |
 | `windows-stage.sh` | a Windows build's files, staged as `C:\ProgramData\dram` holds them, each with the manifest's sha256 | `bin/push-windows.sh`, `install/windows/apply-windows.sh`, `bin/render-windows.sh` (for `fonts.lock`) |
 | `windows-host.sh` | a Windows PC's address and user | `bin/push-windows.sh`, `bin/win.sh`, `bin/forget-host.sh` |

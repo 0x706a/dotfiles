@@ -59,6 +59,8 @@ A single script carries its facts in its header; this page indexes them and desc
 
 `apply-hooks.tsv` is tab-separated: role, script, mode (`auto` or `ask`), when (`pre` or `post`), note.
 `files.tsv` maps a source here to its target under `/etc`, its role and the hook that writes it; `units.tsv` lists unit, role and note.
+A unit, a udev rule or a pacman hook keeps its installed name here, so the name `systemctl`, `udevadm` or pacman prints greps back to its source.
+A drop-in or a fragment is named for what it configures: `wsl/fstrim.conf` becomes `fstrim.timer.d/wsl.conf`, and `reflector-tolerant.conf` becomes `reflector.service.d/dram.conf`.
 A role column takes a role, `base`, `metal`, `wsl`, `!role` in `units.tsv`, or several joined by `,` that must all hold.
 `maintenance.sh` on its own: `sudo bash system/maintenance.sh --dry-run`, then without `--dry-run`; `dram doctor` or `systemctl list-timers` shows the timers afterwards.
 
@@ -78,7 +80,7 @@ A role column takes a role, `base`, `metal`, `wsl`, `!role` in `units.tsv`, or s
 | | |
 |---|---|
 | Needs | btrfs with `@snapshots` and `@home_snapshots` subvolumes, snapper, mkinitcpio, systemd-boot, sbctl to sign the snapshot UKIs |
-| Copy alone | yes, on that subvolume layout: copy the six files, run `sudo bash system/snapshots-setup.sh --dry-run`, then without it |
+| Copy alone | yes, on that subvolume layout: copy the seven files, run `sudo bash system/snapshots-setup.sh --dry-run`, then without it |
 | License | MIT; the snapper configs follow snapper's own template |
 
 After a pacman transaction, `/usr/local/lib/dram/dram-snapshot list` shows the new pre and post snapshots and which have a boot entry; it replaces snap-pac, which has had no release since 2021.

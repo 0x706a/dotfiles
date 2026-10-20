@@ -20,7 +20,7 @@ The Arch installer and the first-boot bootstrap: from a blank disk to a host con
 
 ## Copy it alone
 
-1. Copy `arch-install.sh`, `presets/`, `lib/detect.sh`, `lib/luks.sh`, `lib/roles.sh` and `mirrorlist`.
+1. Copy `arch-install.sh`, `presets/`, `lib/detect.sh`, `lib/roles.sh` and `mirrorlist`.
 2. Change the defaults: `--user` (pj), `--timezone` (America/New_York), the mirrors in `mirrorlist`, the layouts in `presets/`.
 3. Give it a `modules/hosts/<host>.nix` with a one-line `roles = [ … ];`, or let it write one from `--roles`; it needs a `packages/roles/` directory to check the roles against.
 4. From the ISO: `bash arch-install.sh --preset desktop --disk /dev/disk/by-id/<disk> --hostname <host> --dry-run`, then without `--dry-run`.
@@ -39,7 +39,7 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `presets/vm-test.env` | the layout of the VM install test (`tests/install-vm.sh`) |
 | `lib/detect.sh` | CPU, GPU, laptop or desktop, WSL or metal, boot mode; sourced, not run |
 | `lib/roles.sh` | the only reader of a host's roles and lists; sourced by bootstrap, `dram`, `bin/check.sh` and the Mac's tools |
-| `lib/luks.sh` | the LUKS2 helpers the installer and the TPM2 and YubiKey enrolments share |
+| `lib/luks.sh` | the LUKS2 helpers the TPM2 and YubiKey enrolments share (`system/tpm2-enroll.sh`, `system/fido2-enroll.sh`) |
 | `lib/windows-stage.sh` | stages a Windows build; sourced by `bin/push-windows.sh` and `install/windows/apply-windows.sh`, and by `bin/render-windows.sh` to fetch the pinned fonts for `fonts.lock` ([Releases](../docs/operations/releases/README.md)) |
 | `lib/windows-host.sh` | where a Windows PC is and who signs in: `address` and `user` from `windows/hosts/<pc>.nix`, else its WSL clone's address; sourced by `bin/push-windows.sh`, `bin/win.sh` and `bin/forget-host.sh` |
 | `get-iso.sh`, `iso.pin` | downloads the pinned ISO and checks its sha256 and Arch's release signature |

@@ -89,6 +89,5 @@ These folders take no README all the same, because a tool reads them whole:
 | `.config/yazi/flavors/` and below | `bin/gen-yazi-flavors.py` writes each flavor's README and reports any file it did not write |
 | `.vscode/extensions/letterpress-themes/themes/` | `bin/gen-vscode-themes.py` reports any file there it did not write |
 | `.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
-| `obs/<role>/` | `rec` reads each role's folders whole as the OBS seed |
 
 The full list, for the whole repo, is in the module template's [Where a README cannot go](../docs/records/templates/module.md#where-a-readme-cannot-go).

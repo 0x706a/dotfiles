@@ -3,7 +3,9 @@
 [Platforms](../../../docs/platforms/README.md) › [Windows](../../../docs/platforms/windows/README.md) › [dram.ps1](../../../docs/platforms/windows/dram-ps1.md)
 
 The PowerShell that runs on a Windows PC: `dram.ps1`, which receives and applies a release, the converge and its phase scripts, and the tasks the build installs.
-Each is a Windows PowerShell 5.1 script in ASCII, safe to run again, and every one that changes something takes `-DryRun`.
+Each is a Windows PowerShell 5.1 script in ASCII and safe to run again.
+Every phase script a build runs in a dry run declares `-DryRun`, which `tests/windows-units.sh` checks; in a dry run `converge.ps1` skips a script without one, and skips `apply-live.ps1`.
+`firstlogon.ps1` takes no `-DryRun`: the answer file runs it once from the stick.
 
 | | |
 |---|---|

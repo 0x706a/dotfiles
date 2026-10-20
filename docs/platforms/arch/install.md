@@ -9,7 +9,7 @@ Two scripts take a machine from a blank disk to a dram host.
 
 | | |
 |---|---|
-| Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/luks.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-repo.sh`, `system/locale-setup.sh` |
+| Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/roles.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-repo.sh`, `system/locale-setup.sh` |
 | Runs on | every Arch host; a WSL clone runs bootstrap's phases 1 and 3 only ([WSL](../wsl/README.md)) |
 | Needs | the Arch ISO 2026.10.01 that `install/iso.pin` names, tested 2026-10 in the VM tests and on cabin |
 | Decided in | [decision 0010](../../../decisions/0010-install-path.md) (the script), [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (disk, boot, snapshots), [decision 0017](../../../decisions/0017-cabin-bench-layout.md) (cabin's disks) |

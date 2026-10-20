@@ -50,7 +50,7 @@ The pages follow an org chart, and [Organization](docs/README.md) explains the k
 
 | Name | Hardware | Runs | Job |
 |---|---|---|---|
-| cabin | desktop, Ryzen 9 5950X, RTX 3080 Ti | Arch Linux; Windows 11 (cabin-win) on its own disk; Debian, Fedora and NixOS on a test disk; Arch in WSL (cabin-wsl) | every role; builds and signs the `[dram]` repo |
+| cabin | desktop, Ryzen 9 5950X, RTX 3080 Ti | Arch Linux; Windows 11 (cabin-win) on its own disk; Debian, Fedora and NixOS on a test disk; Arch in WSL (cabin-wsl) | every role but the opt-in ml-cuda; builds and signs the `[dram]` repo |
 | lantern | laptop, Intel Tiger Lake | Arch Linux, its disk encrypted | the travel Arch machine |
 | thermos | Lenovo L14 | Windows 11; Arch in WSL (thermos-wsl) | the travel Windows machine |
 | lodge | MacBook Pro | macOS | where I edit, check and release this repo |

@@ -43,7 +43,7 @@ A register row whose note starts `= <name> (Arch)` keeps that Arch row's verdict
 |---|---|
 | `base.txt` | every Windows PC, as on Arch |
 | `<role>.txt` | each PC whose roles line names the role: chat, college, creator, desktop, dev, gaming, office, re-lab, sysadmin, wsl |
-| `host-cabin-win.txt` | cabin-win alone: the case panel's driver and the NVIDIA App |
+| `host-cabin-win.txt` | cabin-win alone: the case panel's driver and library, and the NVIDIA App |
 | `host-thermos.txt` | thermos alone; empty so far |
 
 `windows/lib.nix` reads every `*.txt` here: a role exists when its list does, and a role with settings also has a file in `windows/roles/`.

@@ -23,7 +23,7 @@ A machine this repo manages has a host file, and its login is that file's `dram.
 
 | Name | Machine | OS | Login | Job | State (2026-10-13) |
 |---|---|---|---|---|---|
-| cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on the NVMe disks; Windows 11 alone on the 1 TB SSD; the bench disk for Debian, Fedora and NixOS | pj | every role; builds the `[dram]` package repo; the test bench for every OS | Arch reinstalled from a blank disk on 2026-10-11; Windows converged from the flake on 2026-10-12 |
+| cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on the NVMe disks; Windows 11 alone on the 1 TB SSD; the bench disk for Debian, Fedora and NixOS | pj | every role but the opt-in ml-cuda; builds the `[dram]` package repo; the test bench for every OS | Arch reinstalled from a blank disk on 2026-10-11; Windows converged from the flake on 2026-10-12 |
 | cabin-win | cabin's Windows 11 | Windows 11 Pro | pj | gaming, the Windows look, the native half of the work roles | rendered from `windows/hosts/cabin-win.nix` |
 | cabin-wsl | Arch in WSL 2 on cabin-win | Arch (the clone) | pj | the terminal half of coding, homelab, work and college | converged 2026-10-12 |
 | lantern | travel laptop, Intel TigerLake (it was called panasonic) | Arch (LUKS2 + TPM2) | ranger | desktop, gaming, dump-kit, re-lab, sysadmin, dev, office, telephony | waiting for its reinstall; `inventory/lantern/` still holds the old install's records |

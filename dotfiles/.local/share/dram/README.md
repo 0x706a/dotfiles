@@ -60,9 +60,9 @@ The script copies the 11 sizes Windows keeps, 32 to 448 px and 1080 px, to `C:\U
 It points one `Image<size>` value per size at those files, under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\<SID>`, as Settings does, and skips a size whose file and value already match.
 The seal as the account picture, apart from the wallpaper, was [decided 2026-10-12](../../../../decisions/log.md#d91).
 
-The role stages the whole directory, so a file added to `avatar/` would reach Windows and change the rendered build.
-`windows/build/cabin-win/inputs.json` lists the directory, and `bin/check.sh` §19 fails until `bin/render-windows.sh` runs again.
-That is why this README sits one level above `avatar/`.
+The role stages the whole directory, so a new image in `avatar/` reaches Windows and makes each build stale until `bin/render-windows.sh` runs again.
+`windows/build/cabin-win/inputs.json` lists the directory, and `bin/check.sh` §19 fails on a stale build.
+A Markdown page in `avatar/` is never staged and is no render input (`windows/lib.nix`, `windows/render.nix`).
 
 `pj-512.png` is meant for `~/.face` on the Arch hosts, and no module or script installs it as of 2026-10.
 ly, the greeter there, shows no picture.

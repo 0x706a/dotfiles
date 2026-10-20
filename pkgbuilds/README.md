@@ -43,7 +43,7 @@ The runbook, with each command and its output, is the [Packaging](../docs/toolch
 
 | Package | What | Installed with | License |
 |---|---|---|---|
-| `dram-case-display` | my driver for the case's temperature panel | cabin (`packages/host-cabin.txt`) | mine, MIT |
+| [`dram-case-display`](dram-case-display/README.md) | my driver for the case's temperature panel | cabin (`packages/host-cabin.txt`) | mine, MIT |
 | [`dram-gaming-mode`](dram-gaming-mode/README.md) | my ly sessions and switching for Gaming Mode | the gaming role | mine, MIT |
 | `gamescope-session`, `gamescope-session-steam` | the gamescope Gaming Mode session, OpenGamingCollective's fork | the gaming role | MIT |
 | `game-devices-udev` | udev rules for third-party game controllers | the gaming role | MIT |

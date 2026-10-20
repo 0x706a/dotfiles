@@ -28,7 +28,8 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - A tool that runs on the Mac lives in `bin/`.
 - A script in `system/` that installs and configures one topic is `<topic>-setup.sh`; one that hardens, maintains or enrols a host keeps a name for what it does (`harden.sh`, `maintenance.sh`, `tpm2-enroll.sh`).
   The pacman hooks share one folder, `system/pacman-hooks/`, named like the harvest's `inventory/<host>/etc/pacman-hooks.txt`.
-  A source file keeps the name of its installed copy only where a tool needs it (a hook's basename); otherwise it drops what its folder already says (`system/wsl/fstrim.conf`).
+  A unit, a udev rule or a pacman hook keeps its installed name, so the name `systemctl`, `udevadm` or pacman prints greps back to its source.
+  A drop-in or a fragment is named for what it configures (`system/wsl/fstrim.conf`).
 - A file for DSC 3 says `dsc3`, as `tests/schemas/dsc/` says `dsc`; the schema keeps its own number (`windows.schema = "0.3"`) and `bin/winget-diff.rb` keeps its `--v3` switch.
 - The recipes for `[dram]` live in `pkgbuilds/`, Arch's word for them; each recipe folder keeps its package's name, and `bin/pkgs.sh` keeps the name of `dram pkgs`.
   The public keys share `keys/`, the repo's as `keys/dram-repo.asc`.
