@@ -9,7 +9,8 @@
 #   -h, --help    this text
 #
 # needs:  ssh to the host; pacman, systemctl, tar and base64 on it
-# alone:  yes: it writes inventory/<name>/ under the repo it sits in
+# alone:  yes, with install/lib/detect.sh beside it: it writes inventory/<name>/ under
+#         the repo it sits in
 # here:   by hand on the Mac; bin/check.sh §2 and §3 read what it writes
 # exit:   0 ok · 1 ssh failed · 2 bad usage
 # see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
@@ -37,8 +38,14 @@ DEST="$REPO/inventory/$NAME"
 echo "==> harvesting $NAME from $TARGET"
 mkdir -p "$DEST"/{packages,etc,systemd}
 
-ssh "$TARGET" 'bash -s' <<'REMOTE' >/tmp/harvest-$$.tar.b64
+# the remote body runs after install/lib/detect.sh, so detect_platform answers as it
+# does for dram harvest; ssh forwards no DRAM_FORM, so a forced answer travels in the stream
+{
+  [ -z "${DRAM_FORM:-}" ] || printf 'export DRAM_FORM=%q\n' "$DRAM_FORM"
+  cat "$REPO/install/lib/detect.sh"
+  cat <<'REMOTE'
 set -e
+PLATFORM=$(detect_platform)
 H=$(mktemp -d)
 mkdir -p "$H"/{packages,etc,systemd}
 
@@ -66,7 +73,7 @@ export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNT
 systemctl get-default > "$H/systemd/default-target.txt"
 
 for f in /etc/fstab /etc/mkinitcpio.conf /etc/default/grub /etc/locale.gen \
-         /etc/locale.conf /etc/vconsole.conf /etc/hostname /etc/pacman.conf; do
+         /etc/locale.conf /etc/vconsole.conf /etc/hostname /etc/pacman.conf /etc/wsl.conf; do
   [ -f "$f" ] && cp "$f" "$H/etc/$(basename "$f" | sed 's|^grub$|default-grub|')"
 done
 ls /etc/pacman.d/hooks/ > "$H/etc/pacman-hooks.txt" 2>/dev/null || true
@@ -77,17 +84,19 @@ ls /etc/pacman.d/hooks/ > "$H/etc/pacman-hooks.txt" 2>/dev/null || true
   echo "gpu:        $(lspci 2>/dev/null | grep -iE 'vga|3d' | cut -d: -f3- | xargs)"
   echo "kernel:     $(uname -r)"
   echo "boot mode:  $([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)"
-  if grep -qs '^BOOTLOADER=systemd-boot' /etc/dram/install-facts.env; then
-    BL="systemd-boot $(pacman -Q systemd 2>/dev/null | awk '{print $2}')"
+  if [ "$PLATFORM" = wsl ]; then
+    echo "bootloader: none (WSL 2: Windows boots the VM with Microsoft's kernel)"
+  elif grep -qs '^BOOTLOADER=systemd-boot' /etc/dram/install-facts.env; then
+    echo "bootloader: systemd-boot $(pacman -Q systemd 2>/dev/null | awk '{print $2}') (UKIs, $(pacman -Q sbctl 2>/dev/null | paste -sd' '))"
   else
-    BL=$(pacman -Q refind grub 2>/dev/null | paste -sd' ')
+    echo "bootloader: $(pacman -Q refind grub 2>/dev/null | paste -sd' ')"
   fi
-  echo "bootloader: ${BL:-unknown}"
   echo "esp:        $(findmnt -no SOURCE,TARGET,FSTYPE /efi 2>/dev/null || findmnt -no SOURCE,TARGET,FSTYPE /boot 2>/dev/null)"
   echo "session:    ${XDG_SESSION_TYPE:-unknown}"
-  NIXBIN=$(command -v nix 2>/dev/null || ls /nix/var/nix/profiles/default/bin/nix "$HOME/.nix-profile/bin/nix" 2>/dev/null | head -1)
-  echo "nix:        $([ -n "$NIXBIN" ] && "$NIXBIN" --version || echo 'not installed')"
+  echo "nix:        $(nix --version 2>/dev/null || /nix/var/nix/profiles/default/bin/nix --version 2>/dev/null || "$HOME/.nix-profile/bin/nix" --version 2>/dev/null || echo 'not installed')"
   FORM=desktop; for b in /sys/class/power_supply/BAT*; do [ -e "$b" ] && FORM=laptop && break; done
+  # bin/check.sh reads `form: wsl` as a WSL clone: no metal or hardware list (decisions/0021)
+  [ "$PLATFORM" = wsl ] && FORM=wsl
   echo "form:       $FORM"
   echo
   lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID
@@ -95,6 +104,7 @@ ls /etc/pacman.d/hooks/ > "$H/etc/pacman-hooks.txt" 2>/dev/null || true
 
 tar cz -C "$H" . | base64
 REMOTE
+} | ssh "$TARGET" 'bash -s' >/tmp/harvest-$$.tar.b64
 
 # files the host no longer produces (a removed /etc/default/grub, a unit list)
 # must not linger from an earlier harvest: replace the three subtrees

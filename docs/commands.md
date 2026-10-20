@@ -1573,7 +1573,8 @@ key /etc files and a hardware.txt (cpu, gpu, form, boot). The same files
   -h, --help    this text
 
 needs:  ssh to the host; pacman, systemctl, tar and base64 on it
-alone:  yes: it writes inventory/<name>/ under the repo it sits in
+alone:  yes, with install/lib/detect.sh beside it: it writes inventory/<name>/ under
+        the repo it sits in
 here:   by hand on the Mac; bin/check.sh §2 and §3 read what it writes
 exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md

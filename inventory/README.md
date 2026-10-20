@@ -22,20 +22,23 @@ What a host is declared to be is its host file in `modules/hosts/` or `windows/h
 ## Copy it alone
 
 Don't copy the records.
-To keep records of your own machines, copy `bin/harvest.sh`, run it against each machine, and commit what it writes.
+To keep records of your own machines, copy `bin/harvest.sh` and the `install/lib/detect.sh` it sends ahead of its remote part, run it against each machine, and commit what it writes.
 
 ## How it is wired here
 
 | File | Written by | What it holds |
 |---|---|---|
 | `README.md` | hand | the board, disks, boot, network, quirks, and what has been done to the machine |
-| `hardware.txt` | harvest | host name, CPU, GPU, kernel, boot mode, bootloader, ESP, form, the disks and their filesystems |
+| `hardware.txt` | harvest | host name, CPU, GPU, kernel, boot mode, bootloader, ESP, session type, Nix version, form, the disks and their filesystems |
 | `explicit.txt` in `packages/` | harvest | `pacman -Qqe`: what was installed by name |
 | `aur.txt` in `packages/` | harvest | `pacman -Qqm`: foreign packages, empty since the AUR helper left the hosts |
 | `versions.lock` in `packages/` | harvest | every installed package and its version |
 | `enabled-system.txt`, `enabled-user.txt`, `default-target.txt` in `systemd/` | harvest | the enabled units and the default target |
-| `etc/` | harvest | copies of the edited `/etc` files: `fstab`, `mkinitcpio.conf`, `pacman.conf`, `locale.gen`, the pacman hooks in use |
+| `etc/` | harvest | copies of the edited `/etc` files: `fstab`, `mkinitcpio.conf`, `pacman.conf`, `locale.gen`, `locale.conf`, `vconsole.conf`, `hostname`, `default-grub` on a GRUB host and `wsl.conf` on a WSL clone; `pacman-hooks.txt` names the pacman hooks in use, without their contents |
 | `secureboot-baseline-<date>.txt` | hand | cabin's Secure Boot variables as accepted on that date ([Boot trust](../docs/security/boot-trust/README.md)) |
+
+`bin/harvest.sh` over ssh from the Mac and `dram harvest` on the host write the same files.
+The one line that depends on where it runs is `session:` in `hardware.txt`: `tty` over ssh, `wayland` from a terminal on the desktop.
 
 `bin/check.sh` §3 warns about a host's explicit package that no list it reads declares, and about a declared package that no host has.
 A WSL clone's directory fills on its first `dram harvest` in the clone, with a `hardware.txt` that says `form: wsl`.
