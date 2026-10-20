@@ -77,7 +77,7 @@ These folders take none:
 | `dotfiles/.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
 | `dotfiles/obs/<role>/` | `rec` reads each role's folders whole as the OBS seed |
 | `templates/office/` and below | `office-init` copies each folder into the user's documents, where a README becomes a file of a new repo |
-| `hosts/<host>/etc/`, `hosts/<host>/packages/`, `hosts/<host>/systemd/` | `dram harvest` and `bin/harvest.sh` empty and rewrite them |
+| `inventory/<host>/etc/`, `inventory/<host>/packages/`, `inventory/<host>/systemd/` | `dram harvest` and `bin/harvest.sh` empty and rewrite them |
 | `windows/build/<host>/` and below | `bin/render-windows.sh` deletes each file it did not render; `windows/build/` itself is fine |
 | `install/windows/letterpress/` and below | `bin/gen-windows-look.py` writes the folder's README and deletes each file it did not write |
 | `install/windows/upstream/<app>/` | vendored files, pinned by sha256 in `bin/gen-windows-look.py` and licensed by path in `REUSE.toml` |

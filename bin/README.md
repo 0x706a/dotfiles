@@ -36,7 +36,7 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 |---|---|
 | `release.sh` | cuts a release: the tag, the `CHANGELOG.md` section, the push to each host |
 | `push-host.sh` | carries the repo's commits and tags to a host's `~/git/dotfiles`, or a release bundle to a WSL clone's PC |
-| `harvest.sh` | copies a host's packages, units, `/etc` files and hardware facts into `hosts/<host>/` over ssh |
+| `harvest.sh` | copies a host's packages, units, `/etc` files and hardware facts into `inventory/<host>/` over ssh |
 | `diff-hosts.sh` | compares the package sets two hosts' harvests record |
 | `forget-host.sh` | retires a host from the repo: its host files, records, keys and backups |
 | `pull-backups.sh` | pulls each host's Borg repository to the Mac |

@@ -20,7 +20,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | § | Checks | Fails when |
 |---|---|---|
 | 1 | dotfile link targets | a path under `dotfiles/` that a Nix file in `modules/` or `windows/` names (a `link "…"` call, a `${dram.repo}/dotfiles/…` or `repo + "/dotfiles/…"` string, a `../dotfiles/…` literal) does not exist, gitignored runtime seeds excepted |
-| 2 | hosts | `modules/hosts/<h>.nix` and `hosts/<h>/` do not pair up |
+| 2 | hosts | `modules/hosts/<h>.nix` and `inventory/<h>/` do not pair up |
 | 3 | package lists | a list has an inline comment, two names on a line, a duplicate, or an AUR name; it warns on a declared name no host installed and an explicit package no list declares |
 | 4 | bash scripts | shellcheck finds a warning, or `shfmt -i 2 -ci -bn` would change a script |
 | 5 | interpreters | a Python program has a `.sh` name: a warning, a failure with `CHECK_STRICT=1` |
@@ -47,8 +47,8 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 ### Sections 6 and 13 in detail
 
 §6 reads `README.md`, `CHANGELOG.md`, `docs/*.md`, `docs/records/handbook/*.md`, `decisions/*.md` and a few named READMEs.
-It checks each backticked path under `system/`, `bin/`, `install/`, `modules/`, `packages/`, `docs/`, `dotfiles/`, `hosts/`, `decisions/`, `pkgbuilds/` and `secrets/`, and accepts a prefix such as `decisions/0003`.
-It skips placeholders: a path with `...`, and a segment in capitals such as `hosts/OLD/`.
+It checks each backticked path under `system/`, `bin/`, `install/`, `modules/`, `packages/`, `docs/`, `dotfiles/`, `inventory/`, `decisions/`, `pkgbuilds/` and `secrets/`, and accepts a prefix such as `decisions/0003`.
+It skips placeholders: a path with `...`, and a segment in capitals such as `inventory/OLD/`.
 `docs/history/`, `decisions/0007-rename-rice-to-dram.md` and `decisions/0028-tidy-names.md` are left out: they record paths that no longer exist.
 
 §13 puts stand-ins for `ssh`, `hyprctl`, `rofi`, `home-manager`, `borgmatic`, `pacman` and `notify-send` first on `PATH`, so a script with broken help cannot act.

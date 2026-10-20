@@ -6,7 +6,7 @@ Arch alone would change cabin's Secure Boot keys and revocations, and Windows' o
 
 ## Context
 
-cabin's Secure Boot state, read from Windows on 2026-10-12, is in `hosts/cabin/secureboot-baseline-2026-10-12.txt`.
+cabin's Secure Boot state, read from Windows on 2026-10-12, is in `inventory/cabin/secureboot-baseline-2026-10-12.txt`.
 PK is mine.
 KEK is mine plus Microsoft's 2011 and 2023 keys and MSI's.
 db is mine plus the five Microsoft CAs and MSI's certificate.
@@ -55,7 +55,7 @@ League, which needs Vanguard, stays under a waiver ([0013](0013-software-rules-a
 ## How it is checked
 
 Nothing checks this yet: the scripts it needs, a KEK and a dbx writer on Arch, are not written.
-`dram doctor --boot` checks that Secure Boot is enforcing and nothing on the ESP is unsigned, and `hosts/cabin/secureboot-baseline-2026-10-12.txt` is the baseline each step is compared with.
+`dram doctor --boot` checks that Secure Boot is enforcing and nothing on the ESP is unsigned, and `inventory/cabin/secureboot-baseline-2026-10-12.txt` is the baseline each step is compared with.
 
 ## History
 

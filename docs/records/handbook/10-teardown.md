@@ -49,7 +49,7 @@ git pull <user>@<address>:git/dotfiles master                                   
 Then decide the builder's signing key (cabin only; §2 step 3): export it to keep the
 packages' signatures, or let it go and make a new one after the install (chapter 7,
 "`[dram]` from scratch"). Nothing else is removed by hand: the installer wipes the disk,
-`dram harvest` rewrites `hosts/<host>/`, and chapter 8 ("After the 2026-10 reinstall")
+`dram harvest` rewrites `inventory/<host>/`, and chapter 8 ("After the 2026-10 reinstall")
 re-makes the age key when a secret is needed. The Mac forgets the old host key with
 `ssh-keygen -R <address>` when chapter 1 §7 asks for it.
 
@@ -109,11 +109,11 @@ drops the old one (chapter 7, "`[dram]` from scratch").
 bin/forget-host.sh HOST --execute                    # asks: type the host name
 ```
 
-It `git rm`s `modules/hosts/HOST.nix` and `hosts/HOST/`, drops the three `.sops.yaml`
+It `git rm`s `modules/hosts/HOST.nix` and `inventory/HOST/`, drops the three `.sops.yaml`
 lines for HOST, prints the `bin/sync-dram-repo.sh` lines to edit by hand, and runs
 `bin/check.sh`. `check.sh` may fail on two things that are follow-ups, not errors:
 `docs/commands.md` (`python3 bin/gen-commands-doc.py`) and docs that cite a path under
-`hosts/HOST/`. Nothing is committed; do that once the edits are complete, then re-encrypt
+`inventory/HOST/`. Nothing is committed; do that once the edits are complete, then re-encrypt
 the secrets without HOST's key — with a YubiKey, on any host that has its stub:
 
 ```sh
@@ -251,7 +251,7 @@ What each teardown step destroyed, and where a copy still is.
 
 | Gone | Comes back from | How |
 |---|---|---|
-| `modules/hosts/HOST.nix`, `hosts/HOST/` | git history | `git log --diff-filter=D --name-only -- modules/hosts` to find the commit; `git checkout <commit>^ -- modules/hosts/HOST.nix hosts/HOST` |
+| `modules/hosts/HOST.nix`, `inventory/HOST/` | git history | `git log --diff-filter=D --name-only -- modules/hosts` to find the commit; `git checkout <commit>^ -- modules/hosts/HOST.nix inventory/HOST` |
 | the `.sops.yaml` recipient | git history + the host's age key | restore the three lines (or `bash system/secrets-bootstrap.sh --register HOST <age1…>` after re-adding the marker), then `sops updatekeys` with a YubiKey (chapter 8) |
 | the host's Home Manager state | the flake | `dram switch` rebuilds it; the symlinks were never removed |
 | the age key | only a copy you made | a new key: `bash system/secrets-bootstrap.sh`, `--register` on the Mac, `updatekeys` with a YubiKey (chapter 8, "Adding a host") |

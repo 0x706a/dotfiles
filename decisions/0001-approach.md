@@ -39,7 +39,7 @@ only for what Nix is good at here: `~/.config` and user tooling.
 ## How it is checked
 
 `dram doctor`'s declared-state section shows the drift between a host and its manifests ([0008](0008-system-layer-converge.md)).
-`bin/check.sh` §2 keeps `hosts/` and `modules/hosts/` in step, and §3 keeps the package lists to one valid name per line.
+`bin/check.sh` §2 keeps `inventory/` and `modules/hosts/` in step, and §3 keeps the package lists to one valid name per line.
 Nothing checks the boundary itself: no module asks Home Manager to own the system layer, and `modules/default.nix` says so at its top.
 
 ## History
@@ -47,5 +47,5 @@ Nothing checks the boundary itself: no module asks Home Manager to own the syste
 - 2026-10-05: accepted, with Home Manager deferred until the second PC had been harvested and its flake read.
 - 2026-10-06: revisited. panasonic was harvested the same day and its flake became this repo's.
   Home Manager is canonical for `~/.config` and the user CLI tools on both hosts (`modules/*.nix`, [0004](0004-module-split.md)).
-  The system layer stayed as decided here: manifests (`packages/*.txt`, `hosts/<h>/`) plus idempotent scripts (`system/`, `install/bootstrap.sh`).
+  The system layer stayed as decided here: manifests (`packages/*.txt`, `inventory/<h>/`) plus idempotent scripts (`system/`, `install/bootstrap.sh`).
   The 17 hand-built AUR packages became vendored, reviewed PKGBUILDs built once into the signed `[dram]` repo ([0005](0005-own-package-repo.md)).

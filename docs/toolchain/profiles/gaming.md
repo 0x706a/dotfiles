@@ -217,7 +217,7 @@ If gamescope exits at once with "Failed to connect to wayland socket", it starte
 - `tests/gaming-switch.sh`, in `bin/check.sh` §16 on any machine: the name mapping, `ly-prepare` against ini and Lua configs, and `system/ly-setup.sh` keeping the keys.
 - `tests/gaming-vm.sh`, a VM on the Mac's QEMU: a real ly 1.4.1, polkit and the switch chain, with a stand-in for Hyprland, because a VM has no GPU.
 - The hardware test on cabin, by hand.
-  The driver version and `gamescope --version` go with the results in `hosts/cabin/README.md`.
+  The driver version and `gamescope --version` go with the results in `inventory/cabin/README.md`.
   - both Gaming Modes from a cold boot
   - 30 minutes of Steam UI with the overlay and notifications (gamescope#1964), then again with `forceComposition`
   - ten round trips between Desktop and Gaming through each switch path, and Steam's Shutdown and Restart

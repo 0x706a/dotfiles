@@ -40,11 +40,11 @@ The Windows PCs come from the same flake through `windows/` ([Windows](../window
 
 | Host | Record |
 |---|---|
-| cabin | [hosts/cabin/README.md](../../../hosts/cabin/README.md): board, disks, boot, the case display, monitors |
-| lantern | [hosts/lantern/README.md](../../../hosts/lantern/README.md): the laptop's old install, until the reinstall |
-| campfire | [hosts/campfire/README.md](../../../hosts/campfire/README.md): not installed yet |
+| cabin | [inventory/cabin/README.md](../../../inventory/cabin/README.md): board, disks, boot, the case display, monitors |
+| lantern | [inventory/lantern/README.md](../../../inventory/lantern/README.md): the laptop's old install, until the reinstall |
+| campfire | [inventory/campfire/README.md](../../../inventory/campfire/README.md): not installed yet |
 
-`dram harvest` writes each host's package lists, enabled units, copies of edited `/etc` files and hardware facts into `hosts/<host>/`; [hosts/README.md](../../../hosts/README.md) says which file is which.
+`dram harvest` writes each host's package lists, enabled units, copies of edited `/etc` files and hardware facts into `inventory/<host>/`; [inventory/README.md](../../../inventory/README.md) says which file is which.
 
 ## Operating it
 
@@ -58,5 +58,5 @@ The Windows PCs come from the same flake through `windows/` ([Windows](../window
 ## Status
 
 As of 2026-10-13: cabin runs Arch, reinstalled from a blank disk on 2026-10-11.
-The laptop that becomes lantern still runs its old install under the name panasonic, and `hosts/lantern/` holds that install's records until the reinstall.
+The laptop that becomes lantern still runs its old install under the name panasonic, and `inventory/lantern/` holds that install's records until the reinstall.
 campfire is not installed.

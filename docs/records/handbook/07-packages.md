@@ -43,7 +43,7 @@ and every package that came from it is vendored into `pkgbuilds/`. Flatpak is
 the carve-out for a vendor binary nobody can build, from a Flathub-verified
 publisher, with the sandbox tightened in the override file.
 `bash bin/check.sh` §3 warns about packages declared but installed nowhere, and
-about explicit packages no manifest declares (`hosts/<h>/packages/` is the evidence).
+about explicit packages no manifest declares (`inventory/<h>/packages/` is the evidence).
 
 When in doubt: `type -a <cmd>` shows whether the binary on `$PATH` is
 `~/.nix-profile/bin/<cmd>` or `/usr/bin/<cmd>`; `pacman -Qi <pkg>` shows
@@ -65,7 +65,7 @@ on a name in two repo lists, and on an AUR name in a repo list.
 | `cpu-amd.txt` / `cpu-intel.txt` | cabin / lantern (CPU microcode) |
 | `gpu-nvidia.txt` / `gpu-intel.txt` / `gpu-amd.txt` | cabin / lantern / no host today |
 | `laptop.txt` | lantern (battery, lid, backlight) |
-| `host-<name>.txt` | the one host whose `/etc/hostname` (or `hosts/<name>/`) is `<name>`: what is about that box, not its vendors. Today `host-cabin.txt`: `linux-lts`, `linux-lts-headers` and `nvidia-open-lts` (cabin's second kernel, with its prebuilt NVIDIA module), and `dram-case-display` from `[dram]` (the temperature panel on its case, `docs/case-display.md`) |
+| `host-<name>.txt` | the one host whose `/etc/hostname` (or `inventory/<name>/`) is `<name>`: what is about that box, not its vendors. Today `host-cabin.txt`: `linux-lts`, `linux-lts-headers` and `nvidia-open-lts` (cabin's second kernel, with its prebuilt NVIDIA module), and `dram-case-display` from `[dram]` (the temperature panel on its case, `docs/case-display.md`) |
 | `roles/builder.txt` | the host with the builder role (cabin): `devtools`, `diffoscope`; `system/dram-builder-setup.sh` makes the chroot around them |
 
 `install/bootstrap.sh` detects CPU, GPU and form factor and picks the lists, adds the
@@ -76,7 +76,7 @@ too: it detects the hardware, adds the roles and the `[dram]` install set, shows
 (missing packages, undeclared explicit ones, units to enable, `/etc` drift, register
 verdicts) and asks before installing (`decisions/0008`). `bash bin/check.sh` §3 derives
 the same per-host set when it
-compares the lists with `hosts/<host>/packages/explicit.txt`. `dram update`
+compares the lists with `inventory/<host>/packages/explicit.txt`. `dram update`
 upgrades what is installed; it does not read the lists, so a new name needs one
 explicit install.
 
@@ -120,7 +120,7 @@ sudo pacman -Rns $(pacman -Qqdt)     # when it is not empty
 
 `dram doctor` warns about orphans (`N orphaned package(s)`) and `dram update`
 asks to remove them on every run. `dram harvest` afterwards refreshes
-`hosts/<host>/packages/*.txt` with what is really installed; commit it.
+`inventory/<host>/packages/*.txt` with what is really installed; commit it.
 
 ## Adding an AUR package: vendor it into `[dram]`
 

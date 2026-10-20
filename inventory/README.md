@@ -1,10 +1,11 @@
-# hosts
+# inventory
 
 [Platforms](../docs/platforms/README.md) › Host records
 
 One directory per Arch or WSL host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
 A Windows PC has no directory here: its hardware is on the page of the Arch host on the same machine, as cabin-win's is on cabin's, and its host file is `windows/hosts/<pc>.nix`.
 The records are evidence, not configuration: nothing reads them to decide what a host installs.
+What a host is declared to be is its host file in `modules/hosts/` or `windows/hosts/`; this folder is the inventory of what each machine is and has.
 `bin/check.sh` compares them with the package lists, and `bin/diff-hosts.sh` compares two hosts.
 
 | | |

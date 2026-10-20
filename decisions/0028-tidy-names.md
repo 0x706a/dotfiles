@@ -15,6 +15,7 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
 The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and its test `windows-v3.sh`, while the schema it writes is 0.3 and the schemas it is checked against sit in `tests/schemas/dsc/`, so "v3" read as a third version of the render.
 `packages/` and `pkgs/` were the same word twice, one for the lists of what a host installs and one for the recipes `[dram]` builds, and in a Nix flake `pkgs` also reads as the package set every module takes.
 The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away from the other public keys in `keys/`, and `packages/aur.txt`, empty by policy since 2026-10-06, was a list that four readers had to step around.
+`hosts/` held what `dram harvest` records about each machine, while `modules/hosts/` and `windows/hosts/` hold the host files that declare one, so the same word named both the declaration and the record.
 
 ## Decision
 
@@ -23,12 +24,13 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - A fixture for a host lives in `tests/fixtures/<host>/`, the way a build lives in `windows/build/<host>/`.
 - A tool that runs on the Mac lives in `bin/`.
 - A script in `system/` that installs and configures one topic is `<topic>-setup.sh`; one that hardens, maintains or enrols a host keeps a name for what it does (`harden.sh`, `maintenance.sh`, `tpm2-enroll.sh`).
-  The pacman hooks share one folder, `system/pacman-hooks/`, named like the harvest's `hosts/<host>/etc/pacman-hooks.txt`.
+  The pacman hooks share one folder, `system/pacman-hooks/`, named like the harvest's `inventory/<host>/etc/pacman-hooks.txt`.
   A source file keeps the name of its installed copy only where a tool needs it (a hook's basename); otherwise it drops what its folder already says (`system/wsl/fstrim.conf`).
 - A file for DSC 3 says `dsc3`, as `tests/schemas/dsc/` says `dsc`; the schema keeps its own number (`windows.schema = "0.3"`) and `bin/winget-diff.rb` keeps its `--v3` switch.
 - The recipes for `[dram]` live in `pkgbuilds/`, Arch's word for them; each recipe folder keeps its package's name, and `bin/pkgs.sh` keeps the name of `dram pkgs`.
   The public keys share `keys/`, the repo's as `keys/dram-repo.asc`.
   A list that is empty by policy is removed rather than kept for its readers.
+- "hosts" names the host files that declare a machine, `modules/hosts/` and `windows/hosts/`; what a machine is and has, the harvest and its hand-written page, is its inventory, `inventory/<host>/`.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -54,6 +56,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 | `pkgs/` | `pkgbuilds/` |
 | `pkgs/dram.asc` | `keys/dram-repo.asc` |
 | `packages/aur.txt` | removed |
+| `hosts/` | `inventory/` |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -72,7 +75,7 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - `.gitignore` keeps its `pkgs/*/` lines beside the new `pkgbuilds/*/` ones, so the makepkg leftovers git does not move on the builder stay ignored.
   `dram doctor` reads `pkgbuilds/manifest.txt` and `keys/dram-repo.asc`, or `pkgs/manifest.txt` and `pkgs/dram.asc` in a checkout from before the rename.
   Both go once every host has run the release with the move and the seven days of `dram update --clean`'s generations have passed.
-- `dram pkgs`, `bin/pkgs.sh`, `~/.cache/dram-pkgs`, `/srv/dram`, `/var/lib/dram-repo` and the harvest's `hosts/<host>/packages/aur.txt` keep their names: the first two are the subcommand, the rest live on hosts.
+- `dram pkgs`, `bin/pkgs.sh`, `~/.cache/dram-pkgs`, `/srv/dram`, `/var/lib/dram-repo` and the harvest's `inventory/<host>/packages/aur.txt` keep their names: the first two are the subcommand, the rest live on hosts.
 
 ## Consequences
 
@@ -88,6 +91,8 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - Nothing installed names `pkgbuilds/` or the key's path: `[dram]` is served from `/var/lib/dram-repo` and `/srv/dram`, and `system/pacman-dram-repo.sh` pins the key's fingerprint, not its file.
   The script reads the key from the same checkout it runs from and writes the same `dram.conf`, so the move rewrites nothing on a host.
   `dram update` ends with the `dram doctor` of the release it started from, and the checkpoint release before the move already reads both layouts, so that first run on the new tree finds the manifest and the key.
+- Only `dram harvest` writes `inventory/` on a host, and it is a call of its own that runs the new checkout's `dram`; `dram update` never reads the folder, so the move needs no release that reads both names.
+  A harvest left uncommitted on a host stops `dram update`, as any edit to a tracked file does, so it is committed and pulled to the Mac first; a file the harvest added and git never tracked stays behind in `hosts/<host>/` after the update, and is deleted by hand.
 - A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
 - The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
 
@@ -99,7 +104,8 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - §13 runs `--help` on the three renamed boot scripts, and §16 runs `system/ly-setup.sh` through `tests/gaming-switch.sh`.
 - §19 fails when a build's `inputs.json` still names `windows/render-v3.nix`, and `tests/windows-dsc3.sh` renders cabin-win in DSC 3's form through the renamed file.
 - §6 reads backticked paths under `pkgbuilds/`, which replaced `pkgs/` in its list of top-level folders, so a page left naming `pkgs/` is no longer matched as a path; `git grep` covers it.
-  §12 runs `bin/pkgs.sh check` against `pkgbuilds/`, §4 leaves `pkgbuilds/` out of shellcheck as it left out `pkgs/`, and §3 reads the harvested `hosts/<host>/packages/aur.txt` for AUR names.
+  §12 runs `bin/pkgs.sh check` against `pkgbuilds/`, §4 leaves `pkgbuilds/` out of shellcheck as it left out `pkgs/`, and §3 reads the harvested `inventory/<host>/packages/aur.txt` for AUR names.
+- §2 pairs each `modules/hosts/<host>.nix` with an `inventory/<host>/`, §6 reads backticked paths under `inventory/`, which replaced `hosts/` in its list of top-level folders, and the pre-commit, treefmt and `.editorconfig` excludes and `REUSE.toml` name `inventory/`.
 
 ## History
 
@@ -107,3 +113,4 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 - 2026-10-20: the boot look's setup scripts renamed and the pacman hooks gathered in `system/pacman-hooks/` ([D210](log.md#d210)).
 - 2026-10-20: the DSC 3 render and its test renamed ([D211](log.md#d211)).
 - 2026-10-20: the package recipes moved to `pkgbuilds/`, the repo key to `keys/dram-repo.asc`, and the empty AUR list was removed ([D212](log.md#d212)).
+- 2026-10-20: the host records moved to `inventory/` ([D213](log.md#d213)).

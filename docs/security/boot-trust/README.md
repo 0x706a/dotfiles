@@ -15,7 +15,7 @@ The WSL clones have no boot of their own and are out of scope.
 | [Windows beside Arch](secure-boot.md#windows-on-cabin) | Windows queues no Secure Boot revocation, installs no firmware from Windows Update, and puts rEFInd back first at every start | `windows/units/secureboot-no-revocations.ps1`, cabin-win's registry values in `windows/hosts/cabin-win.nix`, `install/windows/dram-windows/boot-guard.ps1` | no: it assumes the dual boot |
 | Windows' ESP | takes Windows' boot files off Arch's ESP once Windows boots from its own | `system/windows-esp-retire.sh` | only where Windows has its own ESP labeled `WIN-ESP` |
 | [BitLocker on Windows](bitlocker-windows.md) | declares BitLocker's policy (TPM and PIN, XTS-AES-256, a recovery password only, DMA blocked while locked); turning it on is a step by hand | the `bitlocker-*` registry values in `windows/hosts/cabin-win.nix` | yes, on a Windows PC rendered by this repo |
-| cabin's baseline | the key and servicing state read from Windows on 2026-10-12, the reference for every later change | `hosts/cabin/secureboot-baseline-2026-10-12.txt` | no: cabin's own |
+| cabin's baseline | the key and servicing state read from Windows on 2026-10-12, the reference for every later change | `inventory/cabin/secureboot-baseline-2026-10-12.txt` | no: cabin's own |
 
 The TPM2 unlock's other half, a YubiKey as the backup unlock, is on the [YubiKeys](../identity/yubikeys.md#lanterns-disk) page.
 The boot chain itself (rEFInd in front, systemd-boot behind it, snapshots as boot entries) is a Platforms page: [the boot chain](../../platforms/arch/boot-chain.md).
@@ -39,7 +39,7 @@ After a BIOS update, a CMOS clear or "Load Defaults": the [firmware rules](secur
 ## Status
 
 2026-10-13: on cabin, Secure Boot is on with my keys, Microsoft's and MSI's, and the Secure Boot Preset is Maximum Security.
-`system/secureboot-test.sh` proved that an unsigned image on the internal disk and an unsigned USB stick are both refused (`hosts/cabin/README.md`).
+`system/secureboot-test.sh` proved that an unsigned image on the internal disk and an unsigned USB stick are both refused (`inventory/cabin/README.md`).
 cabin's disks are not encrypted, and its fTPM serves Windows only.
 Windows boots from its own ESP on cabin's MX500, made in place on 2026-10-12 ([D65](../../../decisions/log.md#d65)).
 `windows-esp-retire.sh` archives and removes the copy Windows left on Arch's ESP, and `dram doctor --boot` warns while one is there.

@@ -37,7 +37,7 @@
 #   apply [--dry-run] [--prune] [--yes] [--rollout]
 #                           converge the system layer to this host's roles: declared packages,
 #                           units, role hooks; reports what no role declares (decisions/0008)
-#   harvest                 refresh hosts/<host>/ (packages, units, /etc copies) from this box
+#   harvest                 refresh inventory/<host>/ (packages, units, /etc copies) from this box
 #   boot-to <os|list>       reboot once into another OS on this machine (firmware BootNext):
 #                           windows, debian, fedora, nixos, or an entry number; list shows them
 #   pkgs <check|update|build|publish|log|list>
@@ -2506,17 +2506,17 @@ doctor_declared() {
 }
 
 # Local counterpart of bin/harvest.sh (which only runs over ssh from the Mac):
-# writes the same hosts/<host>/ files from THIS machine.
+# writes the same inventory/<host>/ files from THIS machine.
 cmd_harvest() {
   case "${1:-}" in -h | --help)
-    echo "usage: dram harvest   (writes hosts/$HOST/: packages, units, /etc copies, hardware.txt)"
+    echo "usage: dram harvest   (writes inventory/$HOST/: packages, units, /etc copies, hardware.txt)"
     return 0
     ;;
   esac
   no_args harvest "$@" || return 2
-  local D="$REPO/hosts/$HOST" f
+  local D="$REPO/inventory/$HOST" f
   platform_init
-  say "Harvesting $HOST into hosts/$HOST/"
+  say "Harvesting $HOST into inventory/$HOST/"
   mkdir -p "$D"/{packages,etc,systemd}
   # replace the three subtrees so files the host no longer produces do not linger
   rm -rf "${D:?}"/{packages,etc,systemd}
@@ -2565,9 +2565,9 @@ cmd_harvest() {
     echo
     lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID
   } >"$D/hardware.txt"
-  ok "wrote hosts/$HOST/ (explicit=$(wc -l <"$D/packages/explicit.txt") aur=$(wc -l <"$D/packages/aur.txt"))"
-  git -C "$REPO" status --short -- "hosts/$HOST" | sed 's/^/    /'
-  echo "    commit when it looks right: git -C $REPO commit -m 'hosts/$HOST: harvest' hosts/$HOST"
+  ok "wrote inventory/$HOST/ (explicit=$(wc -l <"$D/packages/explicit.txt") aur=$(wc -l <"$D/packages/aur.txt"))"
+  git -C "$REPO" status --short -- "inventory/$HOST" | sed 's/^/    /'
+  echo "    commit when it looks right: git -C $REPO commit -m 'inventory/$HOST: harvest' inventory/$HOST"
 }
 
 cmd_builds() { # = dram rollback --list

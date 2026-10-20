@@ -8,7 +8,7 @@ VSCodium runs natively on Windows and edits inside the clone; git, the toolchain
 
 | | |
 |---|---|
-| Code | `modules/hosts/cabin-wsl.nix`, `modules/hosts/thermos-wsl.nix`, `system/wsl-setup.sh`, `system/wsl/`, `packages/wsl-skip.tsv`, `hosts/cabin-wsl/`, `hosts/thermos-wsl/`; the Windows side: `windows/roles/wsl.nix`, `windows/units/wsl-*.ps1`, `packages/winget/wsl.txt`, `install/windows/wslconfig`, `install/windows/wsl-image.pin`, `bin/pin-wsl-image.sh`, `install/windows/dram-windows/wsl.ps1` |
+| Code | `modules/hosts/cabin-wsl.nix`, `modules/hosts/thermos-wsl.nix`, `system/wsl-setup.sh`, `system/wsl/`, `packages/wsl-skip.tsv`, `inventory/cabin-wsl/`, `inventory/thermos-wsl/`; the Windows side: `windows/roles/wsl.nix`, `windows/units/wsl-*.ps1`, `packages/winget/wsl.txt`, `install/windows/wslconfig`, `install/windows/wsl-image.pin`, `bin/pin-wsl-image.sh`, `install/windows/dram-windows/wsl.ps1` |
 | Runs on | cabin-win as cabin-wsl; thermos as thermos-wsl, after thermos' reset |
 | Needs | WSL 2 (the `wsl` role's pinned winget package) with the official Arch image (pinned in `install/windows/wsl-image.pin`), Windows' OpenSSH Authentication Agent; tested on cabin-win 2026-10-12 |
 | Decided in | [decision 0021](../../../decisions/0021-wsl-clone.md) |
@@ -21,7 +21,7 @@ VSCodium runs natively on Windows and edits inside the clone; git, the toolchain
 The host files set `form = "wsl"`, `gpu = "none"` and a `wsl` block.
 The Windows side is the `wsl` role of the PC's build ([Renderer](../windows/renderer.md)): WSL itself as a pinned winget package, Microsoft's WSL policies, and five units that hold the clone's steady state (the Windows features, `.wslconfig`, the ssh stanza VSCodium uses, the registered distro with its default user, the task that pulls staged bundles), rendered from the clone's host file and `install/windows/wslconfig` into `windows/build/<pc>/wsl/`.
 What a unit cannot do, typing the user's password, stays `install/windows/dram-windows/wsl.ps1`, the first build.
-Each clone's record is its README: [cabin-wsl](../../../hosts/cabin-wsl/README.md), [thermos-wsl](../../../hosts/thermos-wsl/README.md).
+Each clone's record is its README: [cabin-wsl](../../../inventory/cabin-wsl/README.md), [thermos-wsl](../../../inventory/thermos-wsl/README.md).
 
 ## What the clone is not
 

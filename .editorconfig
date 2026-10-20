@@ -26,7 +26,7 @@ indent_style = tab
 trim_trailing_whitespace = false
 
 # superseded files are kept byte-for-byte; harvested machine state is not ours
-[{legacy,hosts}/**]
+[{legacy,inventory}/**]
 indent_style = unset
 indent_size = unset
 trim_trailing_whitespace = unset

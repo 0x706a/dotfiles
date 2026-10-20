@@ -11,7 +11,7 @@ The vocabulary is the Steam Deck's, and the hosts are the Arch machines, the WSL
 | Releases | tags the next `vYYYY.MM.N`, writes its `CHANGELOG.md` section, pushes it to every host | `bin/release.sh` | yes, with `bin/push-host.sh` and a check script to gate on |
 | Channels | decides whether a host follows the newest release or the newest push | `dram channel`, `dram update` | no: part of `dram` |
 | Pushes | carries commits and tags to the hosts as a git bundle, a release to a Windows PC, and the `[dram]` repo from the builder to the other hosts | `bin/push-host.sh`, `bin/push-windows.sh`, `install/lib/windows-stage.sh`, `bin/sync-dram-repo.sh` | each script's header says ([Pushes](pushes.md)) |
-| Host records | writes a host's packages, units and `/etc` copies into `hosts/<host>/`, compares two hosts, forgets a retired one | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` | yes, with ssh and a `hosts/<host>/` layout |
+| Host records | writes a host's packages, units and `/etc` copies into `inventory/<host>/`, compares two hosts, forgets a retired one | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` | yes, with ssh and an `inventory/<host>/` layout |
 
 ## How the branches fit
 
@@ -204,7 +204,7 @@ Then check and finish:
 dram doctor --boot   # dkms per kernel, pacnew, orphans, failed units, the ESP, a reboot needed
 dram pacnew          # merge each file; do not take the new one blindly
 dram switch          # the Home Manager layer
-dram harvest         # then commit hosts/<host>/
+dram harvest         # then commit inventory/<host>/
 ```
 
 Reboot afterwards: the running kernel's modules were replaced on disk.

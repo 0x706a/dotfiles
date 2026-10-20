@@ -1,7 +1,7 @@
 { ... }:
 
 # lantern: the travel Arch laptop, called panasonic until its reinstall
-# (hosts/lantern/README.md). Login: ranger. What it becomes:
+# (inventory/lantern/README.md). Login: ranger. What it becomes:
 #   CPU: Intel TigerLake-LP        GPU: Intel Iris Xe (i915)
 #   Disk: NVMe 512 GB — LUKS2 (TPM2 + PIN), btrfs, hibernation (install/presets/laptop.env)
 #   Boot: UEFI -> rEFInd -> a signed UKI (systemd-boot behind it) -> Plymouth -> ly@tty2 -> Hyprland

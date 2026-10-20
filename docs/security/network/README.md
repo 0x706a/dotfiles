@@ -40,4 +40,4 @@ What it costs: reflector cannot fetch the mirror status, so `install/mirrorlist`
 2026-10-13: cabin's default-deny was ruled on 2026-10-12, together with Steam Remote Play's opening to the LAN ([Firewall](firewall.md)).
 `harden.sh` is an `ask` hook of `dram apply`, so it changes a host only after a yes at that host's terminal.
 On a host where it has run, `sudo nft list ruleset | grep 'policy drop'` shows two chains, and `dram doctor --supply` reports sshd keys-only and nftables loaded.
-Each host's record under `hosts/` says where it has run.
+Each host's record under `inventory/` says where it has run.

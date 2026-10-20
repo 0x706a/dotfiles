@@ -37,7 +37,7 @@ includes = ["*.lua"]
 [global]
 excludes = [
   # harvested machine state and vendored themes are not ours to format
-  "hosts/**",
+  "inventory/**",
   "system/plymouth-catppuccin/**",
   "system/refind-catppuccin/**",
   "*.md",

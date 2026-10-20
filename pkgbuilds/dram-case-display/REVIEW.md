@@ -45,7 +45,7 @@
 - **Runs at build/install time**: `package()` installs the four files; there is no
   `.install` and no hook of ours. pacman's systemd hooks create the group, reload udev and
   reload systemd. The rule reaches a panel that is already plugged in at the next boot, or
-  after `udevadm trigger` (`hosts/cabin/README.md`).
+  after `udevadm trigger` (`inventory/cabin/README.md`).
 - **Tests**:
   - **T0**: `tests/case-display.py` (`bin/check.sh` §20), on the Mac and on Linux. It covers
     the four test vectors, the ioctl numbers and both revisions in a fake sysfs. It runs NVML

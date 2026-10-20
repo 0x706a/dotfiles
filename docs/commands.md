@@ -148,7 +148,7 @@ and backups, and the [dram] package repo. Every command answers --help.
   apply [--dry-run] [--prune] [--yes] [--rollout]
                           converge the system layer to this host's roles: declared packages,
                           units, role hooks; reports what no role declares (decisions/0008)
-  harvest                 refresh hosts/<host>/ (packages, units, /etc copies) from this box
+  harvest                 refresh inventory/<host>/ (packages, units, /etc copies) from this box
   boot-to <os|list>       reboot once into another OS on this machine (firmware BootNext):
                           windows, debian, fedora, nixos, or an entry number; list shows them
   pkgs <check|update|build|publish|log|list>
@@ -975,14 +975,14 @@ invoked by: by hand
 ```
 usage: diff-hosts.sh <host-a> <host-b>
 
-Compares the documented package sets of two hosts from hosts/<h>/packages/:
+Compares the documented package sets of two hosts from inventory/<h>/packages/:
 explicit packages only on one side, and version differences. Reads the repo
 only; runs on the Mac.
 
   -h, --help    this text
 
-needs:  the harvests in hosts/<host>/packages/ (bin/harvest.sh or dram harvest)
-alone:  yes, beside a hosts/ directory of the same layout
+needs:  the harvests in inventory/<host>/packages/ (bin/harvest.sh or dram harvest)
+alone:  yes, beside an inventory/ directory of the same layout
 here:   by hand on the Mac
 exit:   0 ok · 1 a host has no harvest yet · 2 bad usage
 see:    docs/operations/releases/README.md
@@ -998,7 +998,7 @@ usage: forget-host.sh [--windows] <host> [--plan | --execute [--delete-backups] 
 Mac side of retiring a host (the host side is system/decommission.sh).
 --plan (the default) prints what --execute would do and changes nothing.
 --execute, after the host name typed back: git rm modules/hosts/<host>.nix
-and hosts/<host>/ (flake.nix needs no edit: it reads the directory), drops
+and inventory/<host>/ (flake.nix needs no edit: it reads the directory), drops
 the host from .sops.yaml (the `# host:` marker, the `&<host>` anchor and
 the `*<host>` reference) and runs `sops updatekeys -y secrets/pj.yaml` when
 sops is on PATH — it is not on the Mac, so it prints the command to run with
@@ -1565,7 +1565,7 @@ invoked by: by hand
 ```
 usage: harvest.sh <host-name> <ssh-target>
 
-Captures a host's current state into hosts/<name>/ over ssh: package lists
+Captures a host's current state into inventory/<name>/ over ssh: package lists
 (explicit, AUR, versions.lock), enabled systemd units, copies of the
 key /etc files and a hardware.txt (cpu, gpu, form, boot). The same files
 `dram harvest` writes from the host itself. Runs on the Mac.
@@ -1573,7 +1573,7 @@ key /etc files and a hardware.txt (cpu, gpu, form, boot). The same files
   -h, --help    this text
 
 needs:  ssh to the host; pacman, systemctl, tar and base64 on it
-alone:  yes: it writes hosts/<name>/ under the repo it sits in
+alone:  yes: it writes inventory/<name>/ under the repo it sits in
 here:   by hand on the Mac; bin/check.sh §2 and §3 read what it writes
 exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
@@ -2179,7 +2179,7 @@ usage: decommission.sh [--plan | --execute [--dry-run] [--delete-age-key]]
 Retires THIS host from the dram. --plan (the default) changes nothing: it
 prints, numbered, every artefact this host holds or is referenced by and
 the exact command that removes each — the copy of its data you keep, the
-.sops.yaml recipient, modules/hosts/<host>.nix + hosts/<host>/, the Mac
+.sops.yaml recipient, modules/hosts/<host>.nix + inventory/<host>/, the Mac
 scripts that name it, the [dram] builder role and the signing key's
 custody, the YubiKeys (nothing on them is per host), the UniFi WireGuard
 client + DHCP reservation, the GitHub keys, and the local state. While

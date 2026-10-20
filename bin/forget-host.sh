@@ -4,7 +4,7 @@
 # Mac side of retiring a host (the host side is system/decommission.sh).
 # --plan (the default) prints what --execute would do and changes nothing.
 # --execute, after the host name typed back: git rm modules/hosts/<host>.nix
-# and hosts/<host>/ (flake.nix needs no edit: it reads the directory), drops
+# and inventory/<host>/ (flake.nix needs no edit: it reads the directory), drops
 # the host from .sops.yaml (the `# host:` marker, the `&<host>` anchor and
 # the `*<host>` reference) and runs `sops updatekeys -y secrets/pj.yaml` when
 # sops is on PATH — it is not on the Mac, so it prints the command to run with
@@ -317,7 +317,7 @@ STORED_COPY="$BORG/on-$HOST"
 SOPS_HAS="$(grep -c "^  # host: $HOST\$" .sops.yaml)"
 PULL_HAS="$(grep -c "^for entry in .*[ ]$HOST=" bin/pull-backups.sh)"
 SYNC_HITS="$(grep -n -E "$HOST|${ADDR:-NOADDR}" bin/sync-dram-repo.sh | grep -v -E '^[0-9]+:[[:space:]]*#' || true)"
-DOCS_HITS="$(git grep -l "hosts/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || true)"
+DOCS_HITS="$(git grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || true)"
 
 present() { if [ -e "$1" ]; then echo "present"; else echo "absent"; fi; }
 sz() { du -sh "$1" 2>/dev/null | cut -f1; }
@@ -329,9 +329,9 @@ do_plan() {
   echo "--plan changes nothing. Items marked [--execute] are what --execute does; the rest is yours, by hand."
 
   item "the host's module and harvest" "--execute"
-  cmd "git rm -r -q $MOD hosts/$HOST"
+  cmd "git rm -r -q $MOD inventory/$HOST"
   note "flake.nix needs no edit (modules/hosts/ is read at evaluation); bin/check.sh §2 then agrees."
-  [ -n "$DOCS_HITS" ] && note "docs that reference hosts/$HOST/… (check.sh §6 fails on them after the rm): $DOCS_HITS"
+  [ -n "$DOCS_HITS" ] && note "docs that reference inventory/$HOST/… (check.sh §6 fails on them after the rm): $DOCS_HITS"
 
   item "sops recipient" "--execute, then a surviving host"
   if [ "$SOPS_HAS" -gt 0 ]; then
@@ -375,7 +375,7 @@ do_plan() {
   note "Time Machine keeps what it already has of ~/backups/borg either way."
 
   item "bin/check.sh" "--execute"
-  cmd "bash bin/check.sh     # docs/commands.md and docs that name hosts/$HOST/ may need a follow-up"
+  cmd "bash bin/check.sh     # docs/commands.md and docs that name inventory/$HOST/ may need a follow-up"
 
   if [ -n "$PEER" ] && [ -n "$PEER_ADDR" ]; then
     item "on $PEER (from this Mac, unrestricted key)" "by hand"
@@ -426,7 +426,7 @@ do_execute() {
   ##########################################################################
   #  FORGET $HOST on this Mac
   #
-  #  git rm $MOD + hosts/$HOST/, drop the sops recipient,
+  #  git rm $MOD + inventory/$HOST/, drop the sops recipient,
   #  edit bin/pull-backups.sh, run bin/check.sh. Nothing is committed.
 $(if [ "$DEL_BACKUPS" = 1 ]; then printf '  #\n  #  --delete-backups: rm -rf %s\n  #  (%s'"'"'s own archives; asks again)' "$OWN_REPO_COPY" "$HOST"; else printf '  #'; fi)
   #  Not touched: $STORED_COPY (the peer's data), the peer, UniFi, GitHub.
@@ -443,7 +443,7 @@ EOF
   fi
 
   say "module + harvest"
-  run git rm -r -q "$MOD" "hosts/$HOST"
+  run git rm -r -q "$MOD" "inventory/$HOST"
 
   say "sops recipient"
   if [ "$SOPS_HAS" -gt 0 ]; then

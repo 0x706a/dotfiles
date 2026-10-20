@@ -41,7 +41,7 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 | `winget/<role>.txt`, `winget/host-<host>.txt` | the Windows renderer (`windows/lib.nix`), `bin/check-register.py` | a Windows host's roles and name | [winget/README.md](winget/README.md) |
 
 `bin/check.sh` §3 lints the Arch lists: no inline comments, no duplicates, no AUR name in a repo list.
-It warns when a declared name is installed on no host, or when a host's explicit package is in no list it reads, using the host's last harvest in `hosts/<host>/packages/`.
+It warns when a declared name is installed on no host, or when a host's explicit package is in no list it reads, using the host's last harvest in `inventory/<host>/packages/`.
 With `CHECK_PKGDB=1` every name must also resolve in core, extra, multilib or `[dram]`.
 
 ### The Windows lists

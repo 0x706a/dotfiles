@@ -1,8 +1,8 @@
 # docs/map.tsv: the place in the org chart of every tracked path.
 #
 # Read it like CODEOWNERS: gitignore-style patterns, and the last row that matches a path
-# wins. A pattern with a slash in it is anchored at the repo root (`/hosts/` is the top-level
-# directory, `hosts/` any directory of that name), `*` stays inside one directory, `**`
+# wins. A pattern with a slash in it is anchored at the repo root (`/dotfiles/` is the top-level
+# directory, `dotfiles/` any directory of that name), `*` stays inside one directory, `**`
 # crosses directories, and a pattern that names a directory covers everything under it.
 # `python3 bin/check-docs.py map` (bin/check.sh §22) reports a tracked path that only the
 # catch-all row matches, a rule that places no path (it matches nothing, or later rows win
@@ -78,7 +78,7 @@ docs/platforms/bench/	platforms	bench	-	docs/platforms/bench/README.md
 modules/	platforms	arch	user-layer	docs/platforms/arch/README.md
 /dotfiles/	platforms	arch	user-layer	docs/platforms/arch/README.md
 modules/hosts/	platforms	arch	hosts	docs/platforms/arch/README.md
-/hosts/	platforms	arch	hosts	docs/platforms/arch/README.md
+/inventory/	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/harvest.sh	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/diff-hosts.sh	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/forget-host.sh	platforms	arch	hosts	docs/platforms/arch/README.md
@@ -121,7 +121,7 @@ install/windows/dram-windows/firstlogon.ps1	platforms	windows	install-media	docs
 install/windows/autounattend.xml	platforms	windows	install-media	docs/platforms/windows/README.md
 # WSL clone
 modules/hosts/*-wsl.nix	platforms	wsl	clone	docs/platforms/wsl/README.md
-hosts/*-wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
+inventory/*-wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
 packages/wsl-skip.tsv	platforms	wsl	clone	docs/platforms/wsl/README.md
 system/wsl-setup.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
 system/wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
@@ -330,7 +330,7 @@ system/uki-presets.sh	security	boot-trust	ukis	docs/security/boot-trust/README.m
 system/tpm2-enroll.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
 install/lib/luks.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
 system/windows-esp-retire.sh	security	boot-trust	windows-esp	docs/security/boot-trust/README.md
-hosts/cabin/secureboot-baseline-*.txt	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
+inventory/cabin/secureboot-baseline-*.txt	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 windows/units/secureboot-no-revocations.ps1	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 # Network: the firewall and host hardening, DNS, NetworkManager
 system/harden.sh	security	network	hardening	docs/security/network/README.md

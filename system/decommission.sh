@@ -4,7 +4,7 @@
 # Retires THIS host from the dram. --plan (the default) changes nothing: it
 # prints, numbered, every artefact this host holds or is referenced by and
 # the exact command that removes each — the copy of its data you keep, the
-# .sops.yaml recipient, modules/hosts/<host>.nix + hosts/<host>/, the Mac
+# .sops.yaml recipient, modules/hosts/<host>.nix + inventory/<host>/, the Mac
 # scripts that name it, the [dram] builder role and the signing key's
 # custody, the YubiKeys (nothing on them is per host), the UniFi WireGuard
 # client + DHCP reservation, the GitHub keys, and the local state. While
@@ -177,9 +177,9 @@ do_plan() {
   cmd "SOPS_AGE_KEY_FILE=~/.config/sops/age/yubikey-primary.txt sops updatekeys -y secrets/pj.yaml   # any host with the stub; commit, release"
   note "every commit of secrets/pj.yaml before that stays decryptable by this host's age key (the local state item)."
 
-  item "modules/hosts/$HOST.nix and hosts/$HOST/" "Mac"
-  cmd "git rm -r modules/hosts/$HOST.nix hosts/$HOST     # forget-host.sh does this; flake.nix needs no edit (readDir)"
-  note "docs that reference hosts/$HOST/…: $(git -C "$REPO" grep -l "hosts/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || echo none)"
+  item "modules/hosts/$HOST.nix and inventory/$HOST/" "Mac"
+  cmd "git rm -r modules/hosts/$HOST.nix inventory/$HOST     # forget-host.sh does this; flake.nix needs no edit (readDir)"
+  note "docs that reference inventory/$HOST/…: $(git -C "$REPO" grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || echo none)"
 
   if [ -n "$DEPENDANTS" ]; then
     item "hosts whose backupPeer is $HOST" "Mac + that host"

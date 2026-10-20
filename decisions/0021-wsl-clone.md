@@ -85,7 +85,7 @@ network stack, session, audio or GPU driver of the clone's own — Windows owns 
 ## As built
 
 `modules/{cli,options,dev,gpu,laptop}.nix`, `modules/hosts/{cabin,thermos}-wsl.nix`,
-`hosts/{cabin,thermos}-wsl/`; `packages/{base,metal}.txt`, `packages/wsl-skip.tsv`,
+`inventory/{cabin,thermos}-wsl/`; `packages/{base,metal}.txt`, `packages/wsl-skip.tsv`,
 `packages/register.tsv` (wsl2-ssh-agent, diffutils); `install/lib/{detect,roles}.sh`,
 `install/bootstrap.sh`; `system/{units,apply-hooks,files}.tsv`, `system/wsl-setup.sh`,
 `system/wsl/`, `system/maintenance.sh`, `system/virt-setup.sh`; `dotfiles/.local/bin/dram`

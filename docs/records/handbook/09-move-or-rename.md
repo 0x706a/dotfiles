@@ -13,7 +13,7 @@ are built from. Both end with `dram doctor` clean. Backups are paused until the 
 - Every host reachable from the Mac over SSH (`ssh <user>@<address> true` for each host
   file with an `address`), and a clean tree on the Mac (`git status` prints nothing).
 - For a rename: the new name, lowercase, no dots — it becomes a Nix attribute
-  (`<user>@<name>`), a YAML anchor (`&<name>`) and a directory under `hosts/`.
+  (`<user>@<name>`), a YAML anchor (`&<name>`) and a directory under `inventory/`.
 
 ## Move: same hostname, new house
 
@@ -115,7 +115,7 @@ Everything below is for one host, `OLD` → `NEW`. Each row is a place the hostn
 |---|---|---|---|
 | 1 | `/etc/hostname` on the host | the name itself; `dram switch` resolves `<user>@$(cat /etc/hostname)`, `dram doctor` compares it with `facts.lua` | `hostnamectl set-hostname` |
 | 2 | `modules/hosts/OLD.nix` | the file name (= the flake output `<user>@OLD`, by `readDir`) and `hostName = "OLD"` inside it | `git mv` + edit |
-| 3 | `hosts/OLD/` | the harvest directory (`etc/hostname`, `hardware.txt`, the hand-written `README.md`) | `git mv`, then `dram harvest` on the host |
+| 3 | `inventory/OLD/` | the harvest directory (`etc/hostname`, `hardware.txt`, the hand-written `README.md`) | `git mv`, then `dram harvest` on the host |
 | 4 | `.sops.yaml` | `# host: OLD` marker, `&OLD` anchor, `- *OLD` reference — the age key itself is unchanged, so no `updatekeys` | edit, three lines |
 | 5 | `/etc/ly/config.ini` | `box_title = OLD` (the greeter's box) | `sudo bash system/ly-setup.sh --anim none` (default: `hostname`) |
 | 6 | `~/.ssh/id_ed25519.pub` | the comment `<user>@OLD`; the key bytes stay | `ssh-keygen -c` |
@@ -128,10 +128,10 @@ Everything below is for one host, `OLD` → `NEW`. Each row is a place the hostn
 OLD=lantern NEW=laptop                                   # example names
 git mv modules/hosts/$OLD.nix modules/hosts/$NEW.nix
 sed -i '' "s/hostName = \"$OLD\"/hostName = \"$NEW\"/" modules/hosts/$NEW.nix
-git mv hosts/$OLD hosts/$NEW
+git mv inventory/$OLD inventory/$NEW
 sed -i '' "s/^  # host: $OLD\$/  # host: $NEW/; s/^  - &$OLD /  - \&$NEW /; s/^          - \*$OLD\$/          - *$NEW/" .sops.yaml
-git grep -n -w "$OLD" -- hosts/$NEW docs README.md       # the prose rows; edit by hand
-bash bin/check.sh                                        # §2 and §11 pass; §6 lists any doc path still naming hosts/OLD/
+git grep -n -w "$OLD" -- inventory/$NEW docs README.md   # the prose rows; edit by hand
+bash bin/check.sh                                        # §2 and §11 pass; §6 lists any doc path still naming inventory/OLD/
 git commit -m "rename $OLD -> $NEW"
 ```
 
@@ -154,7 +154,7 @@ bin/push-host.sh <user>@<address>
 dram switch                                        # builds <user>@NEW; ends with the generation number
 sudo bash system/ly-setup.sh --anim none           # prints: … box_title NEW
 ssh-keygen -c -C "$(id -un)@$NEW" -f ~/.ssh/id_ed25519   # prints: Comment '<user>@OLD' changed to '<user>@NEW'
-dram harvest                                       # rewrites hosts/NEW/ (etc/hostname now says NEW); commit it, pull it to the Mac
+dram harvest                                       # rewrites inventory/NEW/ (etc/hostname now says NEW); commit it, pull it to the Mac
 ```
 
 GitHub → Settings → SSH and GPG keys: the entries for this key keep working (same key);
@@ -176,7 +176,7 @@ bin/release.sh --dry-run           # lists NEW among the push targets, no OLD
       `cat ~/.config/dram/location` on each host prints the new pair.
 - [ ] Move: `git grep -n '192\.168\.82'` lists only addresses that are true
       on the new LAN, or the reservations make the old ones true again.
-- [ ] Rename: `ls modules/hosts hosts` show the new name and no old one;
+- [ ] Rename: `ls modules/hosts inventory` show the new name and no old one;
       `grep -c OLD .sops.yaml` prints `0`.
 - [ ] Both: `dram doctor` on each host prints no `secrets` or `dram` warnings.
 - [ ] Both: `sudo wg` on the laptop shows a recent handshake (if it travels).

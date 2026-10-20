@@ -8,7 +8,7 @@ Windows' boot manager is signed by Microsoft too.
 
 | | |
 |---|---|
-| Code | `system/secureboot-setup.sh`, `system/secureboot-test.sh`, `hosts/cabin/secureboot-baseline-2026-10-12.txt`; on Windows `windows/units/secureboot-no-revocations.ps1` and the registry values in `windows/hosts/cabin-win.nix` |
+| Code | `system/secureboot-setup.sh`, `system/secureboot-test.sh`, `inventory/cabin/secureboot-baseline-2026-10-12.txt`; on Windows `windows/units/secureboot-no-revocations.ps1` and the registry values in `windows/hosts/cabin-win.nix` |
 | Runs on | every Arch host on its own hardware (`ask` hooks of `dram apply`); the Windows half on cabin-win |
 | Needs | sbctl 0.18 (in `packages/metal.txt`), a systemd-boot and UKI layout at `/efi` from `install/arch-install.sh`, firmware that offers Setup Mode; tested 2026-10 |
 | Decided in | [0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), [D16](../../../decisions/log.md#d16), [D69](../../../decisions/log.md#d69), [D73](../../../decisions/log.md#d73) |
@@ -27,7 +27,7 @@ Windows' boot manager is signed by Microsoft too.
 | the TPM | Windows provisions cabin's fTPM; lantern's TPM2 holds its disk key | Windows; `system/tpm2-enroll.sh` | yes |
 
 sbctl keeps the keys in `/var/lib/sbctl`, a subvolume of its own (`@sbctl`), and they are exported offline.
-`hosts/cabin/secureboot-baseline-2026-10-12.txt` is the state read from Windows before any of the Windows-side changes: each variable's sha256 and certificates, the boot order, the TPM, the servicing values and Vanguard's driver.
+`inventory/cabin/secureboot-baseline-2026-10-12.txt` is the state read from Windows before any of the Windows-side changes: each variable's sha256 and certificates, the boot order, the TPM, the servicing values and Vanguard's driver.
 Compare a later reading against it.
 
 ## Set it up

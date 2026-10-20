@@ -44,7 +44,7 @@ REUSE = "REUSE.toml"
 SELF = "bin/check-docs.py"
 
 # Top-level directories whose paths the docs cite in backticks and on see: lines.
-TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles", "hosts",
+TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles", "inventory",
            "decisions", "pkgbuilds", "secrets", "windows", "tests", "keys", "templates",
            ".github", "LICENSES")
 # Pages that describe another tree on purpose: frozen history, the rename tables.

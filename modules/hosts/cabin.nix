@@ -1,6 +1,6 @@
 { ... }:
 
-# cabin: the bench, an AMD/NVIDIA desktop with every role (hosts/cabin/README.md).
+# cabin: the bench, an AMD/NVIDIA desktop with every role (inventory/cabin/README.md).
 #   CPU: AMD Ryzen 9 5950X (16C)   GPU: NVIDIA GA102 RTX 3080 Ti (nvidia-open, prebuilt)
 #   Disks (one OS per disk, decisions/0017-cabin-bench-layout.md):
 #     NVMe 1 2 TB  Arch: ESP, system pool 512 GiB, data pool (games, emulation, recordings)

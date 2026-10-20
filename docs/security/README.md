@@ -44,7 +44,7 @@ The smaller decisions are rows of the [decision log](../../decisions/log.md), ea
 
 - 2026-10-19: cabin-win's sshd took passwords from its install until now, with Windows' stock `sshd_config` behind the Private-only firewall rule alone; the unit `sshd-keys-only` now declares keys only, and the check after its converge is `ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no pj@cabin` answering `Permission denied (publickey)`.
 - 2026-10-19: BitLocker's policy on cabin-win is declared ([BitLocker on Windows](boot-trust/bitlocker-windows.md)); turning it on is the step by hand of [D75](../../decisions/log.md#d75), after the `dbx` and KEK rulings.
-- 2026-10-13: on cabin, the primary YubiKey's pam-u2f line and the spare key are not enrolled yet (`hosts/cabin/README.md`).
+- 2026-10-13: on cabin, the primary YubiKey's pam-u2f line and the spare key are not enrolled yet (`inventory/cabin/README.md`).
 - 2026-10-12: Secure Boot custody on cabin is undecided: dbx from Arch, the KEK, `PK.key` and `KEK.key` offline, Memory Integrity, BitLocker on cabin-win, HackBGRT ([D70](../../decisions/log.md#d70) to [D76](../../decisions/log.md#d76), [D90](../../decisions/log.md#d90), [D117](../../decisions/log.md#d117)). [Boot trust](boot-trust/README.md) lists them.
 - 2026-10-12: the work-mandated waiver class ([D128](../../decisions/log.md#d128)) is open.
 - 2026-10-12: usbipd-win waits for a ruling, and GlazeWM is held ([D131](../../decisions/log.md#d131)).

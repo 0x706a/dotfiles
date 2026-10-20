@@ -26,7 +26,7 @@ A machine this repo manages has a host file, and its login is that file's `dram.
 | cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on the NVMe disks; Windows 11 alone on the 1 TB SSD; the bench disk for Debian, Fedora and NixOS | pj | every role; builds the `[dram]` package repo; the test bench for every OS | Arch reinstalled from a blank disk on 2026-10-11; Windows converged from the flake on 2026-10-12 |
 | cabin-win | cabin's Windows 11 | Windows 11 Pro | pj | gaming, the Windows look, the native half of the work roles | rendered from `windows/hosts/cabin-win.nix` |
 | cabin-wsl | Arch in WSL 2 on cabin-win | Arch (the clone) | pj | the terminal half of coding, homelab, work and college | converged 2026-10-12 |
-| lantern | travel laptop, Intel TigerLake (it was called panasonic) | Arch (LUKS2 + TPM2) | ranger | desktop, gaming, dump-kit, re-lab, sysadmin, dev, office, telephony | waiting for its reinstall; `hosts/lantern/` still holds the old install's records |
+| lantern | travel laptop, Intel TigerLake (it was called panasonic) | Arch (LUKS2 + TPM2) | ranger | desktop, gaming, dump-kit, re-lab, sysadmin, dev, office, telephony | waiting for its reinstall; `inventory/lantern/` still holds the old install's records |
 | thermos | Lenovo ThinkPad L14 Gen 1 AMD, travel | Windows 11 Pro | pj | the travel Windows PC | reviewed 2026-10-12; its reset from this repo is planned |
 | thermos-wsl | Arch in WSL 2 on thermos | Arch (the clone) | pj | coding, homelab, re-lab, work and college in a terminal | planned, after thermos' reset |
 | lodge | MacBook Pro | macOS | pj | edits, checks and releases this repo; runs the VM tests | managed by hand |
@@ -34,9 +34,9 @@ A machine this repo manages has a host file, and its login is that file's `dram.
 | smores (proposed) | Steam Deck | SteamOS | deck | as much of SteamOS as Home Manager can declare | much later |
 
 Spare names for the next machines: kindling, ember, flannel, quilt, cocoa.
-Each Arch host's hardware, disks and quirks are in its README: [cabin](../../hosts/cabin/README.md), [lantern](../../hosts/lantern/README.md), [campfire](../../hosts/campfire/README.md).
-The clones have theirs too: [cabin-wsl](../../hosts/cabin-wsl/README.md), [thermos-wsl](../../hosts/thermos-wsl/README.md).
-What `dram harvest` writes into those directories is in [hosts/README.md](../../hosts/README.md).
+Each Arch host's hardware, disks and quirks are in its README: [cabin](../../inventory/cabin/README.md), [lantern](../../inventory/lantern/README.md), [campfire](../../inventory/campfire/README.md).
+The clones have theirs too: [cabin-wsl](../../inventory/cabin-wsl/README.md), [thermos-wsl](../../inventory/thermos-wsl/README.md).
+What `dram harvest` writes into those directories is in [inventory/README.md](../../inventory/README.md).
 
 ## Rules
 
@@ -44,7 +44,7 @@ What `dram harvest` writes into those directories is in [hosts/README.md](../../
   Windows and the bench systems start from their own firmware entries, and rEFInd goes back to the front of the boot order at every boot of Arch and of Windows ([decision 0017](../../decisions/0017-cabin-bench-layout.md), [decision log](../../decisions/log.md#d67)).
   `dram doctor --boot` warns when rEFInd is not first, and `dram doctor` on the PC checks the boot guard's task.
 - A host is a host file with its roles on one line, and its hardware is detected ([decision 0009](../../decisions/0009-roles-and-host-shape.md)).
-  `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and §2 fails a host file without its `hosts/<host>/` directory.
+  `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and §2 fails a host file without its `inventory/<host>/` directory.
 - The Mac edits, checks and releases.
   The hosts apply what a release brings: `dram update` on Arch and in the clones, `dram apply` through `dram.ps1` on Windows ([decision 0001](../../decisions/0001-approach.md)).
   Nothing checks this rule; the Mac has no Nix and no pacman, so it cannot break it by accident.

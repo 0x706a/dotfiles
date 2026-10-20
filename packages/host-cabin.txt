@@ -1,5 +1,5 @@
 # cabin-only: read by install/bootstrap.sh / dram apply / bin/check.sh §3 when
-# /etc/hostname (or hosts/<name>) is cabin. GUI-and-system packages that are about THIS
+# /etc/hostname (or inventory/<name>) is cabin. GUI-and-system packages that are about THIS
 # box, not the GPU (the GPU's are gpu-nvidia.txt). One name per line, own-line comments.
 
 # grub left 2026-10-10 (decisions/0011: systemd-boot; the firmware menu is the fallback)

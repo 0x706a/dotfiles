@@ -38,7 +38,7 @@ The model behind `update`, `version`, `channel` and `rollback` is on [Releases a
 | `dram builds` | the recorded builds, newest first, the same as `dram rollback --list` |
 | `dram backup` | borgmatic: run, list, check, restore one path |
 | `dram apply` | converges the system layer to the host's roles: packages, units, role hooks |
-| `dram harvest` | refreshes `hosts/<host>/` from this machine |
+| `dram harvest` | refreshes `inventory/<host>/` from this machine |
 | `dram boot-to` | reboots once into another OS on this machine |
 | `dram pkgs` | the `[dram]` package repo, through `bin/pkgs.sh` |
 | `dram yubikey` | the YubiKeys: `status`, `enroll <label>`, `ssh [<label>]`, `use <label>`, through `bin/yubikey.sh` |
@@ -239,7 +239,7 @@ The last run is recorded in `~/.local/state/dram/apply-last`, and `dram doctor` 
 
 ## `dram harvest`
 
-`dram harvest` writes `hosts/<host>/{packages,systemd,etc}/` and `hardware.txt` from this machine, then shows `git status` for that directory.
+`dram harvest` writes `inventory/<host>/{packages,systemd,etc}/` and `hardware.txt` from this machine, then shows `git status` for that directory.
 `bin/harvest.sh <host> <ssh-target>` writes the same files from the Mac.
 Run it after a big upgrade, and commit.
 

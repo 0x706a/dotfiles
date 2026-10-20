@@ -246,4 +246,4 @@ Adding, removing and vendoring packages, and a key rotation on a fresh builder: 
 ## Status
 
 As of 2026-10-13 `[dram]` holds 19 packages, and `pkgbuilds/BUILDLOG` records the last build of each on cabin, on 2026-10-11 or 2026-10-12.
-The last harvest of cabin (`hosts/cabin/packages/aur.txt`) lists no foreign package.
+The last harvest of cabin (`inventory/cabin/packages/aur.txt`) lists no foreign package.

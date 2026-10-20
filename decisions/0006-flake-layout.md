@@ -20,7 +20,7 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
 1. **Hosts are enumerated once, by the filesystem.** `hosts` =
    `builtins.readDir ./modules/hosts` filtered to `*.nix`; `homeConfigurations`
    and `checks.x86_64-linux.home-<h>` are generated from that list. A new host is
-   `modules/hosts/<h>.nix` and nothing else (plus `hosts/<h>/` from `dram harvest`).
+   `modules/hosts/<h>.nix` and nothing else (plus `inventory/<h>/` from `dram harvest`).
 2. **Per-system outputs.** `systems = [ "x86_64-linux" "aarch64-darwin" ]`,
    `forAll = lib.genAttrs systems`; `checks`, `formatter` (`nixfmt-tree`) and
    `devShells.default` exist for both. The `home-<h>` checks stay under
@@ -31,7 +31,7 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
    provides `checks.<system>.pre-commit` with statix (`statix.toml` disables
    `repeated_keys` and `empty_pattern`, which are this tree's Home Manager style),
    deadnix, and shellcheck at `bin/check.sh` §4's severity and file rule (`-S
-   warning -s bash`, bash-shebang files only; `hosts/`, the vendored theme
+   warning -s bash`, bash-shebang files only; `inventory/`, the vendored theme
    directories and `pkgbuilds/` excluded). `nix develop` installs the same hooks into `.git`
    (it writes `.pre-commit-config.yaml`, gitignored). nixfmt, shfmt and stylua
    are **not** hooks: the tree is not formatted (`treefmt.toml` says so; nixfmt
@@ -48,7 +48,7 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
 ## Consequences
 
 - `bin/check.sh` §2 can no longer grep `flake.nix` for host names; it derives
-  the list from `modules/hosts/*.nix` and checks `hosts/<h>/` against that.
+  the list from `modules/hosts/*.nix` and checks `inventory/<h>/` against that.
   `install/bootstrap.sh` likewise tests for `modules/hosts/$HOST.nix`, not a
   `flake.nix` line.
 - `nix flake check` on a host now needs the binary cache for statix/deadnix/
@@ -61,7 +61,7 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
 ## How it is checked
 
 `nix flake check --all-systems --no-build` evaluates every output: in CI (`.github/workflows/check.yml`, once the repo has a remote) and in the `nixos/nix` container on the Mac ([D26](log.md#d26)).
-`bin/check.sh` §2 fails a host module without its `hosts/<h>/` directory and the reverse, and §4 runs shellcheck at the hooks' severity.
+`bin/check.sh` §2 fails a host module without its `inventory/<h>/` directory and the reverse, and §4 runs shellcheck at the hooks' severity.
 
 ## History
 

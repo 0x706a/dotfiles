@@ -73,14 +73,14 @@ git -C ~/git/dotfiles config --get user.signingkey          # ~/.ssh/id_ed25519.
 
 ## 4. Commit this host's state, and bring it to the Mac
 
-`dram harvest` writes `hosts/<name>/`: the installed packages, enabled units, a few `/etc`
+`dram harvest` writes `inventory/<name>/`: the installed packages, enabled units, a few `/etc`
 copies and a hardware summary — the record `bin/check.sh` compares the manifests with.
 
 ```sh
-dram harvest                            # prints: [ok] wrote hosts/<name>/ (explicit=N aur=0) and the git status lines
+dram harvest                            # prints: [ok] wrote inventory/<name>/ (explicit=N aur=0) and the git status lines
 cd ~/git/dotfiles
-git add hosts/<name> modules/hosts/<name>.nix
-git commit -m "hosts/<name>: first harvest"
+git add inventory/<name> modules/hosts/<name>.nix
+git commit -m "inventory/<name>: first harvest"
 ```
 
 `modules/hosts/<name>.nix` is new only on a machine the installer wrote it for (chapter 1
@@ -222,7 +222,7 @@ git repos (this one, `~/documents/vault`, `~/documents/finance`, pulled to the M
 ## Done when
 
 - [ ] `kb-layout.sh status` flips between `us` and `ru` with left Alt+Shift
-- [ ] `hosts/<name>/` (and a new host's `modules/hosts/<name>.nix`) committed and pulled to the Mac
+- [ ] `inventory/<name>/` (and a new host's `modules/hosts/<name>.nix`) committed and pulled to the Mac
 - [ ] `dram yubikey status` lists both keys, the signing link and `second factor ON`
 - [ ] `sudo true` asks for the password, then a touch
 - [ ] `git log --show-signature -1` after a commit here says `Good "git" signature`

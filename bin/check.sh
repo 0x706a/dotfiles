@@ -5,11 +5,11 @@
 #   1. every path under dotfiles/ that modules/**/*.nix and windows/**/*.nix name exists:
 #      link "..." calls, ${dram.repo}/dotfiles/... and repo + "/dotfiles/..." strings,
 #      ../dotfiles/... literals (gitignored runtime seeds excepted)
-#   2. hosts agree: modules/hosts/<h>.nix <-> hosts/<h>/ (flake.nix derives its
+#   2. hosts agree: modules/hosts/<h>.nix <-> inventory/<h>/ (flake.nix derives its
 #      outputs from the directory)
 #   3. packages/*.txt + packages/roles/*.txt: no inline comments, no duplicates, no AUR
 #      names in repo lists; warns when a declared name is installed on no host, or a
-#      host's explicit package is in no manifest that host reads (hosts/<h>/packages/ is
+#      host's explicit package is in no manifest that host reads (inventory/<h>/packages/ is
 #      the evidence; a host's lists come from install/lib/roles.sh, decisions/0009; a
 #      metal host reads metal.txt and its hardware lists, a WSL clone neither);
 #      with CHECK_PKGDB=1, every name must resolve in core/extra/multilib or [dram]
@@ -154,15 +154,15 @@ done
 # --- 2) hosts ----------------------------------------------------------------------
 # flake.nix derives homeConfigurations + checks from modules/hosts/*.nix (readDir),
 # so the only thing that can drift is the harvest directory.
-sec "2. hosts: modules/hosts/<h>.nix <-> hosts/<h>/"
+sec "2. hosts: modules/hosts/<h>.nix <-> inventory/<h>/"
 HOSTS="$(for f in modules/hosts/*.nix; do [ -f "$f" ] && basename "$f" .nix; done | sort -u)"
 [ -n "$HOSTS" ] || fail "modules/hosts/ has no host module"
 for h in $HOSTS; do
-  [ -d "hosts/$h" ] || fail "modules/hosts/$h.nix has no hosts/$h/ (run dram harvest on it)"
+  [ -d "inventory/$h" ] || fail "modules/hosts/$h.nix has no inventory/$h/ (run dram harvest on it)"
 done
-for d in hosts/*/; do
+for d in inventory/*/; do
   h="$(basename "$d")"
-  echo "$HOSTS" | grep -qx "$h" || fail "hosts/$h/ has no modules/hosts/$h.nix"
+  echo "$HOSTS" | grep -qx "$h" || fail "inventory/$h/ has no modules/hosts/$h.nix"
 done
 ok "hosts: $(echo "$HOSTS" | tr '\n' ' ')"
 
@@ -191,7 +191,7 @@ if [ -n "$dups" ]; then
   bad=1
 fi
 # AUR names in a repo list: anything the hosts report as foreign (their harvested aur.txt)
-AURNAMES="$(cat hosts/*/packages/aur.txt 2>/dev/null | grep -vE '^[[:space:]]*(#|$)' | sort -u)"
+AURNAMES="$(cat inventory/*/packages/aur.txt 2>/dev/null | grep -vE '^[[:space:]]*(#|$)' | sort -u)"
 # shellcheck disable=SC2086
 hits="$(cat $REPO_LISTS | grep -vE '^[[:space:]]*(#|$)' | sort -u | comm -12 - <(echo "$AURNAMES"))"
 if [ -n "$hits" ]; then
@@ -208,15 +208,15 @@ if [ "${CHECK_PKGDB:-0}" = 1 ]; then
   fi
 fi
 
-# host-aware rules over the harvested truth (hosts/<h>/packages/versions.lock = installed,
-# explicit.txt = explicit). A host's manifest set is derived from hosts/<h>/hardware.txt the
+# host-aware rules over the harvested truth (inventory/<h>/packages/versions.lock = installed,
+# explicit.txt = explicit). A host's manifest set is derived from inventory/<h>/hardware.txt the
 # way `dram apply` does it (cpu/gpu vendor, form), plus the host's roles from
 # modules/hosts/<h>.nix — the builder role included, which system/dram-builder-setup.sh
 # installs — plus packages/host-<h>.txt when the host has one. Both rules WARN, not fail:
 # a harvest is what the host had when it last ran `dram harvest`, so it lags a list
 # change until the host applies it and harvests again.
 host_lists() { # host_lists <h>: the packages/*.txt files host <h> reads, one per line
-  local hw="hosts/$1/hardware.txt" cpu gpu
+  local hw="inventory/$1/hardware.txt" cpu gpu
   echo packages/base.txt
   # a WSL clone (decisions/0021): base + roles, no metal or hardware list (its harvest says form: wsl)
   if [ "$(host_form . "$1")" = wsl ] || grep -qiE '^[[:space:]]*form:[[:space:]]*wsl' "$hw"; then
@@ -245,12 +245,12 @@ blist() {
   [ "$n" -gt "$max" ] && printf '      ... and %s more\n' "$((n - max))"
   return 0
 }
-if ls hosts/*/packages/versions.lock >/dev/null 2>&1; then
-  installed="$(awk '{print $1}' hosts/*/packages/versions.lock | sort -u)"
+if ls inventory/*/packages/versions.lock >/dev/null 2>&1; then
+  installed="$(awk '{print $1}' inventory/*/packages/versions.lock | sort -u)"
   dram_names="$(grep -vE '^[[:space:]]*(#|$)' pkgbuilds/manifest.txt | sed 's/=.*//' | sort -u)"
   all_wanted="" undeclared_n=0
   for h in $HOSTS; do
-    [ -f "hosts/$h/hardware.txt" ] && [ -f "hosts/$h/packages/explicit.txt" ] || continue
+    [ -f "inventory/$h/hardware.txt" ] && [ -f "inventory/$h/packages/explicit.txt" ] || continue
     lists="$(host_lists "$h" | tr '\n' ' ')"
     # shellcheck disable=SC2086
     wanted="$(names $lists)"
@@ -259,11 +259,11 @@ if ls hosts/*/packages/versions.lock >/dev/null 2>&1; then
     all_wanted="$all_wanted
 $wanted"
     # (b) explicit on the host, in no list the host reads, not a [dram] package
-    undeclared="$(sort -u "hosts/$h/packages/explicit.txt" | comm -23 - <(echo "$wanted") | comm -23 - <(echo "$dram_names"))"
+    undeclared="$(sort -u "inventory/$h/packages/explicit.txt" | comm -23 - <(echo "$wanted") | comm -23 - <(echo "$dram_names"))"
     if [ -n "$undeclared" ]; then
       n="$(echo "$undeclared" | wc -l | tr -d ' ')"
       undeclared_n=$((undeclared_n + n))
-      warn "hosts/$h: $n explicit package(s) declared in none of: ${lists% } (declare it in one, or pacman -D --asdeps / -Rns on the host):"
+      warn "inventory/$h: $n explicit package(s) declared in none of: ${lists% } (declare it in one, or pacman -D --asdeps / -Rns on the host):"
       blist "$undeclared"
     fi
   done
@@ -324,7 +324,7 @@ done
 # --- 6) docs: links, backticked paths and see: lines resolve ----------------------------
 # Every tracked *.md at any depth: a relative link and its #anchor must resolve, a
 # backticked repo path (`system/...`) must exist, from the root or the page's directory;
-# `...`, ALL-CAPS segments (hosts/OLD/) and newbox are placeholders. docs/history/ holds
+# `...`, ALL-CAPS segments (inventory/OLD/) and newbox are placeholders. docs/history/ holds
 # frozen pages that describe a different tree on purpose (its README says so), and
 # decisions/0007 (the rice -> dram rename) tabulates the old paths next to the new ones.
 # Then the see: line of every script and module header. DOCS_GUARDS sets warn or fail.
@@ -466,7 +466,7 @@ done
 # Every `dram` SUBCOMMAND too (`dram <cmd> --help` is documented as working for
 # all of them). A bogus flag must exit 2 without side effects, so this runs
 # against a throwaway clone (DRAM_REPO) with a throwaway HOME: `dram harvest`
-# writes hosts/<host>/ and `dram channel` writes ~/.config/dram otherwise.
+# writes inventory/<host>/ and `dram channel` writes ~/.config/dram otherwise.
 # `switch` passes its arguments to home-manager by contract and is excepted.
 SANDBOX="$(mktemp -d)"
 git clone -q --shared "$REPO" "$SANDBOX/repo" 2>/dev/null
