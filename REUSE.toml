@@ -20,7 +20,6 @@ path = [
   "hosts/*/hardware.txt",
   "hosts/*/secureboot-baseline-*.txt",
   "keys/**",
-  "pkgs/dram.asc",
 ]
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "CC0-1.0"
@@ -114,36 +113,36 @@ precedence = "override"
 SPDX-FileCopyrightText = "Microsoft Corporation"
 SPDX-License-Identifier = "MIT"
 
-# Package recipes from the Arch package sources and the AUR (pkgs/<name>/): each keeps
+# Package recipes from the Arch package sources and the AUR (pkgbuilds/<name>/): each keeps
 # its source's terms; the maintainers are named in each PKGBUILD's header.
 [[annotations]]
-path = "pkgs/*/**"
+path = "pkgbuilds/*/**"
 precedence = "override"
 SPDX-FileCopyrightText = ["The maintainers named in each PKGBUILD", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "LicenseRef-Arch-Recipe"
 
 # My review, upstream and pin records beside each recipe, and my own two packages.
 [[annotations]]
-path = ["pkgs/*/REVIEW.md", "pkgs/*/UPSTREAM", "pkgs/*/PIN", "pkgs/dram-case-display/**", "pkgs/dram-gaming-mode/**"]
+path = ["pkgbuilds/*/REVIEW.md", "pkgbuilds/*/UPSTREAM", "pkgbuilds/*/PIN", "pkgbuilds/dram-case-display/**", "pkgbuilds/dram-gaming-mode/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Patrick Jordan"
 SPDX-License-Identifier = "MIT"
 
 # Upstream signing keys a recipe verifies its sources with.
 [[annotations]]
-path = "pkgs/*/keys/**"
+path = "pkgbuilds/*/keys/**"
 precedence = "override"
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = "pkgs/vscodium-bin/LICENSE"
+path = "pkgbuilds/vscodium-bin/LICENSE"
 precedence = "override"
 SPDX-FileCopyrightText = "2018-present The VSCodium contributors"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = "pkgs/jagex-launcher/JAGEX-EULA"
+path = "pkgbuilds/jagex-launcher/JAGEX-EULA"
 precedence = "override"
 SPDX-FileCopyrightText = "Jagex Ltd"
 SPDX-License-Identifier = "LicenseRef-Jagex-EULA"

@@ -20,7 +20,7 @@ On Windows the masthead, the terminal and the prompt follow washi.
 | [Terminal](terminal.md) | kitty, the shell's tools, btop and cava, Windows Terminal | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix` | yes |
 | [Prompt](prompt.md) | starship, set in words | `dotfiles/.config/starship.toml` | yes |
 | [Boot screens](boot-screens.md) | rEFInd, Plymouth and ly in the house palette | [`system/refind-letterpress/`](../../../system/refind-letterpress/README.md), `system/plymouth-letterpress/` ([Plymouth themes](plymouth.md)), `system/house-palette.sh` | yes |
-| [Case display](../../../pkgs/dram-case-display/README.md) | the CPU and GPU temperatures on cabin's case panel | `pkgs/dram-case-display/`, `install/windows/dram-windows/case-display.ps1` | with the same panel |
+| [Case display](../../../pkgbuilds/dram-case-display/README.md) | the CPU and GPU temperatures on cabin's case panel | `pkgbuilds/dram-case-display/`, `install/windows/dram-windows/case-display.ps1` | with the same panel |
 
 ## How the branches fit
 

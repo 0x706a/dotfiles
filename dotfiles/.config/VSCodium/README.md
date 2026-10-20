@@ -14,7 +14,7 @@ The Windows PCs start from the same seed.
 
 ## What it needs
 
-- VSCodium 1.135.06055 from the `[dram]` repo's `vscodium-bin`, which repackages the release tarball (`pkgs/vscodium-bin/`), tested 2026-10.
+- VSCodium 1.135.06055 from the `[dram]` repo's `vscodium-bin`, which repackages the release tarball (`pkgbuilds/vscodium-bin/`), tested 2026-10.
   `packages/roles/dev.txt` installs it.
 - Monaspace Xenon for the editor and the terminal, with Symbols Nerd Font Mono for icon glyphs and Noto Color Emoji ([Typography](../../../docs/design/typography/README.md)).
   The workbench's own font follows the desktop's, Literata, as each Electron window does.

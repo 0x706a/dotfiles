@@ -10,17 +10,17 @@ The Arch hosts and the Windows PCs carry all of it; a WSL clone takes the Arch h
 |---|---|---|---|
 | [Register](register.md) | one verdict per installed name against FOSS, Origin and Community, and the waivers | `packages/register.tsv`, `bin/check-register.py` | yes: the checker, with your own rows |
 | [Integrity](integrity.md) | asks whether what is on disk is what the packages shipped, and whether a binary could have come from its source | `dram doctor --supply`, `bin/repro.sh` | `bin/repro.sh` yes, on Arch |
-| [Pins](pins.md) | lists every download the repo makes and what pins it | `flake.lock`, `install/iso.pin`, `install/nix-install.sha256`, `pkgs/*/PIN`, `install/windows/*.pin`, `.github/workflows/` | the pattern, not the pins |
+| [Pins](pins.md) | lists every download the repo makes and what pins it | `flake.lock`, `install/iso.pin`, `install/nix-install.sha256`, `pkgbuilds/*/PIN`, `install/windows/*.pin`, `.github/workflows/` | the pattern, not the pins |
 
-The `[dram]` repo itself (the vendored recipes, the build chroot, the signing key) is a Toolchain page: [packaging](../../toolchain/packaging/README.md) and `pkgs/README.md`.
+The `[dram]` repo itself (the vendored recipes, the build chroot, the signing key) is a Toolchain page: [packaging](../../toolchain/packaging/README.md) and `pkgbuilds/README.md`.
 
 ## The channels
 
 | Channel | What guards it | Left open |
 |---|---|---|
 | Arch's core, extra, multilib | pacman checks every package and database signature against Arch's keyring; mirrors from a shipped list (`install/mirrorlist`) | a signature proves who signed, not what is inside ([Integrity](integrity.md#limits)) |
-| `[dram]`, my own repo | every AUR recipe vendored into `pkgs/`, its diff read on every bump; built in a clean chroot on cabin; signed; `SigLevel = Required DatabaseRequired`; listed above `[core]`, and `dram pkgs check` refuses a name that shadows an official package | the trust is in the git history of `pkgs/` and the chroot build, not in the key |
-| the AUR | never built on a host: `packages/aur.txt` stays empty and no AUR helper is installed ([decision 0005](../../../decisions/0005-own-package-repo.md)) | |
+| `[dram]`, my own repo | every AUR recipe vendored into `pkgbuilds/`, its diff read on every bump; built in a clean chroot on cabin; signed; `SigLevel = Required DatabaseRequired`; listed above `[core]`, and `dram pkgs check` refuses a name that shadows an official package | the trust is in the git history of `pkgbuilds/` and the chroot build, not in the key |
+| the AUR | never built on a host: a package from the AUR is vendored into `pkgbuilds/`, and no AUR helper is installed ([decision 0005](../../../decisions/0005-own-package-repo.md)) | |
 | Flathub | verified apps only, least-privilege overrides, no other remote; `dram doctor --supply` checks the remotes | Flatpak is a sandbox, not provenance |
 | Nix | `flake.lock` pins every input by revision and hash; binaries come from `cache.nixos.org` under its signing key | |
 | vendor self-updaters: Steam, the Jagex Launcher, Spotify | waived ([Register](register.md#waivers)) | their binaries are trusted at launch, not at install |
@@ -55,7 +55,7 @@ What changed since then, by date:
 |---|---|
 | 2026-10-06 | the AUR helper's `SudoLoop` removed; Hyprland plugins became `[dram]` packages and hyprpm left; `[dram]` live on both hosts; Spotify through `spotify-launcher`; Vesktop and LocalSend from Flathub; sshd keys-only and the firewall on; `dram doctor --supply` and `bin/repro.sh` built |
 | 2026-10-07 | the CI actions pinned by commit, `shfmt` checked by checksum |
-| 2026-10-10 | the register and its check; paru off the hosts and out of `pkgs/`; the Origin and Community failures swapped out ([D7](../../../decisions/log.md#d7), [D30](../../../decisions/log.md#d30)) |
+| 2026-10-10 | the register and its check; paru off the hosts and out of `pkgbuilds/`; the Origin and Community failures swapped out ([D7](../../../decisions/log.md#d7), [D30](../../../decisions/log.md#d30)) |
 | 2026-10-11 | the reinstalls: a new `[dram]` signing key, `044DFA31C5CD72299A1460B56EF00BFB391BD348`; the 12 lib32 Wine libraries left `[dram]` ([D31](../../../decisions/log.md#d31)) |
 | 2026-10-12 | the Windows catalogue scored, its swaps and never-add rows in the register ([D61](../../../decisions/log.md#d61)) |
 

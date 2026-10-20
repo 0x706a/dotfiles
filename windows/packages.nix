@@ -113,7 +113,7 @@
     "winget:akeo.ie.Zadig" = { id = "zadig"; description = "Zadig (WinUSB for the analyzers and programmers usbipd hands to the clone; a portable exe)"; };
     "winget:Sigrok.PulseView" = { id = "pulseview"; description = "PulseView 0.4.2 (waveforms; the last release, 2020; sigrok-cli stays in the clone)"; };
 
-    # --- cabin-win: the case's temperature panel (Antec Flux Pro, USB 2022:0522; pkgs/dram-case-display/README.md) ---
+    # --- cabin-win: the case's temperature panel (Antec Flux Pro, USB 2022:0522; pkgbuilds/dram-case-display/README.md) ---
     "winget:namazso.PawnIO" = { id = "pawnio"; description = "PawnIO (the driver that lets LibreHardwareMonitor read the CPU temperature; pass-flag, 2026-10-12)"; };
     "manual:nvidia-app".byHand = "by hand from nvidia.com (not in winget); the driver itself comes from Windows Update (decisions/log.md#d102)";
   };

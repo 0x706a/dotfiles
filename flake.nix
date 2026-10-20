@@ -84,9 +84,9 @@
               # extensionless executables, which get shell+bash), so `bash` matched
               # 11 scripts and skipped every *.sh; `shell` covers both, -s bash keeps
               # the dialect. Excluded: vendored PKGBUILDs (reviewed sources, not our
-              # scripts — pkgs/README.md) and the sourced themes/*/meta.sh fragments.
+              # scripts — pkgbuilds/README.md) and the sourced themes/*/meta.sh fragments.
               types = [ "shell" ];
-              excludes = [ "^pkgs/" "^dotfiles/\\.config/themes/[^/]+/meta\\.sh$" ];
+              excludes = [ "^pkgbuilds/" "^dotfiles/\\.config/themes/[^/]+/meta\\.sh$" ];
             };
           };
           excludes = [ "^hosts/" "^system/plymouth-catppuccin/" "^system/refind-catppuccin/" ];

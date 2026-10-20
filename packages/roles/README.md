@@ -15,13 +15,13 @@ The same role name also names the role's lists for Flatpak, winget and uv, so on
 
 - pacman, to install a list: `grep -vE '^[[:space:]]*(#|$)' packages/roles/<role>.txt | sudo pacman -S --needed -`.
 - Something that knows a host's roles. Here, `install/lib/roles.sh` reads the `roles = [ … ];` line of `modules/hosts/<host>.nix` and prints the matching list paths.
-- A few names come from `[dram]`, this repo's own pacman repo: they are marked in the lists, and need [`pkgs/`](../../pkgs/README.md) or the AUR.
+- A few names come from `[dram]`, this repo's own pacman repo: they are marked in the lists, and need [`pkgbuilds/`](../../pkgbuilds/README.md) or the AUR.
 - Not needed: Nix or Home Manager to install the pacman lists.
 
 ## Copy it alone
 
 1. Copy the lists you want from `packages/roles/`.
-2. Drop the `[dram]` names you do not build yourself, or build them from `pkgs/`.
+2. Drop the `[dram]` names you do not build yourself, or build them from `pkgbuilds/`.
 3. Install a list with the pacman line above; `pacman -Q <name>` shows each one afterwards.
 
 ## How it is wired here

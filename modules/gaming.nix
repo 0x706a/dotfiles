@@ -2,7 +2,7 @@
 
 # Gaming Mode (decisions/0012), the user half: the per-host settings gamescope-session-plus
 # reads for "Gaming Mode (gamescope, experimental)". The system half — the three ly
-# sessions, switching, the vendored session pair — is pkgs/dram-gaming-mode and
+# sessions, switching, the vendored session pair — is pkgbuilds/dram-gaming-mode and
 # packages/roles/gaming.txt. The Hyprland "Gaming Mode" config is
 # dotfiles/.config/hypr/gaming.lua (linked with the rest of hypr/ by desktop.nix).
 #

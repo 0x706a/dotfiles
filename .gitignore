@@ -53,8 +53,23 @@ dotfiles/.ssh/config.d/*.conf
 __pycache__/
 *.pyc
 
-# pkgs/: makepkg working dirs, downloaded sources and built packages — never the
+# pkgbuilds/: makepkg working dirs, downloaded sources and built packages — never the
 # PKGBUILDs, .SRCINFO, UPSTREAM, REVIEW.md, PIN, keys or vendored aux files
+pkgbuilds/*/src/
+pkgbuilds/*/pkg/
+pkgbuilds/*/*.pkg.tar.*
+pkgbuilds/*/*.deb
+pkgbuilds/*/*.AppImage
+pkgbuilds/*/*.zip
+pkgbuilds/*/*.tar.zst
+pkgbuilds/*/*.tar.xz
+pkgbuilds/*/*.sig
+pkgbuilds/*/PKGBUILD.aur
+pkgbuilds/*/*.aur
+pkgbuilds/*/*.rej
+pkgbuilds/*/*.orig
+# the same under pkgs/, the folder's old name, so the builder's leftovers there stay
+# ignored until every host has moved past the rename (decisions/0028-tidy-names.md)
 pkgs/*/src/
 pkgs/*/pkg/
 pkgs/*/*.pkg.tar.*

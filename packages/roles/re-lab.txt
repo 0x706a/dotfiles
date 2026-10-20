@@ -6,7 +6,7 @@
 # "re-lab" in `roles` (decisions/0009-roles-and-host-shape.md). One name per line,
 # own-line comments only; a name may appear in ONE packages list (bin/check.sh §3).
 
-# reverse engineering (imhex-bin is a [dram] package: pkgs/imhex-bin; there is no extra/imhex)
+# reverse engineering (imhex-bin is a [dram] package: pkgbuilds/imhex-bin; there is no extra/imhex)
 # radare2 replaced rizin + cutter 2026-10-10 (decisions/0013, decisions/log.md#d21). Note: extra/cutter is
 # a TCP connection cutter, not Rizin's GUI (that is rz-cutter) — it was never the RE tool.
 ghidra

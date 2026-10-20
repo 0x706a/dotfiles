@@ -309,7 +309,7 @@
         description = "rEFInd first and Windows Boot Manager last in the firmware order at every Windows start (dram-windows/boot-guard.ps1)";
         elevated = true;
       };
-      # --- the case's temperature panel (Antec Flux Pro, USB 2022:0522; pkgs/dram-case-display/README.md):
+      # --- the case's temperature panel (Antec Flux Pro, USB 2022:0522; pkgbuilds/dram-case-display/README.md):
       # PawnIO from host-cabin-win.txt, LibreHardwareMonitor's library, then the task (phase 40,
       # once both are in) ---
       case-display-lhm = {

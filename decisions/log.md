@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D211, one section each.
+Every numbered decision behind this repo, D1 to D212, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, and D211 the name of the DSC 3 render.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, and D212 the home of the package recipes and the repo key.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -137,7 +137,7 @@ Decided 2026-10-10 · Platforms › Arch Linux · [ADR 0011](0011-disk-boot-secu
 ly offers the desktop, Gaming Mode on Hyprland with Steam's Big Picture, which is the default Gaming Mode, and Gaming Mode on gamescope.
 Decky is not installed, and Proton-GE is opt-in.
 
-Decided 2026-10-10 · Toolchain › Profiles · [ADR 0012](0012-gaming-mode.md), `pkgs/dram-gaming-mode/`
+Decided 2026-10-10 · Toolchain › Profiles · [ADR 0012](0012-gaming-mode.md), `pkgbuilds/dram-gaming-mode/`
 
 ### D20
 
@@ -215,10 +215,10 @@ Decided 2026-10-10 · Security › Software supply · [ADR 0013](0013-software-r
 
 ### D31
 
-The twelve vendored lib32 wine libraries and lib32-pipewire-jack left `pkgs/`.
+The twelve vendored lib32 wine libraries and lib32-pipewire-jack left `pkgbuilds/`.
 Gaming Mode does not need them.
 
-Decided 2026-10-11 · Toolchain › Packaging · `pkgs/manifest.txt`
+Decided 2026-10-11 · Toolchain › Packaging · `pkgbuilds/manifest.txt`
 
 ### D32
 
@@ -793,7 +793,7 @@ Decided 2026-10-12 · Security › Software supply · `packages/register.tsv`
 The case display runs my own code on both OSes: `dram-case-display` on Arch, and `case-display.ps1` with LibreHardwareMonitor on Windows.
 The vendor's iUnity service is removed.
 
-Decided 2026-10-12 · Design › Shell & bars · [ADR 0027](0027-case-display.md), `pkgs/dram-case-display/`, `install/windows/dram-windows/case-display.ps1`
+Decided 2026-10-12 · Design › Shell & bars · [ADR 0027](0027-case-display.md), `pkgbuilds/dram-case-display/`, `install/windows/dram-windows/case-display.ps1`
 
 ### D124
 
@@ -949,7 +949,7 @@ Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`
 The rebuild started fresh: there was no pre-wipe run, and the `[dram]` signing key, the age keys and the SSH keys were made new at install.
 The old keys are retired.
 
-Decided 2026-10-11 · Security › Identity · `pkgs/dram.asc`, `keys/ssh.pub`
+Decided 2026-10-11 · Security › Identity · `keys/dram-repo.asc`, `keys/ssh.pub`
 
 ### D148
 
@@ -1429,3 +1429,12 @@ The render of a host's documents in DSC 3's form ([D182](#d182)) and its test ar
 `windows.schema = "0.3"` and the `--v3` switch of `bin/winget-diff.rb` keep their spelling, since a host file and the test pass them; [ADR 0028](0028-tidy-names.md) lists the old names.
 
 Decided 2026-10-20 · Platforms › Windows · [ADR 0028](0028-tidy-names.md), `windows/render-dsc3.nix`, `tests/windows-dsc3.sh`, `docs/platforms/windows/renderer.md`
+
+### D212
+
+The recipes of the `[dram]` repo live in `pkgbuilds/`, Arch's own word for them, so `packages/` alone means the lists of what a host installs and `pkgs` keeps its Nix meaning; each recipe folder keeps its package's name, and `bin/pkgs.sh` keeps the name of `dram pkgs`.
+The repo's public key joins the other public keys as `keys/dram-repo.asc`.
+The list packages/aur.txt, empty by policy since 2026-10-06 ([ADR 0005](0005-own-package-repo.md)), is removed with the special cases its readers kept for it: a foreign package is now accounted for only by `pkgbuilds/manifest.txt`.
+The checksummed package sources, the stanza `system/pacman-dram-repo.sh` writes into `/etc/pacman.d/dram.conf` and `case-display.ps1` on cabin-win keep the old paths in their comments until their next real change ([ADR 0028](0028-tidy-names.md)).
+
+Decided 2026-10-20 · Toolchain › Packaging · [ADR 0028](0028-tidy-names.md), `pkgbuilds/README.md`, `keys/dram-repo.asc`, `bin/pkgs.sh`

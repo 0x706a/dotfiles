@@ -16,7 +16,7 @@ It comes from the `xenia-canary/xenia-canary` releases, BSD-3-Clause.
 The release names end in `…_canary_experimental`, and the README still asks for someone to port it to Linux.
 It is pinned by the asset's published sha256.
 
-The AppImage's squashfs is unpacked with `unsquashfs` at the offset its ELF header gives, as `pkgs/jagex-launcher` does.
+The AppImage's squashfs is unpacked with `unsquashfs` at the offset its ELF header gives, as `pkgbuilds/jagex-launcher` does.
 The binary goes to `/opt/xenia_canary/bin` and its bundled libraries to `/opt/xenia_canary/lib`.
 The AUR's launcher `xenia-canary-bin`, which changes to `~/.xenia-canary` and runs it, and its desktop file are kept.
 

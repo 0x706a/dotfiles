@@ -6,12 +6,12 @@
 # reports reproducible / NOT reproducible per package; the default set is
 # linux linux-lts hyprland openssh sudo systemd pacman (the kernel, the
 # compositor, the remote door, the privilege boundary, init, the package
-# manager). --ours <name> builds the vendored pkgs/<name> twice with the same
+# manager). --ours <name> builds the vendored pkgbuilds/<name> twice with the same
 # SOURCE_DATE_EPOCH and diffoscopes the outputs; --ours <file.pkg.tar.zst>
 # rebuilds the package that file came from once (its .BUILDINFO builddate
 # becomes SOURCE_DATE_EPOCH) and diffoscopes the rebuild against the file — or,
 # when every package in the file's build chroot was official, hands it to
-# `repro -f` run from pkgs/<name> (-f = use the local PKGBUILD) for an
+# `repro -f` run from pkgbuilds/<name> (-f = use the local PKGBUILD) for an
 # independent rebuild from the Arch archive. Logs: ~/.local/state/dram/repro/.
 #
 #   pkg ...            official packages to check (default: the set above)
@@ -20,7 +20,7 @@
 #   -h, --help         this text
 #
 # needs:  an Arch host, archlinux-repro, sudo (systemd-nspawn); diffoscope and devtools for --ours
-# alone:  yes on Arch for official packages; --ours wants a pkgs/<name>/ recipe layout
+# alone:  yes on Arch for official packages; --ours wants a pkgbuilds/<name>/ recipe layout
 # here:   by hand, monthly and after an update to the kernel, Hyprland, openssh, sudo,
 #         systemd or pacman; logs in ~/.local/state/dram/repro/
 # exit:   0 all reproducible · 1 one was not, or a build failed (repro exits 1 for both) · 2 bad usage
@@ -38,7 +38,7 @@
 # "the build failed": read the log. A package whose chroot held other [dram]
 # packages gets the double build instead: that proves my PKGBUILD is
 # deterministic, not that it matches anyone else's. --ours never goes through
-# `pkgs.sh build`: that would sign, land in /srv/dram and write pkgs/BUILDLOG,
+# `pkgs.sh build`: that would sign, land in /srv/dram and write pkgbuilds/BUILDLOG,
 # and a probe must not change the release staging area.
 # archlinux-repro is in packages/base.txt, diffoscope and devtools in
 # packages/roles/builder.txt.
@@ -138,21 +138,21 @@ repro_official() {
 # What pkgs.sh knows about the tree, in the small (its functions sit behind a
 # dispatcher, so it cannot be sourced): .SRCINFO keys, the directory that builds
 # a name, and the [dram] dependency closure that cmd_build feeds to makechrootpkg -I.
-manifest_names() { grep -vE '^[[:space:]]*(#|$)' "$REPO/pkgs/manifest.txt" | cut -d= -f1; }
+manifest_names() { grep -vE '^[[:space:]]*(#|$)' "$REPO/pkgbuilds/manifest.txt" | cut -d= -f1; }
 # srcinfo_of <dir> <key> -> values, one per line (pkgbase keys are tab-indented)
-srcinfo_of() { sed -n "s/^[[:space:]]*$2 = //p" "$REPO/pkgs/$1/.SRCINFO"; }
+srcinfo_of() { sed -n "s/^[[:space:]]*$2 = //p" "$REPO/pkgbuilds/$1/.SRCINFO"; }
 srcinfo_version() { # <dir> -> [epoch:]pkgver-pkgrel
   local e v r
   e="$(srcinfo_of "$1" epoch)" v="$(srcinfo_of "$1" pkgver)" r="$(srcinfo_of "$1" pkgrel)"
   printf '%s%s-%s\n' "${e:+$e:}" "$v" "$r"
 }
-pkgdir_of() { # <pkgname> -> the pkgs/ directory that builds it: its own, or the split pkgbase whose .SRCINFO lists it
+pkgdir_of() { # <pkgname> -> the pkgbuilds/ directory that builds it: its own, or the split pkgbase whose .SRCINFO lists it
   local d
-  [ -d "$REPO/pkgs/$1" ] && {
+  [ -d "$REPO/pkgbuilds/$1" ] && {
     echo "$1"
     return 0
   }
-  for d in "$REPO"/pkgs/*/; do
+  for d in "$REPO"/pkgbuilds/*/; do
     [ -f "$d.SRCINFO" ] && grep -qx "pkgname = $1" "$d.SRCINFO" && {
       basename "$d"
       return 0
@@ -160,7 +160,7 @@ pkgdir_of() { # <pkgname> -> the pkgs/ directory that builds it: its own, or the
   done
   return 1
 }
-dram_closure() { # <dir> -> every pkgs/ directory its chroot needs, transitively, deps first (pkgs.sh dep_closure)
+dram_closure() { # <dir> -> every pkgbuilds/ directory its chroot needs, transitively, deps first (pkgs.sh dep_closure)
   local n="$1" d dd
   {
     srcinfo_of "$n" depends
@@ -195,7 +195,7 @@ build_one() { # build_one <dir> <outdir>: one clean chroot build straight into <
   # per package, as bin/pkgs.sh: makepkg reuses cached sources by file name ("LICENSE")
   mkdir -p "$out" "$SRCDEST/$dir"
   # -c: a fresh copy of the chroot; no -u, so both builds see the same root
-  (cd "$REPO/pkgs/$dir" && PKGDEST="$out" SRCDEST="$SRCDEST/$dir" PACKAGER="$PACKAGER" \
+  (cd "$REPO/pkgbuilds/$dir" && PKGDEST="$out" SRCDEST="$SRCDEST/$dir" PACKAGER="$PACKAGER" \
     run makechrootpkg -c -r "$CHROOT" ${I[@]+"${I[@]}"}) || return 1
   [ "$DRY" -eq 1 ] && return 0
   [ -n "$(find "$out" -maxdepth 1 -name '*.pkg.tar.*' ! -name '*.sig' | head -1)" ] || {
@@ -219,22 +219,22 @@ repro_ours() {
     name="$target"
     epoch="${SOURCE_DATE_EPOCH:-$(date +%s)}"
   fi
-  dir="$(pkgdir_of "$name")" || die "no pkgs/ directory builds $name in this checkout (not a vendored package)"
+  dir="$(pkgdir_of "$name")" || die "no pkgbuilds/ directory builds $name in this checkout (not a vendored package)"
   # Stage 1: an independent rebuild. When nothing from [dram] was in the file's
   # build chroot, archlinux-repro recreates that chroot from the Arch archive; -f
   # takes the PKGBUILD from the current directory, which must hash-match
-  # .BUILDINFO — a stale or edited pkgs/<name> fails loudly, by design.
+  # .BUILDINFO — a stale or edited pkgbuilds/<name> fails loudly, by design.
   if [ -n "$ref" ] && all_deps_official "$ref"; then
     have repro || die "repro not found — sudo pacman -S archlinux-repro"
-    say "$name: build chroot was all-official — archlinux-repro rebuild from the archive (repro -f, PKGBUILD from pkgs/$dir)"
+    say "$name: build chroot was all-official — archlinux-repro rebuild from the archive (repro -f, PKGBUILD from pkgbuilds/$dir)"
     mkdir -p "$LOGS"
     log="$LOGS/$(basename "$ref").log"
     echo "    log: $log"
     if [ "$DRY" -eq 1 ]; then
-      (cd "$REPO/pkgs/$dir" && as_root repro -f "$ref")
+      (cd "$REPO/pkgbuilds/$dir" && as_root repro -f "$ref")
       return 0
     fi
-    (cd "$REPO/pkgs/$dir" && as_root repro -f "$ref") >"$log" 2>&1
+    (cd "$REPO/pkgbuilds/$dir" && as_root repro -f "$ref") >"$log" 2>&1
     rc=$?
     if [ "$rc" -eq 0 ]; then
       ok "$name: reproducible (independent rebuild matches $ref)"

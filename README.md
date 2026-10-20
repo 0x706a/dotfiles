@@ -25,7 +25,7 @@ Each one's README says what it needs, how to copy it without the rest of this re
 | Firewall and host hardening | `system/nftables.conf`, `system/harden.sh` | Arch, nftables |
 | Secure Boot with your own keys | `system/secureboot-setup.sh`, `system/secureboot-test.sh` | sbctl, systemd-boot |
 | Snapshots with boot entries | `system/snapshots-setup.sh`, `system/snapper/` | btrfs, snapper |
-| A signed pacman repo | `pkgs/` | devtools, GnuPG |
+| A signed pacman repo | `pkgbuilds/` | devtools, GnuPG |
 | A software register and its check | `packages/register.tsv`, `bin/check-register.py` | Python 3 |
 | Windows settings from a Nix flake | `windows/` | Nix, winget |
 | yazi flavors | `dotfiles/.config/yazi/flavors/` | yazi |
@@ -73,7 +73,7 @@ Three commands to know first: `dram --help`, `dram doctor`, `dram update --check
 ## License and credits
 
 Everything I wrote is under the [MIT license](LICENSE), Patrick Jordan, 2026.
-Files from other projects keep their own licenses, and [`REUSE.toml`](REUSE.toml) names each one with its holder: Catppuccin's rEFInd theme and the icons recolored from it (MIT, and CC-BY-SA for rEFInd's own icons among them), the six palettes ported from ryoku-arch and the Zebar masthead's script (GPL-3.0), EB Garamond (OFL-1.1), the theme files of Notepad++ and Wireshark that the Windows look recolors (GPL-2.0), Mumble's dark theme (Unlicense), and the package recipes under `pkgs/`, which keep their sources' terms.
+Files from other projects keep their own licenses, and [`REUSE.toml`](REUSE.toml) names each one with its holder: Catppuccin's rEFInd theme and the icons recolored from it (MIT, and CC-BY-SA for rEFInd's own icons among them), the six palettes ported from ryoku-arch and the Zebar masthead's script (GPL-3.0), EB Garamond (OFL-1.1), the theme files of Notepad++ and Wireshark that the Windows look recolors (GPL-2.0), Mumble's dark theme (Unlicense), and the package recipes under `pkgbuilds/`, which keep their sources' terms.
 
 This repo stands on Arch Linux, Nix and Home Manager, Hyprland, Waybar, rEFInd, yazi and Zebar.
 The package recipes started as the work of the Arch and AUR maintainers named in each PKGBUILD.

@@ -112,7 +112,7 @@ The Windows never-add list is the `fail` rows of the Windows section ([D61](../.
 ## Copy it alone
 
 1. Copy `bin/check-register.py` and start `packages/register.tsv` empty: the rows are my verdicts, not yours.
-2. Point `declared()` at your own package lists. It reads `packages/*.txt`, `packages/roles/*.txt`, `pkgs/manifest.txt` minus `pkgs/BUILD-ONLY`, `packages/flatpak/*.txt`, `packages/uv/*.txt`, `packages/ghidra-extensions.tsv` and the `home.packages`, `programs.*` and `${pkgs.<name>}` references in `modules/*.nix`.
+2. Point `declared()` at your own package lists. It reads `packages/*.txt`, `packages/roles/*.txt`, `pkgbuilds/manifest.txt` minus `pkgbuilds/BUILD-ONLY`, `packages/flatpak/*.txt`, `packages/uv/*.txt`, `packages/ghidra-extensions.tsv` and the `home.packages`, `programs.*` and `${pkgs.<name>}` references in `modules/*.nix`.
 3. Run `python3 bin/check-register.py --list`: every declared name with its source and verdict, `-` where a row is missing.
 4. Add a row per name until `python3 bin/check-register.py` exits 0.
 

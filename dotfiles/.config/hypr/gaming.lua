@@ -1,6 +1,6 @@
 -- Gaming Mode (decisions/0012): Hyprland with nothing but Steam Big Picture.
 -- ly's "Gaming Mode" entry runs /usr/lib/dram/session-hyprland gaming, which starts
--- Hyprland with THIS file instead of hyprland.lua (pkgs/dram-gaming-mode). No bar, no
+-- Hyprland with THIS file instead of hyprland.lua (pkgbuilds/dram-gaming-mode). No bar, no
 -- wallpaper, no idle lock, one monitor. It is the default gaming entry until cabin's
 -- hardware test promotes "Gaming Mode (gamescope, experimental)" (docs/toolchain/profiles/gaming.md).
 --

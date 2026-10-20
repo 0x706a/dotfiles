@@ -55,14 +55,14 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 | Test | Tier | Covers | Runs |
 |---|---|---|---|
-| `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgs/dram-gaming-mode`, `system/ly-setup.sh`) | `bin/check.sh` §16 |
+| `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgbuilds/dram-gaming-mode`, `system/ly-setup.sh`) | `bin/check.sh` §16 |
 | `rec-websocket.py` | T0 | `rec` against a mock obs-websocket server | `bin/check.sh` §17 |
 | `yubikey-offline.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |
 | `windows-push.sh` | T0 | `bin/push-windows.sh`, `bin/win.sh`, `install/windows/apply-windows.sh`, `install/lib/windows-stage.sh` and `install/lib/windows-host.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |
 | `windows-units.sh` | T0 | the Windows PowerShell read off its text: ASCII, no BOM or CR, no PowerShell 7 syntax, each unit's shape (`-Mode`, one Get/Test/Set, a Clear exactly when its ValidateSet has `'Clear'`, the switch tail, a role or host naming it), `[switch]$DryRun` where a manifest passes `-DryRun`, the documents and undo documents YAML and the manifests JSON, the debloat page's Package and Program tables against `debloat.ps1`'s `$Appx` and `$Win32`; PowerShell's own parser over every `.ps1`: `pwsh` when installed, else `ps-parse.sh` under Colima | `bin/check.sh` §19 |
 | `ps-parse.sh` | T0 | PowerShell 7's parser over any `.ps1` where `pwsh` is absent, in a `nixos/nix` container under Colima: parse errors, the syntax Windows PowerShell 5.1 lacks read off the AST and tokens (`??`, `?.`, the ternary, `&&` and `\|\|`, `clean {}`), and non-ASCII text without a byte-order mark | `windows-units.sh` when `pwsh` is absent; by hand on the Mac |
 | `windows-dsc3.sh` | none | a host's documents in DSC 3's form (`windows/render-dsc3.nix`): rendered beside the build, the same units as the committed 0.2 build by `bin/winget-diff.rb --v3`, valid against DSC's configuration document schema and each resource's schema (`schemas/dsc/`) | by hand on the Mac, before a host switches to DSC 3 |
-| `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgs/dram-case-display`) | `bin/check.sh` §20 |
+| `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgbuilds/dram-case-display`) | `bin/check.sh` §20 |
 | `yubikey-container.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
 | `install-vm.sh`, `install-vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
 | `bootstrap-vm.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand on the Mac, an hour or more |

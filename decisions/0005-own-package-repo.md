@@ -16,16 +16,16 @@ and nothing recorded which PKGBUILD commit a host had actually built.
 
 ## Decision
 
-Vendor the PKGBUILDs into this repo (`pkgs/<name>/`: PKGBUILD, `.SRCINFO`,
+Vendor the PKGBUILDs into this repo (`pkgbuilds/<name>/`: PKGBUILD, `.SRCINFO`,
 `UPSTREAM` = the AUR commit taken, `REVIEW.md`, `PIN`), pin every source
 (a sha256 computed here, `#commit=`/`#tag=`, `validpgpkeys`), strip anything that runs
 unread upstream shell at build time, and **build once on cabin in a clean devtools
-chroot** (`makechrootpkg -c`), sign with a dedicated key (`pkgs/dram.asc`), and serve
+chroot** (`makechrootpkg -c`), sign with a dedicated key (`keys/dram-repo.asc`), and serve
 the result as a pacman repo `[dram]` (`repo-add -s`, `SigLevel = Required
 DatabaseRequired`, `file:///var/lib/dram-repo`, listed above `[core]`) that rsync
 carries to the other host. `dram pkgs {check,update,build,publish,sync,log,list}`
 (`bin/pkgs.sh`) is the whole workflow; `docs/toolchain/packaging/README.md` is the runbook,
-`pkgs/README.md` the policy. The Hyprland plugins became packages
+`pkgbuilds/README.md` the policy. The Hyprland plugins became packages
 (`hyprland-plugin-hyprtasking`, `-hyprfocus`, `depends=('hyprland=<ver>')`) loaded by
 `hl.plugin.load`; hyprpm is retired.
 
@@ -41,32 +41,33 @@ carries to the other host. `dram pkgs {check,update,build,publish,sync,log,list}
 
 ## Consequences
 
-- Trust moves from "the AUR maintainer today" to "the git history of `pkgs/` and the
+- Trust moves from "the AUR maintainer today" to "the git history of `pkgbuilds/` and the
   chroot on cabin". The signature says *built on cabin from this PKGBUILD at this
   commit* — nothing more (`docs/security/software-supply/integrity.md`).
 - cabin is a build host: `packages/roles/builder.txt`, `/var/lib/archbuild`, `/srv/dram`, the
   private key in `~/.gnupg`, whose custody is an offline export (`docs/toolchain/packaging/README.md` §2),
   not the borg set. The other hosts only sync.
 - `[dram]` above `[core]` shadows silently; `dram pkgs check` refuses official names
-  unless in `pkgs/OVERRIDES`.
+  unless in `pkgbuilds/OVERRIDES`.
 - A Hyprland bump needs the two plugin packages rebuilt **before** `dram update`
   (`docs/toolchain/packaging/README.md` §9), otherwise Hyprland starts without them until it is done.
 - Updating a package means reading an AUR diff (`dram pkgs update`), which is the
-  point. `packages/aur.txt` lists nothing: paru is off the hosts, so nothing reads it to
-  build, and anything from the AUR is vendored into `pkgs/`.
-- `dram doctor --supply` checks that every foreign package is in `pkgs/manifest.txt` ∪
-  `packages/aur.txt`, and that `[dram]` is signed and complete.
+  point. No list of AUR names remains: paru is off the hosts, and anything from the AUR
+  is vendored into `pkgbuilds/`.
+- `dram doctor --supply` checks that every foreign package is in `pkgbuilds/manifest.txt`,
+  and that `[dram]` is signed and complete.
 
 ## How it is checked
 
-`bin/check.sh` §12 runs `bin/pkgs.sh check`: the manifest matches the package directories, every source is pinned, and no vendored name shadows an official one unless `pkgs/OVERRIDES` lists it.
+`bin/check.sh` §12 runs `bin/pkgs.sh check`: the manifest matches the package directories, every source is pinned, and no vendored name shadows an official one unless `pkgbuilds/OVERRIDES` lists it.
 `dram doctor --supply` fails a foreign package that is not in the manifest, and an unsigned or incomplete `[dram]`.
 
 ## History
 
 - 2026-10-06: accepted and built; both hosts install from `[dram]`.
-- 2026-10-07: the frozen lib32 set was vendored too, from Arch's last official PKGBUILDs, so `packages/aur.txt` emptied.
+- 2026-10-07: the frozen lib32 set was vendored too, from Arch's last official PKGBUILDs, so the list of residual AUR names, packages/aur.txt, emptied.
 - 2026-10-10: paru left the hosts ([0013](0013-software-rules-and-waivers.md)).
 - 2026-10-10: cabin stays the builder, its key to be restored from the offline export ([D10](log.md#d10)).
 - 2026-10-11: amended at the fresh start: a new signing key made at install, the old one retired ([D147](log.md#d147)).
-- 2026-10-11: the 12 lib32 wine libraries and `lib32-pipewire-jack` left `pkgs/` ([D31](log.md#d31)).
+- 2026-10-11: the 12 lib32 wine libraries and `lib32-pipewire-jack` left `pkgbuilds/` ([D31](log.md#d31)).
+- 2026-10-20: the recipes moved from pkgs/ to `pkgbuilds/` and the public key to `keys/dram-repo.asc`; the empty AUR list was removed ([D212](log.md#d212)).

@@ -14,7 +14,7 @@ lib32-mangohud
 
 # Gaming Mode (decisions/0012): three ly sessions — Desktop, Gaming Mode (Steam Big Picture
 # in Hyprland, the default), Gaming Mode (gamescope, experimental) — and switching between
-# them. gamescope is from extra; the rest is [dram] (pkgs/), installed with this role.
+# them. gamescope is from extra; the rest is [dram] (pkgbuilds/), installed with this role.
 gamescope
 gamescope-session
 gamescope-session-steam

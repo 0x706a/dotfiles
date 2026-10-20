@@ -32,7 +32,7 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
    `repeated_keys` and `empty_pattern`, which are this tree's Home Manager style),
    deadnix, and shellcheck at `bin/check.sh` §4's severity and file rule (`-S
    warning -s bash`, bash-shebang files only; `hosts/`, the vendored theme
-   directories and `pkgs/` excluded). `nix develop` installs the same hooks into `.git`
+   directories and `pkgbuilds/` excluded). `nix develop` installs the same hooks into `.git`
    (it writes `.pre-commit-config.yaml`, gitignored). nixfmt, shfmt and stylua
    are **not** hooks: the tree is not formatted (`treefmt.toml` says so; nixfmt
    alone would rewrite ~530 lines) and that reformat is a commit of its own.

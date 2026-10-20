@@ -4,6 +4,7 @@
 
 The public halves of my two YubiKeys: their SSH keys and their pam-u2f credentials.
 Every host reads them to let a key log in over SSH and to ask for a touch after the password at sudo, polkit, the greeter and the lock screen.
+Beside them is the public half of the `[dram]` repo's signing key, which every Arch host trusts for its packages.
 
 | | |
 |---|---|
@@ -36,6 +37,7 @@ It worked when `ssh` asks for a touch, and `sudo -v` asks for the password and t
 `system/yubikey-setup.sh` writes the host's map from `pam-u2f.txt`, and switches the second factor on only after a listed key answers a test touch at that machine.
 `modules/dev.nix` makes the YubiKey's SSH key git's signing key and puts both keys in `allowed_signers`.
 `bin/check.sh` §18 checks both formats, one label per key across `ssh.pub`, `pam-u2f.txt` and `.sops.yaml`, and runs `tests/yubikey-offline.sh`.
+`bin/pkgs.sh key` (`dram pkgs key`) writes `dram-repo.asc` on the builder, and `system/pacman-dram-repo.sh` imports it on each host only when its fingerprint is the one the script pins ([the signing key](../docs/toolchain/packaging/README.md#2-the-signing-key)).
 
 ## Files
 
@@ -43,6 +45,7 @@ It worked when `ssh` asks for a touch, and `sudo -v` asks for the password and t
 |---|---|
 | `ssh.pub` | the YubiKeys' resident SSH public keys, one line per key, comment `yubikey:<label>` |
 | `pam-u2f.txt` | the YubiKeys' pam-u2f credentials, `<label>:<KeyHandle>,<UserKey>,<CoseType>,+presence` |
+| `dram-repo.asc` | the public half of the `[dram]` repo's signing key, ASCII-armored |
 
 Revoking a key is deleting its lines here and in `.sops.yaml`: [A key is lost](../docs/security/identity/yubikeys.md#a-key-is-lost).
 

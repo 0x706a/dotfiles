@@ -18,7 +18,7 @@
 #                   rice.files* inside it to dram.* (signatures stay valid), mv the
 #                   chroot /var/lib/archbuild/rice-x86_64 to dram-x86_64, add the
 #                   "pj dram packages" uid to the signing key as the builder user
-#                   and make it primary, re-export pkgs/dram.asc; prints the
+#                   and make it primary, re-export keys/dram-repo.asc; prints the
 #                   commit command. Then the normal steps.
 #   -n, --dry-run   no root needed; print what would change
 #   -h, --help      this text
@@ -144,13 +144,13 @@ if [ "$MIGRATE" -eq 1 ]; then
     fi
   fi
   if [ -n "$MKEY" ]; then
-    say "Re-export the public key to pkgs/dram.asc (as $BUILDER_USER) and commit it"
+    say "Re-export the public key to keys/dram-repo.asc (as $BUILDER_USER) and commit it"
     if [ "$DRY" -eq 1 ]; then
-      as_builder sh -c "gpg --armor --export $MKEY > $REPO/pkgs/dram.asc"
+      as_builder sh -c "gpg --armor --export $MKEY > $REPO/keys/dram-repo.asc"
     else
-      as_builder sh -c "gpg --armor --export $MKEY > $REPO/pkgs/dram.asc" && ok "wrote pkgs/dram.asc" || failed "could not re-export pkgs/dram.asc"
+      as_builder sh -c "gpg --armor --export $MKEY > $REPO/keys/dram-repo.asc" && ok "wrote keys/dram-repo.asc" || failed "could not re-export keys/dram-repo.asc"
     fi
-    echo "    git -C $REPO commit -m 'pkgs: dram.asc — signing key re-exported with the dram uid' pkgs/dram.asc"
+    echo "    git -C $REPO commit -m 'keys: dram-repo.asc — signing key re-exported with the dram uid' keys/dram-repo.asc"
     echo "    then on every host (after a push): sudo bash system/pacman-dram-repo.sh   (pacman-key --add re-imports the new uid)"
   fi
 fi
@@ -215,21 +215,21 @@ ok "$HOMEDIR/.config/dram and ~/.cache/dram-pkgs present (gpgkey, peer, SRCDEST 
 # --- 4) signing key — printed, never generated here ---------------------------
 say "Signing key"
 KEYFILE="$HOMEDIR/.config/dram/gpgkey"
-ASC="$REPO/pkgs/dram.asc"
+ASC="$REPO/keys/dram-repo.asc"
 if [ -s "$KEYFILE" ] && [ -f "$ASC" ]; then
-  ok "fingerprint in $KEYFILE; public key committed at pkgs/dram.asc"
+  ok "fingerprint in $KEYFILE; public key committed at keys/dram-repo.asc"
   ok "next: as $BUILDER_USER →  dram pkgs check && dram pkgs build && dram pkgs publish"
 else
   [ -s "$KEYFILE" ] || warn "no $KEYFILE: this host has no signing key yet"
-  [ -f "$ASC" ] || warn "no pkgs/dram.asc in the repo"
+  [ -f "$ASC" ] || warn "no keys/dram-repo.asc in the repo"
   cat <<EOF
 
   Make the key ONCE, as $BUILDER_USER (not root, not with sudo) — a fresh builder
-  replaces whatever pkgs/dram.asc holds (handbook 07, "[dram] from scratch"):
+  replaces whatever keys/dram-repo.asc holds (handbook 07, "[dram] from scratch"):
 
     dram pkgs key --new
 
-  It writes ~/.config/dram/gpgkey, exports pkgs/dram.asc and pins the fingerprint in
+  It writes ~/.config/dram/gpgkey, exports keys/dram-repo.asc and pins the fingerprint in
   system/pacman-dram-repo.sh, then prints the commit. Export the secret key to offline
   media and keep its passphrase in Proton Pass. Then on EVERY host (this one first):
     sudo bash ~/git/dotfiles/system/pacman-dram-repo.sh

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """usage: check-pkgnames.py [--refresh] [--mirror URL]
 
-Checks that every name in packages/*.txt and packages/roles/*.txt (aur.txt
-excepted) is something `pacman -S` can resolve: a package, a provided name or a
-group in core, extra or multilib — or a [dram] package from pkgs/manifest.txt.
+Checks that every name in packages/*.txt and packages/roles/*.txt is something
+`pacman -S` can resolve: a package, a provided name or a group in core, extra
+or multilib — or a [dram] package from pkgbuilds/manifest.txt.
 Works without pacman (the Mac): it downloads the three sync databases from an
 Arch mirror into ~/.cache/dram/pkgdb/ (re-used for 24 h) and reads them in
 memory. A T1-lite: names only, no dependency solving. `bin/check.sh` runs it
@@ -14,7 +14,7 @@ when CHECK_PKGDB=1 is set (it needs the network, so it is opt-in).
                   archlinux.org, which this LAN cannot reach
   -h, --help      this text
 
-needs:  python3 and network access to an Arch mirror; pkgs/manifest.txt for [dram]
+needs:  python3 and network access to an Arch mirror; pkgbuilds/manifest.txt for [dram]
 alone:  yes, for any directory of pacman lists: change the paths it reads
 here:   bin/check.sh §3 when CHECK_PKGDB=1
 exit:   0 every name resolves · 1 unknown names (listed) or a download failed · 2 bad usage
@@ -96,7 +96,7 @@ def wanted(repo_root):
     dirs = [os.path.join(repo_root, "packages"), os.path.join(repo_root, "packages", "roles")]
     for d in dirs:
         for fn in sorted(os.listdir(d)):
-            if not fn.endswith(".txt") or fn == "aur.txt":
+            if not fn.endswith(".txt"):
                 continue
             rel = os.path.relpath(os.path.join(d, fn), repo_root)
             with open(os.path.join(d, fn), encoding="utf-8") as f:
@@ -108,7 +108,7 @@ def wanted(repo_root):
 
 
 def dram_names(repo_root):
-    path = os.path.join(repo_root, "pkgs", "manifest.txt")
+    path = os.path.join(repo_root, "pkgbuilds", "manifest.txt")
     names = set()
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:

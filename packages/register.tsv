@@ -88,8 +88,8 @@ docker-buildx	pass	-	Apache-2.0; Docker Inc. (US; crazy-max in France); Communit
 docker-compose	pass	-	Apache-2.0; Docker Inc. (US; ndeloof in Rennes, France); Community 4 of 4
 dolphin-emu	pass-flag	-	ruled 2026-10-10 (D13): emulator group accepted (decisions/0016); Origin unclear (the second leader is in Sweden)
 dolphin-emu-tool	pass-flag	-	Dolphin (as dolphin-emu); ruled 2026-10-10 (D13): emulator group accepted (decisions/0016); Origin unclear
-dram-case-display	pass	-	own code (pkgs/dram-case-display, D123): the Antec Flux Pro's temperature panel; k10temp + NVML (libnvidia-ml.so.1, under the nvidia-utils waiver: no new waiver) through usbfs
-dram-gaming-mode	pass	-	own code (pkgs/dram-gaming-mode, decisions/0012): ly session switching, the Hyprland Gaming Mode session
+dram-case-display	pass	-	own code (pkgbuilds/dram-case-display, D123): the Antec Flux Pro's temperature panel; k10temp + NVML (libnvidia-ml.so.1, under the nvidia-utils waiver: no new waiver) through usbfs
+dram-gaming-mode	pass	-	own code (pkgbuilds/dram-gaming-mode, decisions/0012): ly session switching, the Hyprland Gaming Mode session
 drawio-desktop	pass	-	Apache-2.0; JGraph, leads in Northampton (UK) and Zürich; extra
 duf	fail	-	swapped out 2026-10-11: Community: no commits in 12 months; df -h and dust instead
 dust	pass	-	Apache-2.0; bootandy (London, UK); Community 3 of 4
@@ -112,7 +112,7 @@ game-devices-udev	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin f
 gamemode	pass	-	BSD-3-Clause; Feral Interactive (UK); Community 3 of 4 (no release since 1.8.2, 2024-08)
 gamescope	pass	-	BSD-2-Clause and BSD-3-Clause; Valve (US), a lead documented in the UK; extra; Community 4 of 4
 gamescope-session	pass	-	MIT; the Open Gaming Collective's fork, leads KyleGospo (US) and justradical (Norway); Community borderline (no tags, AUR only): accepted with decisions/0012 (D19); vendored at a pinned commit, the diff read on every bump; re-check 2027-04
-gamescope-session-steam	pass	-	MIT; the Open Gaming Collective's fork, lead KyleGospo (US); Community borderline as gamescope-session; vendored and pinned; the root polkit helpers removed (pkgs/gamescope-session-steam/REVIEW.md); re-check 2027-04
+gamescope-session-steam	pass	-	MIT; the Open Gaming Collective's fork, lead KyleGospo (US); Community borderline as gamescope-session; vendored and pinned; the root polkit helpers removed (pkgbuilds/gamescope-session-steam/REVIEW.md); re-check 2027-04
 gdb	pass	-	GPL-3.0-or-later; the GNU project (Red Hat engineers); Community 4 of 4
 ggml-vulkan	pass	-	llama.cpp / ggml (as llama-cpp)
 ghidra	pass	-	Apache-2.0; the NSA (US); Community 4 of 4 (12.1.4 2026-09-21)

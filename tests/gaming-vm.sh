@@ -19,7 +19,7 @@
 #   -h, --help    this text
 #
 # exit: 0 every check passed · 1 a stage failed · 2 bad usage
-# see: docs/toolchain/profiles/gaming.md, pkgs/dram-gaming-mode/REVIEW.md
+# see: docs/toolchain/profiles/gaming.md, pkgbuilds/dram-gaming-mode/REVIEW.md
 
 case "${1:-}" in
   -h | --help)
@@ -48,7 +48,7 @@ die() {
 log() { echo "gaming-vm: $(date +%T) $*"; }
 [ -f "$T2" ] || die "no T2 disk — run tests/install-vm.sh first"
 for p in gamescope-session gamescope-session-steam dram-gaming-mode; do
-  ls "$PKGDIR"/$p-[0-9r]*.pkg.tar.zst >/dev/null 2>&1 || die "no $p package in $PKGDIR (build pkgs/ first)"
+  ls "$PKGDIR"/$p-[0-9r]*.pkg.tar.zst >/dev/null 2>&1 || die "no $p package in $PKGDIR (build pkgbuilds/ first)"
 done
 
 log "copy of the T2 disk, plain UEFI"

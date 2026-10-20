@@ -155,7 +155,7 @@ hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")   -- Java/Ghidra on XWayland: blank w
 -- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 -- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 -- hyprctl gets no permission here.
--- Plugins come from our own signed [dram] repo as packages (pkgs/hyprland-plugin-*,
+-- Plugins come from our own signed [dram] repo as packages (pkgbuilds/hyprland-plugin-*,
 -- docs/toolchain/packaging/README.md): hl.plugin.load registers the .so, Hyprland loads it after the
 -- config pass and re-runs the guarded plugin.* blocks below. hyprpm is retired;
 -- a host without [dram] runs without the plugins (the blocks are guarded).

@@ -13,6 +13,8 @@ The one fixture sat loose beside the folder of documents it describes.
 In `system/`, sixteen setup scripts were named `<topic>-setup.sh`, but the boot look's three were `system-dram.sh`, `apply-refind.sh` and `apply-ly.sh`: the first said neither "boot" nor what it does, and `apply-` read like `dram apply`, `apply-hooks.tsv` and `apply-windows.sh`.
 The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and "hook" also means the `dram apply` hooks of `system/apply-hooks.tsv`.
 The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and its test `windows-v3.sh`, while the schema it writes is 0.3 and the schemas it is checked against sit in `tests/schemas/dsc/`, so "v3" read as a third version of the render.
+`packages/` and `pkgs/` were the same word twice, one for the lists of what a host installs and one for the recipes `[dram]` builds, and in a Nix flake `pkgs` also reads as the package set every module takes.
+The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away from the other public keys in `keys/`, and `packages/aur.txt`, empty by policy since 2026-10-06, was a list that four readers had to step around.
 
 ## Decision
 
@@ -24,6 +26,9 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
   The pacman hooks share one folder, `system/pacman-hooks/`, named like the harvest's `hosts/<host>/etc/pacman-hooks.txt`.
   A source file keeps the name of its installed copy only where a tool needs it (a hook's basename); otherwise it drops what its folder already says (`system/wsl/fstrim.conf`).
 - A file for DSC 3 says `dsc3`, as `tests/schemas/dsc/` says `dsc`; the schema keeps its own number (`windows.schema = "0.3"`) and `bin/winget-diff.rb` keeps its `--v3` switch.
+- The recipes for `[dram]` live in `pkgbuilds/`, Arch's word for them; each recipe folder keeps its package's name, and `bin/pkgs.sh` keeps the name of `dram pkgs`.
+  The public keys share `keys/`, the repo's as `keys/dram-repo.asc`.
+  A list that is empty by policy is removed rather than kept for its readers.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -46,6 +51,9 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 | `system/wsl/fstrim-wsl.conf` | `system/wsl/fstrim.conf` |
 | `windows/render-v3.nix` | `windows/render-dsc3.nix` |
 | `tests/windows-v3.sh` | `tests/windows-dsc3.sh` |
+| `pkgs/` | `pkgbuilds/` |
+| `pkgs/dram.asc` | `keys/dram-repo.asc` |
+| `packages/aur.txt` | removed |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -57,7 +65,14 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 - `system/dram-snapshot.sh` still names `system/hooks/00-dram-snap-pre.hook` in a comment. `system/files.tsv` installs it as `/usr/local/lib/dram/dram-snapshot` on every metal host, so the comment also waits for the file's next real change.
 - The files the boot scripts write onto a host still name the scripts' old names, each waiting for its next real change: `refind.conf` on the ESP, `/usr/local/lib/dram/refind-update`, `/usr/local/lib/dram/refind-first` and `dram-refind-first.service` (from heredocs in `system/refind-setup.sh`), `system/pacman-hooks/99-refind.hook`, and `/etc/ly/config.ini` or `config.lua` (from `system/ly-setup.sh`).
   Changing them now would rewrite each file on every desktop host for a comment, and the unit without a `daemon-reload`.
-- `pkgs/dram-gaming-mode/ly-prepare` names `system/apply-ly.sh` in a comment. It is a package source with a pinned checksum, so the comment changes at the package's next release.
+- `pkgbuilds/dram-gaming-mode/ly-prepare` names `system/apply-ly.sh` in a comment. It is a package source with a pinned checksum, so the comment changes at the package's next release.
+- `pkgbuilds/dram-case-display/dram-case-display.service`, `60-dram-case-display.rules` and `dram-case-display.sysusers` name `pkgs/dram-case-display` in their first line, for the same reason: a new checksum and a rebuild would follow, and `bin/repro.sh` would no longer match the published build.
+- The stanza `system/pacman-dram-repo.sh` writes into `/etc/pacman.d/dram.conf` still names `pkgs/OVERRIDES` and `pkgs/dram.asc`, since a new text would rewrite that file on every metal host for a comment.
+- `install/windows/dram-windows/case-display.ps1` names `pkgs/dram-case-display/README.md` in a comment. It is staged to cabin-win as it is, so the comment changes with the script's next real change.
+- `.gitignore` keeps its `pkgs/*/` lines beside the new `pkgbuilds/*/` ones, so the makepkg leftovers git does not move on the builder stay ignored.
+  `dram doctor` reads `pkgbuilds/manifest.txt` and `keys/dram-repo.asc`, or `pkgs/manifest.txt` and `pkgs/dram.asc` in a checkout from before the rename.
+  Both go once every host has run the release with the move and the seven days of `dram update --clean`'s generations have passed.
+- `dram pkgs`, `bin/pkgs.sh`, `~/.cache/dram-pkgs`, `/srv/dram`, `/var/lib/dram-repo` and the harvest's `hosts/<host>/packages/aur.txt` keep their names: the first two are the subcommand, the rest live on hosts.
 
 ## Consequences
 
@@ -70,6 +85,11 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 - `bin/mac-launchd.sh` is listed with the other `bin/` scripts in [Commands](../docs/commands.md), and `install/` holds only the Arch installer and the Windows install.
 - The DSC 3 render's new name changes `windows/build/<host>/inputs.json` and nothing staged, since no host's schema is 0.3.
   The same render carries `system/refind-setup.sh`, the rEFInd script's new name, into `install/windows/dram-windows/boot-guard.ps1`'s comments and the `dram doctor` hint in `install/windows/dram-windows/dram.ps1`, so the next push to cabin-win sends a new `boot-guard.ps1` and a new engine, both with the same behaviour.
+- Nothing installed names `pkgbuilds/` or the key's path: `[dram]` is served from `/var/lib/dram-repo` and `/srv/dram`, and `system/pacman-dram-repo.sh` pins the key's fingerprint, not its file.
+  The script reads the key from the same checkout it runs from and writes the same `dram.conf`, so the move rewrites nothing on a host.
+  `dram update` ends with the `dram doctor` of the release it started from, and the checkpoint release before the move already reads both layouts, so that first run on the new tree finds the manifest and the key.
+- A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
+- The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
 
 ## How it is checked
 
@@ -78,9 +98,12 @@ The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and
 - §13 runs `bin/mac-launchd.sh --help`, and §18 and §19 run `tests/yubikey-offline.sh` and `tests/windows-push.sh`.
 - §13 runs `--help` on the three renamed boot scripts, and §16 runs `system/ly-setup.sh` through `tests/gaming-switch.sh`.
 - §19 fails when a build's `inputs.json` still names `windows/render-v3.nix`, and `tests/windows-dsc3.sh` renders cabin-win in DSC 3's form through the renamed file.
+- §6 reads backticked paths under `pkgbuilds/`, which replaced `pkgs/` in its list of top-level folders, so a page left naming `pkgs/` is no longer matched as a path; `git grep` covers it.
+  §12 runs `bin/pkgs.sh check` against `pkgbuilds/`, §4 leaves `pkgbuilds/` out of shellcheck as it left out `pkgs/`, and §3 reads the harvested `hosts/<host>/packages/aur.txt` for AUR names.
 
 ## History
 
 - 2026-10-20: accepted; the tests and the Mac's launchd job renamed.
 - 2026-10-20: the boot look's setup scripts renamed and the pacman hooks gathered in `system/pacman-hooks/` ([D210](log.md#d210)).
 - 2026-10-20: the DSC 3 render and its test renamed ([D211](log.md#d211)).
+- 2026-10-20: the package recipes moved to `pkgbuilds/`, the repo key to `keys/dram-repo.asc`, and the empty AUR list was removed ([D212](log.md#d212)).

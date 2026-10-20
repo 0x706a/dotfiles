@@ -13,7 +13,7 @@ Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed b
 | Boot | rEFInd in front of systemd-boot, signed UKIs for `linux` and `linux-lts` with their fallbacks and snapshot entries, Windows through its own firmware entry ([Boot chain](../../docs/platforms/arch/boot-chain.md)); Secure Boot with my keys, Microsoft's and the board's, Secure Boot Preset "Maximum Security": an unsigned USB image and an unsigned ESP loader are refused (`system/secureboot-test.sh`) |
 | TPM | AMD fTPM, unused (no disk encryption); systemd 262's NvPCR units fail, an upstream issue that `dram doctor` shows as `[i]` |
 | Network | NetworkManager, wired `enp42s0`, a fixed address on the home LAN (a UniFi reservation); `system/harden.sh` ran on 2026-10-13: the default-deny ruleset with SSH and LocalSend from the LAN only, sshd keys-only (`docs/security/network/firewall.md`) |
-| Case | Antec Flux Pro (Noctua Edition); its panel shows the CPU and GPU temperatures from `dram-case-display` on Arch and `case-display.ps1` on Windows ([pkgs/dram-case-display/README.md](../../pkgs/dram-case-display/README.md)) |
+| Case | Antec Flux Pro (Noctua Edition); its panel shows the CPU and GPU temperatures from `dram-case-display` on Arch and `case-display.ps1` on Windows ([pkgbuilds/dram-case-display/README.md](../../pkgbuilds/dram-case-display/README.md)) |
 | Packages | the `[dram]` builder (`/srv/dram`, chroot `/var/lib/archbuild/dram-x86_64`), signing key `044DFA31C5CD72299A1460B56EF00BFB391BD348` (2026-10-11, expires 2028-10-10) |
 | YubiKeys | the primary enrolled for SSH and age; its pam-u2f line and the spare key come next ([YubiKeys](../../docs/security/identity/yubikeys.md)) |
 

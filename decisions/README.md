@@ -94,7 +94,7 @@ Decided, and waiting on a named condition before anything is built.
 | Design › Iconography | none | [D88](log.md#d88), [D91](log.md#d91), [D132](log.md#d132), [D135](log.md#d135) |
 | Design › Shell & bars | [0027](0027-case-display.md) | [D86](log.md#d86), [D89](log.md#d89), [D123](log.md#d123), [D130](log.md#d130), [D131](log.md#d131), [D137](log.md#d137), [D168](log.md#d168), [D169](log.md#d169), [D184](log.md#d184) |
 | Toolchain › Development | [0015](0015-containers-podman.md) | [D4](log.md#d4), [D22](log.md#d22), [D23](log.md#d23) |
-| Toolchain › Packaging | [0003](0003-gui-apps-from-pacman-over-nixpkgs.md), [0005](0005-own-package-repo.md) | [D10](log.md#d10), [D31](log.md#d31) |
+| Toolchain › Packaging | [0003](0003-gui-apps-from-pacman-over-nixpkgs.md), [0005](0005-own-package-repo.md) | [D10](log.md#d10), [D31](log.md#d31), [D212](log.md#d212) |
 | Toolchain › Profiles | [0012](0012-gaming-mode.md), [0016](0016-emulation-set-and-flatpak.md) | [D5](log.md#d5), [D8](log.md#d8), [D19](log.md#d19), [D20](log.md#d20), [D21](log.md#d21), [D24](log.md#d24), [D28](log.md#d28), [D29](log.md#d29), [D32](log.md#d32), [D33](log.md#d33), [D45](log.md#d45), [D53](log.md#d53), [D62](log.md#d62) |
 | Security | none | [D125](log.md#d125), [D126](log.md#d126), [D129](log.md#d129) |
 | Security › Identity | [0019](0019-yubikeys.md) | [D34](log.md#d34), [D35](log.md#d35), [D36](log.md#d36), [D38](log.md#d38), [D39](log.md#d39), [D40](log.md#d40), [D41](log.md#d41), [D42](log.md#d42), [D60](log.md#d60), [D79](log.md#d79), [D127](log.md#d127), [D147](log.md#d147), [D161](log.md#d161), [D164](log.md#d164), [D189](log.md#d189) |

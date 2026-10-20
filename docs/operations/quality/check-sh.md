@@ -30,7 +30,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 9 | `/usr/bin` in Nix | a `/usr/bin/<bin>` in `modules/*.nix` has no package in a list |
 | 10 | Waybar | the `jsonc` files do not parse, or the captions and spacing break the house rules (`bin/check-waybar.py`) |
 | 11 | host flags | a host file lacks `hostName`, a one-line `roles` with a list per role, `isLaptop` or `gpu` |
-| 12 | `pkgs/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing |
+| 12 | `pkgbuilds/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing |
 | 13 | `--help` | a script's `--help` fails or does not start with `usage:`, a bad flag does not exit 2, a script with a `usage:` header is not mode 100755, or `docs/commands.md` is stale |
 | 14 | themes | `/home/pj` appears under `dotfiles/.config`, the tracked theme directories differ in schema (`bin/check-themes.py`), or a committed theme output differs from what its generator renders from the tracked themes (`--check` of `bin/gen-browser-css.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-rofi-themes.py`, `bin/gen-tui-themes.py`, `bin/gen-vscode-themes.py` and `bin/gen-yazi-flavors.py`) |
 | 15 | the register | `bin/check-register.py` fails ([Quality](README.md#the-register-checker)) |
@@ -47,7 +47,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 ### Sections 6 and 13 in detail
 
 §6 reads `README.md`, `CHANGELOG.md`, `docs/*.md`, `docs/records/handbook/*.md`, `decisions/*.md` and a few named READMEs.
-It checks each backticked path under `system/`, `bin/`, `install/`, `modules/`, `packages/`, `docs/`, `dotfiles/`, `hosts/`, `decisions/`, `pkgs/` and `secrets/`, and accepts a prefix such as `decisions/0003`.
+It checks each backticked path under `system/`, `bin/`, `install/`, `modules/`, `packages/`, `docs/`, `dotfiles/`, `hosts/`, `decisions/`, `pkgbuilds/` and `secrets/`, and accepts a prefix such as `decisions/0003`.
 It skips placeholders: a path with `...`, and a segment in capitals such as `hosts/OLD/`.
 `docs/history/`, `decisions/0007-rename-rice-to-dram.md` and `decisions/0028-tidy-names.md` are left out: they record paths that no longer exist.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usage: case-display.py
 
-Test tier T0 for pkgs/dram-case-display (pkgs/dram-case-display/README.md), on any machine with Python 3
+Test tier T0 for pkgbuilds/dram-case-display (pkgbuilds/dram-case-display/README.md), on any machine with Python 3
 and no panel: the frame encoder against the protocol's four test vectors; the usbfs ioctl
 numbers against linux/usbdevice_fs.h on x86_64; the panel and k10temp's Tctl found in a fake
 sysfs (revision A: OUT 0x03, no driver; revision B: IN 0x81 + OUT 0x02, usbhid); NVML through
@@ -30,7 +30,7 @@ if len(sys.argv) > 1:
     sys.exit(0 if sys.argv[1] in ("-h", "--help") else 2)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROG = os.path.join(REPO, "pkgs", "dram-case-display", "case-display")
+PROG = os.path.join(REPO, "pkgbuilds", "dram-case-display", "case-display")
 sys.dont_write_bytecode = True  # no __pycache__ beside the package's sources
 loader = importlib.machinery.SourceFileLoader("case_display", PROG)
 cd = importlib.util.module_from_spec(importlib.util.spec_from_loader("case_display", loader))

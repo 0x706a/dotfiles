@@ -36,7 +36,6 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 | `roles/<role>.txt` | `install/lib/roles.sh`; `modules/options.nix` builds the allowed roles from the file names | the host's roles line | [roles/README.md](roles/README.md) |
 | `flatpak/<role>.txt` | `system/flatpak-setup.sh` | the host's roles | [flatpak/README.md](flatpak/README.md) |
 | `uv/re-lab.txt`, `ghidra-extensions.tsv` | `re-lab-tools`, per user | the re-lab role | [Toolchain](../docs/toolchain/README.md) |
-| `aur.txt` | bootstrap, which only warns | empty: an AUR package is vendored into `pkgs/` instead | [Toolchain](../docs/toolchain/README.md) |
 | `wsl-skip.tsv` | `install/lib/roles.sh` | names a WSL clone's roles declare but it never installs, one reason each | [WSL](../docs/platforms/wsl/README.md) |
 | `register.tsv` | `bin/check-register.py`, `dram apply` | a verdict for every name in every list | [Register](../docs/security/software-supply/register.md) |
 | `winget/<role>.txt`, `winget/host-<host>.txt` | the Windows renderer (`windows/lib.nix`), `bin/check-register.py` | a Windows host's roles and name | [winget/README.md](winget/README.md) |

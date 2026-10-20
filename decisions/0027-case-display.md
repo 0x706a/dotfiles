@@ -13,7 +13,7 @@ Nothing in Arch's repos drives the panel, and `nvidia-open` exposes no hwmon sen
 
 ## Decision
 
-- Arch: `pkgs/dram-case-display/`, a `[dram]` package of my own ([D123](log.md#d123)).
+- Arch: `pkgbuilds/dram-case-display/`, a `[dram]` package of my own ([D123](log.md#d123)).
   It is Python with the standard library and `ctypes`: `Tctl` from k10temp and the GPU through NVML, written to the panel through usbfs.
   A udev rule starts it, and it runs as a dynamic user in the panel's group, with no capabilities; `packages/host-cabin.txt` lists it.
 - Windows: `install/windows/dram-windows/case-display.ps1`, run by the SYSTEM task `dram-case-display` from startup (the unit `case-display-task`).

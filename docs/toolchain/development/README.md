@@ -9,7 +9,7 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | Dev kit | editors, toolchains, debuggers, `gh`, `uv` | `packages/roles/dev.txt`, `modules/dev.nix` | the list, yes; `modules/dev.nix` after replacing my git identity and signing keys |
-| Editor | VSCodium with Open Remote - SSH, secrets in the keyring | `pkgs/vscodium-bin/`, `dotfiles/.config/codium-flags.conf` | yes, with its `[dram]` recipe |
+| Editor | VSCodium with Open Remote - SSH, secrets in the keyring | `pkgbuilds/vscodium-bin/`, `dotfiles/.config/codium-flags.conf` | yes, with its `[dram]` recipe |
 | Containers | rootless Podman and distrobox; Docker by opt-in | `packages/roles/dev.txt`, `packages/roles/docker.txt` | yes |
 | Homelab kit | Kubernetes, infrastructure and network tools | `modules/dev.nix`, `packages/roles/sysadmin.txt` | yes |
 | VMs | virt-manager over libvirt, disks on `/data/vm` | `system/virt-setup.sh` | yes, with an nftables include directory |
@@ -53,7 +53,7 @@ Until then it is the host's own ed25519 key, made before the first commit.
 
 VSCodium is the community build of Microsoft's MIT-licensed sources, without the branding, telemetry and proprietary license.
 It replaced Microsoft's VS Code on 2026-10-10: Microsoft's build fails the FOSS rule ([D4](../../../decisions/log.md#d4)).
-`pkgs/vscodium-bin/` repackages the release tarball, and `REVIEW.md` there records what it checks.
+`pkgbuilds/vscodium-bin/` repackages the release tarball, and `REVIEW.md` there records what it checks.
 
 - `dotfiles/.config/codium-flags.conf` starts it on Wayland, with the input method and `--password-store=gnome-libsecret`.
 - `dotfiles/.config/VSCodium/User/settings.json.default` seeds the settings once. The live `settings.json` stays machine state ([VSCodium](../../../dotfiles/.config/VSCodium/README.md)).

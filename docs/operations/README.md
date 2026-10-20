@@ -58,7 +58,7 @@ host:  dram update -> dram doctor
 5. **Do not** run `system/harden.sh` before `define LAN` in `system/nftables.conf` names your subnet.
    nftables admits ssh from the LAN only and sshd takes keys only, so a wrong subnet or a missing key locks you out.
    `dram doctor --supply` warns when either drifts.
-6. **Never** vendor a package an official repository has, unless `pkgs/OVERRIDES` lists it.
+6. **Never** vendor a package an official repository has, unless `pkgbuilds/OVERRIDES` lists it.
    `[dram]` sits above `[core]`, so a vendored package shadows the official one without a word.
    `dram pkgs check` (`bin/check.sh` §12) refuses such a name.
 

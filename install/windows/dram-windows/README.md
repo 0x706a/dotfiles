@@ -38,7 +38,7 @@ Each is a Windows PowerShell 5.1 script in ASCII, safe to run again, and every o
 | `boot-guard.ps1` | the SYSTEM task `\dram\boot-guard`, at every start | rEFInd first, Windows Boot Manager last in the firmware's order | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
 | `sshd-restart.ps1` | the one-shot SYSTEM task `\dram\sshd-restart`, registered by the unit `sshd-keys-only` | waits for the converge to end, restarts sshd with its keys-only config, removes its task | [SSH](../../../docs/security/identity/ssh.md#windows-and-the-wsl-clones) |
 | `own-esp.ps1` | you, once | gives Windows its own ESP on its own disk, in place | [Boot guard](../../../docs/platforms/windows/boot-guard.md) |
-| `case-display.ps1` | the SYSTEM task `dram-case-display`, from startup | cabin's case panel: the CPU and GPU temperatures | [Case display](../../../pkgs/dram-case-display/README.md) |
+| `case-display.ps1` | the SYSTEM task `dram-case-display`, from startup | cabin's case panel: the CPU and GPU temperatures | [Case display](../../../pkgbuilds/dram-case-display/README.md) |
 | `wsl.ps1` | you, once per clone | the first build of the Arch clone in WSL 2: the pinned image, the root pass with the password you type, the bootstrap from the staged bundle; the `wsl` role's units hold the rest | [WSL](../../../docs/platforms/wsl/README.md) |
 | `look.ps1`, `icons.ps1`, `account-picture.ps1` | phases 20 and 30 | the Letterpress look inside the apps, the tinted icons, the "pj" seal at sign-in | [Design](../../../docs/design/README.md) |
 

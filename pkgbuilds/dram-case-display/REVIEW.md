@@ -1,7 +1,7 @@
 # dram-case-display — review
 
 - **What**: my own code for the temperature panel on the side of cabin's Antec Flux Pro
-  (Noctua Edition), USB `2022:0522` (decisions/log.md#d123; `pkgs/dram-case-display/README.md`). It is
+  (Noctua Edition), USB `2022:0522` (decisions/log.md#d123; `pkgbuilds/dram-case-display/README.md`). It is
   Arch's half; `install/windows/dram-windows/case-display.ps1` sends the same frame from
   Windows. No third-party code. Files:
   - `/usr/lib/dram/case-display` (Python 3, standard library and `ctypes`). Every second it
@@ -63,7 +63,7 @@
     `LicenseRef-dram` without a licence file. It also says `systemd` "may not be needed",
     but the unit, the rule and sysusers need it. Its "python3 is an uninstalled dependency"
     appears for Arch's own namcap package in that container too.
-  - **T4**, on cabin's panel: `pkgs/dram-case-display/README.md` → "On Arch".
+  - **T4**, on cabin's panel: `pkgbuilds/dram-case-display/README.md` → "On Arch".
 - **Origin / Community**: own code. `python` and `systemd` pass. NVML is part of
   `nvidia-utils`, under the signed NVIDIA userspace waiver (re-check 2027-10-10), so there is
   no new waiver. Register: pass.

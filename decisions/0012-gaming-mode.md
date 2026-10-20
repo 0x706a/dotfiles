@@ -18,7 +18,7 @@ gamescope's DRM backend has open bugs on NVIDIA (overlay artifacts #1964, HDR/mo
   that launches Steam Big Picture fullscreen — the default gaming entry), and **Gaming
   Mode (experimental)** (gamescope-session + gamescope-session-steam).
 - gamescope from extra; the session pair from the OpenGamingCollective forks (active;
-  the ChimeraOS originals are stale), vendored and pinned in `pkgs/`.
+  the ChimeraOS originals are stale), vendored and pinned in `pkgbuilds/`.
 - Switching is an `os-session-select` of my own (the upstream hook is LightDM/SDDM-only): a
   polkit helper writes a one-shot autologin drop-in for `ly@tty2` and restarts it. No
   permanent autologin; the login keyring stays locked after a switch (accepted).
@@ -48,7 +48,7 @@ gamescope's DRM backend has open bugs on NVIDIA (overlay artifacts #1964, HDR/mo
   repos; from `[dram]`: `gamescope-session` (OGC `08e65a6`) and
   `gamescope-session-steam` (OGC `82c45fc`), pinned commits with real b2sums;
   `dram-gaming-mode`, a package of my own; `xpadneo-dkms` 0.10.4; `jagex-launcher` moved here from every host.
-  A `[dram]` name a role lists now installs only with that role (`pkgs/README.md`).
+  A `[dram]` name a role lists now installs only with that role (`pkgbuilds/README.md`).
 - **Changes to the vendored session pair** (their `REVIEW.md`): no `setcap` on gamescope;
   the ChimeraOS polkit policy that let *any* user run three root helpers is not shipped;
   the five-crashes fallback uses `steamos-session-select desktop` when steamos-manager's

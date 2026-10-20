@@ -817,8 +817,8 @@ cmd_update() {
 
   # --- 3) the upgrade: official repos + [dram] in ONE transaction -------------
   # [dram] is an ordinary signed sync repo, so pacman upgrades it with the rest;
-  # paru left the hosts 2026-10-10 (decisions/0013: Community; packages/aur.txt is
-  # empty — anything from the AUR is vendored into pkgs/ and built on the builder).
+  # paru left the hosts 2026-10-10 (decisions/0013: Community): anything from the
+  # AUR is vendored into pkgbuilds/ and built on the builder.
   say "Upgrading system software (official repos + [dram]) via pacman -Syu"
   run sudo pacman -Syu || die "pacman -Syu failed — nothing below was run (see docs/operations/releases/README.md)"
   ok "system software up to date"
@@ -962,7 +962,7 @@ doctor_finish() {
 
 # --- supply: provenance + integrity (docs/security/software-supply/integrity.md) ------------------------
 # Every check degrades to a [skip] line when its input is not there yet
-# (pkgs/manifest.txt, a host without flatpak...).
+# (pkgbuilds/manifest.txt, a host without flatpak...).
 names_of() { # package names from a manifest: own-line comments, `name` or `name=version`
   [ -f "$1" ] || return 0
   grep -vE '^[[:space:]]*(#|$)' "$1" | awk '{print $1}' | sed 's/[=<>].*//' | sort -u
@@ -998,30 +998,29 @@ doctor_supply() {
     else dok "pacman -Qkk: every installed file matches its package"; fi
   else dskip "pacman not on PATH — integrity checks need an Arch host"; fi
 
-  # 2) every foreign package is accounted for: the recipes' manifest.txt (our [dram]
-  #    repo) or packages/aur.txt (residual AUR). Converse: listed but absent.
-  #    The recipes are read from pkgbuilds/ when it holds the manifest, else from pkgs/,
-  #    so a dram from either layout reads a checkout of the other.
-  local pk=pkgs
-  [ -f "$REPO/pkgbuilds/manifest.txt" ] && pk=pkgbuilds
-  local manifest="$REPO/$pk/manifest.txt" aurlist="$REPO/packages/aur.txt"
+  # 2) every foreign package is accounted for: it is in the recipes' manifest.txt (our
+  #    [dram] repo). Converse: listed but absent. The recipes are read from pkgbuilds/,
+  #    or from pkgs/ in a checkout from before the rename, so a dram from either layout
+  #    reads a checkout of the other.
+  local pk=pkgbuilds
+  [ -f "$REPO/pkgbuilds/manifest.txt" ] || pk=pkgs
+  local manifest="$REPO/$pk/manifest.txt"
   if ! have pacman; then
     dskip "foreign packages (no pacman)"
-  elif [ ! -f "$manifest" ] && [ ! -f "$aurlist" ]; then
-    dskip "foreign packages: neither $pk/manifest.txt nor packages/aur.txt exists"
+  elif [ ! -f "$manifest" ]; then
+    dskip "foreign packages: no pkgbuilds/manifest.txt (or pkgs/manifest.txt)"
   else
     local known foreign
-    known="$(cat <(names_of "$manifest") <(names_of "$aurlist") | sort -u)"
+    known="$(names_of "$manifest")"
     foreign="$(pacman -Qqm 2>/dev/null | sed 's/-debug$//' | sort -u)"
     out="$(comm -23 <(echo "$foreign") <(echo "$known") | grep .)"
     if [ -n "$out" ]; then
-      for f in $out; do dwarn "unaccounted foreign package: $f" "add to packages/aur.txt or vendor into $pk/"; done
-    else dok "every foreign package (pacman -Qm) is in $pk/manifest.txt or packages/aur.txt"; fi
+      for f in $out; do dwarn "unaccounted foreign package: $f" "vendor it into $pk/, or remove it"; done
+    else dok "every foreign package (pacman -Qm) is in $pk/manifest.txt"; fi
     local installed
     installed="$(pacman -Qq 2>/dev/null | sort -u)"
     out="$(comm -13 <(echo "$installed") <(echo "$known") | grep .)"
     [ -n "$out" ] && dinfo "listed but not installed here: $(echo "$out" | paste -sd' ')"
-    [ -f "$manifest" ] || dinfo "$pk/manifest.txt not created yet (Phase 2) — checked packages/aur.txt only"
   fi
 
   # 3) Hyprland plugins must be built against the running Hyprland.
@@ -1058,7 +1057,7 @@ doctor_supply() {
   #     (SigLevel Required), so warn 90 days out. The repo file is what both
   #     hosts imported (/etc/pacman.d/gnupg needs root to read); colon field 7
   #     of the pub line is the expiry epoch, empty when the key never expires. The key is
-  #     keys/dram-repo.asc when that exists, else pkgs/dram.asc.
+  #     keys/dram-repo.asc, or pkgs/dram.asc in a checkout from before the rename.
   local key=keys/dram-repo.asc kasc kexp kdays
   [ -f "$REPO/$key" ] || key=pkgs/dram.asc
   kasc="$REPO/$key"
@@ -1771,7 +1770,7 @@ doctor_gaming() {
   return 0
 }
 
-# --- the case display: only where the panel is plugged in (pkgs/dram-case-display/README.md) ----
+# --- the case display: only where the panel is plugged in (pkgbuilds/dram-case-display/README.md) ----
 # The Antec Flux Pro's temperature panel (USB 2022:0522) is dark unless dram-case-display
 # feeds it; udev starts the service when the panel appears, so nothing is "enabled".
 doctor_case_display() {
@@ -2189,7 +2188,7 @@ apply_declared() {
     done
     # the builder role is dram-builder-setup.sh's at install time, but it is declared
     role_files "$REPO" "$HOST" | grep '/builder\.txt$' | xargs -r grep -hvE '^[[:space:]]*(#|$)'
-    # every host gets the [dram] every-host set (pkgs/manifest.txt minus BUILD-ONLY minus
+    # every host gets the [dram] every-host set (pkgbuilds/manifest.txt minus BUILD-ONLY minus
     # the names a packages list claims: those came in above, with their role)
     bash "$REPO/bin/pkgs.sh" list --install 2>/dev/null
   } | awk '{print $1}' | sort -u | {

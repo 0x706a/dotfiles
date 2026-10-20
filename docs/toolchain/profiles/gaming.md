@@ -7,7 +7,7 @@ Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in t
 
 | | |
 |---|---|
-| Code | `packages/roles/gaming.txt`, `packages/winget/gaming.txt`, [`pkgs/dram-gaming-mode/`](../../../pkgs/dram-gaming-mode/README.md), `pkgs/gamescope-session/`, `pkgs/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
+| Code | `packages/roles/gaming.txt`, `packages/winget/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
 | Runs on | cabin and lantern; cabin-win for the Windows launchers |
 | Needs | Steam, gamescope, ly 1.4.1, polkit, a Vulkan GPU |
 | Decided in | [decision 0012](../../../decisions/0012-gaming-mode.md), [D19](../../../decisions/log.md#d19) |
@@ -30,7 +30,7 @@ A host whose `roles` list `"gaming"` gets three entries in the ly menu:
 |---|---|---|
 | Desktop | Hyprland with `hyprland.lua` | everyday work |
 | Gaming Mode | Hyprland with `~/.config/hypr/gaming.lua`: Steam Big Picture fullscreen on the main monitor, no bar, no wallpaper, no idle lock | the default gaming entry |
-| Gaming Mode (gamescope, experimental) | gamescope with Steam's Deck UI (`gamescope-session` and `gamescope-session-steam`, from OpenGamingCollective, pinned in `pkgs/`) | the real SteamOS shape; experimental on NVIDIA |
+| Gaming Mode (gamescope, experimental) | gamescope with Steam's Deck UI (`gamescope-session` and `gamescope-session-steam`, from OpenGamingCollective, pinned in `pkgbuilds/`) | the real SteamOS shape; experimental on NVIDIA |
 
 ly also lists Arch's own "Hyprland" and "Hyprland (uwsm-managed)".
 Desktop is the same compositor under its own name, because ly matches an autologin session by file name, `Name=` or `DesktopNames=`, and each Hyprland entry carries `DesktopNames=Hyprland`.
@@ -159,7 +159,7 @@ Recorded on 2026-10-06, so the setup survives a reinstall.
 
 | Piece | Where | Detail |
 |---|---|---|
-| Launcher | `jagex-launcher` 0.1.8 from `[dram]` (`pkgs/jagex-launcher/`, the official Linux AppImage, pinned by sha256) | installs `/opt/jagex-launcher/jagex-launcher.AppImage` and `/usr/bin/jagex-launcher`; the desktop entry runs `env DESKTOPINTEGRATION=false /usr/bin/jagex-launcher %U` and owns the `rshub:` URL scheme; window class `Jagex Launcher` |
+| Launcher | `jagex-launcher` 0.1.8 from `[dram]` (`pkgbuilds/jagex-launcher/`, the official Linux AppImage, pinned by sha256) | installs `/opt/jagex-launcher/jagex-launcher.AppImage` and `/usr/bin/jagex-launcher`; the desktop entry runs `env DESKTOPINTEGRATION=false /usr/bin/jagex-launcher %U` and owns the `rshub:` URL scheme; window class `Jagex Launcher` |
 | Launcher data | `~/.local/share/Jagex Launcher/games/runelite/RuneLite.AppImage` (43 MB) | the launcher downloads RuneLite itself, so nothing needs a backup |
 | Login | the Jagex account session in the launcher, kept in gnome-keyring's `login.keyring` | the beta caps a session at about two weeks; log in again after a reinstall |
 | RuneLite config | `~/.runelite/` (278 MB; `profiles2/` holds `profiles.json` and one profile, `default`) | in cabin's Borg set through `dram.backup.extraSources` (`modules/hosts/cabin.nix`); to restore, copy `profiles2/` and `plugins/` back |

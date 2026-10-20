@@ -21,7 +21,7 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | only Flatpaks | `flatpak update` | lower level; `dram update` runs it |
 | apply the flake after editing `modules/` | `dram switch` (= `dram-switch`) | the flake for `pj@<host>` with a dated `-b bak-<stamp>`. Bare `home-manager switch` is **forbidden**: it ignores the flake and once tore down every dotfile symlink |
 | go back one Home Manager generation | `dram rollback [N]` | asks first; `dram switch` goes forward again |
-| take a vendored package to its new AUR version | `dram pkgs update <name>` | **packaging, not updating**: edits `pkgs/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it |
+| take a vendored package to its new AUR version | `dram pkgs update <name>` | **packaging, not updating**: edits `pkgbuilds/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it |
 | converge `/etc`, hooks, timers, services | `sudo bash system/maintenance.sh` | **convergence, not updating**: idempotent, `--dry-run` first |
 | get this repo's commits onto a host | `bin/push-host.sh pj@<host>` (Mac) | deploys the repo (tracked files only) plus every tag; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update` |
 | get a release onto a Windows PC | `bin/push-windows.sh <host> [--apply]` (Mac) | the flake's render and every file its manifest lists, only what changed since the PC's live release; `dram receive` there checks each sha256 and switches `C:\ProgramData\dram`, `--apply` converges, `--dry-run` changes nothing on Windows (`docs/operations/releases/pushes.md`) |
@@ -819,9 +819,9 @@ invoked by: by hand
 ```
 usage: check-pkgnames.py [--refresh] [--mirror URL]
 
-Checks that every name in packages/*.txt and packages/roles/*.txt (aur.txt
-excepted) is something `pacman -S` can resolve: a package, a provided name or a
-group in core, extra or multilib — or a [dram] package from pkgs/manifest.txt.
+Checks that every name in packages/*.txt and packages/roles/*.txt is something
+`pacman -S` can resolve: a package, a provided name or a group in core, extra
+or multilib — or a [dram] package from pkgbuilds/manifest.txt.
 Works without pacman (the Mac): it downloads the three sync databases from an
 Arch mirror into ~/.cache/dram/pkgdb/ (re-used for 24 h) and reads them in
 memory. A T1-lite: names only, no dependency solving. `bin/check.sh` runs it
@@ -832,7 +832,7 @@ when CHECK_PKGDB=1 is set (it needs the network, so it is opt-in).
                   archlinux.org, which this LAN cannot reach
   -h, --help      this text
 
-needs:  python3 and network access to an Arch mirror; pkgs/manifest.txt for [dram]
+needs:  python3 and network access to an Arch mirror; pkgbuilds/manifest.txt for [dram]
 alone:  yes, for any directory of pacman lists: change the paths it reads
 here:   bin/check.sh §3 when CHECK_PKGDB=1
 exit:   0 every name resolves · 1 unknown names (listed) or a download failed · 2 bad usage
@@ -850,12 +850,13 @@ usage: check-register.py [--rollout] [--list]
 Checks packages/register.tsv, the machine-readable half of decisions/0013: every
 name this repo installs must carry a verdict against the three rules (FOSS,
 Origin, Community). Names come from four places: the pacman lists
-(packages/*.txt + packages/roles/*.txt, aur.txt excepted), the [dram] install set
-(pkgs/manifest.txt minus pkgs/BUILD-ONLY), the Flatpak apps (packages/flatpak/<role>.txt, read by
-system/flatpak-setup.sh) and the Nix user layer (home.packages lists,
-programs.* and ${pkgs.<name>} references in modules/*.nix). Windows has lists
-of its own: packages/winget/<role>.txt and host-<host>.txt, one winget:<id>,
-msstore:<id> or manual:<name> (a Script unit's or a hand install) per line.
+(packages/*.txt + packages/roles/*.txt), the [dram] install set
+(pkgbuilds/manifest.txt minus pkgbuilds/BUILD-ONLY), the Flatpak apps
+(packages/flatpak/<role>.txt, read by system/flatpak-setup.sh) and the Nix
+user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
+modules/*.nix). Windows has lists of its own: packages/winget/<role>.txt and
+host-<host>.txt, one winget:<id>, msstore:<id> or manual:<name> (a Script
+unit's or a hand install) per line.
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -1647,12 +1648,12 @@ invoked by: `dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)
 usage: pkgs.sh <check|update|build|publish|log|list|key> [args]
 
 Operates the [dram] package repo from ~/git/dotfiles on a host; `dram pkgs
-<cmd>` dispatches here. Every PKGBUILD under pkgs/ is reviewed, pinned and
+<cmd>` dispatches here. Every PKGBUILD under pkgbuilds/ is reviewed, pinned and
 signed; `check` runs on the Mac too (pacman checks skipped).
 
-  check   [name...]     every pkgs/<name> is in the manifest at its .SRCINFO
+  check   [name...]     every pkgbuilds/<name> is in the manifest at its .SRCINFO
                         version, no official-repo name is shadowed (unless in
-                        pkgs/OVERRIDES), every source is pinned (no -git, no
+                        pkgbuilds/OVERRIDES), every source is pinned (no -git, no
                         pkgver(), no SKIP outside a git checkout, no md5),
                         .SRCINFO / UPSTREAM / REVIEW.md present, signing keys vendored
   update  [name...]     clone the AUR repo, show `git diff <UPSTREAM>..HEAD`
@@ -1663,29 +1664,29 @@ signed; `check` runs on the Mac too (pacman checks skipped).
   build   [name...]     makechrootpkg -c -u in /var/lib/archbuild/dram-x86_64,
                         local build deps fed in with -I from /srv/dram, every
                         package file detached-signed with the key in
-                        ~/.config/dram/gpgkey, line appended to pkgs/BUILDLOG
+                        ~/.config/dram/gpgkey, line appended to pkgbuilds/BUILDLOG
   publish               repo-add -s -R into /srv/dram/dram.db, rsync to
                         /var/lib/dram-repo on THIS host. The other host gets
                         the repo from the Mac (bin/sync-dram-repo.sh): the
                         hosts' ssh keys for each other are pinned to `borg
                         serve`, so there is no host-to-host path (the old
                         `--no-peer` flag is accepted and ignored; `sync` is gone)
-  log     <pkgfile...>  append "name version sha256 date" to pkgs/BUILDLOG
+  log     <pkgfile...>  append "name version sha256 date" to pkgbuilds/BUILDLOG
   list    [--install|--repo]
-                        manifest names. --repo: minus pkgs/BUILD-ONLY (what a host
+                        manifest names. --repo: minus pkgbuilds/BUILD-ONLY (what a host
                         can install from [dram]). --install: the every-host set,
                         --repo minus the names a packages list claims (a [dram]
                         name in packages/roles/gaming.txt installs with that role
                         through dram apply, not on every host)
   key     [--new|--uid] the signing key: its fingerprint, expiry and whether
-                        pkgs/dram.asc and system/pacman-dram-repo.sh agree with it.
+                        keys/dram-repo.asc and system/pacman-dram-repo.sh agree with it.
                         --new (the builder, as the user, once per key): gpg makes an
                         ed25519 signing key (asks a passphrase), writes
-                        ~/.config/dram/gpgkey, exports pkgs/dram.asc and pins its
+                        ~/.config/dram/gpgkey, exports keys/dram-repo.asc and pins its
                         fingerprint in system/pacman-dram-repo.sh — one commit.
                         --uid (the builder, as the user): gives the key this
                         script's user ID, revokes its others and exports
-                        pkgs/dram.asc with that one (the same key: hosts keep it)
+                        keys/dram-repo.asc with that one (the same key: hosts keep it)
   -h, --help            this text
 
 env: DRAM_GPGKEY    signing key fingerprint (else ~/.config/dram/gpgkey)
@@ -1925,12 +1926,12 @@ official packages in a clean container (archlinux-repro: `repro <file>`) and
 reports reproducible / NOT reproducible per package; the default set is
 linux linux-lts hyprland openssh sudo systemd pacman (the kernel, the
 compositor, the remote door, the privilege boundary, init, the package
-manager). --ours <name> builds the vendored pkgs/<name> twice with the same
+manager). --ours <name> builds the vendored pkgbuilds/<name> twice with the same
 SOURCE_DATE_EPOCH and diffoscopes the outputs; --ours <file.pkg.tar.zst>
 rebuilds the package that file came from once (its .BUILDINFO builddate
 becomes SOURCE_DATE_EPOCH) and diffoscopes the rebuild against the file — or,
 when every package in the file's build chroot was official, hands it to
-`repro -f` run from pkgs/<name> (-f = use the local PKGBUILD) for an
+`repro -f` run from pkgbuilds/<name> (-f = use the local PKGBUILD) for an
 independent rebuild from the Arch archive. Logs: ~/.local/state/dram/repro/.
 
   pkg ...            official packages to check (default: the set above)
@@ -1939,7 +1940,7 @@ independent rebuild from the Arch archive. Logs: ~/.local/state/dram/repro/.
   -h, --help         this text
 
 needs:  an Arch host, archlinux-repro, sudo (systemd-nspawn); diffoscope and devtools for --ours
-alone:  yes on Arch for official packages; --ours wants a pkgs/<name>/ recipe layout
+alone:  yes on Arch for official packages; --ours wants a pkgbuilds/<name>/ recipe layout
 here:   by hand, monthly and after an update to the kernel, Hyprland, openssh, sudo,
         systemd or pacman; logs in ~/.local/state/dram/repro/
 exit:   0 all reproducible · 1 one was not, or a build failed (repro exits 1 for both) · 2 bad usage
@@ -2228,7 +2229,7 @@ Afterwards: dram pkgs build && dram pkgs publish (as pj, not root).
                   rice.files* inside it to dram.* (signatures stay valid), mv the
                   chroot /var/lib/archbuild/rice-x86_64 to dram-x86_64, add the
                   "pj dram packages" uid to the signing key as the builder user
-                  and make it primary, re-export pkgs/dram.asc; prints the
+                  and make it primary, re-export keys/dram-repo.asc; prints the
                   commit command. Then the normal steps.
   -n, --dry-run   no root needed; print what would change
   -h, --help      this text
@@ -2560,13 +2561,13 @@ invoked by: by hand
 usage: pacman-dram-repo.sh [--dry-run] [--migrate-from-rice]
 
 Enables the [dram] package repo on this host: imports and locally signs the
-key in pkgs/dram.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
+key in keys/dram-repo.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
 Required DatabaseRequired, Server = file:///var/lib/dram-repo), creates
 /var/lib/dram-repo owned by the user who rsyncs into it, and inserts the
 Include above [core] in /etc/pacman.conf once the repo has been synced (a
 missing dram.db would make every pacman -Sy fail). Refuses to run without
-pkgs/dram.asc (generate the key on cabin first: system/dram-builder-setup.sh
-prints the commands) and refuses a dram.asc whose fingerprint is not the
+keys/dram-repo.asc (generate the key on cabin first: system/dram-builder-setup.sh
+prints the commands) and refuses a key file whose fingerprint is not the
 pinned EXPECTED_FPR below (a rotated key means editing that constant and
 docs/toolchain/packaging/README.md §2 on purpose). Root, idempotent, both hosts. Re-run it on
 BOTH hosts after any change to the key — a new expiry, an added or revoked

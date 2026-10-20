@@ -45,7 +45,7 @@ SELF = "bin/check-docs.py"
 
 # Top-level directories whose paths the docs cite in backticks and on see: lines.
 TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles", "hosts",
-           "decisions", "pkgs", "secrets", "windows", "tests", "keys", "templates",
+           "decisions", "pkgbuilds", "secrets", "windows", "tests", "keys", "templates",
            ".github", "LICENSES")
 # Pages that describe another tree on purpose: frozen history, the rename tables.
 LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"),

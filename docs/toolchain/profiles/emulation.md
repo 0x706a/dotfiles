@@ -7,7 +7,7 @@ The `emulation` role installs the emulators on cabin; the `dump-kit` role instal
 
 | | |
 |---|---|
-| Code | `packages/roles/emulation.txt`, `packages/roles/dump-kit.txt`, [`packages/flatpak/emulation.txt`](../../../packages/flatpak/README.md), `dotfiles/.local/share/flatpak/overrides/`, `system/emulation-setup.sh`, `pkgs/rpcs3-bin/`, `pkgs/vita3k-bin/`, `pkgs/xenia-canary-bin/`, `pkgs/redumper/`, `pkgs/xdvdfs/` |
+| Code | `packages/roles/emulation.txt`, `packages/roles/dump-kit.txt`, [`packages/flatpak/emulation.txt`](../../../packages/flatpak/README.md), `dotfiles/.local/share/flatpak/overrides/`, `system/emulation-setup.sh`, `pkgbuilds/rpcs3-bin/`, `pkgbuilds/vita3k-bin/`, `pkgbuilds/xenia-canary-bin/`, `pkgbuilds/redumper/`, `pkgbuilds/xdvdfs/` |
 | Runs on | cabin; `dump-kit` on lantern too |
 | Needs | the data pool's `@emulation` subvolume, or any directory at `/data/emulation` |
 | Decided in | [decision 0016](../../../decisions/0016-emulation-set-and-flatpak.md), [D8](../../../decisions/log.md#d8), [D29](../../../decisions/log.md#d29), [D32](../../../decisions/log.md#d32), [D33](../../../decisions/log.md#d33) |
@@ -25,11 +25,11 @@ The `emulation` role installs the emulators on cabin; the `dump-kit` role instal
 | 3DS | Azahar | Flathub, verified |
 | PSP | PPSSPP | `extra` |
 | PS2 | PCSX2 | Flathub, verified |
-| PS3 | RPCS3 | `[dram]`: `pkgs/rpcs3-bin`, the official AppImage, pinned |
+| PS3 | RPCS3 | `[dram]`: `pkgbuilds/rpcs3-bin`, the official AppImage, pinned |
 | PS4 | shadPS4 | Flathub, verified |
-| PS Vita | Vita3K | `[dram]`: `pkgs/vita3k-bin`, a pinned CI build |
+| PS Vita | Vita3K | `[dram]`: `pkgbuilds/vita3k-bin`, a pinned CI build |
 | original Xbox | xemu | Flathub, verified |
-| Xbox 360 | Xenia Canary, experimental on Linux | `[dram]`: `pkgs/xenia-canary-bin` |
+| Xbox 360 | Xenia Canary, experimental on Linux | `[dram]`: `pkgbuilds/xenia-canary-bin` |
 | Master System, Game Gear, SG-1000, Mega CD, 32X | ares | `extra` |
 | arcade, Neo Geo, Sega Model 2 | MAME | `extra` |
 | point-and-click adventures | ScummVM | `extra` |

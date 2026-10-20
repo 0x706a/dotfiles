@@ -14,7 +14,7 @@
 #      metal host reads metal.txt and its hardware lists, a WSL clone neither);
 #      with CHECK_PKGDB=1, every name must resolve in core/extra/multilib or [dram]
 #      (bin/check-pkgnames.py; downloads the sync databases, so it is opt-in)
-#   4. shellcheck + shfmt -i 2 -ci -bn -d on every bash script (pkgs/ and the vendored
+#   4. shellcheck + shfmt -i 2 -ci -bn -d on every bash script (pkgbuilds/ and the vendored
 #      Catppuccin themes excluded)
 #   5. no python program hiding behind a .sh name
 #   6. docs at any depth: every relative Markdown link and #anchor resolves, every
@@ -28,7 +28,7 @@
 #  11. every modules/hosts/<h>.nix sets dram.hostName, dram.roles (one line, every role
 #      a packages/roles/<r>.txt), dram.isLaptop, dram.gpu (no defaults in options.nix);
 #      backupPeer/backupPeerAddr only matter with dram.backup.enable (decisions/0014)
-#  12. pkgs/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check)
+#  12. pkgbuilds/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check)
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers
 #  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
@@ -58,7 +58,7 @@
 #      own parser: pwsh when it is here, else PowerShell 7 in a container under Colima,
 #      which also fails 5.1-only syntax (tests/ps-parse.sh); skipped with neither
 #      (tests/windows-units.sh, T0)
-#  20. the case display (pkgs/dram-case-display): tests/case-display.py (T0) — the frame's
+#  20. the case display (pkgbuilds/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
 #      something a list declares; a clone's plan (base + roles + the [dram] every-host set,
@@ -183,21 +183,15 @@ for f in packages/*.txt packages/roles/*.txt; do
     bad=1
   fi
 done
-REPO_LISTS=""
-for f in packages/*.txt packages/roles/*.txt; do [ "$f" = packages/aur.txt ] || REPO_LISTS="$REPO_LISTS $f"; done
+REPO_LISTS="$(echo packages/*.txt packages/roles/*.txt)"
 # shellcheck disable=SC2086
 dups="$(cat $REPO_LISTS | grep -vE '^[[:space:]]*(#|$)' | sort | uniq -d)"
 if [ -n "$dups" ]; then
   fail "duplicate package names across repo lists: $(echo "$dups" | tr '\n' ' ')"
   bad=1
 fi
-dups="$(grep -vE '^[[:space:]]*(#|$)' packages/aur.txt | sort | uniq -d)"
-[ -n "$dups" ] && {
-  fail "duplicates in packages/aur.txt: $(echo "$dups" | tr '\n' ' ')"
-  bad=1
-}
-# AUR names in a repo list: anything the hosts report as foreign, or packages/aur.txt lists
-AURNAMES="$(cat packages/aur.txt hosts/*/packages/aur.txt 2>/dev/null | grep -vE '^[[:space:]]*(#|$)' | sort -u)"
+# AUR names in a repo list: anything the hosts report as foreign (their harvested aur.txt)
+AURNAMES="$(cat hosts/*/packages/aur.txt 2>/dev/null | grep -vE '^[[:space:]]*(#|$)' | sort -u)"
 # shellcheck disable=SC2086
 hits="$(cat $REPO_LISTS | grep -vE '^[[:space:]]*(#|$)' | sort -u | comm -12 - <(echo "$AURNAMES"))"
 if [ -n "$hits" ]; then
@@ -253,7 +247,7 @@ blist() {
 }
 if ls hosts/*/packages/versions.lock >/dev/null 2>&1; then
   installed="$(awk '{print $1}' hosts/*/packages/versions.lock | sort -u)"
-  dram_names="$(grep -vE '^[[:space:]]*(#|$)' pkgs/manifest.txt | sed 's/=.*//' | sort -u)"
+  dram_names="$(grep -vE '^[[:space:]]*(#|$)' pkgbuilds/manifest.txt | sed 's/=.*//' | sort -u)"
   all_wanted="" undeclared_n=0
   for h in $HOSTS; do
     [ -f "hosts/$h/hardware.txt" ] && [ -f "hosts/$h/packages/explicit.txt" ] || continue
@@ -284,9 +278,9 @@ fi
 # --- 4) shell scripts -------------------------------------------------------------
 sec "4. bash scripts: shellcheck + shfmt"
 SCRIPTS=""
-# pkgs/ is vendored upstream code kept byte-identical for review diffs (pkgs/README.md),
+# pkgbuilds/ is vendored upstream code kept byte-identical for review diffs (pkgbuilds/README.md),
 # excluded here as in flake.nix's shellcheck hook
-for f in $(git ls-files | grep -vE '^pkgs/|/(plymouth|refind)-catppuccin/'); do
+for f in $(git ls-files | grep -vE '^pkgbuilds/|/(plymouth|refind)-catppuccin/'); do
   [ -f "$f" ] || continue
   if head -1 "$f" 2>/dev/null | grep -qE '^#!.*\bbash\b'; then SCRIPTS="$SCRIPTS $f"; fi
 done
@@ -422,7 +416,7 @@ for f in modules/hosts/*.nix; do
 done
 [ "$bad" -eq 0 ] && ok "every host sets hostName, roles (all with a manifest), isLaptop, gpu"
 
-sec "12. pkgs/: manifest, pins, no shadowing (bin/pkgs.sh check)"
+sec "12. pkgbuilds/: manifest, pins, no shadowing (bin/pkgs.sh check)"
 if out="$(bash bin/pkgs.sh check 2>&1)"; then
   ok "pkgs check passed"
   # on the Mac there is no pacman: the official-repo shadowing rule was NOT checked,
@@ -702,7 +696,7 @@ else
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
 
-# --- 20) the case display: frame encoder, usbfs sequence (pkgs/dram-case-display) -------
+# --- 20) the case display: frame encoder, usbfs sequence (pkgbuilds/dram-case-display) -------
 sec "20. case display: tests/case-display.py (T0)"
 if out="$(python3 -I tests/case-display.py 2>&1)"; then
   ok "$(tail -1 <<<"$out")"

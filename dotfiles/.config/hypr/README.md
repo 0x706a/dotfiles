@@ -98,7 +98,7 @@ The lock screen is the quote wallpaper under a large Fraunces clock and one acce
 `modules/laptop.nix` links `lid.sh` on laptops only, which are also the hosts where `hyprland.lua` binds the lid switch.
 `modules/core.nix` writes `~/.config/dram/facts.lua` from the host's `dram.*` flags, as `return { backupPeer, gpu, host, laptop, location, roles }`.
 `dram doctor` compares its `host` and `gpu` with `/etc/hostname` and `lspci`.
-ly's Desktop entry starts Hyprland through `/usr/lib/dram/session-hyprland` from `pkgs/dram-gaming-mode`.
+ly's Desktop entry starts Hyprland through `/usr/lib/dram/session-hyprland` from `pkgbuilds/dram-gaming-mode`.
 Its Gaming Mode entry starts Hyprland with `gaming.lua` in place of this file ([Gaming Mode](../../../decisions/0012-gaming-mode.md)).
 ly starts Hyprland without uwsm, so the first autostart line hands the Wayland environment to the user manager and starts `hyprland-session.target`, which `modules/desktop.nix` defines.
 That target binds `graphical-session.target`, and the user services that wait for it start with it: Proton Mail Bridge, the YubiKey touch notifier and the day and night theme check.

@@ -51,7 +51,7 @@ mgba-qt
 # point-and-click adventures
 scummvm
 
-# [dram] (pkgs/): no Flathub-verified build exists. No ES-DE (decisions/log.md#d32): it needs
+# [dram] (pkgbuilds/): no Flathub-verified build exists. No ES-DE (decisions/log.md#d32): it needs
 # FreeImage, which Arch dropped and upstream has not released since 2018 (unpatched CVEs).
 # Steam ROM Manager's emulator parsers add games to Steam without it.
 # PS3

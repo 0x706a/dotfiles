@@ -196,10 +196,10 @@ if phase_wanted 2 && [ "$PLATFORM" = wsl ]; then
   info "no [dram] in the clone (v1, decisions/0021): its plan leaves the [dram] names out (packages/wsl-skip.tsv)"
 elif phase_wanted 2; then
   say "2) [dram] packages (our signed repo; no AUR helper)"
-  # Everything that used to come from the AUR is vendored into pkgs/ and built on
+  # Everything that used to come from the AUR is vendored into pkgbuilds/ and built on
   # the builder (decisions/0005); paru left the hosts 2026-10-10 (decisions/0013).
   # --- [dram]: the signed repo built on cabin, first (docs/toolchain/packaging/README.md) ---
-  if [ -f "$REPO/pkgs/dram.asc" ]; then
+  if [ -f "$REPO/keys/dram-repo.asc" ]; then
     run "sudo bash '$REPO/system/pacman-dram-repo.sh'" || die "pacman-dram-repo.sh failed"
     if [ -f /var/lib/dram-repo/dram.db ]; then
       DRAMLIST=$(bash "$REPO/bin/pkgs.sh" list --install | tr '\n' ' ')
@@ -216,13 +216,7 @@ elif phase_wanted 2; then
       warn "[dram] not synced on this host yet: bin/sync-dram-repo.sh from the Mac (handbook 07 §5), then --phase 2 again"
     fi
   else
-    warn "no pkgs/dram.asc — [dram] skipped"
-  fi
-  AURLIST=$(sed 's/#.*//' "$REPO/packages/aur.txt" | grep -vE '^\s*$' | tr '\n' ' ' | sed 's/ *$//')
-  if [ -n "$AURLIST" ]; then
-    warn "packages/aur.txt lists: $AURLIST — vendor them into pkgs/ (docs/toolchain/packaging/README.md §7); no AUR helper is installed"
-  else
-    info "packages/aur.txt lists no packages — everything is in [dram]"
+    warn "no keys/dram-repo.asc — [dram] skipped"
   fi
 fi
 

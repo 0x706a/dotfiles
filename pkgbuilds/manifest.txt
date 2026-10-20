@@ -1,7 +1,7 @@
-# Every package in the [dram] repo, name=pkgver-pkgrel, exactly as pkgs/<name>/.SRCINFO
+# Every package in the [dram] repo, name=pkgver-pkgrel, exactly as pkgbuilds/<name>/.SRCINFO
 # says. `dram pkgs check` fails when a directory and this file disagree; `dram pkgs
 # update` rewrites the line it bumps. Build-only names (never installed on a host)
-# are listed in pkgs/BUILD-ONLY; `dram pkgs list --install` is the install set.
+# are listed in pkgbuilds/BUILD-ONLY; `dram pkgs list --install` is the install set.
 dram-case-display=2026.10.12-1
 dram-gaming-mode=2026.10.11-3
 game-devices-udev=1.1-1

@@ -2,13 +2,13 @@
 # usage: pacman-dram-repo.sh [--dry-run] [--migrate-from-rice]
 #
 # Enables the [dram] package repo on this host: imports and locally signs the
-# key in pkgs/dram.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
+# key in keys/dram-repo.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
 # Required DatabaseRequired, Server = file:///var/lib/dram-repo), creates
 # /var/lib/dram-repo owned by the user who rsyncs into it, and inserts the
 # Include above [core] in /etc/pacman.conf once the repo has been synced (a
 # missing dram.db would make every pacman -Sy fail). Refuses to run without
-# pkgs/dram.asc (generate the key on cabin first: system/dram-builder-setup.sh
-# prints the commands) and refuses a dram.asc whose fingerprint is not the
+# keys/dram-repo.asc (generate the key on cabin first: system/dram-builder-setup.sh
+# prints the commands) and refuses a key file whose fingerprint is not the
 # pinned EXPECTED_FPR below (a rotated key means editing that constant and
 # docs/toolchain/packaging/README.md §2 on purpose). Root, idempotent, both hosts. Re-run it on
 # BOTH hosts after any change to the key — a new expiry, an added or revoked
@@ -51,7 +51,7 @@ done
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-ASC="$REPO/pkgs/dram.asc"
+ASC="$REPO/keys/dram-repo.asc"
 CONF=/etc/pacman.d/dram.conf
 PC=/etc/pacman.conf
 DRAM_DIR=/var/lib/dram-repo
@@ -82,18 +82,18 @@ install_file() { # <src> <dst> [mode]: copy only when content differs; back up t
   run install -Dm"$mode" "$src" "$dst" && ok "installed $dst" || failed "could not install $dst"
 }
 
-[ -f "$ASC" ] || die "pkgs/dram.asc missing — no public key to trust. On the builder: dram pkgs key --new, commit, then bring the commit here and re-run (handbook 07)."
+[ -f "$ASC" ] || die "keys/dram-repo.asc missing — no public key to trust. On the builder: dram pkgs key --new, commit, then bring the commit here and re-run (handbook 07)."
 command -v gpg >/dev/null 2>&1 || die "gpg not installed (gnupg is in base)"
 FPR="$(gpg --batch --with-colons --import-options show-only --import "$ASC" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')"
-[[ "$FPR" =~ ^[0-9A-F]{40}$ ]] || die "could not read a fingerprint from pkgs/dram.asc"
+[[ "$FPR" =~ ^[0-9A-F]{40}$ ]] || die "could not read a fingerprint from keys/dram-repo.asc"
 # The one key this dram trusts for [dram]: ed25519, created 2026-10-11 on cabin,
-# expires 2028-10-10 (gpg --show-keys pkgs/dram.asc). pacman-key --lsign-key
-# below makes whatever is in pkgs/dram.asc fully trusted for package
+# expires 2028-10-10 (gpg --show-keys keys/dram-repo.asc). pacman-key --lsign-key
+# below makes whatever is in keys/dram-repo.asc fully trusted for package
 # signatures, so a swapped file in a compromised checkout must not get that
-# far. A rotation changes this constant and pkgs/dram.asc together:
+# far. A rotation changes this constant and keys/dram-repo.asc together:
 # `dram pkgs key --new` on the builder writes both in one go.
 EXPECTED_FPR=044DFA31C5CD72299A1460B56EF00BFB391BD348
-[ "$FPR" = "$EXPECTED_FPR" ] || die "pkgs/dram.asc fingerprint $FPR != expected $EXPECTED_FPR — refusing to lsign an unknown key"
+[ "$FPR" = "$EXPECTED_FPR" ] || die "keys/dram-repo.asc fingerprint $FPR != expected $EXPECTED_FPR — refusing to lsign an unknown key"
 id "$OWNER" >/dev/null 2>&1 || die "no such user: $OWNER"
 OWNER_GROUP="$(id -gn "$OWNER")"
 
@@ -147,10 +147,10 @@ if [ "$DRY" -eq 0 ] && [ ! -d /etc/pacman.d/gnupg ]; then
   die "/etc/pacman.d/gnupg missing — pacman-key --init && pacman-key --populate archlinux first"
 fi
 # --add is run even when the key is already present: a new expiry, an added or
-# revoked uid in pkgs/dram.asc reaches pacman's keyring only through a
+# revoked uid in keys/dram-repo.asc reaches pacman's keyring only through a
 # re-import (gpg merges the new packets; the local signature stays).
 if "${PACGPG[@]}" --list-keys "$FPR" >/dev/null 2>&1; then
-  run pacman-key --add "$ASC" && ok "key present (re-imported from pkgs/dram.asc: expiry/uid changes merged)" || failed "pacman-key --add failed"
+  run pacman-key --add "$ASC" && ok "key present (re-imported from keys/dram-repo.asc: expiry/uid changes merged)" || failed "pacman-key --add failed"
 else
   run pacman-key --add "$ASC" && ok "key added" || failed "pacman-key --add failed"
 fi
@@ -173,6 +173,8 @@ esac
 # --- 2) repo stanza -------------------------------------------------------------
 say "$CONF"
 TMP="$(mktemp)"
+# The stanza's comment still says pkgs/, the recipes' and key's old home: a new text would
+# rewrite dram.conf on every host, so it changes with the stanza's next real change.
 cat >"$TMP" <<EOF
 # [dram]: this fleet's own signed package repo (docs/toolchain/packaging/README.md). Installed by
 # system/pacman-dram-repo.sh; included from /etc/pacman.conf ABOVE [core], so a

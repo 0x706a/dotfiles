@@ -28,7 +28,7 @@ dram update --check    # what is pending, nothing changed; exit 7 = nothing at a
 | 4 | [Update, version, rollback](04-update-version-rollback.md) | builds, releases, channels; `dram version`, `dram channel`, `dram update --check` (exit 7), the update flow line by line, `dram rollback` to the previous build, the system's snapshots and `dram rollback --system`, cutting a release on the Mac |
 | 5 | [Backup and restore](05-backup-restore.md) | backups are paused until the NAS: what protects what today, a file back from a `/home` snapshot, the irreplaceable set to the Mac by hand, turning Borg on again |
 | 6 | [Theme and look](06-theme-and-look.md) | the seventeen drinks, `dram theme`, day/night and the night light, wallpaper, fonts, adding a theme |
-| 7 | [Packages](07-packages.md) | pacman manifests by role, the `[dram]` repo built on cabin (and from scratch on a fresh builder), the residual AUR set (empty today), adding and vendoring a package |
+| 7 | [Packages](07-packages.md) | pacman manifests by role, the `[dram]` repo built on cabin (and from scratch on a fresh builder), adding and vendoring a package |
 | 8 | [Secrets](08-secrets.md) | sops-nix with one age key per host plus the two YubiKeys; adding a secret, adding a host, losing a key, the state after the 2026-10 reinstall |
 | 9 | [Move or rename](09-move-or-rename.md) | a new LAN or time zone, a host under a new name, without losing its secrets |
 | 10 | [Teardown](10-teardown.md) | reinstall a host under its own name; retire a host (`system/decommission.sh --plan`, `bin/forget-host.sh`), a YubiKey, the whole dram, the Mac; what can never be undone |

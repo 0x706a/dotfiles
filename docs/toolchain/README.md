@@ -9,7 +9,7 @@ The Windows PCs take the same role names from `packages/winget/`, and the WSL cl
 | Division | Covers |
 |---|---|
 | [Development](development/README.md) | the dev role: languages, VSCodium, rootless Podman, the homelab kit, local models |
-| [Packaging](packaging/README.md) | the signed `[dram]` repo, `pkgs/`, the AUR policy, Flatpak |
+| [Packaging](packaging/README.md) | the signed `[dram]` repo, `pkgbuilds/`, the AUR policy, Flatpak |
 | [Profiles](profiles/README.md) | office, college, re-lab, creator, gaming, emulation, chat |
 
 ## The standard app set
@@ -68,7 +68,7 @@ Change the default in `modules/desktop.nix` and switch.
 ## Rules
 
 - A program with a window or a GL context comes from pacman: an Arch repo, or `[dram]` for what the AUR carries. A pure command-line tool may come from nixpkgs, pinned by `flake.lock` ([decision 0003](../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md)).
-- No host runs an AUR helper. An AUR package is vendored into `pkgs/`, built on cabin and signed ([decision 0005](../../decisions/0005-own-package-repo.md)), and `bin/check.sh` §12 checks every recipe.
+- No host runs an AUR helper. An AUR package is vendored into `pkgbuilds/`, built on cabin and signed ([decision 0005](../../decisions/0005-own-package-repo.md)), and `bin/check.sh` §12 checks every recipe.
 - Each installed name has a verdict in `packages/register.tsv` ([decision 0013](../../decisions/0013-software-rules-and-waivers.md)). `bin/check.sh` §15 fails on a name without one.
 - A name lives in one packages list. `bin/check.sh` §3 fails on a duplicate.
 - Flatpak carries only vendor binaries I cannot build and emulators whose Flathub publisher is the upstream project ([decision 0016](../../decisions/0016-emulation-set-and-flatpak.md)).

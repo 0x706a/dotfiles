@@ -15,7 +15,7 @@ The Arch installer and the first-boot bootstrap: from a blank disk to a host con
 
 - On the ISO: pacstrap, arch-chroot, genfstab, sgdisk, mkfs.btrfs and mkfs.fat, cryptsetup, bootctl, mkinitcpio and efibootmgr, all on the Arch ISO.
 - `lib/detect.sh` and `lib/roles.sh` beside it, and a copy of this repo, which the installer puts at `~/git/dotfiles` on the new system.
-- For bootstrap: `packages/`, the signed `[dram]` repo (`pkgs/dram.asc`, `system/pacman-dram-repo.sh`), the scripts in `system/` that `dram apply` runs, `dotfiles/.local/bin/dram`, and the flake for the user layer.
+- For bootstrap: `packages/`, the signed `[dram]` repo (`keys/dram-repo.asc`, `system/pacman-dram-repo.sh`), the scripts in `system/` that `dram apply` runs, `dotfiles/.local/bin/dram`, and the flake for the user layer.
 - Not needed: archinstall, an AUR helper, or a network path to archlinux.org.
 
 ## Copy it alone

@@ -115,7 +115,7 @@ say "Pacman hooks"
 install_file "$REPO/system/pacman-hooks/50-pkglist.hook" /etc/pacman.d/hooks/50-pkglist.hook
 # Upstream proton-pass ships chrome-sandbox setuid root; unprivileged user
 # namespaces make that unnecessary (docs/security/software-supply/README.md), and
-# pkgs/proton-pass-bin already strips the bit in package(). The hook is belt
+# pkgbuilds/proton-pass-bin already strips the bit in package(). The hook is belt
 # and braces: it re-strips after every install/upgrade of the package in case
 # a build ever ships it set, and the chmod below does it once now if the
 # binary on this box still carries it.
@@ -189,7 +189,7 @@ set_opt Color
 set_opt VerbosePkgLists
 set_opt ParallelDownloads 10
 # The 12 lib32 wine optdeps Arch dropped from [multilib] (Aug 2026) are served by
-# [dram] now (pkgs/lib32-*); an earlier run of this script froze them with
+# [dram] now (pkgbuilds/lib32-*); an earlier run of this script froze them with
 # IgnorePkg — drop that line so pacman takes ours again.
 if grep -qE '^IgnorePkg = lib32-audit ' "$PC"; then
   pc_backup

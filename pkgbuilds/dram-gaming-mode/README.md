@@ -16,14 +16,14 @@ It adds Desktop and Gaming Mode, both Hyprland, beside the gamescope session, an
 - ly as the display manager on `tty2`. `ly-prepare` writes ly's `auto_login_session` and `auto_login_user` keys before each start.
 - polkit, for the one action `org.dram.session-select`.
 - Hyprland with its `start-hyprland` launcher, and a config at `~/.config/hypr/gaming.lua` for the Gaming Mode session. This repo's is `dotfiles/.config/hypr/gaming.lua`: Steam Big Picture fullscreen on the main monitor, no bar.
-- `gamescope-session-steam`, which ships `steamos-session-select` and the third menu entry; it lives in `pkgs/gamescope-session-steam/`.
+- `gamescope-session-steam`, which ships `steamos-session-select` and the third menu entry; it lives in `pkgbuilds/gamescope-session-steam/`.
 - Steam, for anything to play.
 - Not needed: Nix, Home Manager or the `dram` command.
 
 ## Copy it alone
 
 1. Copy this directory onto an Arch machine with ly on `tty2`.
-2. Build and install it: `makepkg -si` in the directory. It needs `gamescope-session-steam` first; build that from `pkgs/gamescope-session/` and `pkgs/gamescope-session-steam/` the same way.
+2. Build and install it: `makepkg -si` in the directory. It needs `gamescope-session-steam` first; build that from `pkgbuilds/gamescope-session/` and `pkgbuilds/gamescope-session-steam/` the same way.
 3. Write `~/.config/hypr/gaming.lua`, or copy `dotfiles/.config/hypr/gaming.lua` and change its monitor names.
 4. Log out. The ly menu shows Desktop, Gaming Mode and Gaming Mode (gamescope, experimental).
 5. In a terminal, `steamos-session-select gaming` ends the session and logs straight into Gaming Mode. `journalctl -b -u ly@tty2` shows `ly-prepare`'s line for the one-shot autologin.

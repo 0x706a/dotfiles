@@ -2,12 +2,12 @@
 # usage: pkgs.sh <check|update|build|publish|log|list|key> [args]
 #
 # Operates the [dram] package repo from ~/git/dotfiles on a host; `dram pkgs
-# <cmd>` dispatches here. Every PKGBUILD under pkgs/ is reviewed, pinned and
+# <cmd>` dispatches here. Every PKGBUILD under pkgbuilds/ is reviewed, pinned and
 # signed; `check` runs on the Mac too (pacman checks skipped).
 #
-#   check   [name...]     every pkgs/<name> is in the manifest at its .SRCINFO
+#   check   [name...]     every pkgbuilds/<name> is in the manifest at its .SRCINFO
 #                         version, no official-repo name is shadowed (unless in
-#                         pkgs/OVERRIDES), every source is pinned (no -git, no
+#                         pkgbuilds/OVERRIDES), every source is pinned (no -git, no
 #                         pkgver(), no SKIP outside a git checkout, no md5),
 #                         .SRCINFO / UPSTREAM / REVIEW.md present, signing keys vendored
 #   update  [name...]     clone the AUR repo, show `git diff <UPSTREAM>..HEAD`
@@ -18,29 +18,29 @@
 #   build   [name...]     makechrootpkg -c -u in /var/lib/archbuild/dram-x86_64,
 #                         local build deps fed in with -I from /srv/dram, every
 #                         package file detached-signed with the key in
-#                         ~/.config/dram/gpgkey, line appended to pkgs/BUILDLOG
+#                         ~/.config/dram/gpgkey, line appended to pkgbuilds/BUILDLOG
 #   publish               repo-add -s -R into /srv/dram/dram.db, rsync to
 #                         /var/lib/dram-repo on THIS host. The other host gets
 #                         the repo from the Mac (bin/sync-dram-repo.sh): the
 #                         hosts' ssh keys for each other are pinned to `borg
 #                         serve`, so there is no host-to-host path (the old
 #                         `--no-peer` flag is accepted and ignored; `sync` is gone)
-#   log     <pkgfile...>  append "name version sha256 date" to pkgs/BUILDLOG
+#   log     <pkgfile...>  append "name version sha256 date" to pkgbuilds/BUILDLOG
 #   list    [--install|--repo]
-#                         manifest names. --repo: minus pkgs/BUILD-ONLY (what a host
+#                         manifest names. --repo: minus pkgbuilds/BUILD-ONLY (what a host
 #                         can install from [dram]). --install: the every-host set,
 #                         --repo minus the names a packages list claims (a [dram]
 #                         name in packages/roles/gaming.txt installs with that role
 #                         through dram apply, not on every host)
 #   key     [--new|--uid] the signing key: its fingerprint, expiry and whether
-#                         pkgs/dram.asc and system/pacman-dram-repo.sh agree with it.
+#                         keys/dram-repo.asc and system/pacman-dram-repo.sh agree with it.
 #                         --new (the builder, as the user, once per key): gpg makes an
 #                         ed25519 signing key (asks a passphrase), writes
-#                         ~/.config/dram/gpgkey, exports pkgs/dram.asc and pins its
+#                         ~/.config/dram/gpgkey, exports keys/dram-repo.asc and pins its
 #                         fingerprint in system/pacman-dram-repo.sh — one commit.
 #                         --uid (the builder, as the user): gives the key this
 #                         script's user ID, revokes its others and exports
-#                         pkgs/dram.asc with that one (the same key: hosts keep it)
+#                         keys/dram-repo.asc with that one (the same key: hosts keep it)
 #   -h, --help            this text
 #
 # env: DRAM_GPGKEY    signing key fingerprint (else ~/.config/dram/gpgkey)
@@ -51,7 +51,7 @@
 
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKGS="$REPO/pkgs"
+PKGS="$REPO/pkgbuilds"
 REPO_NAME=dram # the pacman section [dram]; the database is $STAGE/$REPO_NAME.db (rice until 2026-10-06)
 CHROOT=/var/lib/archbuild/dram-x86_64
 STAGE=/srv/dram
@@ -89,7 +89,7 @@ manifest_version() { grep -E "^$1=" "$PKGS/manifest.txt" | head -1 | cut -d= -f2
 build_only_names() { grep -vE '^[[:space:]]*(#|$)' "$PKGS/BUILD-ONLY" 2>/dev/null || true; }
 override_names() { grep -vE '^[[:space:]]*(#|$)' "$PKGS/OVERRIDES" 2>/dev/null || true; }
 names_from_args() { if [ $# -gt 0 ]; then printf '%s\n' "$@"; else manifest_names; fi; }
-pkgdir_of() { # <name> -> the pkgs/ directory that builds it: its own, or the split pkgbase whose .SRCINFO lists it
+pkgdir_of() { # <name> -> the pkgbuilds/ directory that builds it: its own, or the split pkgbase whose .SRCINFO lists it
   local d
   if [ -d "$PKGS/$1" ]; then
     printf '%s\n' "$1"
@@ -146,32 +146,32 @@ cmd_check() {
   local fail=0 names n dir v mv official="" overrides
   names="$(names_from_args "$@")"
   overrides="$(override_names)"
-  say "pkgs/: manifest <-> directories"
+  say "pkgbuilds/: manifest <-> directories"
   for n in $names; do
     [ -d "$PKGS/$n" ] && continue
     if dir="$(pkgdir_of "$n")"; then
-      # a split package: built by pkgs/<pkgbase>, listed in the manifest under its own name
+      # a split package: built by pkgbuilds/<pkgbase>, listed in the manifest under its own name
       v="$(srcinfo_version "$n")"
       mv="$(manifest_version "$n")"
-      if [ "$v" = "$mv" ]; then ok "$n: split package of pkgs/$dir, version $v (manifest agrees)"; else
-        warn "$n: split package of pkgs/$dir at $v, manifest says ${mv:-<none>}"
+      if [ "$v" = "$mv" ]; then ok "$n: split package of pkgbuilds/$dir, version $v (manifest agrees)"; else
+        warn "$n: split package of pkgbuilds/$dir at $v, manifest says ${mv:-<none>}"
         fail=1
       fi
     else
-      warn "$n: no pkgs/$n directory (and no pkgs/*/.SRCINFO lists it as a split pkgname)"
+      warn "$n: no pkgbuilds/$n directory (and no pkgbuilds/*/.SRCINFO lists it as a split pkgname)"
       fail=1
     fi
   done
   for dir in "$PKGS"/*/; do
     n="$(basename "$dir")"
     grep -qE "^$n=" "$PKGS/manifest.txt" || {
-      warn "pkgs/$n exists but is not in pkgs/manifest.txt"
+      warn "pkgbuilds/$n exists but is not in pkgbuilds/manifest.txt"
       fail=1
     }
     # every pkgname a split PKGBUILD produces must be in the manifest too (it gets published)
     for v in $(srcinfo_get "$n" pkgname); do
       grep -qE "^$v=" "$PKGS/manifest.txt" || {
-        warn "pkgs/$n builds $v, which is not in pkgs/manifest.txt"
+        warn "pkgbuilds/$n builds $v, which is not in pkgbuilds/manifest.txt"
         fail=1
       }
     done
@@ -209,7 +209,7 @@ cmd_check() {
     fi
     # names: no -git, no pkgver() (VCS-style floating version)
     if echo "$overrides" | grep -qx "$n"; then
-      warn "$n is in pkgs/OVERRIDES — shadowing/-git rules waived (reason must be in REVIEW.md)"
+      warn "$n is in pkgbuilds/OVERRIDES — shadowing/-git rules waived (reason must be in REVIEW.md)"
     else
       case "$n" in *-git | *-hg | *-svn | *-bzr)
         warn "$n: VCS package name — not allowed (pin a release)"
@@ -223,7 +223,7 @@ cmd_check() {
       # every name this directory produces (split packages included)
       for v in $(srcinfo_get "$n" pkgname); do
         if [ -n "$official" ] && echo "$official" | grep -qx "$v"; then
-          warn "$n: an official-repo package is named $v ([dram] would shadow it) — refuse unless in pkgs/OVERRIDES"
+          warn "$n: an official-repo package is named $v ([dram] would shadow it) — refuse unless in pkgbuilds/OVERRIDES"
           fail=1
         fi
       done
@@ -282,7 +282,7 @@ cmd_check() {
     local k
     for k in $(srcinfo_get "$n" validpgpkeys); do
       [ -f "$dir/keys/pgp/$k.asc" ] || {
-        warn "$n: validpgpkeys $k has no pkgs/$n/keys/pgp/$k.asc (chroot cannot fetch it)"
+        warn "$n: validpgpkeys $k has no pkgbuilds/$n/keys/pgp/$k.asc (chroot cannot fetch it)"
         fail=1
       }
     done
@@ -297,19 +297,19 @@ cmd_update() {
   have git || die "git missing"
   local n p kind sha date base dir head f newver merged delta seen=""
   for n in $(names_from_args "$@"); do
-    n="$(pkgdir_of "$n")" || die "$n: no pkgs/$n directory"
+    n="$(pkgdir_of "$n")" || die "$n: no pkgbuilds/$n directory"
     case " $seen " in *" $n "*) continue ;; esac # a split pkgbase, already handled
     seen="$seen $n"
-    [ -f "$PKGS/$n/UPSTREAM" ] || die "$n: no pkgs/$n/UPSTREAM"
+    [ -f "$PKGS/$n/UPSTREAM" ] || die "$n: no pkgbuilds/$n/UPSTREAM"
     read -r kind sha date <"$PKGS/$n/UPSTREAM"
     case "$kind" in
       aur:*) base="${kind#aur:}" ;;
       arch:*)
-        warn "$n: vendored from Arch's packaging repo ${kind#arch:} @${sha:0:7} ($date), no AUR to track — bump by hand, see pkgs/$n/PIN"
+        warn "$n: vendored from Arch's packaging repo ${kind#arch:} @${sha:0:7} ($date), no AUR to track — bump by hand, see pkgbuilds/$n/PIN"
         continue
         ;;
       *)
-        warn "$n: $kind (vendored $date) is not an AUR package — bump by hand, see pkgs/$n/PIN"
+        warn "$n: $kind (vendored $date) is not an AUR package — bump by hand, see pkgbuilds/$n/PIN"
         continue
         ;;
     esac
@@ -334,7 +334,7 @@ cmd_update() {
       echo
       git -C "$dir" diff "$sha" "$head" -- PKGBUILD '*.install' '*.hook' '*.sh' '*.desktop' '*.patch' '*.diff'
     } | "${PAGER:-less}"
-    if ! ask "Merge the AUR changes into pkgs/$n?"; then
+    if ! ask "Merge the AUR changes into pkgbuilds/$n?"; then
       warn "$n: skipped"
       continue
     fi
@@ -348,13 +348,13 @@ cmd_update() {
       ok "PKGBUILD: AUR delta applied on top of ours"
     else
       git -C "$dir" show "$head:PKGBUILD" >"$PKGS/$n/PKGBUILD.aur"
-      warn "PKGBUILD: delta did not apply cleanly — AUR HEAD saved as pkgs/$n/PKGBUILD.aur (*.rej next to it); merge by hand"
+      warn "PKGBUILD: delta did not apply cleanly — AUR HEAD saved as pkgbuilds/$n/PKGBUILD.aur (*.rej next to it); merge by hand"
       merged=0
     fi
     # every other file the AUR changed: copy when ours is still the vendored version
     for f in $(git -C "$dir" diff --name-only "$sha" "$head" | grep -vE '^(PKGBUILD|\.SRCINFO|\.gitignore|\.nvchecker\.toml)$'); do
       if ! git -C "$dir" cat-file -e "$head:$f" 2>/dev/null; then
-        if [ -e "$PKGS/$n/$f" ]; then warn "$f: deleted in the AUR — remove pkgs/$n/$f yourself if we no longer need it"; fi
+        if [ -e "$PKGS/$n/$f" ]; then warn "$f: deleted in the AUR — remove pkgbuilds/$n/$f yourself if we no longer need it"; fi
         continue
       fi
       if [ ! -e "$PKGS/$n/$f" ] || git -C "$dir" show "$sha:$f" 2>/dev/null | cmp -s - "$PKGS/$n/$f"; then
@@ -367,13 +367,13 @@ cmd_update() {
       fi
     done
     if [ -f "$PKGS/$n/PIN" ]; then
-      say "re-pin note (pkgs/$n/PIN)"
+      say "re-pin note (pkgbuilds/$n/PIN)"
       sed 's/^/    /' "$PKGS/$n/PIN"
     fi
     if [ -f "$PKGS/$n/PIN" ] || [ "$merged" -eq 0 ]; then
-      if ask "Open pkgs/$n/PKGBUILD in ${EDITOR:-vi} now?"; then "${EDITOR:-vi}" "$PKGS/$n/PKGBUILD"; fi
+      if ask "Open pkgbuilds/$n/PKGBUILD in ${EDITOR:-vi} now?"; then "${EDITOR:-vi}" "$PKGS/$n/PKGBUILD"; fi
     fi
-    [ -f "$PKGS/$n/PKGBUILD.aur" ] && die "$n: pkgs/$n/PKGBUILD.aur still present — finish the merge, delete it, then re-run"
+    [ -f "$PKGS/$n/PKGBUILD.aur" ] && die "$n: pkgbuilds/$n/PKGBUILD.aur still present — finish the merge, delete it, then re-run"
     have updpkgsums || die "updpkgsums missing (pacman-contrib)"
     (cd "$PKGS/$n" && updpkgsums) || die "$n: updpkgsums failed"
     (cd "$PKGS/$n" && makepkg --printsrcinfo >.SRCINFO) || die "$n: makepkg --printsrcinfo failed"
@@ -385,19 +385,19 @@ cmd_update() {
     done
     # subshell: cmd_check dies itself, the tailored message would never print otherwise
     (cmd_check "$n") || die "$n: check failed after the merge — fix before committing"
-    git -C "$REPO" add "pkgs/$n" pkgs/manifest.txt
-    git -C "$REPO" commit -q -m "pkgs/$n: sync with AUR $base @${head:0:7} ($newver)" \
+    git -C "$REPO" add "pkgbuilds/$n" pkgbuilds/manifest.txt
+    git -C "$REPO" commit -q -m "pkgbuilds/$n: sync with AUR $base @${head:0:7} ($newver)" \
       && ok "$n: committed — review REVIEW.md if the build/install behaviour changed, then dram pkgs build $n"
   done
 }
 
 # --- build -----------------------------------------------------------------------------
-order_with_deps() { # names… -> pkgs/ directories with local deps first, no duplicates (split names → their pkgbase)
+order_with_deps() { # names… -> pkgbuilds/ directories with local deps first, no duplicates (split names → their pkgbase)
   local -a out=()
   local n
   _visit() {
     local x y d
-    x="$(pkgdir_of "$1")" || die "$1: no pkgs/$1 directory"
+    x="$(pkgdir_of "$1")" || die "$1: no pkgbuilds/$1 directory"
     # ${out[@]+…}: an empty array is "unbound" under set -u on the Mac's bash 3.2
     for y in ${out[@]+"${out[@]}"}; do [ "$y" = "$x" ] && return 0; done
     for d in $(local_deps "$x"); do _visit "$d"; done
@@ -562,17 +562,18 @@ cmd_list() {
 # The fingerprint pacman-dram-repo.sh pins (EXPECTED_FPR=…): it refuses to lsign any other key,
 # so the public key, the pin and the builder's gpgkey file change together, in one commit.
 PINFILE="$REPO/system/pacman-dram-repo.sh"
+ASC="$REPO/keys/dram-repo.asc" # the public key the hosts import
 pinned_fpr() { sed -n 's/^EXPECTED_FPR=\([0-9A-F]\{40\}\)$/\1/p' "$PINFILE"; }
-asc_fpr() { gpg --batch --with-colons --import-options show-only --import "$PKGS/dram.asc" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}'; }
+asc_fpr() { gpg --batch --with-colons --import-options show-only --import "$ASC" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}'; }
 cmd_key() {
   local cfg="$HOME/.config/dram/gpgkey" fpr uid
   case "${1:-}" in
     "")
       fpr="${DRAM_GPGKEY:-$(cat "$cfg" 2>/dev/null)}"
       echo "    pinned (system/pacman-dram-repo.sh): $(pinned_fpr)"
-      echo "    pkgs/dram.asc:                       $(asc_fpr)"
+      echo "    keys/dram-repo.asc:                  $(asc_fpr)"
       echo "    this host signs with (gpgkey):       ${fpr:-none}"
-      [ "$(pinned_fpr)" = "$(asc_fpr)" ] && ok "pkgs/dram.asc is the pinned key" || warn "pkgs/dram.asc is not the pinned key — hosts refuse it"
+      [ "$(pinned_fpr)" = "$(asc_fpr)" ] && ok "keys/dram-repo.asc is the pinned key" || warn "keys/dram-repo.asc is not the pinned key — hosts refuse it"
       if [ -n "$fpr" ]; then
         if gpg --batch --list-secret-keys "$fpr" >/dev/null 2>&1; then
           ok "the secret key is here (expires $(gpg --batch --with-colons --list-keys "$fpr" | awk -F: '$1=="pub"{print $7; exit}' | xargs -r -I{} date -d @{} +%F 2>/dev/null || echo never))"
@@ -585,7 +586,7 @@ cmd_key() {
       fpr="${DRAM_GPGKEY:-$(cat "$cfg" 2>/dev/null)}"
       [ -n "$fpr" ] && gpg --batch --list-secret-keys "$fpr" >/dev/null 2>&1 || die "no secret signing key here (~/.config/dram/gpgkey): on the builder"
       [ "$fpr" = "$(pinned_fpr)" ] || die "$fpr is not the pinned key $(pinned_fpr)"
-      [ -z "$(git -C "$REPO" status --porcelain -- pkgs/dram.asc)" ] || die "pkgs/dram.asc has uncommitted changes — commit or restore it first"
+      [ -z "$(git -C "$REPO" status --porcelain -- keys/dram-repo.asc)" ] || die "keys/dram-repo.asc has uncommitted changes — commit or restore it first"
       uid_list() { gpg --batch --with-colons --list-keys "$fpr" | awk -F: '$1 == "uid" && $2 != "r" { print $10 }'; }
       if ! uid_list | grep -qxF "$KEY_UID"; then
         say "the user ID \"$KEY_UID\" — gpg asks for the key's passphrase (Proton Pass)"
@@ -597,12 +598,12 @@ cmd_key() {
       done
       # only the current user ID leaves this machine: the revoked ones stay in this keyring
       uid="${KEY_UID##*<}"
-      gpg --armor --export --export-options export-clean --export-filter "keep-uid=mbox = ${uid%>}" "$fpr" >"$PKGS/dram.asc" \
+      gpg --armor --export --export-options export-clean --export-filter "keep-uid=mbox = ${uid%>}" "$fpr" >"$ASC" \
         || die "could not export the public key"
-      [ "$(asc_fpr)" = "$fpr" ] || die "pkgs/dram.asc does not show $fpr — check it by hand"
-      gpg --batch --with-colons --import-options show-only --import "$PKGS/dram.asc" 2>/dev/null | awk -F: '$1 == "uid" { print "    user ID: " $10 }'
-      ok "pkgs/dram.asc: $fpr with its one user ID"
-      echo "    commit it:   git -C $REPO commit -m 'pkgs: dram.asc carries the key's new user ID' pkgs/dram.asc"
+      [ "$(asc_fpr)" = "$fpr" ] || die "keys/dram-repo.asc does not show $fpr — check it by hand"
+      gpg --batch --with-colons --import-options show-only --import "$ASC" 2>/dev/null | awk -F: '$1 == "uid" { print "    user ID: " $10 }'
+      ok "keys/dram-repo.asc: $fpr with its one user ID"
+      echo "    commit it:   git -C $REPO commit -m 'keys: dram-repo.asc carries the key'\''s new user ID' keys/dram-repo.asc"
       echo "    the hosts re-import it at their next dram apply (system/pacman-dram-repo.sh)"
       return 0
       ;;
@@ -614,18 +615,18 @@ cmd_key() {
   esac
   [ "$(id -u)" -ne 0 ] || die "as your user, never with sudo: the key lives in your ~/.gnupg"
   have gpg || die "gpg not installed"
-  [ -z "$(git -C "$REPO" status --porcelain -- pkgs/dram.asc "$PINFILE")" ] || die "pkgs/dram.asc or the pin has uncommitted changes — commit or restore them first"
+  [ -z "$(git -C "$REPO" status --porcelain -- keys/dram-repo.asc "$PINFILE")" ] || die "keys/dram-repo.asc or the pin has uncommitted changes — commit or restore them first"
   uid="$KEY_UID"
   say "a new ed25519 signing key, 2 years ($uid) — gpg asks for its passphrase (Proton Pass)"
   gpg --quick-gen-key "$uid" ed25519 sign 2y || die "gpg --quick-gen-key failed"
   fpr="$(gpg --batch --with-colons --list-secret-keys "$uid" | awk -F: '$1=="fpr"{f=$10} END{print f}')"
   [[ $fpr =~ ^[0-9A-F]{40}$ ]] || die "could not read the new key's fingerprint"
   mkdir -p "$(dirname "$cfg")" && printf '%s\n' "$fpr" >"$cfg"
-  gpg --armor --export "$fpr" >"$PKGS/dram.asc" || die "could not export the public key"
+  gpg --armor --export "$fpr" >"$ASC" || die "could not export the public key"
   sed -i "s/^EXPECTED_FPR=[0-9A-F]\{40\}\$/EXPECTED_FPR=$fpr/" "$PINFILE" || die "could not pin $fpr in $PINFILE"
-  [ "$(pinned_fpr)" = "$fpr" ] && [ "$(asc_fpr)" = "$fpr" ] || die "the pin or pkgs/dram.asc does not show $fpr — check them by hand"
-  ok "key $fpr: ~/.config/dram/gpgkey, pkgs/dram.asc, the pin in system/pacman-dram-repo.sh"
-  echo "    commit it:   git -C $REPO commit -m 'pkgs: a new dram signing key' pkgs/dram.asc system/pacman-dram-repo.sh"
+  [ "$(pinned_fpr)" = "$fpr" ] && [ "$(asc_fpr)" = "$fpr" ] || die "the pin or keys/dram-repo.asc does not show $fpr — check them by hand"
+  ok "key $fpr: ~/.config/dram/gpgkey, keys/dram-repo.asc, the pin in system/pacman-dram-repo.sh"
+  echo "    commit it:   git -C $REPO commit -m 'keys: a new dram signing key' keys/dram-repo.asc system/pacman-dram-repo.sh"
   echo "    keep it:     gpg --armor --export-secret-keys $fpr > <offline media>; the passphrase in Proton Pass"
   echo "    then:        sudo bash $PINFILE   (swaps the trusted key here), dram pkgs build, dram pkgs publish"
 }

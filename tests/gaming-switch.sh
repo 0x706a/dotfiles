@@ -10,7 +10,7 @@
 #   -h, --help    this text
 #
 # exit: 0 every check passed · 1 a check failed · 2 bad usage
-# see: pkgs/dram-gaming-mode/REVIEW.md, docs/toolchain/profiles/gaming.md
+# see: pkgbuilds/dram-gaming-mode/REVIEW.md, docs/toolchain/profiles/gaming.md
 
 case "${1:-}" in
   "") ;;
@@ -26,7 +26,7 @@ esac
 
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-P="$REPO/pkgs/dram-gaming-mode"
+P="$REPO/pkgbuilds/dram-gaming-mode"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 FAILS=0

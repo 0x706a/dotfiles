@@ -7,7 +7,7 @@ one without leaving a stray behind. The test at the end is mechanical:
 `dram doctor --supply` all `[ok]` and `pacman -Qm` empty.
 
 Reference: `docs/toolchain/packaging/README.md` (the `[dram]` runbook end to end),
-`pkgs/README.md` (the policy), `docs/security/software-supply/README.md` (the threat review and
+`pkgbuilds/README.md` (the policy), `docs/security/software-supply/README.md` (the threat review and
 the status), `docs/security/software-supply/integrity.md` (what every `dram doctor --supply` line
 means), `docs/toolchain/packaging/flatpak.md`, `docs/toolchain/README.md` (one app per job and where each
 comes from), `decisions/0003-gui-apps-from-pacman-over-nixpkgs.md`,
@@ -16,7 +16,7 @@ comes from), `decisions/0003-gui-apps-from-pacman-over-nixpkgs.md`,
 ## Before you start
 
 - A host past chapter 2 with `[dram]` enabled: `pacman -Sl dram | wc -l` prints
-  the number of packages in `pkgs/manifest.txt` (18 on 2026-10-11). If it prints 0,
+  the number of packages in `pkgbuilds/manifest.txt` (18 on 2026-10-11). If it prints 0,
   see "Enabling `[dram]` on a host" below; on a fresh fleet, "`[dram]` from scratch".
 - `dram pkgs --help` prints the `usage: pkgs.sh <check|update|build|publish|log|list|key>`
   block.
@@ -29,7 +29,7 @@ comes from), `decisions/0003-gui-apps-from-pacman-over-nixpkgs.md`,
 | Source | Owns | Declared in | Installed by |
 |---|---|---|---|
 | **pacman, official repos** (`core`, `extra`, `multilib`) | anything that opens a window or touches GL/Vulkan/VA-API, daemons, kernel-adjacent tools, fonts packaged by Arch | `packages/*.txt` | `install/bootstrap.sh` phase 1, `dram apply` on the host, or `sudo pacman -S` by hand |
-| **`[dram]`**, the repo this repo builds | every AUR-origin or vendor-binary package: VSCodium, Proton Pass, the Hyprland plugins, Gaming Mode's sessions, the emulators without an Arch or Flathub build, ImHex (no AUR helper on the hosts since 2026-10-10, `decisions/0013`) | `pkgs/<name>/` plus one line in `pkgs/manifest.txt`; a role file lists the ones only that role installs (`pkgs/README.md`) | `dram apply` the first time, `dram update` after (pacman sees `[dram]` as a normal signed repo, above `[core]`) |
+| **`[dram]`**, the repo this repo builds | every AUR-origin or vendor-binary package: VSCodium, Proton Pass, the Hyprland plugins, Gaming Mode's sessions, the emulators without an Arch or Flathub build, ImHex (no AUR helper on the hosts since 2026-10-10, `decisions/0013`) | `pkgbuilds/<name>/` plus one line in `pkgbuilds/manifest.txt`; a role file lists the ones only that role installs (`pkgbuilds/README.md`) | `dram apply` the first time, `dram update` after (pacman sees `[dram]` as a normal signed repo, above `[core]`) |
 | **Flatpak** (Flathub only) | vendor binaries that cannot be built and need no theming (Vesktop, LocalSend, Flatseal) and, for the emulation role, Flathub-verified emulators | `packages/flatpak/<role>.txt`, overrides in `dotfiles/.local/share/flatpak/overrides/<id>` | `sudo bash system/flatpak-setup.sh`; updated by `dram update` |
 | **Nix** (the flake) | CLI and TUI tools (`bat eza fd rg btop atuin starship …`, the homelab kit `kubectl talosctl sops age …`), the Letterpress fonts, and the dotfile wiring | `home.packages` in `modules/shell.nix`, `modules/dev.nix`, `modules/desktop.nix`, pinned by `flake.lock` | `dram switch` |
 
@@ -39,9 +39,9 @@ with a window or GL goes into `home.packages`**. A self-contained static CLI
 whose version is the same on both hosts goes to Nix; a daemon, a
 kernel-adjacent tool or anything with a window goes to pacman. Since
 `decisions/0005`, "AUR" means `[dram]`: no host builds from the AUR any more,
-and `packages/aur.txt` lists only what is deliberately not vendored yet (today:
-nothing). Flatpak is the carve-out for a vendor binary nobody can build, from
-a Flathub-verified publisher, with the sandbox tightened in the override file.
+and every package that came from it is vendored into `pkgbuilds/`. Flatpak is
+the carve-out for a vendor binary nobody can build, from a Flathub-verified
+publisher, with the sandbox tightened in the override file.
 `bash bin/check.sh` §3 warns about packages declared but installed nowhere, and
 about explicit packages no manifest declares (`hosts/<h>/packages/` is the evidence).
 
@@ -67,7 +67,6 @@ on a name in two repo lists, and on an AUR name in a repo list.
 | `laptop.txt` | lantern (battery, lid, backlight) |
 | `host-<name>.txt` | the one host whose `/etc/hostname` (or `hosts/<name>/`) is `<name>`: what is about that box, not its vendors. Today `host-cabin.txt`: `linux-lts`, `linux-lts-headers` and `nvidia-open-lts` (cabin's second kernel, with its prebuilt NVIDIA module), and `dram-case-display` from `[dram]` (the temperature panel on its case, `docs/case-display.md`) |
 | `roles/builder.txt` | the host with the builder role (cabin): `devtools`, `diffoscope`; `system/dram-builder-setup.sh` makes the chroot around them |
-| `aur.txt` | what is deliberately not vendored yet; empty, and nothing builds it (no AUR helper since 2026-10-10); anything from the AUR is vendored instead (below). `dram doctor --supply` expects every `pacman -Qm` name to be here or in `pkgs/manifest.txt` |
 
 `install/bootstrap.sh` detects CPU, GPU and form factor and picks the lists, adds the
 host's roles from its host file, plus `host-<name>.txt` when `/etc/hostname` has one —
@@ -127,7 +126,7 @@ asks to remove them on every run. `dram harvest` afterwards refreshes
 
 Nothing is installed from the AUR directly. The package's PKGBUILD is copied
 into this repo, read, pinned, built once on cabin in a clean chroot, signed,
-and served to both hosts. Steps (full detail: `pkgs/README.md` "How to add a
+and served to both hosts. Steps (full detail: `pkgbuilds/README.md` "How to add a
 package" and `docs/toolchain/packaging/README.md` §7):
 
 1. **Fetch and read.** On the Mac or a host:
@@ -135,7 +134,7 @@ package" and `docs/toolchain/packaging/README.md` §7):
    ```sh
    cd ~/git/dotfiles
    name=<aur-name>
-   mkdir pkgs/$name && cd pkgs/$name
+   mkdir pkgbuilds/$name && cd pkgbuilds/$name
    curl -O "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=$name"   # and every .install, hook, patch it lists
    ```
 
@@ -156,10 +155,9 @@ package" and `docs/toolchain/packaging/README.md` §7):
      obvious.
    - `.SRCINFO`: `makepkg --printsrcinfo > .SRCINFO` on cabin (Linux only).
 
-3. **List it.** `echo "$name=<pkgver>-<pkgrel>" >> pkgs/manifest.txt && sort -o pkgs/manifest.txt pkgs/manifest.txt`.
-   A package that exists only as a build dependency goes into `pkgs/BUILD-ONLY`
-   too. If the name was in `packages/aur.txt`, delete it there: a name lives in
-   exactly one list.
+3. **List it.** `echo "$name=<pkgver>-<pkgrel>" >> pkgbuilds/manifest.txt && sort -o pkgbuilds/manifest.txt pkgbuilds/manifest.txt`.
+   A package that exists only as a build dependency goes into `pkgbuilds/BUILD-ONLY`
+   too.
 
 4. **Check.** Runs anywhere, including the Mac:
 
@@ -172,19 +170,19 @@ package" and `docs/toolchain/packaging/README.md` §7):
    `.SRCINFO`, or a name that shadows an official package. Shadowing is
    refused on purpose: `[dram]` sits above `[core]` in `pacman.conf`, so a
    vendored name silently replaces Arch's build on every host; it is allowed
-   only when listed in `pkgs/OVERRIDES` with the reason in `REVIEW.md`.
+   only when listed in `pkgbuilds/OVERRIDES` with the reason in `REVIEW.md`.
 
 5. **Build and publish on cabin** (the only builder; `packages/roles/builder.txt`,
    the chroot at `/var/lib/archbuild/dram-x86_64`, the key in `~/.gnupg`):
 
    ```sh
-   git commit -am "pkgs: $name"
+   git commit -am "pkgbuilds: $name"
    # on the Mac (when the edit was made there): bin/push-host.sh pj@cabin
    # on cabin:
    cd ~/git/dotfiles
-   dram pkgs build $name            # makechrootpkg -c -u; one sudo prompt; signs the package; appends to pkgs/BUILDLOG
+   dram pkgs build $name            # makechrootpkg -c -u; one sudo prompt; signs the package; appends to pkgbuilds/BUILDLOG
    dram pkgs publish                # repo-add -s into /srv/dram/dram.db, rsync to /var/lib/dram-repo here
-   git commit -am "pkgs: build $name"
+   git commit -am "pkgbuilds: build $name"
    # on the Mac afterwards: git pull pj@cabin:git/dotfiles master
    ```
 
@@ -210,11 +208,11 @@ package" and `docs/toolchain/packaging/README.md` §7):
 
 **Signing key.** One key, generated on cabin as `pj`, never exported in private
 form; its fingerprint is in `~/.config/dram/gpgkey` (not in the repo), its
-public half is `pkgs/dram.asc` (committed). `system/pacman-dram-repo.sh`
+public half is `keys/dram-repo.asc` (committed). `system/pacman-dram-repo.sh`
 imports and locally signs it into pacman's keyring on every host; hosts run
 `SigLevel = Required DatabaseRequired`, so an unsigned or re-signed file is
 refused. It expires after two years: `gpg --quick-set-expire <fpr> 2y`,
-re-export `dram.asc`, commit, re-run `pacman-dram-repo.sh` on both hosts. The
+re-export `keys/dram-repo.asc`, commit, re-run `pacman-dram-repo.sh` on both hosts. The
 private key is inside cabin's Borg set (chapter 5); the passphrase is not.
 
 **Updating a vendored package.** `dram pkgs update <name>` on cabin clones the
@@ -239,13 +237,13 @@ no key to sign with yet):
 # on cabin
 sudo bash ~/git/dotfiles/system/dram-builder-setup.sh   # devtools, the clean chroot, /srv/dram; prints the next step
 dram pkgs key --new                                     # as pj, never sudo: gpg asks the key's passphrase (Proton Pass)
-# [ok] key <FPR>: ~/.config/dram/gpgkey, pkgs/dram.asc, the pin in system/pacman-dram-repo.sh
-git -C ~/git/dotfiles commit -m "pkgs: a new dram signing key" pkgs/dram.asc system/pacman-dram-repo.sh
+# [ok] key <FPR>: ~/.config/dram/gpgkey, keys/dram-repo.asc, the pin in system/pacman-dram-repo.sh
+git -C ~/git/dotfiles commit -m "keys: a new dram signing key" keys/dram-repo.asc system/pacman-dram-repo.sh
 gpg --armor --export-secret-keys <FPR> > /run/media/<you>/<offline stick>/dram-signing.asc   # custody: offline + Proton Pass
 dram pkgs check                                         # green before anything is built
-dram pkgs build                                         # every package in pkgs/manifest.txt, dependencies first (an hour or more)
+dram pkgs build                                         # every package in pkgbuilds/manifest.txt, dependencies first (an hour or more)
 dram pkgs publish                                       # repo-add -s into /srv/dram, rsync to /var/lib/dram-repo here
-git -C ~/git/dotfiles commit -m "pkgs: the first builds under the new key" pkgs/BUILDLOG   # build appended the hashes
+git -C ~/git/dotfiles commit -m "pkgbuilds: the first builds under the new key" pkgbuilds/BUILDLOG   # build appended the hashes
 sudo bash ~/git/dotfiles/system/pacman-dram-repo.sh     # trusts the new key, drops the old one, adds the Include above [core]
 # on the Mac: the key commit into a release
 git pull pj@cabin:git/dotfiles master
@@ -262,14 +260,14 @@ apply` would trust the old key again and drop the new one from pacman's keyring.
 happened anyway: the release, `dram update`, then `sudo bash
 ~/git/dotfiles/system/pacman-dram-repo.sh` once more.
 
-`dram pkgs key` (no flag) shows the pinned fingerprint, `pkgs/dram.asc`'s and the one this
+`dram pkgs key` (no flag) shows the pinned fingerprint, `keys/dram-repo.asc`'s and the one this
 host signs with — all three must be the same. `pacman-dram-repo.sh` prints `removed the
 rotated-out [dram] key 6F000C2F…` once. Every other host enables `[dram]` only after that
 release: `bin/sync-dram-repo.sh` on the Mac, then the steps below.
 
 ### Enabling `[dram]` on a host
 
-Once per host, after `pkgs/dram.asc` exists in the checkout:
+Once per host, after `keys/dram-repo.asc` exists in the checkout:
 
 ```sh
 sudo bash ~/git/dotfiles/system/pacman-dram-repo.sh --dry-run   # read it
@@ -329,11 +327,9 @@ pacman -Qm                       # foreign packages: not from any configured rep
 dram doctor --supply             # every foreign name accounted for, [dram] signed and complete, Flathub only
 ```
 
-An `unaccounted foreign package: <x>` line means `<x>` is installed but is in
-neither `pkgs/manifest.txt` nor `packages/aur.txt`: it got on the box outside
-the declared channels. Either vendor it (above), list it in `packages/aur.txt`
-with an own-line comment saying why it is not vendored, or
-`sudo pacman -Rns <x>`. The converse, `[i] listed but not installed here`, is
+An `unaccounted foreign package: <x>` line means `<x>` is installed but is not in
+`pkgbuilds/manifest.txt`: it got on the box outside the declared channels.
+Either vendor it (above) or `sudo pacman -Rns <x>`. The converse, `[i] listed but not installed here`, is
 information: a host-specific package that this host does not have.
 
 A `[dram]` package that misbehaves after an update rolls back from pacman's
@@ -350,7 +346,7 @@ served over `file://` from a directory the Mac fills with rsync over SSH; nothin
 listens on the network, and every host refuses an unsigned package or database and
 any key but the pinned one.
 What the signature proves is exactly "built on cabin from this PKGBUILD at
-this commit", and `pkgs/BUILDLOG` records the hash of every build; what it does
+this commit", and `pkgbuilds/BUILDLOG` records the hash of every build; what it does
 not prove is that upstream is honest, which is why `dram pkgs update` puts
 the upstream diff on screen before anything is merged. The review that led here, the ranked threat table and what
 is still open are in `docs/security/software-supply/README.md`.
@@ -395,9 +391,9 @@ register row and a render (`bin/render-windows.sh`, which commits nothing: commi
       and ends without a `warning(s)` summary (exit 0).
 - [ ] `pacman -Qm` on each host prints nothing.
 - [ ] `pacman -Sl dram | wc -l` equals the number of names in
-      `pkgs/manifest.txt` (`dram pkgs list | wc -l`) on each host.
+      `pkgbuilds/manifest.txt` (`dram pkgs list | wc -l`) on each host.
 - [ ] `dram pkgs key` on cabin shows one fingerprint three times.
 - [ ] `bash bin/check.sh` on the Mac ends with `all checks passed`
-      (§3 for the lists, §12 for `pkgs/`).
+      (§3 for the lists, §12 for `pkgbuilds/`).
 - [ ] `flatpak list --app --columns=application,origin` shows only the three
       apps, all `flathub`.

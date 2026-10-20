@@ -24,7 +24,7 @@
 
 Reference: `system/decommission.sh --help` (the host side), `bin/forget-host.sh --help`
 (the Mac side), `docs/security/identity/yubikeys.md` ("A key is lost"), `docs/toolchain/packaging/README.md` §2 ("The signing
-key"), `pkgs/README.md` ("Key custody"), `docs/security/network/vpn.md`.
+key"), `pkgbuilds/README.md` ("Key custody"), `docs/security/network/vpn.md`.
 
 ## Before you start
 
@@ -99,7 +99,7 @@ The next builder imports it (`gpg --import`, then the fingerprint into
 `~/.config/dram/gpgkey`) after `DRAM_BUILDER_HOST=<name> sudo bash
 system/dram-builder-setup.sh`; `bin/sync-dram-repo.sh` `SRC=` then points at it. Or let it
 go: the next builder runs `dram pkgs key --new` (it pins the new key in
-`system/pacman-dram-repo.sh` and `pkgs/dram.asc`), rebuilds and publishes every package,
+`system/pacman-dram-repo.sh` and `keys/dram-repo.asc`), rebuilds and publishes every package,
 and every host runs `sudo bash system/pacman-dram-repo.sh`, which trusts the new key and
 drops the old one (chapter 7, "`[dram]` from scratch").
 

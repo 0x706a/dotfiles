@@ -1,5 +1,5 @@
 # host: cabin-win only - what is about that box, not a role, as packages/host-cabin.txt is on
-# Arch: the case's temperature panel (Antec Flux Pro, pkgs/dram-case-display/README.md)
+# Arch: the case's temperature panel (Antec Flux Pro, pkgbuilds/dram-case-display/README.md)
 # and the companion app of its NVIDIA GPU.
 # One name per line, own-line comments only: winget:<id>, msstore:<id> (the Microsoft Store)
 # or manual:<name> (a Script unit installs it, or it is installed by hand); each name in one

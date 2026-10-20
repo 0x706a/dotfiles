@@ -19,7 +19,7 @@ The other scripts belong to the divisions in the table below, and each one's hea
 - bash, git and coreutils; `nix` and `home-manager`, for the flake's `<user>@<host>` configuration.
 - `pacman`, `pacman-contrib` (`paccache`, `pacdiff`, `checkupdates`), `arch-audit` and `rebuild-detector`, for `update` and `doctor`.
 - By command: `flatpak`, `borgmatic`, `snapper`, `efibootmgr`, `sbctl`, `vim` for `pacnew`, `rofi` for the theme picker.
-- From this repo: `modules/hosts/<host>.nix`, `install/lib/detect.sh` and `install/lib/roles.sh`, the lists in `packages/`, `packages/register.tsv`, `pkgs/manifest.txt` and `pkgs/dram.asc`, the tables in `system/` and their scripts, `keys/`, `CHANGELOG.md` and `flake.lock`.
+- From this repo: `modules/hosts/<host>.nix`, `install/lib/detect.sh` and `install/lib/roles.sh`, the lists in `packages/`, `packages/register.tsv`, `pkgbuilds/manifest.txt` and `keys/dram-repo.asc`, the tables in `system/` and their scripts, `keys/`, `CHANGELOG.md` and `flake.lock`.
 - It runs `bin/check.sh`, `bin/pkgs.sh`, `bin/yubikey.sh` and `dram-theme` from the same checkout.
 - `bash-completion`, from `packages/base.txt`, loads the completion.
 

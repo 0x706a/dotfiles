@@ -1,6 +1,6 @@
 LicenseRef-Arch-Recipe
 
-The package recipes under pkgs/<name>/ (PKGBUILD, .SRCINFO and the helper files a
+The package recipes under pkgbuilds/<name>/ (PKGBUILD, .SRCINFO and the helper files a
 PKGBUILD installs) were copied from the Arch Linux package sources or the Arch User
 Repository (AUR), then reviewed and pinned. Each recipe keeps the terms its source
 repository grants, and its maintainers and contributors are named in the header of its

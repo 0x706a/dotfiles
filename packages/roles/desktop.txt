@@ -164,7 +164,7 @@ ccid
 # a notification while a key waits for a touch: ly, hyprlock, git and an agent-held ssh
 # key print nothing, the key only blinks (user service in modules/desktop.nix)
 yubikey-touch-detector
-# --- [dram] names only a desktop needs (pkgs/README.md "Every host, or one role") ----
+# --- [dram] names only a desktop needs (pkgbuilds/README.md "Every host, or one role") ----
 # They install through dram apply once [dram] is synced; headless hosts never get them.
 # Hyprland plugins are ABI-bound to hyprland's version (docs/toolchain/packaging/README.md §9)
 hyprland-plugin-hyprfocus

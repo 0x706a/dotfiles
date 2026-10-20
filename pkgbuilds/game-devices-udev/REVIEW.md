@@ -14,7 +14,7 @@ udev rules that give the logged-in user third-party game controllers, so Steam I
 
 The rules cover 8BitDo, Sony, Microsoft, Nintendo, Razer, Hori, PowerA and others, and the package loads `uinput` at boot.
 Tag `1.1` is signed by its author, Fabian Bornschein (`fabiscafe`, an Arch Linux staff member).
-His public key is in `pkgs/game-devices-udev/keys/pgp/6E58E886A8E07538A2485FAED6A4F386B4881229.asc`, from keys.openpgp.org, so the chroot checks the tag without a keyserver.
+His public key is in `pkgbuilds/game-devices-udev/keys/pgp/6E58E886A8E07538A2485FAED6A4F386B4881229.asc`, from keys.openpgp.org, so the chroot checks the tag without a keyserver.
 
 ## Runs at build and install time
 

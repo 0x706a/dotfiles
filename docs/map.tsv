@@ -239,15 +239,14 @@ dotfiles/.config/VSCodium/	toolchain	development	editor	docs/toolchain/developme
 dotfiles/.config/codium-flags.conf	toolchain	development	editor	docs/toolchain/development/README.md
 windows/units/vscodium-open-remote-ssh.ps1	toolchain	development	editor	docs/toolchain/development/README.md
 # Packaging: the [dram] repo, Flatpak, the winget lists
-pkgs/	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
-pkgs/hyprland-plugin-*/	design	shell-and-bars	hyprland	docs/design/shell-and-bars/README.md
-pkgs/dram-case-display/	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
+pkgbuilds/	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
+pkgbuilds/hyprland-plugin-*/	design	shell-and-bars	hyprland	docs/design/shell-and-bars/README.md
+pkgbuilds/dram-case-display/	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
 bin/pkgs.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 bin/sync-dram-repo.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 system/dram-builder-setup.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 system/pacman-dram-repo.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 packages/roles/builder.txt	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
-packages/aur.txt	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 system/flatpak-setup.sh	toolchain	packaging	flatpak	docs/toolchain/packaging/README.md
 packages/flatpak/	toolchain	packaging	flatpak	docs/toolchain/packaging/README.md
 packages/flatpak/desktop.txt	toolchain	-	apps	docs/toolchain/README.md
@@ -293,7 +292,7 @@ system/gaming-setup.sh	toolchain	profiles	gaming	docs/toolchain/profiles/README.
 dotfiles/.config/gamemode.ini	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.config/hypr/gaming.lua	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/gamemode.sh	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
-pkgs/dram-gaming-mode/	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
+pkgbuilds/dram-gaming-mode/	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 windows/units/battle-net.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 windows/units/jagex-launcher.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 windows/units/ubisoft-connect.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
@@ -311,6 +310,7 @@ docs/security/network/	security	network	-	docs/security/network/README.md
 docs/security/software-supply/	security	software-supply	-	docs/security/software-supply/README.md
 # Identity: the YubiKeys, SSH, secrets
 keys/	security	identity	yubikeys	docs/security/identity/README.md
+keys/dram-repo.asc	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 bin/yubikey.sh	security	identity	yubikeys	docs/security/identity/README.md
 system/yubikey-setup.sh	security	identity	yubikeys	docs/security/identity/README.md
 system/fido2-enroll.sh	security	identity	yubikeys	docs/security/identity/README.md
@@ -323,7 +323,7 @@ modules/secrets.nix	security	identity	secrets	docs/security/identity/README.md
 system/secrets-bootstrap.sh	security	identity	secrets	docs/security/identity/README.md
 dotfiles/.local/share/applications/proton-pass.desktop	security	identity	secrets	docs/security/identity/README.md
 system/pacman-hooks/70-proton-pass-sandbox.hook	security	identity	secrets	docs/security/identity/README.md
-pkgs/proton-pass-*/	security	identity	secrets	docs/security/identity/README.md
+pkgbuilds/proton-pass-*/	security	identity	secrets	docs/security/identity/README.md
 # Boot trust: Secure Boot, UKIs, TPM2, Windows' own ESP
 system/secureboot-*.sh	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 system/uki-presets.sh	security	boot-trust	ukis	docs/security/boot-trust/README.md

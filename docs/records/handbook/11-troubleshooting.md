@@ -86,7 +86,7 @@ checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `d
 | `dkms: no module installed for kernel(s)` | `pacman -Q linux-headers linux-lts-headers` | install the missing headers; `sudo dkms autoinstall -k <ver>` |
 | `flake.lock is N days old` | `dram doctor` dram section | `dram update --full`; commit `flake.lock` when happy |
 | `modules/ or flake changed after the last dram switch (generation N days old)` right after a push | `git -C ~/git/dotfiles log -1` is newer than `~/.local/state/dram/last-switch` | `dram switch` (it writes `last-switch`) |
-| `checkrebuild` names a package | `checkrebuild -v`; `pacman -Qi <pkg> \| grep Packager` | it is a `[dram]` package (`packages/aur.txt` is empty and there is no AUR helper): on cabin `dram pkgs build <pkg> && dram pkgs publish`, then `bin/sync-dram-repo.sh` from the Mac, then `dram update` on each host — the `lib32-mpg123` case of 2026-10-06. |
+| `checkrebuild` names a package | `checkrebuild -v`; `pacman -Qi <pkg> \| grep Packager` | it is a `[dram]` package (there is no AUR helper): on cabin `dram pkgs build <pkg> && dram pkgs publish`, then `bin/sync-dram-repo.sh` from the Mac, then `dram update` on each host — the `lib32-mpg123` case of 2026-10-06. |
 
 ## 4. YubiKeys and secrets
 
@@ -120,17 +120,17 @@ checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `d
 
 | Symptom | Check | Fix |
 |---|---|---|
-| `[dram]` package: `signature from "pj dram packages" is unknown trust` / `marginal trust` (also right after a re-key) | `dram doctor --supply` (`[dram] SigLevel`, `database is signed`); `pacman -Sl dram \| wc -l` | `sudo bash system/pacman-dram-repo.sh` (idempotent: imports and locally signs `pkgs/dram.asc`, drops an older dram key, writes the stanza) then `dram update` |
-| `pacman-dram-repo.sh`: `pkgs/dram.asc fingerprint X != expected Y — refusing to lsign an unknown key` | the key and its pin travel in one commit (`dram pkgs key --new`): `git log -1 --format=%h -- pkgs/dram.asc system/pacman-dram-repo.sh` here and on the builder | bring the builder's commit here (pull to the Mac, release, `dram update`), then run it again |
+| `[dram]` package: `signature from "pj dram packages" is unknown trust` / `marginal trust` (also right after a re-key) | `dram doctor --supply` (`[dram] SigLevel`, `database is signed`); `pacman -Sl dram \| wc -l` | `sudo bash system/pacman-dram-repo.sh` (idempotent: imports and locally signs `keys/dram-repo.asc`, drops an older dram key, writes the stanza) then `dram update` |
+| `pacman-dram-repo.sh`: `keys/dram-repo.asc fingerprint X != expected Y — refusing to lsign an unknown key` | the key and its pin travel in one commit (`dram pkgs key --new`): `git log -1 --format=%h -- keys/dram-repo.asc system/pacman-dram-repo.sh` here and on the builder | bring the builder's commit here (pull to the Mac, release, `dram update`), then run it again |
 | `dram pkgs build`: `no signing key in ~/.config/dram/gpgkey` | `gpg --list-secret-keys` | a fresh builder: `dram pkgs key --new` (chapter 7, "`[dram]` from scratch"); a kept key: `gpg --import` its export, its fingerprint into that file |
 | `pacman -Sy` fails on `dram.db` (`failed to synchronize all databases`) | `ls /var/lib/dram-repo/dram.db /var/lib/dram-repo/dram.db.sig` | `bin/sync-dram-repo.sh` from the Mac (carries cabin's `/srv/dram` over); `sudo bash system/pacman-dram-repo.sh` only adds the `Include` once the db exists |
-| `[dram] repo has N package(s), pkgs/manifest.txt lists M` | `dram pkgs list \| wc -l` | on cabin `dram pkgs build && dram pkgs publish`; then `bin/sync-dram-repo.sh` from the Mac |
-| `unaccounted foreign package: X` | `pacman -Qi X` (`Packager`, install date) | vendor it into `pkgs/` (`docs/toolchain/packaging/README.md` §7), add it to `packages/aur.txt` with a comment (nothing builds that list; it only silences the check), or `sudo pacman -Rns X` |
+| `[dram] repo has N package(s), pkgbuilds/manifest.txt lists M` | `dram pkgs list \| wc -l` | on cabin `dram pkgs build && dram pkgs publish`; then `bin/sync-dram-repo.sh` from the Mac |
+| `unaccounted foreign package: X` | `pacman -Qi X` (`Packager`, install date) | vendor it into `pkgbuilds/` (`docs/toolchain/packaging/README.md` §7), or `sudo pacman -Rns X` |
 | `[i] listed but not installed here: …` | — | information: declared for another host (a role package on a host without that role) |
 | `plugin package X built for hyprland A, hyprland is B` | `pacman -Q hyprland` | on cabin `dram pkgs build hyprland-plugin-hyprtasking hyprland-plugin-hyprfocus && dram pkgs publish`, then `dram update` here |
 | `N package(s) with altered files outside /etc` | `pacman -Qkk <pkg>`; `pacman -Qo <file>` | compare with the cached package and reinstall per `docs/security/software-supply/integrity.md`, "Reacting to an altered file" |
 | `N orphaned package(s)` | `pacman -Qqdt` | `sudo pacman -Rns $(pacman -Qqdt)`; `dram update` asks the same question |
-| `dram pkgs check` refuses a package name | the name exists in an official repo (`pacman -Si <name>`) | `[dram]` sits above `[core]` and would shadow it silently; list it in `pkgs/OVERRIDES` only on purpose |
+| `dram pkgs check` refuses a package name | the name exists in an official repo (`pacman -Si <name>`) | `[dram]` sits above `[core]` and would shadow it silently; list it in `pkgbuilds/OVERRIDES` only on purpose |
 | `maintenance not installed: …` / `pacman.conf is missing …` | `dram doctor` pacman section | `sudo bash system/maintenance.sh --dry-run`, then without the flag |
 
 ## Done when

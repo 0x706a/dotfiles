@@ -1,4 +1,4 @@
-# pkgs
+# pkgbuilds
 
 [Toolchain](../docs/toolchain/README.md) › [Packaging](../docs/toolchain/packaging/README.md) › The `[dram]` repo
 
@@ -24,10 +24,10 @@ cabin builds and signs them, and each Arch host installs them from `/var/lib/dra
 
 ## Copy it alone
 
-1. Copy `bin/pkgs.sh`, `system/dram-builder-setup.sh`, `system/pacman-dram-repo.sh` and the `pkgs/<name>/` directories you want.
-2. Write your own `pkgs/manifest.txt` with one `name=pkgver-pkgrel` line per package, start `pkgs/BUILDLOG` empty, and delete `pkgs/dram.asc`.
+1. Copy `bin/pkgs.sh`, `system/dram-builder-setup.sh`, `system/pacman-dram-repo.sh` and the `pkgbuilds/<name>/` directories you want.
+2. Write your own `pkgbuilds/manifest.txt` with one `name=pkgver-pkgrel` line per package, start `pkgbuilds/BUILDLOG` empty, and delete `keys/dram-repo.asc`.
 3. On the builder, as root: `DRAM_BUILDER_HOST=$(hostname) DRAM_BUILDER_USER=<you> bash system/dram-builder-setup.sh`.
-4. As that user: `bin/pkgs.sh key --new`. It makes an ed25519 signing key, exports `pkgs/dram.asc` and pins the fingerprint in `system/pacman-dram-repo.sh`. Set `PACKAGER` to your name and address first.
+4. As that user: `bin/pkgs.sh key --new`. It makes an ed25519 signing key, exports `keys/dram-repo.asc` and pins the fingerprint in `system/pacman-dram-repo.sh`. Set `PACKAGER` to your name and address first.
 5. `bin/pkgs.sh check`, then `bin/pkgs.sh build` and `bin/pkgs.sh publish`.
 6. On each host: `sudo DRAM_REPO_OWNER=<you> bash system/pacman-dram-repo.sh`, fill `/var/lib/dram-repo`, then run it again to add the `Include`.
 7. `pacman -Sl dram` lists the packages, and `pacman -Qi <name>` shows your `PACKAGER` once one is installed.
@@ -68,7 +68,7 @@ My own packages, `dram-case-display` and `dram-gaming-mode`, also have a module 
 
 Each package goes through review, bump, build, sign and publish.
 
-1. Review: a package enters `pkgs/` only after its PKGBUILD, `.install` and hooks have been read.
+1. Review: a package enters `pkgbuilds/` only after its PKGBUILD, `.install` and hooks have been read.
    `REVIEW.md` records what it is, what runs at build and install time, and what changed against the AUR.
    `UPSTREAM` records the exact commit that was read: `aur:<pkgbase> <sha> <date>`, `own:` for my own packages, `arch:` for an ex-official one.
 2. Bump: `dram pkgs update [name]` shows the AUR diff since `UPSTREAM` (`PKGBUILD`, `*.install`, hooks) in `$PAGER`, and merges it on top of this copy only after a `y`.
@@ -94,7 +94,7 @@ The rules that follow from it:
   `[dram]` wins over the AUR because it is a real repo, not through inflated versions.
   A package bumped ahead of the AUR (proton-pass-bin) carries the newer version.
 - Signing keys ride along.
-  When upstream signs its release, the public key lives in `pkgs/<name>/keys/pgp/<fpr>.asc`, so makepkg imports it and the chroot needs no keyserver.
+  When upstream signs its release, the public key lives in `pkgbuilds/<name>/keys/pgp/<fpr>.asc`, so makepkg imports it and the chroot needs no keyserver.
   As of 2026-10-13 `game-devices-udev` is the one package that does.
 - The Hyprland plugins are bound to Hyprland's ABI: they carry `depends=('hyprland=<version>')`, and a Hyprland bump means rebuilding both (§9 of the runbook).
 - An ex-official package comes from Arch's own repo, not from whoever adopted the name in the AUR.
@@ -112,7 +112,7 @@ The rules that follow from it:
 
 ```sh
 name=foo
-mkdir pkgs/$name && cd pkgs/$name
+mkdir pkgbuilds/$name && cd pkgbuilds/$name
 curl -O "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=$name"   # and the .install, hooks, patches
 # read it, all of it, then:
 #   pin: a release tarball and the sha256 you computed, or #commit=/#tag=; the vendor hash for a -bin
@@ -126,7 +126,6 @@ dram pkgs check $name && dram pkgs build $name && dram pkgs publish
 ```
 
 A package that is only a build dependency goes in `BUILD-ONLY` too.
-`packages/aur.txt` stays empty: a name lives in one list only.
 
 ## Repo order and shadowing
 
@@ -136,11 +135,11 @@ Nothing needs that as of 2026-10-13, and it is dangerous by default: `dram pkgs 
 
 ## Key custody
 
-- One signing key, made on cabin by `dram pkgs key --new` as the builder user. Its fingerprint is in `~/.config/dram/gpgkey`, outside the repo, and its public half in `pkgs/dram.asc`.
+- One signing key, made on cabin by `dram pkgs key --new` as the builder user. Its fingerprint is in `~/.config/dram/gpgkey`, outside the repo, and its public half in `keys/dram-repo.asc`.
 - `system/pacman-dram-repo.sh` pins the fingerprint (`EXPECTED_FPR`), imports the key into pacman's keyring on each host, signs it locally, and refuses any other key.
 - The private key lives in `~/.gnupg` on cabin and in one export, on offline media and in Proton Pass. `~/.gnupg` is not in the Borg set (`modules/backup.nix`), and the passphrase is in Proton Pass.
-- The key expires after two years: `gpg --quick-set-expire <fpr> 2y`, export `dram.asc` again, commit, and run `system/pacman-dram-repo.sh` on each host. `dram doctor --supply` warns from 90 days before.
-- A lost key: `dram pkgs key --new`, commit the new `dram.asc` with the new pin, run the setup script on each host, rebuild and publish everything. Installed packages stay; pacman does not check their old signatures again.
+- The key expires after two years: `gpg --quick-set-expire <fpr> 2y`, export `keys/dram-repo.asc` again, commit, and run `system/pacman-dram-repo.sh` on each host. `dram doctor --supply` warns from 90 days before.
+- A lost key: `dram pkgs key --new`, commit the new `keys/dram-repo.asc` with the new pin, run the setup script on each host, rebuild and publish everything. Installed packages stay; pacman does not check their old signatures again.
 - A compromised builder means a compromised key. That is the threat model, and why the builder is the desktop on the LAN, not the laptop.
 
 ## Files
@@ -151,7 +150,6 @@ Nothing needs that as of 2026-10-13, and it is dangerous by default: `dram pkgs 
 | `BUILD-ONLY` | names built only to feed other builds, never installed on a host |
 | `OVERRIDES` | names allowed to shadow core, extra or multilib; empty |
 | `BUILDLOG` | `name version sha256 date`, one line per build (`dram pkgs log`) |
-| `dram.asc` | the public half of the signing key |
 | `<name>/PKGBUILD` | the reviewed recipe, sources pinned |
 | `<name>/.SRCINFO` | written by `makepkg --printsrcinfo`; `dram pkgs update` writes it again |
 | `<name>/UPSTREAM` | `aur:`, `own:` or `arch:`, the commit that was read, and its date |

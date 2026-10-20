@@ -9,5 +9,5 @@ linux-lts
 linux-lts-headers
 nvidia-open-lts
 # the temperature panel on the case (Antec Flux Pro, USB 2022:0522): our own [dram] package;
-# udev starts its service when the panel appears (pkgs/dram-case-display/README.md)
+# udev starts its service when the panel appears (pkgbuilds/dram-case-display/README.md)
 dram-case-display

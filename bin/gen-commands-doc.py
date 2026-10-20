@@ -67,7 +67,7 @@ WHEN = [
          "the flake for `pj@<host>` with a dated `-b bak-<stamp>`. Bare `home-manager switch` is **forbidden**: it ignores the flake and once tore down every dotfile symlink"),
         ("go back one Home Manager generation", "`dram rollback [N]`", "asks first; `dram switch` goes forward again"),
         ("take a vendored package to its new AUR version", "`dram pkgs update <name>`",
-         "**packaging, not updating**: edits `pkgs/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it"),
+         "**packaging, not updating**: edits `pkgbuilds/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it"),
         ("converge `/etc`, hooks, timers, services", "`sudo bash system/maintenance.sh`", "**convergence, not updating**: idempotent, `--dry-run` first"),
         ("get this repo's commits onto a host", "`bin/push-host.sh pj@<host>` (Mac)",
          "deploys the repo (tracked files only) plus every tag; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update`"),

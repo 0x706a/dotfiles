@@ -146,7 +146,7 @@ in {
     "qutebrowser/config.py".source = link ".config/qutebrowser/config.py";
     "VSCodium/User/settings.json".source = link ".config/VSCodium/User/settings.json";
     "VSCodium/User/settings.json.default".source = link ".config/VSCodium/User/settings.json.default";
-    # Electron flag file read by the codium launcher (pkgs/vscodium-bin, one flag per line)
+    # Electron flag file read by the codium launcher (pkgbuilds/vscodium-bin, one flag per line)
     "codium-flags.conf".source  = link ".config/codium-flags.conf";
     # spotify-launcher ([extra]) reads a TOML config instead of a flags file
     "spotify-launcher.conf".source = link ".config/spotify-launcher.conf";
@@ -186,7 +186,7 @@ in {
   # and overwritten on the next `dram switch`; change it here instead. Desktop ids:
   # librewolf.desktop (extra/librewolf), thunar.desktop, thunderbird.desktop,
   # dev.vencord.Vesktop.desktop (Flatpak export, docs/toolchain/packaging/flatpak.md), codium.desktop
-  # (pkgs/vscodium-bin ships codium.desktop + codium-url-handler.desktop),
+  # (pkgbuilds/vscodium-bin ships codium.desktop + codium-url-handler.desktop),
   # imv.desktop (extra/imv), org.pwmt.zathura.desktop (extra/zathura, PDF via
   # zathura-pdf-mupdf). All of them are in packages/roles/desktop.txt or the Flatpak set.
   xdg.mimeApps = {

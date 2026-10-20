@@ -4,12 +4,13 @@
 Checks packages/register.tsv, the machine-readable half of decisions/0013: every
 name this repo installs must carry a verdict against the three rules (FOSS,
 Origin, Community). Names come from four places: the pacman lists
-(packages/*.txt + packages/roles/*.txt, aur.txt excepted), the [dram] install set
-(pkgs/manifest.txt minus pkgs/BUILD-ONLY), the Flatpak apps (packages/flatpak/<role>.txt, read by
-system/flatpak-setup.sh) and the Nix user layer (home.packages lists,
-programs.* and ${pkgs.<name>} references in modules/*.nix). Windows has lists
-of its own: packages/winget/<role>.txt and host-<host>.txt, one winget:<id>,
-msstore:<id> or manual:<name> (a Script unit's or a hand install) per line.
+(packages/*.txt + packages/roles/*.txt), the [dram] install set
+(pkgbuilds/manifest.txt minus pkgbuilds/BUILD-ONLY), the Flatpak apps
+(packages/flatpak/<role>.txt, read by system/flatpak-setup.sh) and the Nix
+user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
+modules/*.nix). Windows has lists of its own: packages/winget/<role>.txt and
+host-<host>.txt, one winget:<id>, msstore:<id> or manual:<name> (a Script
+unit's or a hand install) per line.
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -84,17 +85,17 @@ def pacman_names(out):
     for sub in ("packages", os.path.join("packages", "roles")):
         d = os.path.join(ROOT, sub)
         for fn in sorted(os.listdir(d)):
-            if fn.endswith(".txt") and fn != "aur.txt":
+            if fn.endswith(".txt"):
                 for s in lines(os.path.join(d, fn)):
                     out.setdefault(s, os.path.join(sub, fn))
 
 
 def dram_names(out):
-    build_only = set(lines(os.path.join(ROOT, "pkgs", "BUILD-ONLY")))
-    for s in lines(os.path.join(ROOT, "pkgs", "manifest.txt")):
+    build_only = set(lines(os.path.join(ROOT, "pkgbuilds", "BUILD-ONLY")))
+    for s in lines(os.path.join(ROOT, "pkgbuilds", "manifest.txt")):
         name = s.split("=")[0]
         if name not in build_only:
-            out.setdefault(name, "pkgs/manifest.txt")
+            out.setdefault(name, "pkgbuilds/manifest.txt")
 
 
 def flatpak_names(out):

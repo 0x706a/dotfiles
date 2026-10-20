@@ -14,7 +14,7 @@ Arch owns the boot order: Windows boots from its own firmware entry and puts rEF
 | [Operate from the Mac](operate.md) | every command that renders, pushes, converges and reads a PC from the Mac, and where its logs are | `bin/render-windows.sh`, `bin/push-windows.sh`, `bin/win.sh` | no: a page of this repo's own commands |
 | [Debloat and autostart](debloat.md) | removes the declared bloat and switches off whatever starts by itself unless it is declared | `install/windows/dram-windows/debloat.ps1`, `autostart.ps1`, the base role's privacy policies | yes, after editing its lists |
 | [Boot guard](boot-guard.md) | keeps rEFInd first in the firmware's boot order, gives Windows its own ESP, keeps Windows away from Secure Boot and the firmware | `install/windows/dram-windows/boot-guard.ps1`, `own-esp.ps1`, `system/windows-esp-retire.sh` | only on a PC that dual-boots with rEFInd |
-| Case display | drives cabin's case temperature panel from Arch and from Windows | `pkgs/dram-case-display/`, `install/windows/dram-windows/case-display.ps1` | its page: [pkgs/dram-case-display/README.md](../../../pkgs/dram-case-display/README.md) |
+| Case display | drives cabin's case temperature panel from Arch and from Windows | `pkgbuilds/dram-case-display/`, `install/windows/dram-windows/case-display.ps1` | its page: [pkgbuilds/dram-case-display/README.md](../../../pkgbuilds/dram-case-display/README.md) |
 
 ## How the branches fit
 
@@ -139,7 +139,7 @@ It runs as the SYSTEM task `dram-case-display`, which cabin-win's host file decl
 The CPU's temperature needs the PawnIO driver ([decision log](../../../decisions/log.md#d124)); the GPU's falls back to `nvidia-smi`.
 `debloat.ps1` removes Antec's own iUnity.
 The bench systems leave the panel dark: they would need the same program.
-How the panel and the frame work: [pkgs/dram-case-display/README.md](../../../pkgs/dram-case-display/README.md).
+How the panel and the frame work: [pkgbuilds/dram-case-display/README.md](../../../pkgbuilds/dram-case-display/README.md).
 
 ## Operating it
 
