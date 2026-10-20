@@ -87,6 +87,7 @@ washi is the house theme: the boot chain's palette and the Windows look both com
 | The Adwaita pointer on Arch and Windows | 2026-10-12 | [log](../../decisions/log.md#d132) |
 | Icons change through copies and registry overrides, never a system file | 2026-10-12 | [log](../../decisions/log.md#d135) |
 | Each display runs at its highest refresh rate | 2026-10-12 | [log](../../decisions/log.md#d137) |
+| The PC's name in the corner of the boot screens and Windows' wallpaper | 2026-10-20 | [log](../../decisions/log.md#d215) |
 
 ## Open
 

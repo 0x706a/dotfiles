@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=letterpress
-Description=House palette splash: paper, the pj wordmark, a 1px vermilion progress rule
+Description=House palette splash: paper, the PC's name in the corner, a 1px vermilion progress rule
 ModuleName=script
 
 [script]

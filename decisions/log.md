@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D214, one section each.
+Every numbered decision behind this repo, D1 to D215, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, and D214 the folder of the boot screens.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, and D215 the PC's name in their corner.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1453,3 +1453,13 @@ The setup scripts that install them stay flat in `system/` with the other setup 
 Each theme's page is the README in its folder, the Plymouth splash's included: `system/plymouth-setup.sh` installs a theme without its Markdown, so a README never reaches a UKI and an edit to it rebuilds nothing ([ADR 0028](0028-tidy-names.md)).
 
 Decided 2026-10-20 · Design › Shell & bars · [ADR 0028](0028-tidy-names.md), `system/boot-screens/README.md`, `system/plymouth-setup.sh`, `docs/design/shell-and-bars/boot-screens.md`
+
+### D215
+
+The boot screens and Windows' wallpaper, lock screen and sign-in screen show the PC's name in the lower-left corner, where "pj" stood: rEFInd's menu, the Plymouth splash in the same place, and on Windows one page for the desktop and the lock screen, which the sign-in screen shows unblurred.
+One PC has one name: cabin's Arch and cabin-win's Windows both show `cabin`, from `windows.pc`, which is the host without `-win` unless the host file sets it, the rule HostKeyAlias and `dram.ps1` already follow.
+Each name is rendered into `system/boot-screens/host-marks/<name>/`, the theme folders keep a page with no name for a PC without one, and `bin/check.sh` §11 fails for a desktop host whose name is not rendered.
+The account picture stays the "pj" seal ([D91](#d91)): it stands for the user, not the PC.
+Windows stages the page as `wallpaper.png`, a new path, so both units set it again once instead of leaving Windows on the copy it cached of the old picture.
+
+Decided 2026-10-20 · Design › Shell & bars · `system/boot-screens/host-marks/README.md`, `system/boot-screens/gen-boot-assets.py`, `windows/options.nix`, `docs/design/shell-and-bars/boot-screens.md`

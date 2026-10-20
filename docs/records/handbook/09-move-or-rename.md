@@ -120,7 +120,8 @@ Everything below is for one host, `OLD` → `NEW`. Each row is a place the hostn
 | 5 | `/etc/ly/config.ini` | `box_title = OLD` (the greeter's box) | `sudo bash system/ly-setup.sh --anim none` (default: `hostname`) |
 | 6 | `~/.ssh/id_ed25519.pub` | the comment `<user>@OLD`; the key bytes stay | `ssh-keygen -c` |
 | 7 | GitHub, UniFi | key titles, the WireGuard client name, the reservation name — cosmetic | by hand |
-| 8 | docs | prose naming the host | `git grep -lw OLD -- docs README.md` |
+| 8 | `system/boot-screens/host-marks/OLD/` (a desktop host) | the name drawn in the corner of rEFInd's menu, the Plymouth splash and Windows' wallpaper; `bin/check.sh` §11 fails a desktop host without its folder | `gen-boot-assets.py --font <Fraunces.ttf> --name NEW`, `git rm -r` the OLD folder (`--check` reports it as stale); on the host, the boot-look hook |
+| 9 | docs | prose naming the host | `git grep -lw OLD -- docs README.md` |
 
 ### 1. The repo, on the Mac (one commit, not pushed yet)
 
@@ -131,6 +132,8 @@ sed -i '' "s/hostName = \"$OLD\"/hostName = \"$NEW\"/" modules/hosts/$NEW.nix
 git mv inventory/$OLD inventory/$NEW
 sed -i '' "s/^  # host: $OLD\$/  # host: $NEW/; s/^  - &$OLD /  - \&$NEW /; s/^          - \*$OLD\$/          - *$NEW/" .sops.yaml
 git grep -n -w "$OLD" -- inventory/$NEW docs README.md   # the prose rows; edit by hand
+python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name $NEW   # a desktop host: host-marks/NEW/
+git rm -r -q system/boot-screens/host-marks/$OLD          # --check lists it as stale until it goes
 bash bin/check.sh                                        # §2 and §11 pass; §6 lists any doc path still naming inventory/OLD/
 git commit -m "rename $OLD -> $NEW"
 ```
@@ -153,6 +156,7 @@ bin/push-host.sh <user>@<address>
 # the host
 dram switch                                        # builds <user>@NEW; ends with the generation number
 sudo bash system/ly-setup.sh --anim none           # prints: … box_title NEW
+sudo bash system/boot-screens-setup.sh             # a desktop host, or yes when `dram apply` asks about the boot look: rEFInd and the splash show NEW; the UKIs rebuild once
 ssh-keygen -c -C "$(id -un)@$NEW" -f ~/.ssh/id_ed25519   # prints: Comment '<user>@OLD' changed to '<user>@NEW'
 dram harvest                                       # rewrites inventory/NEW/ (etc/hostname now says NEW); commit it, pull it to the Mac
 ```

@@ -94,7 +94,7 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 ## Consequences
 
 - No host runs a test, so these renames change nothing on a host.
-- The `system/` renames change no installed file except the rEFInd theme on the ESP: `system/refind-setup.sh` copies `system/refind-letterpress/` whole whenever it differs, and its README and a `theme.conf` comment name the new scripts, so the next accepted boot-look hook copies the theme once more.
+- The `system/` renames change no installed file except the rEFInd theme on the ESP: `system/refind-setup.sh` copies the rEFInd theme folder (then `system/refind-letterpress/`, now `system/boot-screens/refind-letterpress/`) whole whenever it differs, and its README and a `theme.conf` comment name the new scripts, so the next accepted boot-look hook copies the theme once more.
   `dram` reads `system/apply-hooks.tsv` and `system/files.tsv` from the same checkout as the scripts, so an update or a rollback to an older tag gets the names and the tables together.
   Each installed hook and `/etc/systemd/system/fstrim.*.d/wsl.conf` keeps its target name and bytes, so `dram doctor` sees no drift.
   `system/harden.sh` now calls `system/ly-setup.sh`. `dram apply` asks before every run of an `ask` hook, changed or not, and `ly-setup.sh` writes the same config as before, so the edit neither makes the hardening run nor changes the greeter.

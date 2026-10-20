@@ -170,11 +170,6 @@
    "source": "repo:dotfiles/.config/themes/washi/browser.css"
   },
   {
-   "path": "letterpress.png",
-   "sha256": "",
-   "source": "repo:system/boot-screens/refind-letterpress/background.png"
-  },
-  {
    "path": "letterpress/accent.json",
    "sha256": "",
    "source": "repo:install/windows/letterpress/accent.json"
@@ -203,6 +198,11 @@
    "path": "units/fonts-machine.ps1",
    "sha256": "",
    "source": "repo:windows/units/fonts-machine.ps1"
+  },
+  {
+   "path": "wallpaper.png",
+   "sha256": "",
+   "source": "repo:system/boot-screens/host-marks/cabin/background.png"
   }
  ],
  "byHand": [

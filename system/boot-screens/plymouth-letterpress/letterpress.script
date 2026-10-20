@@ -1,8 +1,9 @@
 # =============================================================================
 #  letterpress — Plymouth "script" theme in the house palette.
 #    paper #1c140f (top) -> #100c09 (bottom), ink #e6d6cb, accent #c0442b
-#    - wordmark.png ("pj", pre-rendered: Plymouth has no fonts of its own)
-#    - a 1px-tall accent rule under it whose width is progress * 240, centred
+#    - mark.png (the PC's name, pre-rendered: Plymouth has no fonts of its own)
+#      bottom-left, where rEFInd's background has it
+#    - a 1px-tall accent rule at the middle whose width is progress * 240, centred
 #      (Plymouth.SetBootProgressFunction), over a faint 240px track
 #    - LUKS password prompt + message handlers kept from the catppuccin theme
 #  A script error never blocks the boot: Plymouth keeps the background and
@@ -20,19 +21,27 @@ cx = Window.GetX() + sw / 2;
 cy = Window.GetY() + sh / 2;
 
 BAR_W = 240;                      # full width of the progress rule
-GAP   = 28;                       # space between wordmark and rule
 
-# ---- wordmark ----------------------------------------------------------------
-wordmark.image  = Image("wordmark.png");
-wordmark.sprite = Sprite(wordmark.image);
-wordmark.sprite.SetX(cx - wordmark.image.GetWidth() / 2);
-wordmark.sprite.SetY(cy - wordmark.image.GetHeight() - GAP / 2);
-wordmark.sprite.SetZ(10);
+# ---- the PC's name, bottom-left, where rEFInd's background has it ------------
+# rEFInd stretches its 2560x1440 page to the screen (banner_scale fillscreen);
+# the mark is that page's corner, scaled and placed the same way.
+sx = sw / 2560;
+sy = sh / 1440;
+mark.image = Image("mark.png");
+mark.w = Math.Int(mark.image.GetWidth() * sx);
+mark.h = Math.Int(mark.image.GetHeight() * sy);
+if (mark.w < 1) mark.w = 1;
+if (mark.h < 1) mark.h = 1;
+mark.scaled = mark.image.Scale(mark.w, mark.h);
+mark.sprite = Sprite(mark.scaled);
+mark.sprite.SetX(Window.GetX() + Math.Int(96 * sx));
+mark.sprite.SetY(Window.GetY() + sh - Math.Int(96 * sy) - mark.h);
+mark.sprite.SetZ(10);
 
 # ---- progress rule -------------------------------------------------------------
 # track.png / bar.png are 240x1 strips (subtext / accent); the bar is scaled to
 # the current progress so no per-frame text rendering is needed.
-rule_y = cy + GAP / 2;
+rule_y = cy;
 
 track.image  = Image("track.png");
 track.sprite = Sprite(track.image);

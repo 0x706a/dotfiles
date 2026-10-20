@@ -69,7 +69,7 @@ ly, the greeter there, shows no picture.
 
 The committed images were rendered on 2026-10-12 in the container, with ImageMagick 7.1.2-31 from the flake's pinned nixpkgs.
 There the script's last fallback applies, the Nix store, which holds nixpkgs' `eb-garamond` 0.016.
-The Zebar masthead draws its own seal in CSS, and the "pj" of [the boot screens](../../../../docs/design/shell-and-bars/boot-screens.md) is a separate mark set in Fraunces.
+The Zebar masthead draws its own seal in CSS, and [the boot screens](../../../../docs/design/shell-and-bars/boot-screens.md) show the PC's name instead, set in Fraunces.
 
 ## The drawing
 

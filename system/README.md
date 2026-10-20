@@ -40,7 +40,7 @@ A single script carries its facts in its header; this page indexes them and desc
 | `bench-disk.sh` | lays out cabin's bench disk | [Bench OSes](../docs/platforms/bench/README.md) |
 | `windows-esp-retire.sh` | takes Windows' boot files off Arch's ESP once Windows has its own | [Boot guard](../docs/platforms/windows/boot-guard.md) |
 | `wsl-setup.sh`, `wsl/` | a WSL clone's system half | [wsl/README.md](wsl/README.md) |
-| [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
+| [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, each PC's name in `host-marks/`, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
 | `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
 | `harden.sh`, `nftables.conf`, `network-setup.sh`, `networkmanager/` | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
 | `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/boot-trust/README.md) |

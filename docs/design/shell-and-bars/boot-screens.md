@@ -8,8 +8,8 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 
 | | |
 |---|---|
-| Code | [`system/boot-screens/`](../../../system/boot-screens/README.md): `system/boot-screens/house-palette.sh`, [`system/boot-screens/refind-letterpress/`](../../../system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](../../../system/boot-screens/plymouth-letterpress/README.md), `system/boot-screens/gen-boot-assets.py`, and the old themes in `system/boot-screens/refind-catppuccin/` and `system/boot-screens/plymouth-catppuccin/`; `system/ly-setup.sh` and the other setup scripts beside the folder |
-| Runs on | the Arch hosts with the desktop role (cabin, lantern, campfire) |
+| Code | [`system/boot-screens/`](../../../system/boot-screens/README.md): `system/boot-screens/house-palette.sh`, [`system/boot-screens/refind-letterpress/`](../../../system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](../../../system/boot-screens/plymouth-letterpress/README.md), [`system/boot-screens/host-marks/`](../../../system/boot-screens/host-marks/README.md), `system/boot-screens/gen-boot-assets.py`, and the old themes in `system/boot-screens/refind-catppuccin/` and `system/boot-screens/plymouth-catppuccin/`; `system/ly-setup.sh` and the other setup scripts beside the folder |
+| Runs on | the Arch hosts with the desktop role (cabin, lantern, campfire); each PC's page is also the wallpaper and lock screen of the Windows hosts with the desktop role (cabin-win, thermos) |
 | Needs | rEFInd 0.14.2, Plymouth 26.134.222 and ly 1.4.1 from pacman, tested 2026-10; Python 3 with Pillow and a Fraunces font file to render the images again |
 | Decided in | rEFInd in front of the UKIs and Plymouth on them ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), amended 2026-10-12); the labels kept under rEFInd's icons, 2026-10-05 |
 
@@ -18,10 +18,12 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 | Screen | Drawn by | Its look |
 |---|---|---|
 | the boot menu | rEFInd | `system/boot-screens/refind-letterpress/`: a background, two selection frames and 90 icons, as PNGs |
-| the splash | Plymouth's script plugin | `system/boot-screens/plymouth-letterpress/`: the wordmark and the rule as PNGs, the gradient and the text colors in the script |
+| the splash | Plymouth's script plugin | `system/boot-screens/plymouth-letterpress/`: the PC's name and the rule as PNGs, the gradient and the text colors in the script |
 | the greeter | ly on tty2 | `/etc/ly/config.ini`, which `system/ly-setup.sh` writes from the house palette |
 
-Neither rEFInd nor Plymouth can set the wordmark in Fraunces, so `system/boot-screens/gen-boot-assets.py` renders it and the other images, and the PNGs are committed.
+The menu and the splash show the PC's name in the lower-left corner, in the same place on both.
+One PC has one name: cabin's Arch and cabin-win's Windows both show `cabin`.
+Neither rEFInd nor Plymouth can set a name in Fraunces, so `system/boot-screens/gen-boot-assets.py` renders each desktop PC's name and the other images, and the PNGs are committed.
 `system/boot-screens-setup.sh` applies the three in boot order: `refind-setup.sh`, then `plymouth-setup.sh`, which rebuilds the UKIs, then `ly-setup.sh`.
 `dram apply` runs it as a hook on hosts with the desktop role, and asks first.
 
@@ -35,8 +37,8 @@ The Plymouth script and the comment at the top of rEFInd's `theme.conf` repeat t
 |---|---|---|---|
 | paper | `HP_PAPER` | `#1c140f` | the top of each background gradient, rEFInd's menu background, ly's `bg` |
 | paper bottom | `HP_PAPER_BOTTOM` | `#100c09` | the bottom of the gradients, the dark end of the full-color icons' one-tone print |
-| ink | `HP_INK` | `#e6d6cb` | the splash's wordmark and text, the operating systems' icons, ly's `fg` and the heads of its matrix rain |
-| subtext | `HP_SUBTEXT` | `#a89484` | the mark in the corner of rEFInd's background, the other icons, the splash's rule track, ly's matrix rain |
+| ink | `HP_INK` | `#e6d6cb` | the splash's text, the operating systems' icons, ly's `fg` and the heads of its matrix rain |
+| subtext | `HP_SUBTEXT` | `#a89484` | the PC's name in the corner of rEFInd's background and of the splash, the other icons, the splash's rule track, ly's matrix rain |
 | accent | `HP_ACCENT` | `#c0442b` | the splash's progress rule, rEFInd's selection frames, ly's `border_fg` and `error_fg` |
 
 Paper, paper bottom, ink and accent are washi's `base`, `crust`, `text` and `accent`.
@@ -52,7 +54,9 @@ Nothing checks that the three screens match `house-palette.sh`.
 `system/boot-screens/refind-letterpress/` follows the layout of the rEFInd-minimal theme.
 `refind-setup.sh` copies it to `<ESP>/EFI/refind/themes/letterpress/`, and the `refind.conf` it writes includes `theme.conf`.
 `banner` puts `background.png` behind the menu, and `banner_scale fillscreen` stretches it to the screen.
-The image is 2560 × 1440 px of the paper gradient with a faint grain, and a small "pj" in subtext at the bottom left.
+The image is 2560 × 1440 px of the paper gradient with a faint grain, and the PC's name small in subtext at the bottom left.
+The theme's own `background.png` has no name: `refind-setup.sh` puts the PC's page, `system/boot-screens/host-marks/<name>/background.png`, in its place on the way to the ESP, the name taken from `/etc/hostname`, as `dram` takes it.
+A PC with no page gets the plain one, and the script warns.
 rEFInd takes the menu's background color from the banner's top-left pixel, so that pixel is plain paper.
 `selection_big.png` and `selection_small.png` draw a 1 px accent frame on transparent, 144 px around the chosen entry and 64 px around the chosen tool.
 The entries show `os_arch.png` for both Arch kernels, `os_win.png` for Windows and `os_systemd.png` for "Snapshots & recovery", and `showtools shutdown` leaves one tool, power off.
@@ -67,8 +71,10 @@ A full-color icon is printed in one tone, its brightness mapped from the bottom 
 ## The Plymouth splash
 
 `system/boot-screens/plymouth-letterpress/` is a script theme, which `plymouth-setup.sh` installs as `/usr/share/plymouth/themes/letterpress/` and makes the default.
-The script paints the paper gradient, `#1c140f` at the top to `#100c09` at the bottom, and centers `wordmark.png`: "pj" in ink, 281 × 267 px, shown at its own size.
-A 1 px rule runs 28 px under the wordmark.
+The script paints the paper gradient, `#1c140f` at the top to `#100c09` at the bottom, and draws `mark.png`, the PC's name, in the lower-left corner.
+`plymouth-setup.sh` installs the PC's `system/boot-screens/host-marks/<name>/mark.png` as `mark.png`; the theme's own is one transparent pixel.
+The mark is the corner of the rEFInd page: the script scales it by the screen's width over 2560 and its height over 1440, and sets it 96 px in from the corner at that scale, so the name stays where rEFInd's `fillscreen` showed it.
+A 1 px rule runs across the middle of the screen.
 It is `bar.png`, a 240 × 1 accent strip scaled to the boot's progress and growing from the center, over `track.png`, a subtext strip at 35 % opacity.
 The progress comes from the callback of `Plymouth.SetBootProgressFunction`, because the script API has no `Plymouth.GetProgress()`.
 When Plymouth quits, the script fills the rule, so the hand-off to ly shows a full line.
@@ -112,8 +118,10 @@ The greeter shows a change at the next logout.
 ## The boot assets
 
 `system/boot-screens/gen-boot-assets.py` renders the PNGs from `house-palette.sh` and a serif font.
-The committed files date from 2026-10-06 and are set in Fraunces (OFL), the variable font from the Google Fonts repository.
-I fetched it into a scratch directory for the render: the Mac I render on has no Fraunces, and the repo does not keep it.
+The committed files are set in Fraunces (OFL), the variable font from the Google Fonts repository: `https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf`.
+The render of 2026-10-20 used the file with sha256 `177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb` and Pillow 13.0.0, and with them it writes the committed PNGs byte for byte.
+I fetch the font into a scratch directory for a render: the Mac I render on has no Fraunces, and the repo does not keep it.
+The script prints the font file, its sha256 and Pillow's version, which go here when they change.
 The script sets the font's axes to `opsz` 144, `wght` 600, `SOFT` 100 and `WONK` 1, each held within the font's range.
 Without `--font`, it asks `fc-list` for Fraunces, then EB Garamond, Hoefler Text, Iowan Old Style, Baskerville, Charter, Noto Serif and DejaVu Serif.
 It prefers a semibold file, then a regular one, and prints the file it used.
@@ -121,17 +129,22 @@ With none of them installed, it falls back to Pillow's bitmap font and prints a 
 
 | File | Pixels | What |
 |---|---|---|
-| `plymouth-letterpress/wordmark.png` | 281 × 267 | "pj" at 260 px in ink, on transparent |
+| `plymouth-letterpress/mark.png` | 1 × 1 | one transparent pixel: the splash with no name |
 | `plymouth-letterpress/bar.png`, `track.png` | 240 × 1 | the rule in the accent, and its track in subtext |
-| `refind-letterpress/background.png` | 2560 × 1440 | the gradient, the grain, and "pj" at 112 px in subtext, 96 px in from the bottom-left corner |
+| `refind-letterpress/background.png` | 2560 × 1440 | the gradient and the grain, with no name |
+| `host-marks/<name>/background.png` | 2560 × 1440 | the same page with the name at 112 px in subtext, 96 px in from the bottom-left corner |
+| `host-marks/<name>/mark.png` | as the name | the name alone on transparent, the same pixels as that corner |
 | `refind-letterpress/selection_big.png`, `selection_small.png` | 144 × 144, 64 × 64 | 1 px accent frames on transparent |
 | `refind-letterpress/icons/*.png` | as the source | the mocha icons, recolored; `--icons-from` names another source directory |
 
 The grain moves about 1.5 % of the background's pixels 4 or 6 levels lighter or darker, picked by a random generator seeded with 1.
 It leaves the top-left 4 × 4 pixels alone and sets the first one to paper, since rEFInd samples it.
-With the same font file, a second render writes byte-identical PNGs.
-`--check` lists the main files and their sizes, and it exits 1 when one is missing or larger than 300 KB.
-`background.png` is also cabin-win's wallpaper and lock screen (`windows/roles/desktop.nix`), so a new render is a Windows render input as well.
+The names are those of the host files whose one-line roles list has `"desktop"`: `hostName` in `modules/hosts/`, and `pc` in `windows/hosts/`, which is the host without `-win` unless the file sets it.
+They are `cabin`, `campfire`, `lantern` and `thermos`, and `--name` renders one alone.
+Every name sits on one baseline, the font's ascent below the top of its image, so a name with a descender stands where one without does.
+With the same font file, a second render writes byte-identical PNGs, and a file whose pixels did not change is not written again.
+`--check` lists the main files and each desktop host's two with their sizes, and it exits 1 when one is missing or larger than 300 KB; a folder in `host-marks/` that no host names is listed as stale.
+Each Windows desktop host's wallpaper and lock screen is its page, `host-marks/<pc>/background.png` (`windows/roles/desktop.nix`), so a new render is a Windows render input as well.
 
 ## The Catppuccin themes
 
@@ -149,6 +162,7 @@ Three of its files differ from that commit: `os_linux.png`, a copy of `os_arch.p
 bash system/boot-screens-setup.sh --dry-run                          # each screen's diff; writes nothing, needs no root
 python3 system/boot-screens/gen-boot-assets.py --check                 # the committed PNGs and their sizes
 python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf>   # renders them again and prints the font file it used
+python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name <name>   # one PC's page and mark
 sudo bash system/boot-screens-setup.sh                               # rEFInd, Plymouth with a UKI rebuild, ly, one Hyprland session
 ```
 
@@ -157,8 +171,15 @@ To change the palette:
 1. Change the five lines of `system/boot-screens/house-palette.sh`.
 2. Change the same colors in `system/boot-screens/plymouth-letterpress/letterpress.script`, in its two background calls and the ink of its message and password text, and in the comment at the top of `system/boot-screens/refind-letterpress/theme.conf`.
 3. Render the PNGs again with `gen-boot-assets.py --font`, and commit them with the two files.
-4. Render cabin-win again with `bin/render-windows.sh cabin-win`, since `background.png` is its wallpaper.
+4. Render the Windows builds again with `bin/render-windows.sh`, since each PC's page is its wallpaper.
 5. On each host, answer yes when `dram apply` asks about the boot look, or run `sudo bash system/boot-screens-setup.sh`.
+
+To add a desktop host:
+
+1. Give it its host file with `"desktop"` in its roles.
+   A Windows host whose name is not its host without `-win` sets `pc = "<name>";` on one line.
+2. Render its name with `gen-boot-assets.py --font <Fraunces.ttf> --name <name>`; `bin/check.sh` fails until both files are in `host-marks/<name>/`.
+3. For a Windows host, render its build with `bin/render-windows.sh <host>`.
 
 To go back to the Catppuccin themes:
 
@@ -171,6 +192,9 @@ sudo bash system/plymouth-setup.sh --theme catppuccin
 
 - The boot screens keep washi's colors under each desktop theme.
 - The Plymouth script and the comment in `theme.conf` repeat the palette by hand, and nothing compares them with `house-palette.sh`.
-- Only the wordmark is Fraunces: rEFInd sets its labels in its built-in font, and Plymouth sets its messages in the initramfs's one Sans font.
+- Only the names are Fraunces: rEFInd sets its labels in its built-in font, and Plymouth sets its messages in the initramfs's one Sans font.
+- The names are images, so a renamed host shows the plain page until its new name is rendered and released.
+- `fillscreen` stretches the 2560 × 1440 page on a screen that is not 16:9, and the splash scales its mark the same way, so the name keeps its place but not its proportions.
+- Windows' wallpaper and lock-screen units compare only the picture's path, so a page rendered again at the same path can leave Windows showing its cached copy.
 - `boot-screens-setup.sh` installs the Letterpress themes and runs `ly-setup.sh --anim none`, so the Catppuccin themes and the matrix last until the next `dram apply` that runs the hook.
 - The WSL clones have no boot screens, and cabin-win's Windows tile hands over to Windows' own boot screens.

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--dry-run]
+# usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 #
 # The boot splash on the UKI chain (docs/platforms/arch/boot-chain.md; decisions/0011): firmware ->
 # rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/boot-screens/plymouth-<theme>/,
-# without its README, to /usr/share/plymouth/themes/ and makes it the default; puts the
+# without its README, to /usr/share/plymouth/themes/ and makes it the default; for letterpress
+# with the PC's name, system/boot-screens/host-marks/<name>/mark.png, as its mark.png (without
+# one, the theme's own blank mark); puts the
 # `plymouth` hook right after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
 # /etc/kernel/cmdline and writes /etc/kernel/cmdline.fallback without them, which every
 # preset's fallback UKI is built from (the safety net stays verbose); then rebuilds the
@@ -14,17 +16,22 @@
 # Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 #
 #   --theme NAME   letterpress (default, the house palette) | catppuccin (the old one)
+#   --name NAME    the PC's name in the corner (default: the host's name, /etc/hostname)
 #   --dry-run      print what would change; touch nothing
 #   -h, --help     this text
 #
 # exit: 0 ok · 1 not root, not a UKI host, plymouth missing, or a step failed · 2 bad usage
 # see: docs/platforms/arch/boot-chain.md
 
-THEME=letterpress DRY=0
+THEME=letterpress DRY=0 NAME=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --theme)
       THEME="${2:-}"
+      shift
+      ;;
+    --name)
+      NAME="${2:-}"
       shift
       ;;
     --dry-run) DRY=1 ;;
@@ -40,6 +47,11 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$THEME" in letterpress | catppuccin) ;; *)
+  sed -n '2s/^# \{0,1\}//p' "$0" >&2
+  exit 2
+  ;;
+esac
+case "$NAME" in *[!a-z0-9-]*)
   sed -n '2s/^# \{0,1\}//p' "$0" >&2
   exit 2
   ;;
@@ -94,6 +106,16 @@ for f in "$SRC"/*; do
   case "$f" in *.md) continue ;; esac
   [ -f "$f" ] && cp "$f" "$TMP/theme/"
 done
+# and this PC's name as letterpress's mark
+NAME="${NAME:-$(cat /etc/hostname 2>/dev/null || uname -n)}"
+if [ "$THEME" = letterpress ]; then
+  if [ -f "$DIR/boot-screens/host-marks/$NAME/mark.png" ]; then
+    cp "$DIR/boot-screens/host-marks/$NAME/mark.png" "$TMP/theme/mark.png" || die "could not stage $NAME's mark"
+    ok "the mark: $NAME"
+  else
+    warn "no system/boot-screens/host-marks/$NAME/: the splash shows no name (python3 system/boot-screens/gen-boot-assets.py --font <ttf> --name $NAME)"
+  fi
+fi
 if [ -d "$DEST" ] && diff -rq "$TMP/theme" "$DEST" >/dev/null 2>&1; then ok "$DEST up to date"; else
   CHANGED=1
   if [ "$DRY" = 1 ]; then echo "  [dry-run] install $(cd "$TMP/theme" && echo *) -> $DEST"; else

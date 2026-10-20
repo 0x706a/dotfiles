@@ -104,6 +104,7 @@ A new role is a new `packages/roles/<role>.txt` with a register row for each nam
 | Symptom | Check | Fix |
 |---|---|---|
 | `bin/check.sh` §11 fails a host file | the file has no one-line `roles = [ … ];`, names a role without a list, or misses `hostName`, `isLaptop` or `gpu` | write the line on one line, quoted; add the missing flag |
+| §11 fails a desktop host with `no system/boot-screens/host-marks/<name>/background.png` | the host's name has not been rendered for the boot screens | `python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name <name>`, then commit `host-marks/<name>/` |
 | §3 warns that a host's explicit package is in no list | `inventory/<host>/packages/` is the host's last harvest | declare it in a list, or remove it on the host |
 | §3 warns that a declared name is installed nowhere | the list has it, no harvest shows it | install it on a host and harvest, or drop the line |
 | `dram` refuses to run in WSL with a metal host file | the distro took the Windows computer's name | name the distro in `/etc/wsl.conf` ([WSL](../wsl/README.md#when-something-is-wrong)) |

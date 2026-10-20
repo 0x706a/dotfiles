@@ -1,38 +1,52 @@
 #!/usr/bin/env python3
-"""usage: gen-boot-assets.py [--font PATH] [--check] [--icons-from DIR]
+"""usage: gen-boot-assets.py [--font PATH] [--name NAME]... [--check] [--icons-from DIR]
 
 Renders the committed PNGs for the boot chain. Plymouth and rEFInd cannot load
-fonts, so the wordmark is pre-rendered here from system/boot-screens/house-palette.sh
-and committed. Re-run only when the palette or the wordmark changes; the outputs
-are deterministic (seeded grain), so a re-run with the same font produces
-byte-identical files.
+fonts, so each PC's name is pre-rendered here in the colors of
+system/boot-screens/house-palette.sh and committed. Re-run when the palette
+changes or a desktop host is added or renamed; the outputs are deterministic
+(seeded grain), and a file whose pixels did not change is not rewritten.
 
     python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf
+    python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf --name lantern
     python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
+The names are the desktop hosts': each modules/hosts/<h>.nix whose one-line
+roles list has "desktop" (its hostName), and each windows/hosts/<h>.nix with
+"desktop" (its pc, else its host without -win). cabin and cabin-win are one PC
+and one name, cabin.
+
 Outputs (all under system/boot-screens/):
-  plymouth-letterpress/wordmark.png   "pj", ink, transparent  (Plymouth, 1:1)
+  plymouth-letterpress/mark.png       1x1 transparent: the splash with no name
   plymouth-letterpress/bar.png        240x1 accent strip      (progress rule)
   plymouth-letterpress/track.png      240x1 subtext strip     (rule track)
-  refind-letterpress/background.png   2560x1440 paper + grain + wordmark
+  refind-letterpress/background.png   2560x1440 paper + grain, no name
   refind-letterpress/selection_big.png    144x144 1px accent frame
   refind-letterpress/selection_small.png   64x64  1px accent frame
   refind-letterpress/icons/*.png      catppuccin mocha icons recoloured
                                       (os_* -> ink, the rest -> subtext)
+  host-marks/<name>/background.png    the background with <name> bottom-left
+                                      (rEFInd, Windows' wallpaper and lock screen)
+  host-marks/<name>/mark.png          <name> alone on transparent, the corner's
+                                      pixels (Plymouth scales it to the screen)
 
 Needs Pillow. Font: Fraunces (OFL) if given/found, else the first serif found
-by fc-list from the FALLBACKS list. The chosen file is printed: note it in
-docs/design/shell-and-bars/boot-screens.md when it changes.
+by fc-list from the FALLBACKS list. The chosen file, its sha256 and Pillow's
+version are printed: note them in docs/design/shell-and-bars/boot-screens.md
+when they change.
 
-  --font PATH       TTF/OTF to render the wordmark with (Fraunces preferred; else the first serif found)
-  --check           only list the output files and their sizes
+  --font PATH       TTF/OTF to render the names with (Fraunces preferred; else the first serif found)
+  --name NAME       render only this name's marks (repeatable; default: every desktop host)
+  --check           only list the output files and their sizes, and every desktop host's marks
   --icons-from DIR  source icons (default: system/boot-screens/refind-catppuccin/assets/mocha/icons)
   -h, --help        this text
 
-exit: 0 ok · 1 Pillow missing or a render failed · 2 bad usage
+exit: 0 ok · 1 Pillow missing, a render failed or a file is missing · 2 bad usage
 see: docs/design/shell-and-bars/boot-screens.md
 """
 import argparse
+import glob
+import hashlib
 import os
 import random
 import re
@@ -47,6 +61,9 @@ def _pil():  # imported after the arguments are parsed, so --help needs no Pillo
         sys.exit("Pillow is required: pip install pillow (or pacman -S python-pillow)")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+MARKS = os.path.join(HERE, "host-marks")
+NAME_RE = re.compile(r"[a-z][a-z0-9-]*\Z")
 FALLBACKS = ["Fraunces", "EB Garamond", "Hoefler Text", "Iowan Old Style",
              "Baskerville", "Charter", "Noto Serif", "DejaVu Serif"]
 
@@ -62,6 +79,40 @@ def palette():
         if k not in cols:
             sys.exit(f"house-palette.sh: HP_{k} missing")
     return cols
+
+
+def _first(lines, key):
+    """The first `<key> = "<value>"` of the non-comment lines, as install/lib/roles.sh reads it."""
+    rx = re.compile(r'^\s*(?:dram\.|windows\.)?' + key + r'\s*=\s*(?:\[([^]]*)\]|"([^"]*)")')
+    for ln in lines:
+        m = rx.match(ln)
+        if m:
+            return m.group(1) if m.group(1) is not None else m.group(2)
+    return None
+
+
+def names():
+    """The desktop hosts' names, sorted: Arch's hostName, Windows' pc (else host without -win)."""
+    found = set()
+    for kind in ("modules/hosts", "windows/hosts"):
+        for f in sorted(glob.glob(os.path.join(REPO, kind, "*.nix"))):
+            with open(f) as fh:
+                lines = [l for l in fh if not l.lstrip().startswith("#")]
+            roles = _first(lines, "roles") or ""
+            if '"desktop"' not in roles:
+                continue
+            if kind == "modules/hosts":
+                name = _first(lines, "hostName")
+            else:
+                name = _first(lines, "pc")
+                if name is None:
+                    host = _first(lines, "host")
+                    name = host[:-len("-win")] if host and host.endswith("-win") else host
+            if name and NAME_RE.match(name):
+                found.add(name)
+            else:
+                print(f"!! {os.path.relpath(f, REPO)}: no name to render", file=sys.stderr)
+    return sorted(found)
 
 
 def find_font(explicit):
@@ -106,14 +157,33 @@ def load_font(path, size):
     return font
 
 
-def text_image(text, font, colour, pad=8):
+def name_image(text, font, colour, pad=8):
+    """The name on transparent. The height is the font's ascent and descent, and the text sits
+    on one baseline, so every name stands on the same line whether or not it has descenders."""
+    ascent, descent = font.getmetrics()
     probe = Image.new("RGBA", (1, 1))
     bbox = ImageDraw.Draw(probe).textbbox((0, 0), text, font=font, anchor="ls")
-    w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    im = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((pad - bbox[0], pad - bbox[1]), text, font=font,
+    w = bbox[2] - bbox[0]
+    im = Image.new("RGBA", (w + 2 * pad, ascent + descent + 2 * pad), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((pad - bbox[0], pad + ascent), text, font=font,
                             fill=colour + (255,), anchor="ls")
     return im
+
+
+def save(im, path):
+    """Write the PNG only when its pixels differ from the file's, so a re-run on another
+    Pillow or zlib keeps the unchanged files byte for byte."""
+    if os.path.exists(path):
+        try:
+            with Image.open(path) as old:
+                old.load()
+                if old.mode == im.mode and old.size == im.size and old.tobytes() == im.tobytes():
+                    return False
+        except OSError:
+            pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path, optimize=True)
+    return True
 
 
 def strip(width, colour):
@@ -126,7 +196,7 @@ def frame(size, colour):
     return im
 
 
-def background(w, h, top, bottom, wordmark, seed=1, density=0.015):
+def background(w, h, top, bottom, mark=None, seed=1, density=0.015):
     # vertical gradient, drawn as rows (compresses well)
     im = Image.new("RGB", (w, h))
     px = im.load()
@@ -148,10 +218,12 @@ def background(w, h, top, bottom, wordmark, seed=1, density=0.015):
         r, g, b = px[x, y]
         px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
     px[0, 0] = top  # belt and braces: rEFInd samples this pixel
-    # wordmark bottom-left
+    if mark is None:
+        return im
+    # the name bottom-left
     margin = 96
     im = im.convert("RGBA")
-    im.alpha_composite(wordmark, (margin, h - margin - wordmark.height))
+    im.alpha_composite(mark, (margin, h - margin - mark.height))
     return im.convert("RGB")
 
 
@@ -175,7 +247,7 @@ def recolour(src, dst, colour, paper, ink):
             k = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
             out.append(tuple(round(paper[i] + (ink[i] - paper[i]) * k) for i in range(3)) + (a,))
     im.putdata(out)
-    im.save(dst, optimize=True)
+    save(im, dst)
 
 
 def main():
@@ -186,34 +258,49 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-h", "--help", action="help", help=argparse.SUPPRESS)
     ap.add_argument("--font", help=argparse.SUPPRESS)
+    ap.add_argument("--name", action="append", default=[], help=argparse.SUPPRESS)
     ap.add_argument("--check", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--icons-from", default=os.path.join(HERE, "refind-catppuccin/assets/mocha/icons"), help=argparse.SUPPRESS)
     args = ap.parse_args()
+    for n in args.name:
+        if not NAME_RE.match(n):
+            ap.error(f"--name {n}: a host name is lowercase letters, digits and -, starting with a letter")
     _pil()
 
     ply = os.path.join(HERE, "plymouth-letterpress")
     ref = os.path.join(HERE, "refind-letterpress")
-    outputs = [os.path.join(ply, f) for f in ("wordmark.png", "bar.png", "track.png")] + \
+    outputs = [os.path.join(ply, f) for f in ("mark.png", "bar.png", "track.png")] + \
               [os.path.join(ref, f) for f in ("background.png", "selection_big.png", "selection_small.png")]
+    hosts = names()
+    marked = sorted(set(args.name)) if args.name else hosts
 
     if not args.check:
+        import PIL
         c = palette()
         font_path = find_font(args.font)
-        print(f"font: {font_path or '(Pillow default)'}")
-        big = load_font(font_path, 260)     # Plymouth wordmark (shown 1:1)
-        small = load_font(font_path, 112)   # rEFInd background corner mark
+        if font_path:
+            with open(font_path, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            print(f"font: {font_path} (sha256 {digest})")
+        else:
+            print("font: (Pillow default)")
+        print(f"Pillow {PIL.__version__}")
+        small = load_font(font_path, 112)   # the name in the corner
 
-        os.makedirs(ply, exist_ok=True)
         os.makedirs(os.path.join(ref, "icons"), exist_ok=True)
-        text_image("pj", big, c["INK"]).save(os.path.join(ply, "wordmark.png"), optimize=True)
-        strip(240, c["ACCENT"]).save(os.path.join(ply, "bar.png"), optimize=True)
-        strip(240, c["SUBTEXT"]).save(os.path.join(ply, "track.png"), optimize=True)
+        save(Image.new("RGBA", (1, 1), (0, 0, 0, 0)), os.path.join(ply, "mark.png"))
+        save(strip(240, c["ACCENT"]), os.path.join(ply, "bar.png"))
+        save(strip(240, c["SUBTEXT"]), os.path.join(ply, "track.png"))
 
-        mark = text_image("pj", small, c["SUBTEXT"])
-        background(2560, 1440, c["PAPER"], c["PAPER_BOTTOM"], mark).save(
-            os.path.join(ref, "background.png"), optimize=True)
-        frame(144, c["ACCENT"]).save(os.path.join(ref, "selection_big.png"), optimize=True)
-        frame(64, c["ACCENT"]).save(os.path.join(ref, "selection_small.png"), optimize=True)
+        save(background(2560, 1440, c["PAPER"], c["PAPER_BOTTOM"]), os.path.join(ref, "background.png"))
+        save(frame(144, c["ACCENT"]), os.path.join(ref, "selection_big.png"))
+        save(frame(64, c["ACCENT"]), os.path.join(ref, "selection_small.png"))
+
+        for name in marked:
+            mark = name_image(name, small, c["SUBTEXT"])
+            save(mark, os.path.join(MARKS, name, "mark.png"))
+            save(background(2560, 1440, c["PAPER"], c["PAPER_BOTTOM"], mark),
+                 os.path.join(MARKS, name, "background.png"))
 
         if os.path.isdir(args.icons_from):
             for name in sorted(os.listdir(args.icons_from)):
@@ -231,6 +318,8 @@ def main():
         outputs += [os.path.join(icons, f) for f in sorted(os.listdir(icons))]
     else:
         print(f"MISSING {os.path.relpath(icons, HERE)}/"); bad += 1
+    for name in sorted(set(hosts) | set(marked)):
+        outputs += [os.path.join(MARKS, name, f) for f in ("background.png", "mark.png")]
     for p in outputs:
         if not os.path.exists(p):
             print(f"MISSING {os.path.relpath(p, HERE)}"); bad += 1; continue
@@ -240,6 +329,10 @@ def main():
             bad += 1
         if flag or not p.endswith(os.path.join("icons", os.path.basename(p))):
             print(f"{size:8d}  {os.path.relpath(p, HERE)}{flag}")
+    if os.path.isdir(MARKS):
+        for d in sorted(os.listdir(MARKS)):
+            if os.path.isdir(os.path.join(MARKS, d)) and d not in hosts and d not in marked:
+                print(f"stale    host-marks/{d}/ (no desktop host has this name)")
     print(f"{len(outputs)} files checked, {bad} problems")
     sys.exit(1 if bad else 0)
 

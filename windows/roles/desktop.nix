@@ -2,7 +2,8 @@
 
 # desktop - a Windows PC with a screen: the Letterpress desktop (docs/design/README.md; its apps
 # are packages/winget/desktop.txt). Dark paper, ink and the vermilion
-# accent as a rule; the rEFInd/Plymouth art as wallpaper and lock screen; a clear sign-in, Arch's
+# accent as a rule; the boot art with the PC's name in its corner as wallpaper, lock and sign-in
+# screen (windows.pc; system/boot-screens/host-marks/); a clear sign-in, Arch's
 # Adwaita pointer, no sounds; a quiet Start and Explorer, Start's pins declared by the roles
 # (startPins); the masthead, a Zebar bar across the top of every monitor over an auto-hidden
 # taskbar; the house fonts for every account; conhost in the scheme's colours. What lives
@@ -33,7 +34,9 @@ in
         # the look on the signed-in desktop at once: converge.ps1 and dram.ps1 start it there
         # after the phases, whenever it is staged
         "apply-live.ps1".source = repo + "/install/windows/dram-windows/apply-live.ps1";
-        "letterpress.png".source = repo + "/system/boot-screens/refind-letterpress/background.png";
+        # the boot art with this PC's name in the corner, for the wallpaper and lock-screen units
+        # below; they compare only the path, so a picture changed at the same path stays cached
+        "wallpaper.png".source = repo + "/system/boot-screens/host-marks/${config.windows.pc}/background.png";
         # the cursor units read the pin itself (roles and sums); GNOME's licence asks for the NOTICE
         "cursors/cursors.pin".source = repo + "/install/windows/cursors.pin";
         "cursors/NOTICE".source = repo + "/install/windows/cursors.notice";
@@ -152,7 +155,7 @@ in
         elevated = false;
       };
       letterpress-wallpaper = {
-        description = "the Letterpress art (rEFInd's background) on the desktop";
+        description = "the Letterpress art with the PC's name (rEFInd's background) on the desktop";
         elevated = false;
       };
       letterpress-lock-screen = {

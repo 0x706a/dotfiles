@@ -73,7 +73,7 @@ They are downloaded when a release is staged, and they are not committed to this
 
 The seal is "pj" in EB Garamond Italic on a vermilion disc ringed in paper.
 `bin/gen-avatar.sh` renders it at each size Windows keeps for an account picture, and `account-picture.ps1` sets it ([decided 2026-10-12](../../../decisions/log.md#d91)).
-The Zebar masthead draws its own copy of the seal in CSS, and the boot wordmark is a separate "pj" set in Fraunces ([Boot screens](../shell-and-bars/boot-screens.md)).
+The Zebar masthead draws its own copy of the seal in CSS, and the boot screens show the PC's name, set in Fraunces, in place of a seal ([Boot screens](../shell-and-bars/boot-screens.md)).
 Its files and how to render it: [the seal's README](../../../dotfiles/.local/share/dram/README.md).
 
 ## Boot icons

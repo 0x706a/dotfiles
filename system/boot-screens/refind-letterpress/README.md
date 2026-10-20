@@ -4,13 +4,13 @@
 
 A rEFInd theme in the house palette: the boot menu set like a title page.
 Dark paper runs from `#1c140f` down to `#100c09`, the icons are printed in pale ink and gray with each name under its icon, and a 1 px vermilion frame marks the selected entry.
-My initials sit small in the bottom-left corner.
+The PC's name sits small in the bottom-left corner, from a page rendered for each PC.
 The palette and the design behind it are in [Boot screens](../../../docs/design/shell-and-bars/boot-screens.md).
 
 | | |
 |---|---|
 | Needs | rEFInd 0.14.2, tested 2026-10; Python 3 with Pillow only to render the images again |
-| Copy alone | yes, after replacing the mark in `background.png`; keep two license notices with the icons |
+| Copy alone | yes: `background.png` carries no name until you render yours; keep two license notices with the icons |
 | License | MIT, except the icons: Catppuccin's are MIT, rEFInd's own are mostly CC-BY-SA-3.0 |
 
 ## What it needs
@@ -18,8 +18,8 @@ The palette and the design behind it are in [Boot screens](../../../docs/design/
 - rEFInd 0.14.2 from Arch's `extra` repo, tested on cabin in 2026-10.
 - A screen of any size: `banner_scale fillscreen` stretches the 2560×1440 background to fit.
 - No fonts.
-  rEFInd sets the labels in its built-in font, and the mark is part of the background image.
-- To render the images again: Python 3 with Pillow, `system/boot-screens/gen-boot-assets.py`, the five colors in `system/boot-screens/house-palette.sh`, the source icons in `system/boot-screens/refind-catppuccin/assets/mocha/icons/`, and a serif for the mark.
+  rEFInd sets the labels in its built-in font, and the PC's name is part of the background image.
+- To render the images again: Python 3 with Pillow, `system/boot-screens/gen-boot-assets.py`, the five colors in `system/boot-screens/house-palette.sh`, the source icons in `system/boot-screens/refind-catppuccin/assets/mocha/icons/`, and a serif for the name.
 - Not needed: Nix, Home Manager or `dram`.
   Secure Boot checks rEFInd's binary, and rEFInd reads the theme's files without a signature.
 
@@ -35,21 +35,23 @@ The palette and the design behind it are in [Boot screens](../../../docs/design/
 
    rEFInd reads the included file in place.
    A `banner` or `showtools` line after it replaces the theme's, and a later `hideui` line hides more on top of the theme's list.
-3. Replace the mark, since `background.png` carries my initials.
+3. Put your name in the corner, or keep the plain page.
    Draw your own 2560×1440 background and keep its top-left pixel plain paper: rEFInd takes the menu's background color from that pixel.
-   Or copy `system/boot-screens/gen-boot-assets.py` and `system/boot-screens/house-palette.sh` into one directory, change `"pj"` in the script's two `text_image("pj", …)` calls, and run `python3 gen-boot-assets.py --font <a serif .ttf>`.
-   It writes `refind-letterpress/` and `plymouth-letterpress/` next to itself and leaves the icons alone when it finds no source icons.
+   Or copy `system/boot-screens/gen-boot-assets.py` and `system/boot-screens/house-palette.sh` into one directory and run `python3 gen-boot-assets.py --font <a serif .ttf> --name <name>`.
+   It writes `refind-letterpress/`, `plymouth-letterpress/` and `host-marks/<name>/` next to itself, and leaves the icons alone when it finds no source icons.
+   Copy `host-marks/<name>/background.png` over the theme's `background.png`.
 4. Keep the icons' notices with them.
    Copy `system/boot-screens/refind-catppuccin/LICENSE` into the theme's directory as `LICENSE.catppuccin`, and rEFInd's `icons/README` as `README.icons.txt`.
    Arch's `refind` package installs the second as `/usr/share/doc/refind/README.icons.txt`.
 5. Point your own `menuentry` stanzas at the icons by path, for example `icon /EFI/refind/themes/letterpress/icons/os_arch.png`.
    Scanned entries find theirs in the icons directory by the operating system's name.
 6. Reboot.
-   The menu opens on dark paper with your mark in the corner, each tile in pale ink with its name under it, a thin vermilion frame around the selected tile, and one power-off tile on the second row.
+   The menu opens on dark paper with your name in the corner, each tile in pale ink with its name under it, a thin vermilion frame around the selected tile, and one power-off tile on the second row.
 
 ## How it is wired here
 
 `system/refind-setup.sh` copies this directory whole to `<ESP>/EFI/refind/themes/letterpress/` whenever `diff -rq` finds a difference, so this README travels to the ESP as well.
+On the way it puts the PC's own page, `system/boot-screens/host-marks/<name>/background.png`, in place of `background.png`, the name taken from `/etc/hostname`, as `dram` does, or `--name`; a PC with no page gets the plain one and a warning.
 rEFInd reads only the files `theme.conf` names.
 The script writes `refind.conf` itself: `timeout 3`, `use_nvram false`, `scanfor manual`, `default_selection "Arch Linux"`, the `include` line, and one entry for each boot target it finds on the ESP.
 
@@ -70,13 +72,13 @@ The chain itself, its signing and its recovery: [Boot chain](../../../docs/platf
 `theme.conf` leaves rEFInd's editor on: F2 or Insert on an entry.
 With Secure Boot on, a signed UKI ignores an edited command line, as systemd-stub(7) documents, so an edit does not reach the kernel of the Arch entries on cabin.
 
-`system/boot-screens/gen-boot-assets.py` rendered the images here on 2026-10-06, and `--check` lists them with their sizes.
-The mark is "pj" in Fraunces at 112 px, in the subtext gray, with the variable axes at `opsz` 144, `wght` 600, `SOFT` 100 and `WONK` 1.
+`system/boot-screens/gen-boot-assets.py` renders the images here and each PC's page, and `--check` lists them with their sizes.
+The name is set in Fraunces at 112 px, in the subtext gray, with the variable axes at `opsz` 144, `wght` 600, `SOFT` 100 and `WONK` 1, on one baseline for every name.
 The repo does not keep Fraunces, so a new render needs the font file passed with `--font`.
 The grain is seeded, and a run with the same font writes the same bytes.
 
-`background.png` is also cabin-win's desktop wallpaper and lock screen.
-`windows/roles/desktop.nix` stages it as `C:\ProgramData\dram\letterpress.png`, so a changed background is a Windows render input too (`bin/render-windows.sh`).
+Each PC's page is also its Windows desktop wallpaper and lock screen.
+`windows/roles/desktop.nix` stages `host-marks/<pc>/background.png` as `C:\ProgramData\dram\wallpaper.png` on every Windows host with the desktop role, so a changed page is a Windows render input too (`bin/render-windows.sh`).
 
 ## The icons
 
@@ -97,7 +99,8 @@ The rest are there for a copier's menu, where rEFInd picks an icon by the operat
 | File | What it does |
 |---|---|
 | `theme.conf` | the settings: labels kept; hints, arrows, badges and the single-user option hidden; the icons, the background, the two frames; a power-off tile as the only tool |
-| `background.png` | 2560×1440 paper from `#1c140f` to `#100c09`, a faint seeded grain, the mark 96 px in from the bottom-left corner |
+| `background.png` | 2560×1440 paper from `#1c140f` to `#100c09` with a faint seeded grain and no name: the page a PC without its own gets |
+| `system/boot-screens/host-marks/<name>/background.png` | the same page with the PC's name 96 px in from the bottom-left corner, which `refind-setup.sh` installs as `background.png` |
 | `selection_big.png` | the 144 px frame around a selected entry: 1 px of vermilion, `#c0442b`, on transparent |
 | `selection_small.png` | the same frame at 64 px, around a selected tool |
 | `icons/` | the 90 icons, in ink and gray ([The icons](#the-icons)) |
@@ -120,4 +123,4 @@ The icon names in the table leave out `.png`.
 rEFInd's `icons/README` gives each stock icon's source and license, and it is the notice to copy for those 51.
 Recoloring keeps each icon's license: the recolored CC-BY-SA icons stay CC-BY-SA, and `os_endeavouros.png` stays GPL-3.0.
 The operating systems' logos are their owners' trademarks.
-The mark in `background.png` is my initials, set in Fraunces.
+The names in the pages of `system/boot-screens/host-marks/` are set in Fraunces.

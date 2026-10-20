@@ -254,7 +254,7 @@ have = {os.path.relpath(os.path.join(d, n), sys.argv[2]).replace(os.sep, "/") fo
 sys.exit(0 if want == have else 1)' "$MAN" "$L"
 expect_eq "lib: exactly the manifest's files, at its paths" "$?" 0
 expect "lib: the documents under build/, a unit's file under units/" '[ -f "$L/build/30-machine.winget" ] && [ -f "$L/units/battle-net.ps1" ] && [ -f "$L/look.ps1" ]'
-if cmp -s "$L/letterpress.png" "$SB/system/boot-screens/refind-letterpress/background.png"; then ok "lib: letterpress.png is the rEFInd art"; else bad "lib: letterpress.png is the rEFInd art"; fi
+if cmp -s "$L/wallpaper.png" "$SB/system/boot-screens/host-marks/cabin/background.png"; then ok "lib: wallpaper.png is cabin's boot art"; else bad "lib: wallpaper.png is cabin's boot art"; fi
 if cmp -s "$L/starship.toml" "$SB/dotfiles/.config/starship.toml"; then ok "lib: starship.toml byte for byte"; else bad "lib: starship.toml byte for byte"; fi
 expect "lib: the archive's member is taken" '[ -f "$L/fonts/MonaspaceXenon-Regular.otf" ]'
 expect "lib: --exclude drops a matching member" '[ ! -e "$L/fonts/MonaspaceXenonWide-Regular.otf" ]'
@@ -477,7 +477,7 @@ A="$T/C2/ProgramData/dram"
 expect_eq "apply-windows.sh --dry-run: exit 0" "$RC" 0
 expect "apply-windows.sh: the fonts and their SHA256SUMS" '[ -f "$A/fonts/MonaspaceXenon-Regular.otf" ] && [ -f "$A/fonts/EBGaramond[wght].ttf" ] && [ -f "$A/fonts/SHA256SUMS" ]'
 expect "apply-windows.sh: the cursors, the pin and the NOTICE" '[ -f "$A/cursors/progress.ani" ] && [ -f "$A/cursors/cursors.pin" ] && grep -q "GNOME Project" "$A/cursors/NOTICE"'
-expect "apply-windows.sh: letterpress, the art, the seal, the shared files" '[ -f "$A/letterpress/accent.json" ] && [ -f "$A/letterpress.png" ] && [ -f "$A/avatar/pj-32.png" ] && [ -f "$A/librewolf/userChrome.css" ] && [ -f "$A/letterpress-colors.css" ]'
+expect "apply-windows.sh: letterpress, the art, the seal, the shared files" '[ -f "$A/letterpress/accent.json" ] && [ -f "$A/wallpaper.png" ] && [ -f "$A/avatar/pj-32.png" ] && [ -f "$A/librewolf/userChrome.css" ] && [ -f "$A/letterpress-colors.css" ]'
 expect "apply-windows.sh: the units' files" '[ -f "$A/units/battle-net.ps1" ] && [ -f "$A/units/fonts-machine.ps1" ]'
 expect "apply-windows.sh: the render in build\\, its release filled in" '[ -f "$A/build/30-user.winget" ] && [ "$(python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))[\"commit\"])" "$A/build/manifest.json")" = "$(g rev-parse HEAD)" ]'
 expect "apply-windows.sh: says the renderer is not in the tree" 'grep -q "render-windows.sh is not in this tree" "$T/out"'

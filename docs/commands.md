@@ -2382,37 +2382,49 @@ see: docs/toolchain/profiles/gaming.md, docs/records/handbook/02-first-login.md
 invoked by: by hand on the Mac (dev-time); commit the output
 
 ```
-usage: gen-boot-assets.py [--font PATH] [--check] [--icons-from DIR]
+usage: gen-boot-assets.py [--font PATH] [--name NAME]... [--check] [--icons-from DIR]
 
 Renders the committed PNGs for the boot chain. Plymouth and rEFInd cannot load
-fonts, so the wordmark is pre-rendered here from system/boot-screens/house-palette.sh
-and committed. Re-run only when the palette or the wordmark changes; the outputs
-are deterministic (seeded grain), so a re-run with the same font produces
-byte-identical files.
+fonts, so each PC's name is pre-rendered here in the colors of
+system/boot-screens/house-palette.sh and committed. Re-run when the palette
+changes or a desktop host is added or renamed; the outputs are deterministic
+(seeded grain), and a file whose pixels did not change is not rewritten.
 
     python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf
+    python3 system/boot-screens/gen-boot-assets.py --font /path/to/Fraunces.ttf --name lantern
     python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
+The names are the desktop hosts': each modules/hosts/<h>.nix whose one-line
+roles list has "desktop" (its hostName), and each windows/hosts/<h>.nix with
+"desktop" (its pc, else its host without -win). cabin and cabin-win are one PC
+and one name, cabin.
+
 Outputs (all under system/boot-screens/):
-  plymouth-letterpress/wordmark.png   "pj", ink, transparent  (Plymouth, 1:1)
+  plymouth-letterpress/mark.png       1x1 transparent: the splash with no name
   plymouth-letterpress/bar.png        240x1 accent strip      (progress rule)
   plymouth-letterpress/track.png      240x1 subtext strip     (rule track)
-  refind-letterpress/background.png   2560x1440 paper + grain + wordmark
+  refind-letterpress/background.png   2560x1440 paper + grain, no name
   refind-letterpress/selection_big.png    144x144 1px accent frame
   refind-letterpress/selection_small.png   64x64  1px accent frame
   refind-letterpress/icons/*.png      catppuccin mocha icons recoloured
                                       (os_* -> ink, the rest -> subtext)
+  host-marks/<name>/background.png    the background with <name> bottom-left
+                                      (rEFInd, Windows' wallpaper and lock screen)
+  host-marks/<name>/mark.png          <name> alone on transparent, the corner's
+                                      pixels (Plymouth scales it to the screen)
 
 Needs Pillow. Font: Fraunces (OFL) if given/found, else the first serif found
-by fc-list from the FALLBACKS list. The chosen file is printed: note it in
-docs/design/shell-and-bars/boot-screens.md when it changes.
+by fc-list from the FALLBACKS list. The chosen file, its sha256 and Pillow's
+version are printed: note them in docs/design/shell-and-bars/boot-screens.md
+when they change.
 
-  --font PATH       TTF/OTF to render the wordmark with (Fraunces preferred; else the first serif found)
-  --check           only list the output files and their sizes
+  --font PATH       TTF/OTF to render the names with (Fraunces preferred; else the first serif found)
+  --name NAME       render only this name's marks (repeatable; default: every desktop host)
+  --check           only list the output files and their sizes, and every desktop host's marks
   --icons-from DIR  source icons (default: system/boot-screens/refind-catppuccin/assets/mocha/icons)
   -h, --help        this text
 
-exit: 0 ok · 1 Pillow missing or a render failed · 2 bad usage
+exit: 0 ok · 1 Pillow missing, a render failed or a file is missing · 2 bad usage
 see: docs/design/shell-and-bars/boot-screens.md
 ```
 
@@ -2592,11 +2604,13 @@ see: docs/toolchain/packaging/README.md
 invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
 
 ```
-usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--dry-run]
+usage: plymouth-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 
 The boot splash on the UKI chain (docs/platforms/arch/boot-chain.md; decisions/0011): firmware ->
 rEFInd -> a signed UKI -> Plymouth -> ly. Installs system/boot-screens/plymouth-<theme>/,
-without its README, to /usr/share/plymouth/themes/ and makes it the default; puts the
+without its README, to /usr/share/plymouth/themes/ and makes it the default; for letterpress
+with the PC's name, system/boot-screens/host-marks/<name>/mark.png, as its mark.png (without
+one, the theme's own blank mark); puts the
 `plymouth` hook right after `systemd` in the mkinitcpio file that sets HOOKS; adds the splash words to
 /etc/kernel/cmdline and writes /etc/kernel/cmdline.fallback without them, which every
 preset's fallback UKI is built from (the safety net stays verbose); then rebuilds the
@@ -2607,6 +2621,7 @@ Write-on-change with one .bak-<stamp> per file; rebuilds only when something cha
 Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 
   --theme NAME   letterpress (default, the house palette) | catppuccin (the old one)
+  --name NAME    the PC's name in the corner (default: the host's name, /etc/hostname)
   --dry-run      print what would change; touch nothing
   -h, --help     this text
 
@@ -2684,14 +2699,16 @@ see: docs/toolchain/profiles/creator.md, system/nftables.conf
 invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
 
 ```
-usage: refind-setup.sh [--theme letterpress|catppuccin] [--dry-run]
+usage: refind-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 
 rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
 decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
 -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-installed here); system/boot-screens/refind-<theme>/ as the theme; a refind.conf with one
+installed here); system/boot-screens/refind-<theme>/ as the theme, and for letterpress the
+PC's name in the corner: system/boot-screens/host-marks/<name>/background.png as the theme's
+background.png (without one, the theme's own unmarked page); a refind.conf with one
 entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
@@ -2703,6 +2720,7 @@ rEFInd first again at every boot, moving nothing else. Write-on-change with one 
 Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 
   --theme NAME   letterpress (default) | catppuccin (the old theme)
+  --name NAME    the PC's name in the corner (default: the host's name, /etc/hostname)
   --dry-run      print what would change; touch nothing
   -h, --help     this text
 

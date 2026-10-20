@@ -1,4 +1,4 @@
-{ lib, wlib, ... }:
+{ config, lib, wlib, ... }:
 
 # Every `windows.*` option is declared here and nowhere else (decisions/0020,
 # docs/platforms/windows/renderer.md).
@@ -149,6 +149,17 @@ in
       # lines with sed (as bin/release.sh reads dram.address), so keep each on one line, quoted
       address = mkOption { type = types.str; default = ""; description = "The PC's LAN address, as reached from the Mac."; };
       user = mkOption { type = types.strMatching "[a-z_][a-z0-9_-]*"; default = "pj"; description = "The administrator the Mac signs in as."; };
+      # the PC's name, one name per PC whatever it boots: cabin-win is cabin. The wallpaper and
+      # the lock and sign-in screens show it in their corner (system/boot-screens/host-marks/<pc>/),
+      # and the wsl role reads it; gen-boot-assets.py and bin/check.sh read the same rule with
+      # sed, so a host that sets it keeps it on one line, quoted. HostKeyAlias and dram.ps1 do
+      # not read it: they always take the host without -win
+      pc = mkOption {
+        type = types.strMatching "[a-z][a-z0-9-]*";
+        default = lib.removeSuffix "-win" config.windows.host;
+        defaultText = lib.literalExpression ''lib.removeSuffix "-win" config.windows.host'';
+        description = "The PC's name, which its wallpaper, lock and sign-in screens show.";
+      };
       # what this PC is for: Arch's role names (decisions/log.md#d52), each a
       # packages/winget/<role>.txt; the enum is built from that directory, so a role exists
       # exactly when its list does. One line in

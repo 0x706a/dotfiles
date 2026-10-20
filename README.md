@@ -7,9 +7,9 @@ Packages come from per-role lists and a signed pacman repo I build on cabin.
 The look is Letterpress: a printed page with one accent color and words in place of icons.
 The command that runs all of it is `dram`, a measure of whiskey, after the drink-named themes.
 
-![The rEFInd background from system/boot-screens/refind-letterpress/: dark paper and the pj wordmark in the lower left.](system/boot-screens/refind-letterpress/background.png)
+![cabin's rEFInd background from system/boot-screens/host-marks/: dark paper and the name cabin in the lower left.](system/boot-screens/host-marks/cabin/background.png)
 
-The boot menu's background, drawn by `system/boot-screens/gen-boot-assets.py` from the house palette.
+cabin's boot menu background, drawn by `system/boot-screens/gen-boot-assets.py` from the house palette with the PC's name in the corner.
 
 ## Take a piece
 

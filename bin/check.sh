@@ -27,7 +27,10 @@
 #      spacing follow docs/design/README.md (bin/check-waybar.py)
 #  11. every modules/hosts/<h>.nix sets dram.hostName, dram.roles (one line, every role
 #      a packages/roles/<r>.txt), dram.isLaptop, dram.gpu (no defaults in options.nix);
-#      backupPeer/backupPeerAddr only matter with dram.backup.enable (decisions/0014)
+#      backupPeer/backupPeerAddr only matter with dram.backup.enable (decisions/0014);
+#      every desktop host (modules/hosts and windows/hosts) has
+#      system/boot-screens/host-marks/<name>/background.png and mark.png (the name: Arch's
+#      hostName; Windows' pc, else its host without -win)
 #  12. pkgbuilds/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check)
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers
@@ -391,7 +394,9 @@ fi
 # modules/laptop.nix, gpu.nix and backup.nix branch on these; a host that forgets
 # one only fails at `nix flake check` (no default in options.nix), so catch it
 # here, nix-free. `address` has a default ("" = not pushed) and is not required.
-sec "11. modules/hosts/*.nix set dram.hostName, roles, isLaptop, gpu"
+# The boot screens and Windows' wallpaper show each desktop host's name from a
+# rendered page, so a desktop host without its page is caught here as well.
+sec "11. modules/hosts/*.nix set dram.hostName, roles, isLaptop, gpu; desktop hosts have their marks"
 bad=0
 for f in modules/hosts/*.nix; do
   # roles: on one line (install/lib/roles.sh greps it) and every role has its manifest
@@ -415,6 +420,36 @@ for f in modules/hosts/*.nix; do
   done
 done
 [ "$bad" -eq 0 ] && ok "every host sets hostName, roles (all with a manifest), isLaptop, gpu"
+# the name in the corner (system/boot-screens/host-marks/<name>/): Arch's hostName, Windows'
+# pc, else its host without -win, as gen-boot-assets.py and windows/options.nix take it
+bad=0 marks=""
+for f in modules/hosts/*.nix windows/hosts/*.nix; do
+  [ -f "$f" ] || continue
+  roles_of "$f" | grep -qx desktop || continue
+  case "$f" in
+    modules/*) n="$(sed -n 's/^[[:space:]]*\(dram\.\)\{0,1\}hostName[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)" ;;
+    *)
+      n="$(sed -n 's/^[[:space:]]*\(windows\.\)\{0,1\}pc[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)"
+      if [ -z "$n" ]; then
+        n="$(sed -n 's/^[[:space:]]*\(windows\.\)\{0,1\}host[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)"
+        n="${n%-win}"
+      fi
+      ;;
+  esac
+  if [ -z "$n" ]; then
+    fail "$f has the desktop role but no name for its boot screens"
+    bad=1
+    continue
+  fi
+  for png in background.png mark.png; do
+    [ -f "system/boot-screens/host-marks/$n/$png" ] || {
+      fail "$f: no system/boot-screens/host-marks/$n/$png (python3 system/boot-screens/gen-boot-assets.py --font <ttf> --name $n)"
+      bad=1
+    }
+  done
+  case " $marks " in *" $n "*) ;; *) marks="${marks:+$marks }$n" ;; esac
+done
+[ "$bad" -eq 0 ] && ok "every desktop host's name is rendered: $marks"
 
 sec "12. pkgbuilds/: manifest, pins, no shadowing (bin/pkgs.sh check)"
 if out="$(bash bin/pkgs.sh check 2>&1)"; then

@@ -37,7 +37,7 @@ It runs four steps in boot order:
 | 3 | `system/ly-setup.sh` | `/etc/ly/config.ini`, or `config.lua` where the installed ly ships one |
 | 4 | inside `boot-screens-setup.sh` | one Hyprland session in the greeter, and `NoExtract` for `hyprland-uwsm.desktop` so an upgrade can't bring the second one back |
 
-The colors, the wordmark and the themes themselves are Design's, under [Shell & bars](../../design/shell-and-bars/README.md); the boot chain only installs them.
+The colors, the PC's name in the corner and the themes themselves are Design's, under [Shell & bars](../../design/shell-and-bars/README.md); the boot chain only installs them.
 Secure Boot, the signing of each UKI and lantern's TPM2 unlock are [Boot trust](../../security/boot-trust/README.md).
 
 ### rEFInd in front
@@ -58,7 +58,7 @@ Windows has the same guard ([boot guard](../windows/boot-guard.md)).
 
 ### The splash and the greeter
 
-Plymouth's theme shows the wordmark and a 1 px rule that grows with the boot's progress; a script error never blocks the boot.
+Plymouth's theme shows the PC's name in the corner where rEFInd's menu has it, and a 1 px rule that grows with the boot's progress; a script error never blocks the boot.
 The fallback UKIs are built from `/etc/kernel/cmdline.fallback`, so they stay verbose and load every module.
 Early KMS must be in the initramfs already, from bootstrap's phase 5, or the splash shows late.
 

@@ -177,7 +177,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "letterpress-wallpaper"
       directives:
-        description: "the Letterpress art (rEFInd's background) on the desktop"
+        description: "the Letterpress art with the PC's name (rEFInd's background) on the desktop"
         allowPrerelease: true
       settings:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\letterpress-wallpaper.ps1'))) -Mode Get"

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# usage: refind-setup.sh [--theme letterpress|catppuccin] [--dry-run]
+# usage: refind-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 #
 # rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
 # decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
 # -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 # by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 # /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
-# installed here); system/boot-screens/refind-<theme>/ as the theme; a refind.conf with one
+# installed here); system/boot-screens/refind-<theme>/ as the theme, and for letterpress the
+# PC's name in the corner: system/boot-screens/host-marks/<name>/background.png as the theme's
+# background.png (without one, the theme's own unmarked page); a refind.conf with one
 # entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
 # (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
 # (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
@@ -18,6 +20,7 @@
 # Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-run.
 #
 #   --theme NAME   letterpress (default) | catppuccin (the old theme)
+#   --name NAME    the PC's name in the corner (default: the host's name, /etc/hostname)
 #   --dry-run      print what would change; touch nothing
 #   -h, --help     this text
 #
@@ -25,11 +28,15 @@
 #       step failed · 2 bad usage
 # see: docs/platforms/arch/boot-chain.md
 
-THEME=letterpress DRY=0
+THEME=letterpress DRY=0 NAME=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --theme)
       THEME="${2:-}"
+      shift
+      ;;
+    --name)
+      NAME="${2:-}"
       shift
       ;;
     --dry-run) DRY=1 ;;
@@ -51,6 +58,11 @@ case "$THEME" in
     sed -n '2s/^# \{0,1\}//p' "$0" >&2
     exit 2
     ;;
+esac
+case "$NAME" in *[!a-z0-9-]*)
+  sed -n '2s/^# \{0,1\}//p' "$0" >&2
+  exit 2
+  ;;
 esac
 
 set -uo pipefail
@@ -113,10 +125,22 @@ fi
 
 say "theme $THEME"
 TD="$ESP/EFI/refind/themes/$THEME"
-if [ -d "$TD" ] && diff -rq "$DIR/boot-screens/refind-$THEME" "$TD" >/dev/null 2>&1; then ok "$TD up to date"; elif [ "$DRY" = 1 ]; then
-  echo "  [dry-run] copy $DIR/boot-screens/refind-$THEME -> $TD"
+# the theme as installed: the folder, with this PC's page as letterpress's background
+NAME="${NAME:-$(cat /etc/hostname 2>/dev/null || uname -n)}"
+ST="$TMP/theme-$THEME"
+cp -r "$DIR/boot-screens/refind-$THEME" "$ST" || die "could not stage the theme"
+if [ "$THEME" = letterpress ]; then
+  if [ -f "$DIR/boot-screens/host-marks/$NAME/background.png" ]; then
+    cp "$DIR/boot-screens/host-marks/$NAME/background.png" "$ST/background.png" || die "could not stage $NAME's background"
+    ok "the background with $NAME in the corner"
+  else
+    warn "no system/boot-screens/host-marks/$NAME/: the menu shows no name (python3 system/boot-screens/gen-boot-assets.py --font <ttf> --name $NAME)"
+  fi
+fi
+if [ -d "$TD" ] && diff -rq "$ST" "$TD" >/dev/null 2>&1; then ok "$TD up to date"; elif [ "$DRY" = 1 ]; then
+  echo "  [dry-run] copy $DIR/boot-screens/refind-$THEME (as staged for $NAME) -> $TD"
 else
-  if ! { rm -rf "$TD" && install -d "$TD" && cp -r "$DIR/boot-screens/refind-$THEME/." "$TD/"; }; then die "could not copy the theme"; fi
+  if ! { rm -rf "$TD" && install -d "$TD" && cp -r "$ST/." "$TD/"; }; then die "could not copy the theme"; fi
   ok "theme copied"
 fi
 
