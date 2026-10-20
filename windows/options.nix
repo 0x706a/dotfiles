@@ -169,7 +169,7 @@ in
       };
       # the documents' schema: 0.2 runs PSDscResources and Microsoft.WinGet.DSC under winget's
       # PowerShell processor; 0.3 is DSC 3's own document, run by winget's dscv3 processor with
-      # the native resources (windows/render-v3.nix). bin/render-windows.sh --schema renders a
+      # the native resources (windows/render-dsc3.nix). bin/render-windows.sh --schema renders a
       # host the other way outside windows/build, for a proof before a host switches.
       schema = mkOption { type = types.enum [ "0.2" "0.3" ]; default = "0.2"; description = "The winget configuration schema the host's documents are written in."; };
 

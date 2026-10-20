@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# usage: windows-v3.sh [HOST] [--dir DIR]
+# usage: windows-dsc3.sh [HOST] [--dir DIR]
 #
-# A Windows host's documents in DSC 3's form (windows.schema "0.3", windows/render-v3.nix),
+# A Windows host's documents in DSC 3's form (windows.schema "0.3", windows/render-dsc3.nix),
 # proven on the Mac before the host switches (decisions/0020,
 # docs/platforms/windows/renderer.md#dsc-v3). By hand, with Colima running (or Nix, on Arch):
 # the render's seconds (minutes when the container fetches nixpkgs again), then about one; ruby
@@ -24,7 +24,7 @@
 #   -h, --help  this text
 #
 # exit: 0 proven · 1 a failed render, a difference or an invalid document · 2 bad usage
-# see: windows/render-v3.nix, tests/schemas/dsc/schemas.pin, tests/README.md
+# see: windows/render-dsc3.nix, tests/schemas/dsc/schemas.pin, tests/README.md
 
 usage() {
   sed -n '2s/^# \{0,1\}//p' "$0" >&2
@@ -346,8 +346,8 @@ sys.exit(1 if fails else 0)
 EOF
 
 if [ "$FAILS" -eq 0 ]; then
-  echo "windows-v3.sh: $HOST's documents in DSC 3's form hold the committed build's units and are valid"
+  echo "windows-dsc3.sh: $HOST's documents in DSC 3's form hold the committed build's units and are valid"
   exit 0
 fi
-echo "windows-v3.sh: $FAILS check(s) failed"
+echo "windows-dsc3.sh: $FAILS check(s) failed"
 exit 1

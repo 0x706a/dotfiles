@@ -2,7 +2,7 @@
 
 [Operations](../../docs/operations/README.md) › [Quality](../../docs/operations/quality/README.md) › [Tests](../README.md)
 
-The JSON schemas `tests/windows-v3.sh` validates a Windows host's documents against, kept here so the test needs no network.
+The JSON schemas `tests/windows-dsc3.sh` validates a Windows host's documents against, kept here so the test needs no network.
 Each file in `dsc/` is Microsoft's, as published or as winget printed it, and `dsc/schemas.pin` names its source and its sha256.
 
 ## Contents
@@ -15,11 +15,11 @@ Each file in `dsc/` is Microsoft's, as published or as winget printed it, and `d
 
 ## How it is wired here
 
-`tests/windows-v3.sh` refuses a file under `dsc/` that `schemas.pin` does not name, and a file whose sha256 is not the pinned one, so `dsc/` takes no other file, this README included.
+`tests/windows-dsc3.sh` refuses a file under `dsc/` that `schemas.pin` does not name, and a file whose sha256 is not the pinned one, so `dsc/` takes no other file, this README included.
 The files are Microsoft's, under the MIT license (`REUSE.toml`); `schemas.pin` and this page are mine.
 
 To bump the schemas:
 
 1. Pick the new commit or version, and fetch each file with `curl -L <url>`.
 2. Write each file's line in `dsc/schemas.pin` again with its new URL and the output of `shasum -a 256`.
-3. Run `tests/windows-v3.sh` and read what it reports.
+3. Run `tests/windows-dsc3.sh` and read what it reports.

@@ -894,7 +894,7 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
     if ($admin) {
       $out = @(& $PSExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Get-LocalPath 'boot-guard.ps1') -DryRun)
       $code = $LASTEXITCODE
-      if ($code -ne 0) { Check 'boot' 'warn' ('boot-guard.ps1 -DryRun: {0}' -f (@($out | Select-Object -Last 1) -join '')) 'the rEFInd entry comes from Arch: system/apply-refind.sh' $false }
+      if ($code -ne 0) { Check 'boot' 'warn' ('boot-guard.ps1 -DryRun: {0}' -f (@($out | Select-Object -Last 1) -join '')) 'the rEFInd entry comes from Arch: system/refind-setup.sh' $false }
       elseif (@($out | Where-Object { [string]$_ -match 'would put' }).Count -gt 0) { Check 'boot' 'warn' 'the firmware boot order changed: rEFInd is not first, or Windows Boot Manager not last' 'Start-ScheduledTask -TaskPath \dram\ -TaskName boot-guard (or restart Windows)' $true }
       else { Check 'boot' 'ok' 'firmware boot order: rEFInd first, Windows Boot Manager last' '' $false }
     }

@@ -1905,8 +1905,8 @@ nothing and the manifest lists every font file.
               nothing: a render to read beside the committed one. DIR is outside windows/,
               and DIR/<HOST>/ empty or an earlier render (it holds a manifest.json)
   --schema S  with --out: the documents in winget's schema S, 0.2 or 0.3 (DSC 3's document,
-              windows/render-v3.nix), whatever the host's windows.schema says;
-              tests/windows-v3.sh renders cabin-win with --schema 0.3
+              windows/render-dsc3.nix), whatever the host's windows.schema says;
+              tests/windows-dsc3.sh renders cabin-win with --schema 0.3
   -h, --help  this text
 
 exit: 0 rendered, or current · 1 a stale build, a failed lock or a failed render · 2 bad usage

@@ -8,7 +8,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 
 | | |
 |---|---|
-| Code | `windows/default.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/render.nix`, `windows/render-v3.nix`, `windows/lib.nix`, `windows/packages.nix`, `windows/roles/`, `windows/hosts/`, `windows/units/`, `windows/build/`, `packages/winget/`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-v3.sh`, `tests/schemas/dsc/` |
+| Code | `windows/default.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/render.nix`, `windows/render-dsc3.nix`, `windows/lib.nix`, `windows/packages.nix`, `windows/roles/`, `windows/hosts/`, `windows/units/`, `windows/build/`, `packages/winget/`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-dsc3.sh`, `tests/schemas/dsc/` |
 | Runs on | the Mac, in the `nixos/nix` container under Colima, or any machine with Nix; the build goes to cabin-win |
 | Needs | Nix with flakes (or Docker and Colima on the Mac), python3, bsdtar, curl; on the PC, winget 1.28 or later with Microsoft.WinGet.DSC and PSDscResources; tested 2026-10 |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md); roles on Windows: [decision log](../../../decisions/log.md#d52) |
@@ -147,7 +147,7 @@ bin/winget-diff.rb /tmp/common.winget /tmp/cabin.winget --build cabin-win   # 0 
 
 ## DSC v3
 
-The same documents can be written in DSC 3's form: `windows.schema = "0.3"` in a host file, rendered by `windows/render-v3.nix`.
+The same documents can be written in DSC 3's form: `windows.schema = "0.3"` in a host file, rendered by `windows/render-dsc3.nix`.
 winget runs such a document with its dscv3 processor, DSC 3.2.3 from the Store, which winget installed on cabin-win by itself the first time it needed it (2026-10-19); the resources come with DSC and winget, so nothing is fetched from PSGallery.
 cabin-win stays on `"0.2"` until its v3 documents pass on the PC.
 
@@ -166,11 +166,11 @@ Render a host the other way without touching its build, then compare and validat
 ```sh
 bin/render-windows.sh --schema 0.3 --out /tmp/v3 cabin-win   # /tmp/v3/cabin-win/; windows/build stays as it is
 bin/winget-diff.rb --build cabin-win --v3 /tmp/v3/cabin-win    # 0 differences: the same units, keys, values, scripts and package ids
-tests/windows-v3.sh                                            # both, then DSC's schemas
+tests/windows-dsc3.sh                                          # both, then DSC's schemas
 ```
 
 On 2026-10-19 the comparison held all 244 units of cabin-win's build, each in the document of the same name.
-`tests/windows-v3.sh` validates each document against DSC's configuration document schema, kept in `tests/schemas/dsc/` with each file's sha256 in `schemas.pin`, and each unit's properties against its resource's schema at the versions cabin-win runs.
+`tests/windows-dsc3.sh` validates each document against DSC's configuration document schema, kept in `tests/schemas/dsc/` with each file's sha256 in `schemas.pin`, and each unit's properties against its resource's schema at the versions cabin-win runs.
 One rule of that schema is not kept: an instance name holds only letters, digits and spaces, and most unit ids have dashes.
 winget's processor takes them (its own `winget configure export` writes `winget_glzr-io.zebar`), so the test counts them in a note instead of failing them.
 
@@ -195,7 +195,7 @@ Every unit should be "in the described configuration state" except those `dram d
 | `windows/hosts/<host>.nix:` followed by `- <message>` lines | an assertion of `windows/lower.nix` or `windows/default.nix`: two units with one id, a held or claimed name no list has, a manual name nobody installs, a file staged into a state directory, a dependency on a later document | fix the host or role file it names; each message lists the offending ids |
 | `<host>: stale since <file> (changed|gone|new); bin/render-windows.sh <host>` from `--check` (`bin/check.sh` §19, the push) | an input of the build changed, left or arrived since the render | `bin/render-windows.sh <host>`, commit `windows/build/` |
 | `windows/build/<host> has no windows/hosts/<host>.nix (remove it)` | the host file went, its build stayed | `git rm -r windows/build/<host>` |
-| `windows/render-v3.nix: <id>: a Dword's data must be an unsigned integer up to 4294967295, not "..."` | the v3 render types a value's data, where 0.2 passes the string on | write the value's `data` in decimal in its role or host file |
+| `windows/render-dsc3.nix: <id>: a Dword's data must be an unsigned integer up to 4294967295, not "..."` | the v3 render types a value's data, where 0.2 passes the string on | write the value's `data` in decimal in its role or host file |
 | `attribute '<host>' missing` from the container's Nix | a new host file git does not track yet: the container is fed the tracked files only | `git add windows/hosts/<host>.nix` (and any new unit), then render |
 
 ## Not yet

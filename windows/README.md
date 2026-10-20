@@ -36,7 +36,7 @@ The build is committed in `build/<host>/`, so neither the Mac nor the PC needs N
 | `lib.nix` | the lists, the pins and the directories staged whole |
 | `lower.nix` | turns the host's roles, their lists and its own settings into units, and refuses what it can't trust |
 | `render.nix` | writes the units as documents, one per phase and scope, plus `manifest.json` and `inputs.json` |
-| `render-v3.nix` | the same documents in DSC 3's form, for a host whose `windows.schema` is `"0.3"`; no host is yet ([Renderer](../docs/platforms/windows/renderer.md#dsc-v3)) |
+| `render-dsc3.nix` | the same documents in DSC 3's form, for a host whose `windows.schema` is `"0.3"`; no host is yet ([Renderer](../docs/platforms/windows/renderer.md#dsc-v3)) |
 | `packages.nix` | what a list line can't say: unit id, description, pinned version, how a manual app arrives |
 | `roles/<role>.nix` | a role's settings and Start pins: base, desktop, chat, college, creator, dev, gaming, office, wsl |
 | `hosts/<host>.nix` | a PC: its roles, address, held and unmanaged apps, and its own settings beside Arch |

@@ -15,7 +15,7 @@
 # The unit id is the instance's name, so winget's output and dram doctor name a unit as before;
 # dependsOn names a unit of the same document, by id, as winget's own export does. render.nix
 # passes what it already computed and takes `texts` back. bin/render-windows.sh --schema 0.3
-# --out <dir> renders a host this way beside its committed build, and tests/windows-v3.sh holds
+# --out <dir> renders a host this way beside its committed build, and tests/windows-dsc3.sh holds
 # the two together unit by unit and validates this form against DSC's schema
 # (tests/schemas/dsc/).
 let
@@ -26,7 +26,7 @@ let
     if builtins.isString x then builtins.toJSON x
     else if builtins.isBool x then lib.boolToString x
     else if builtins.isInt x then toString x
-    else throw "windows/render-v3.nix: no YAML for ${builtins.toJSON x}";
+    else throw "windows/render-dsc3.nix: no YAML for ${builtins.toJSON x}";
   node = i: x: if builtins.isAttrs x then lib.concatMap (k: entry i k x.${k}) (keys x) else lib.concatMap (item i) x;
   entry = i: k: x: if builtins.isAttrs x || builtins.isList x then [ "${i}${k}:" ] ++ node "${i}  " x else [ "${i}${k}: ${scalar x}" ];
   item = i: x:
@@ -47,13 +47,13 @@ let
     let d = u.settings.ValueData; in
     if builtins.match "0|[1-9][0-9]*" d != null && (lib.stringLength d < digits || (lib.stringLength d == digits && d <= max))
     then builtins.fromJSON d
-    else throw "windows/render-v3.nix: ${u.id}: a ${u.settings.ValueType}'s data must be an unsigned integer up to ${max}, not ${builtins.toJSON d}";
+    else throw "windows/render-dsc3.nix: ${u.id}: a ${u.settings.ValueType}'s data must be an unsigned integer up to ${max}, not ${builtins.toJSON d}";
   valueData = u:
     let t = u.settings.ValueType; in
     if t == "Dword" then { DWord = unsigned u 10 "4294967295"; }
     else if t == "Qword" then { QWord = unsigned u 19 "9223372036854775807"; }
     else if t == "String" || t == "ExpandString" then { ${t} = u.settings.ValueData; }
-    else throw "windows/render-v3.nix: ${u.id}: no DSC v3 form for a ${t} value yet";
+    else throw "windows/render-dsc3.nix: ${u.id}: no DSC v3 form for a ${t} value yet";
 
   properties = u:
     let s = u.settings; in
@@ -72,7 +72,7 @@ let
     }
     else if u.resource == "Microsoft.WinGet.DSC/WinGetPackage" then
       { _order = [ "id" "source" "version" ]; inherit (s) id source; } // lib.optionalAttrs (s ? version) { inherit (s) version; }
-    else throw "windows/render-v3.nix: ${u.id}: no DSC v3 resource for ${u.resource}";
+    else throw "windows/render-dsc3.nix: ${u.id}: no DSC v3 resource for ${u.resource}";
 
   unit = u: {
     _order = [ "type" "name" "dependsOn" "metadata" "properties" ];
@@ -94,7 +94,7 @@ let
       "# windows/build/${w.host}/${name} - rendered by bin/render-windows.sh from"
       "# windows/hosts/${w.host}.nix and what it names; edit those, never this (decisions/0020)."
       "# Phase ${u0.phase}, ${phases.${u0.phase}}; scope ${scope u0}: ${scopes.${scope u0}}."
-      "# Schema 0.3, DSC 3's document: winget's dscv3 processor runs it (windows/render-v3.nix)."
+      "# Schema 0.3, DSC 3's document: winget's dscv3 processor runs it (windows/render-dsc3.nix)."
       "# dram.ps1 (or converge.ps1) applies the documents in manifest.json's order, from build\\:"
       "#   winget configure -f C:\\ProgramData\\dram\\build\\${name} --accept-configuration-agreements --disable-interactivity"
       "$schema: \"https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/2023/08/config/document.json\""

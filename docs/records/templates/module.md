@@ -81,7 +81,7 @@ These folders take none:
 | `windows/build/<host>/` and below | `bin/render-windows.sh` deletes each file it did not render; `windows/build/` itself is fine |
 | `install/windows/letterpress/` and below | `bin/gen-windows-look.py` writes the folder's README and deletes each file it did not write |
 | `install/windows/upstream/<app>/` | vendored files, pinned by sha256 in `bin/gen-windows-look.py` and licensed by path in `REUSE.toml` |
-| `tests/schemas/dsc/` and below | `tests/windows-v3.sh` refuses a file `schemas.pin` does not name; `tests/schemas/` itself is fine |
+| `tests/schemas/dsc/` and below | `tests/windows-dsc3.sh` refuses a file `schemas.pin` does not name; `tests/schemas/` itself is fine |
 | `pkgs/<name>/` of a vendored recipe | its `REVIEW.md` is the page, and the catalogue reads it; my own packages have a module README beside it, and `pkgs/game-devices-udev/keys/` holds only the vendored signing keys |
 | `system/plymouth-catppuccin/`, `system/plymouth-letterpress/` | `system/plymouth-setup.sh` installs every file of the folder as the boot splash theme in `/usr/share/plymouth/themes` |
 | `system/refind-letterpress/icons/` | `system/gen-boot-assets.py` writes each icon there and checks each file it finds as one of its outputs |

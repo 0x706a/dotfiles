@@ -106,7 +106,7 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 motiop", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "MIT"
 
-# DSC's published schemas and winget's printed one, kept byte for byte for tests/windows-v3.sh
+# DSC's published schemas and winget's printed one, kept byte for byte for tests/windows-dsc3.sh
 # (tests/schemas/dsc/schemas.pin, which is mine, names each file's source).
 [[annotations]]
 path = ["tests/schemas/dsc/config/**", "tests/schemas/dsc/definitions/**", "tests/schemas/dsc/resources/**"]

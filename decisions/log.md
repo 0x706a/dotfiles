@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D210, one section each.
+Every numbered decision behind this repo, D1 to D211, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, and D210 the same day's names in `system/`.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, and D211 the name of the DSC 3 render.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1209,11 +1209,11 @@ Held since 2026-10-19 · Platforms › WSL clone · `docs/platforms/wsl/README.m
 
 ### D182
 
-A host's documents can be rendered in DSC 3's form (`windows.schema = "0.3"`) by `windows/render-v3.nix`: registry values as `Microsoft.Windows/Registry`, Script units as `Microsoft.DSC.Transitional/WindowsPowerShellScript` calling the same `units\<id>.ps1`, and packages as `Microsoft.WinGet/Package` with their version when pinned, never `useLatest`, while cabin-win stays on `"0.2"`.
-`bin/winget-diff.rb --v3` finds no difference between the two forms over all 244 of cabin-win's units, and `tests/windows-v3.sh` checks the v3 documents against DSC's own schemas, vendored with their sha256s, all but the instance-name pattern, which refuses the dashes winget's processor takes.
+A host's documents can be rendered in DSC 3's form (`windows.schema = "0.3"`) by `windows/render-dsc3.nix`: registry values as `Microsoft.Windows/Registry`, Script units as `Microsoft.DSC.Transitional/WindowsPowerShellScript` calling the same `units\<id>.ps1`, and packages as `Microsoft.WinGet/Package` with their version when pinned, never `useLatest`, while cabin-win stays on `"0.2"`.
+`bin/winget-diff.rb --v3` finds no difference between the two forms over all 244 of cabin-win's units, and `tests/windows-dsc3.sh` checks the v3 documents against DSC's own schemas, vendored with their sha256s, all but the instance-name pattern, which refuses the dashes winget's processor takes.
 The switch waits for each v3 document to pass `winget configure test` on cabin-win and for a pinned processor, since the Store's DSC package updates itself and `dsc.exe` from DSC's GitHub release, pinned by sha256, is the other way, so [ADR 0020](0020-windows-from-the-flake.md)'s 0.2 schema stands until then.
 
-Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-flake.md), `windows/render-v3.nix`, `windows/options.nix`, `windows/render.nix`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-v3.sh`, `tests/schemas/dsc/`, `docs/platforms/windows/renderer.md`
+Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-flake.md), `windows/render-dsc3.nix`, `windows/options.nix`, `windows/render.nix`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-dsc3.sh`, `tests/schemas/dsc/`, `docs/platforms/windows/renderer.md`
 
 ### D183
 
@@ -1422,3 +1422,10 @@ The pacman hooks share `system/pacman-hooks/`, `99-refind.hook` included, so "ho
 The files those scripts write onto a host keep naming the old scripts until their next real change, so the renames rewrite none of them ([ADR 0028](0028-tidy-names.md)).
 
 Decided 2026-10-20 · Platforms › Arch Linux · [ADR 0028](0028-tidy-names.md), `system/apply-hooks.tsv`, `system/files.tsv`, `system/pacman-hooks/README.md`
+
+### D211
+
+The render of a host's documents in DSC 3's form ([D182](#d182)) and its test are named for DSC 3, as `tests/schemas/dsc/` is: `windows/render-dsc3.nix` and `tests/windows-dsc3.sh`, where "v3" had read as a third version of the render.
+`windows.schema = "0.3"` and the `--v3` switch of `bin/winget-diff.rb` keep their spelling, since a host file and the test pass them; [ADR 0028](0028-tidy-names.md) lists the old names.
+
+Decided 2026-10-20 · Platforms › Windows · [ADR 0028](0028-tidy-names.md), `windows/render-dsc3.nix`, `tests/windows-dsc3.sh`, `docs/platforms/windows/renderer.md`

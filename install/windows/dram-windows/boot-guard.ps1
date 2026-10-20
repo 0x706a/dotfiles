@@ -1,6 +1,6 @@
 # install/windows/dram-windows/boot-guard.ps1 - rEFInd first, Windows Boot Manager last.
 #
-# The Windows twin of Arch's /usr/local/lib/dram/refind-first (system/apply-refind.sh): Windows'
+# The Windows twin of Arch's /usr/local/lib/dram/refind-first (system/refind-setup.sh): Windows'
 # servicing (bcdboot during upgrades) moves "Windows Boot Manager" to the front of the
 # firmware's boot order, and then Arch never boots to put rEFInd back (Arch owns the boot
 # order: docs/platforms/windows/boot-guard.md). Run by a SYSTEM task at every Windows start (the unit
@@ -20,7 +20,7 @@ $blocks = ((bcdedit /enum firmware /v) -join "`n") -split "`n\s*`n"
 $refind = $blocks | Where-Object { $_ -match '(?mi)^path\s+\\EFI\\refind\\refind_x64\.efi\s*$' } | Select-Object -First 1
 $rid = if ($refind -match '(?m)^identifier\s+(\{[0-9a-fA-F-]+\})') { $Matches[1] } else { $null }
 $wid = if ((((bcdedit /enum '{bootmgr}' /v) -join "`n") -match '(?m)^identifier\s+(\{[0-9a-fA-F-]+\})')) { $Matches[1] } else { $null }
-if (-not $rid) { Log '[!] no firmware entry for \EFI\refind\refind_x64.efi: nothing to put first (Arch: system/apply-refind.sh)'; exit 1 }
+if (-not $rid) { Log '[!] no firmware entry for \EFI\refind\refind_x64.efi: nothing to put first (Arch: system/refind-setup.sh)'; exit 1 }
 
 $before = @(Order)
 $ok = ($before.Count -gt 0) -and ($before[0] -eq $rid) -and (-not $wid -or $before[-1] -eq $wid)

@@ -38,7 +38,7 @@ def usage(code)
   exit code
 end
 
-# DSC 3's resources (windows/render-v3.nix), by the 0.2 resource each one replaces
+# DSC 3's resources (windows/render-dsc3.nix), by the 0.2 resource each one replaces
 V3 = {
   'Microsoft.Windows/Registry' => 'PSDscResources/Registry',
   'Microsoft.DSC.Transitional/WindowsPowerShellScript' => 'PSDscResources/Script',

@@ -10,7 +10,7 @@
 #   lib.nix       lists, pins, staged dirs       render.nix units -> documents, manifest, inputs
 #   packages.nix  what a list line cannot say    roles/     settings by role; hosts/ one per PC
 #   units/        each Script unit's PowerShell, one file per unit (Get, Test, Set)
-#   render-v3.nix the documents in DSC 3's form, for a host whose windows.schema is "0.3"
+#   render-dsc3.nix the documents in DSC 3's form, for a host whose windows.schema is "0.3"
 # `withSchema "0.3"` is a host's build in the other schema, which bin/render-windows.sh --schema
 # writes outside windows/build: never compared with the committed build.
 let

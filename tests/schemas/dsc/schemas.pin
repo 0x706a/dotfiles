@@ -1,11 +1,11 @@
-# tests/schemas/dsc/schemas.pin - the schemas tests/windows-v3.sh validates a host's documents in
-# DSC 3's form against (windows/render-v3.nix), kept here so the proof needs no network; each
+# tests/schemas/dsc/schemas.pin - the schemas tests/windows-dsc3.sh validates a host's documents in
+# DSC 3's form against (windows/render-dsc3.nix), kept here so the proof needs no network; each
 # file is byte for byte what was published (the DSC repo's files keep their CRLF line ends).
 #
 # <path> <url> <sha256>
-#   tests/windows-v3.sh refuses a file whose sha256 is not the one here, and a file under
+#   tests/windows-dsc3.sh refuses a file whose sha256 is not the one here, and a file under
 #   tests/schemas/dsc/ this list does not name. Bump: the new commit's files (curl -L each URL,
-#   shasum -a 256), these lines written again, then tests/windows-v3.sh.
+#   shasum -a 256), these lines written again, then tests/windows-dsc3.sh.
 #
 # DSC's configuration document schema, the one a v3 document names in $schema, and the four
 # definitions its $refs need: PowerShell/DSC at 45958c3 (2023-09-29), the last commit to touch
@@ -23,7 +23,7 @@ definitions/parameters/validValueTypes.json https://raw.githubusercontent.com/Po
 # manifest, whose schema.embedded is its properties' schema. winget 1.29.380: what
 # `winget dscv3 package --schema` printed on cabin-win (no file upstream: winget writes it; its
 # CR dropped). Microsoft.Windows/Registry 1.0.0 prints its schema only when run
-# (`registry schema`), so tests/windows-v3.sh writes its shape out from the Rust type at the same
+# (`registry schema`), so tests/windows-dsc3.sh writes its shape out from the Rust type at the same
 # tag (lib/dsc-lib-registry/src/config.rs, the hives of lib.rs).
 resources/winpsscript.dsc.resource.json https://raw.githubusercontent.com/PowerShell/DSC/aab1bcfaf11b3750cb523af4470c73e3d9f5d120/resources/PSScript/winpsscript.dsc.resource.json cc08986b1a6dd89f24be706028595913a7ba212c319e17ffcc7273224dc25171
 resources/microsoft.winget.package.json - 0afddb11c13c52e24051bd2f514f70a681b061a7851911fcc52db60859727c54

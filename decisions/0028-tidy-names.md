@@ -12,6 +12,7 @@ The one fixture sat loose beside the folder of documents it describes.
 `mac-launchd.sh`, which runs only on the Mac, sat in `install/` beside the Arch installer, while every other Mac tool is in `bin/`.
 In `system/`, sixteen setup scripts were named `<topic>-setup.sh`, but the boot look's three were `system-dram.sh`, `apply-refind.sh` and `apply-ly.sh`: the first said neither "boot" nor what it does, and `apply-` read like `dram apply`, `apply-hooks.tsv` and `apply-windows.sh`.
 The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and "hook" also means the `dram apply` hooks of `system/apply-hooks.tsv`.
+The Windows render of a host's documents in DSC 3's form was `render-v3.nix` and its test `windows-v3.sh`, while the schema it writes is 0.3 and the schemas it is checked against sit in `tests/schemas/dsc/`, so "v3" read as a third version of the render.
 
 ## Decision
 
@@ -22,6 +23,7 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
 - A script in `system/` that installs and configures one topic is `<topic>-setup.sh`; one that hardens, maintains or enrols a host keeps a name for what it does (`harden.sh`, `maintenance.sh`, `tpm2-enroll.sh`).
   The pacman hooks share one folder, `system/pacman-hooks/`, named like the harvest's `hosts/<host>/etc/pacman-hooks.txt`.
   A source file keeps the name of its installed copy only where a tool needs it (a hook's basename); otherwise it drops what its folder already says (`system/wsl/fstrim.conf`).
+- A file for DSC 3 says `dsc3`, as `tests/schemas/dsc/` says `dsc`; the schema keeps its own number (`windows.schema = "0.3"`) and `bin/winget-diff.rb` keeps its `--v3` switch.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -42,6 +44,8 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
 | `system/hooks/` | `system/pacman-hooks/` |
 | `system/99-refind.hook` | `system/pacman-hooks/99-refind.hook` |
 | `system/wsl/fstrim-wsl.conf` | `system/wsl/fstrim.conf` |
+| `windows/render-v3.nix` | `windows/render-dsc3.nix` |
+| `tests/windows-v3.sh` | `tests/windows-dsc3.sh` |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -54,7 +58,6 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
 - The files the boot scripts write onto a host still name the scripts' old names, each waiting for its next real change: `refind.conf` on the ESP, `/usr/local/lib/dram/refind-update`, `/usr/local/lib/dram/refind-first` and `dram-refind-first.service` (from heredocs in `system/refind-setup.sh`), `system/pacman-hooks/99-refind.hook`, and `/etc/ly/config.ini` or `config.lua` (from `system/ly-setup.sh`).
   Changing them now would rewrite each file on every desktop host for a comment, and the unit without a `daemon-reload`.
 - `pkgs/dram-gaming-mode/ly-prepare` names `system/apply-ly.sh` in a comment. It is a package source with a pinned checksum, so the comment changes at the package's next release.
-- The comments in `install/windows/dram-windows/boot-guard.ps1` and the `dram doctor` hint in `install/windows/dram-windows/dram.ps1` name `system/apply-refind.sh`. They are staged onto the Windows PCs, so they change with the next render that changes those files.
 
 ## Consequences
 
@@ -65,6 +68,8 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
   `system/harden.sh` now calls `system/ly-setup.sh`. `dram apply` asks before every run of an `ask` hook, changed or not, and `ly-setup.sh` writes the same config as before, so the edit neither makes the hardening run nor changes the greeter.
 - The launchd job's plist names `bin/pull-backups.sh`, which did not move, so the job the Mac already has keeps running without a new `bash bin/mac-launchd.sh`. The script finds the repo one level above itself, as it did in `install/`.
 - `bin/mac-launchd.sh` is listed with the other `bin/` scripts in [Commands](../docs/commands.md), and `install/` holds only the Arch installer and the Windows install.
+- The DSC 3 render's new name changes `windows/build/<host>/inputs.json` and nothing staged, since no host's schema is 0.3.
+  The same render carries `system/refind-setup.sh`, the rEFInd script's new name, into `install/windows/dram-windows/boot-guard.ps1`'s comments and the `dram doctor` hint in `install/windows/dram-windows/dram.ps1`, so the next push to cabin-win sends a new `boot-guard.ps1` and a new engine, both with the same behaviour.
 
 ## How it is checked
 
@@ -72,8 +77,10 @@ The pacman hooks sat in `system/hooks/`, except `99-refind.hook` beside it, and 
   It does not read comments, echoed strings or `.ps1` text, so each rename also runs `git grep` for the old path and the old basename.
 - §13 runs `bin/mac-launchd.sh --help`, and §18 and §19 run `tests/yubikey-offline.sh` and `tests/windows-push.sh`.
 - §13 runs `--help` on the three renamed boot scripts, and §16 runs `system/ly-setup.sh` through `tests/gaming-switch.sh`.
+- §19 fails when a build's `inputs.json` still names `windows/render-v3.nix`, and `tests/windows-dsc3.sh` renders cabin-win in DSC 3's form through the renamed file.
 
 ## History
 
 - 2026-10-20: accepted; the tests and the Mac's launchd job renamed.
 - 2026-10-20: the boot look's setup scripts renamed and the pacman hooks gathered in `system/pacman-hooks/` ([D210](log.md#d210)).
+- 2026-10-20: the DSC 3 render and its test renamed ([D211](log.md#d211)).
