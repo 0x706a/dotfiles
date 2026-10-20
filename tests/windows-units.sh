@@ -12,7 +12,8 @@
 # `switch ($Mode)` tail, and a role or host file that names its id. Every script a build's
 # manifest names with "dryRun": "-DryRun" declares [switch]$DryRun (dram.ps1's own rule, read
 # here on the Mac). Every windows/build/*/*.winget is YAML (ruby's psych, as bin/winget-diff.rb
-# reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON. Last,
+# reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON. The debloat
+# page's Package and Program tables name exactly debloat.ps1's $Appx and $Win32. Last,
 # PowerShell's own parser reads every .ps1, as dram receive does: pwsh when it is installed,
 # else tests/ps-parse.sh when docker answers on Colima - PowerShell 7 in a container, which
 # also fails the syntax 5.1 lacks (read off the AST) and builds PowerShell from the network
@@ -160,7 +161,60 @@ for j in windows/build/*/*.json tests/fixtures/*.json; do
 done
 [ "$jbad" -eq 0 ] && ok "$jn .json files (the builds', the fixtures') are JSON"
 
-# --- 6. PowerShell's own parser: pwsh here, else PowerShell 7 in a container under Colima -------
+# --- 6. the debloat page's two tables are debloat.ps1's two lists -------------------------------
+# docs/platforms/windows/debloat.md's table headed | Package | names exactly debloat.ps1's $Appx,
+# the one headed | Program | exactly its $Win32: each name in backticks in the first column, the
+# lists' comments not counted. The program is read into a variable first: bash 3.2 misreads a
+# heredoc inside $(...) that holds an unpaired quote.
+IFS= read -r -d '' TABLES_PY <<'PY' || true
+import re, sys
+ps1 = open(sys.argv[1], encoding="ascii").read()
+md = open(sys.argv[2], encoding="utf-8").read()
+
+def ps_list(var):
+    m = re.search(r"^\$" + var + r" = @\(\n(.*?)^\)", ps1, re.M | re.S)
+    if not m:
+        print("FAIL debloat.ps1: no $%s = @( ... ) list" % var)
+        sys.exit(1)
+    code = "\n".join(line.split("#", 1)[0] for line in m.group(1).splitlines())
+    return re.findall(r"'([^']*)'", code)
+
+def md_table(head):
+    lines = md.splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"^\|\s*" + re.escape(head) + r"\s*\|", line):
+            names = []
+            for row in lines[i + 2:]:
+                if not row.startswith("|"):
+                    break
+                names += re.findall(r"`([^`]+)`", row.split("|")[1])
+            return names
+    print("FAIL debloat.md: no table headed | %s |" % head)
+    sys.exit(1)
+
+bad = 0
+counts = []
+for var, head in (("Appx", "Package"), ("Win32", "Program")):
+    code, doc = ps_list(var), md_table(head)
+    for n in sorted(set(code) - set(doc)):
+        print("FAIL debloat.md's %s table lacks %s, which $%s in debloat.ps1 names" % (head, n, var))
+        bad += 1
+    for n in sorted(set(doc) - set(code)):
+        print("FAIL debloat.md's %s table names %s, which $%s in debloat.ps1 lacks" % (head, n, var))
+        bad += 1
+    counts.append("%d in $%s" % (len(code), var))
+if not bad:
+    print("debloat.md's Package and Program tables name debloat.ps1's lists (%s)" % ", ".join(counts))
+sys.exit(1 if bad else 0)
+PY
+if out="$(python3 -I -c "$TABLES_PY" install/windows/dram-windows/debloat.ps1 docs/platforms/windows/debloat.md 2>&1)"; then
+  ok "$out"
+else
+  printf '%s\n' "$out" | grep '^FAIL'
+  FAILS=$((FAILS + 1))
+fi
+
+# --- 7. PowerShell's own parser: pwsh here, else PowerShell 7 in a container under Colima -------
 if command -v pwsh >/dev/null 2>&1; then
   if out="$(pwsh -NoProfile -NonInteractive -Command '
     $bad = 0

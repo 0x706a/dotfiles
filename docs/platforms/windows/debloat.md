@@ -19,14 +19,67 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 ### What must not be there
 
 `debloat.ps1` is phase 00 of the build: `dram apply` runs it unless `-Phase` leaves 00 out, and `converge.ps1` only with `-Debloat`.
-It removes what it declares for every user and from the image new users get:
+It removes what it declares for every user and from the image new users get.
+Two sources fill its lists: Windows' own consumer apps, and the bundle MSI's firmware hands a fresh install through WPBT.
+The two tables below are its `$Appx` and `$Win32` lists, name for name, and `tests/windows-units.sh` fails when they differ.
 
-| Kind | What |
+| Package | What it is |
 |---|---|
-| Windows' consumer apps | Clipchamp, the Bing apps, Copilot, Dev Home, Feedback Hub, Family, Maps, Movies & TV, Office Hub, Outlook, Phone Link, Power Automate, Quick Assist, Solitaire, Sticky Notes, Teams, To Do, the widgets board, Cross Device; and Clock, Sound Recorder, Media Player and Camera, unused here, whose Store icons can't take the Letterpress tint |
-| MSI's bundle | MSI Center and its game bar, Norton 360, AiPPT, Dropbox, Chrome, Google Play Games, AIDA64, CPU-Z: the firmware hands them to a fresh install through WPBT |
-| swapped or dropped apps | XSplit VCam (replaced by OBS's virtual camera), qBittorrent (Transmission), File Converter, GeForce NOW, EVGA Precision X1, Antec's iUnity (`case-display.ps1` drives the panel instead), AutoHotkey |
-| what no uninstaller removes | MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access; EVGA's kernel driver; XSplit VCam's camera driver; Norton's remains after its restart |
+| `Clipchamp.Clipchamp` | Clipchamp, the video editor |
+| `Microsoft.BingNews` | News |
+| `Microsoft.BingSearch` | Bing's web search in Start |
+| `Microsoft.BingWeather` | Weather |
+| `Microsoft.GamingApp` | the Xbox app; Game Bar and the Xbox sign-in pieces games use stay |
+| `Microsoft.MicrosoftOfficeHub` | the Microsoft 365 hub |
+| `Microsoft.Copilot` | Copilot |
+| `Microsoft.StartExperiencesApp` | the feed behind Start's online content |
+| `MicrosoftCorporationII.MicrosoftFamily` | Family Safety |
+| `Microsoft.ZuneVideo` | Movies & TV |
+| `Microsoft.WindowsMaps` | Maps |
+| `Microsoft.MicrosoftSolitaireCollection` | Solitaire |
+| `Microsoft.MicrosoftStickyNotes` | Sticky Notes |
+| `Microsoft.OutlookForWindows` | the new Outlook |
+| `Microsoft.PowerAutomateDesktop` | Power Automate |
+| `Microsoft.Todos` | To Do |
+| `Microsoft.Windows.DevHome` | Dev Home |
+| `Microsoft.WindowsFeedbackHub` | Feedback Hub |
+| `Microsoft.YourPhone` | Phone Link |
+| `MicrosoftCorporationII.QuickAssist` | Quick Assist |
+| `MicrosoftWindows.CrossDevice` | Phone Link's cross-device host |
+| `MSTeams` | Teams |
+| `MicrosoftWindows.Client.WebExperience` | the widgets board |
+| `Microsoft.WindowsAlarms` | Clock: unused here, and a Store app's icon can't take the Letterpress tint |
+| `Microsoft.WindowsSoundRecorder` | Sound Recorder, for the same reason |
+| `Microsoft.ZuneMusic` | Media Player, for the same reason |
+| `Microsoft.WindowsCamera` | Camera, for the same reason |
+| `9426MICRO-STARINTERNATION.MSICenter` | MSI Center, from MSI's firmware bundle |
+| `9426MICRO-STARINTERNATION.MSIGameBar` | MSI's game bar, from the same bundle |
+
+A program goes by its name in Settings › Apps (`winget uninstall --name`, exact), and a name with `*` matches each installed program it fits:
+
+| Program | What it is |
+|---|---|
+| `Norton 360 for Gamers` | MSI's bundle: Norton's antivirus, whose uninstaller wants clicks |
+| `AiPPT` | MSI's bundle: a slide maker |
+| `Dropbox Redeem Launcher` | MSI's bundle: a Dropbox offer |
+| `Google Play Games` | MSI's bundle |
+| `Google Chrome` | MSI's bundle |
+| `AIDA64 Extreme v8.35` | MSI's bundle: a hardware information suite |
+| `CPUID CPU-Z MSI 2.20.2` | MSI's bundle: CPU-Z in MSI's edition |
+| `LED Sync` | RGB lighting sync, unused |
+| `MSI Center SDK` | MSI Center's service layer |
+| `AMD Ryzen Master SDK` | AMD's CPU tuning library, which MSI Center uses |
+| `Microsoft OneDrive` | Windows' own sync client; nothing here syncs to OneDrive, and the policy `onedrive-off` keeps it off |
+| `Microsoft .NET Core Runtime - 3.1.32 (x64)` | .NET Core 3.1, out of support since December 2022; no app here needs it |
+| `VCam` | XSplit VCam (SplitmediaLabs, Hong Kong), replaced by OBS's virtual camera and its background removal |
+| `qBittorrent` | replaced by Transmission |
+| `File Converter` | dropped |
+| `NVIDIA GeForce NOW*` | the 3080 Ti plays locally |
+| `EVGA Precision X1` | it loads a kernel driver at every boot |
+| `*iUnity*` | Antec's case software; `case-display.ps1` drives the panel instead |
+| `AutoHotkey*` | ARC Raiders' anti-cheat counts a running AutoHotkey as a detection, and nothing here used it |
+
+What no uninstaller removes is declared under `$Leftovers` and removed directly: MSI Center's services and its `MsIo64` driver, which gives any program raw port and physical-memory access, EVGA's kernel driver, XSplit VCam's camera driver, and Norton's remains after its restart.
 
 Kept: the Store, winget, Terminal, Notepad, Paint, Photos, Snipping Tool, Calculator, Game Bar and the Xbox sign-in pieces games use, the codecs, Edge, the drivers and their consoles.
 A Win32 uninstaller that only works with clicks, Norton's, opens on the signed-in user's desktop and is reported.
