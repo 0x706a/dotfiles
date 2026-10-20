@@ -49,7 +49,9 @@
 #      install/windows/apply-windows.sh and install/lib/windows-stage.sh against a stand-in
 #      ssh/scp (tests/push-windows.sh, T0); the PowerShell's own rules read off its text -
 #      no PowerShell 7 syntax, each unit's shape, -DryRun declared, the documents YAML, the
-#      manifests JSON, a pwsh parse when pwsh is here (tests/windows-units.sh, T0)
+#      manifests JSON - then PowerShell's own parser: pwsh when it is here, else PowerShell 7
+#      in a container under Colima, which also fails 5.1-only syntax (tests/ps-parse.sh);
+#      skipped with neither (tests/windows-units.sh, T0)
 #  20. the case display (pkgs/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
@@ -653,7 +655,7 @@ else
 fi
 # the PowerShell itself, without a PC: 5.1-only syntax, the units' shape, -DryRun, YAML, JSON
 if out="$(bash tests/windows-units.sh 2>&1)"; then
-  ok "$(tail -1 <<<"$out")$(grep -q '^skip pwsh' <<<"$out" && echo ' (pwsh parse skipped: PowerShell 7 not installed)')"
+  ok "$(tail -1 <<<"$out")$(grep -q '^skip pwsh' <<<"$out" && echo ' (the PowerShell parse skipped: no pwsh, and docker does not answer on Colima)')"
 else
   fail "tests/windows-units.sh:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'

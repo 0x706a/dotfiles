@@ -27,7 +27,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 
 | Tier | Needs |
 |---|---|
-| T0 | bash, git and python3; bsdtar and curl for `push-windows.sh`; ruby for `windows-units.sh` (its YAML check, as `bin/winget-diff.rb`), and PowerShell 7 if present for its parse step; no network and no root |
+| T0 | bash, git and python3; bsdtar and curl for `push-windows.sh`; ruby for `windows-units.sh` (its YAML check, as `bin/winget-diff.rb`), and for its parse step PowerShell 7 if present, else docker answering on Colima for `ps-parse.sh` (the image `nixos/nix:latest`; the network once per nixpkgs revision, to build PowerShell into the volume `dram-nix-cache`); no network otherwise and no root |
 | T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` for `linux/amd64`; pacman's download sandbox does not run under Rosetta, so the T1 tests turn it off inside the container |
 | T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
 | `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, and a Windows 11 ISO |
@@ -43,7 +43,7 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 
 ## How it is wired here
 
-- `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-t0.sh`, §19 `push-windows.sh` and `windows-units.sh`, §20 `case-display.py`.
+- `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-t0.sh`, §19 `push-windows.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - `fixtures/` holds a small render for `push-windows.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
 - `schemas/dsc/` holds DSC's configuration document schema and the resources' schemas that `windows-v3.sh` validates against, each file's source and sha256 in `schemas.pin`.
@@ -58,7 +58,8 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 | `rec-websocket.py` | T0 | `rec` against a mock obs-websocket server | `bin/check.sh` §17 |
 | `yubikey-t0.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |
 | `push-windows.sh` | T0 | `bin/push-windows.sh`, `bin/win.sh`, `install/windows/apply-windows.sh`, `install/lib/windows-stage.sh` and `install/lib/windows-host.sh` against a stand-in ssh, scp and Windows | `bin/check.sh` §19 |
-| `windows-units.sh` | T0 | the Windows PowerShell read off its text: ASCII, no BOM or CR, no PowerShell 7 syntax, each unit's shape (`-Mode`, one Get/Test/Set, the switch tail, a role or host naming it), `[switch]$DryRun` where a manifest passes `-DryRun`, the documents YAML and the manifests JSON; `pwsh`'s parser over every `.ps1` when installed | `bin/check.sh` §19 |
+| `windows-units.sh` | T0 | the Windows PowerShell read off its text: ASCII, no BOM or CR, no PowerShell 7 syntax, each unit's shape (`-Mode`, one Get/Test/Set, the switch tail, a role or host naming it), `[switch]$DryRun` where a manifest passes `-DryRun`, the documents YAML and the manifests JSON; PowerShell's own parser over every `.ps1`: `pwsh` when installed, else `ps-parse.sh` under Colima | `bin/check.sh` §19 |
+| `ps-parse.sh` | T0 | PowerShell 7's parser over any `.ps1` where `pwsh` is absent, in a `nixos/nix` container under Colima: parse errors, the syntax Windows PowerShell 5.1 lacks read off the AST and tokens (`??`, `?.`, the ternary, `&&` and `\|\|`, `clean {}`), and non-ASCII text without a byte-order mark | `windows-units.sh` when `pwsh` is absent; by hand on the Mac |
 | `windows-v3.sh` | T0 | a host's documents in DSC 3's form (`windows/render-v3.nix`): rendered beside the build, the same units as the committed 0.2 build by `bin/winget-diff.rb --v3`, valid against DSC's configuration document schema and each resource's schema (`schemas/dsc/`) | by hand on the Mac, before a host switches to DSC 3 |
 | `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgs/dram-case-display`) | `bin/check.sh` §20 |
 | `yubikey-t1.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |

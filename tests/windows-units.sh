@@ -2,9 +2,9 @@
 # usage: windows-units.sh
 #
 # Test tier T0 for the Windows PowerShell of this repo (decisions/0020), any machine with
-# bash, grep, python3 and ruby; no Windows, no network, under five seconds. Nothing here runs
-# PowerShell: the rules the scripts hold are read off their text, as dram receive would
-# refuse them on the PC. Checked, for every install/windows/dram-windows/*.ps1 and
+# bash, grep, python3 and ruby; no Windows, no network, under five seconds. The rules the
+# scripts hold are read off their text first, as dram receive would refuse them on the
+# PC. Checked, for every install/windows/dram-windows/*.ps1 and
 # windows/units/*.ps1: ASCII only, no byte-order mark, no CR (Windows PowerShell 5.1 reads a
 # BOM-less file as the ANSI code page); no PowerShell 7 syntax - `??`, `?.`, `? :` and `&&` or
 # `||` between commands - outside strings, comments and here-strings. For each unit: the
@@ -12,9 +12,12 @@
 # `switch ($Mode)` tail, and a role or host file that names its id. Every script a build's
 # manifest names with "dryRun": "-DryRun" declares [switch]$DryRun (dram.ps1's own rule, read
 # here on the Mac). Every windows/build/*/*.winget is YAML (ruby's psych, as bin/winget-diff.rb
-# reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON. When pwsh
-# (PowerShell 7) is installed, its parser reads every .ps1, as dram receive does; otherwise
-# that step is skipped with a note (brew install --cask powershell). bin/check.sh §19 runs it.
+# reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON. Last,
+# PowerShell's own parser reads every .ps1, as dram receive does: pwsh when it is installed,
+# else tests/ps-parse.sh when docker answers on Colima - PowerShell 7 in a container, which
+# also fails the syntax 5.1 lacks (read off the AST) and builds PowerShell from the network
+# once per nixpkgs revision; with neither, that step is skipped with a note (brew install
+# --cask powershell, or colima start). bin/check.sh §19 runs it.
 #
 #   -h, --help    this text
 #
@@ -157,7 +160,7 @@ for j in windows/build/*/*.json tests/fixtures/*.json; do
 done
 [ "$jbad" -eq 0 ] && ok "$jn .json files (the builds', the fixtures') are JSON"
 
-# --- 6. PowerShell's own parser, when it is here ------------------------------------------------
+# --- 6. PowerShell's own parser: pwsh here, else PowerShell 7 in a container under Colima -------
 if command -v pwsh >/dev/null 2>&1; then
   if out="$(pwsh -NoProfile -NonInteractive -Command '
     $bad = 0
@@ -172,8 +175,27 @@ if command -v pwsh >/dev/null 2>&1; then
     printf '%s\n' "$out" | grep '^FAIL' | while IFS= read -r l; do echo "$l"; done
     FAILS=$((FAILS + 1))
   fi
+elif command -v docker >/dev/null 2>&1 && docker --context "${DOCKER_CONTEXT:-colima}" info >/dev/null 2>&1; then
+  # tests/ps-parse.sh: one container and one pwsh for every file; each parse error fails, and so
+  # does each PS7-ONLY line - syntax PowerShell 7 parses and 5.1 does not, read off the AST
+  out="$(bash tests/ps-parse.sh "${ALL[@]}" 2>&1)"
+  rc=$?
+  found=0
+  while IFS= read -r l; do
+    case "$l" in
+      "FAIL "*) bad "${l#FAIL }" "a parse error (ps-parse.sh)" ;;
+      "PS7-ONLY "*) bad "${l#PS7-ONLY }" "PowerShell 7 only (ps-parse.sh)" ;;
+      *) continue ;;
+    esac
+    found=$((found + 1))
+  done <<<"$out"
+  if [ "$rc" -eq 0 ]; then
+    ok "ps-parse.sh: every .ps1 parses, none needs PowerShell 7 (${#ALL[@]} files, PowerShell 7 under Colima)"
+  elif [ "$rc" -ne 1 ] || [ "$found" -eq 0 ]; then
+    bad "tests/ps-parse.sh gave no verdict (exit $rc)" "$(tail -1 <<<"$out")"
+  fi
 else
-  echo "skip pwsh parse: PowerShell 7 is not installed (brew install --cask powershell); dram receive parses every .ps1 on the PC"
+  echo "skip pwsh parse: PowerShell 7 is not installed (brew install --cask powershell) and docker does not answer on Colima (colima start, for tests/ps-parse.sh); dram receive parses every .ps1 on the PC"
 fi
 
 [ "$FAILS" -eq 0 ] || {
