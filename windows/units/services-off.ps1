@@ -3,7 +3,8 @@
 # configure runs in-process and never uses it), SSDP Discovery and the UPnP Device Host (the
 # discovery firewall group is off too), Remote Desktop Services (RDP is off by policy), and
 # Remote Registry and Routing and Remote Access, which Windows ships Disabled, declared so.
-# Kept, on purpose: sshd (the Mac's way in), ssh-agent (the YubiKey and WSL key path),
+# Kept, on purpose, and sshd held Automatic here (a restart must never leave the Mac without
+# its way in; thermos holds its sshd Manual with its own unit sshd-manual): sshd, ssh-agent (the YubiKey and WSL key path),
 # SharedAccess (WSL 2's NAT needs Internet Connection Sharing), Spooler (Print to PDF; it accepts
 # no network client by policy) and iphlpsvc. A unit of the host file: a laptop that joins other
 # networks may want some of these.
@@ -21,10 +22,18 @@ function Get-Present {
 }
 
 function Get-DramUnit {
-  @{ Result = ((@(Get-Present) | ForEach-Object { '{0} {1}/{2}' -f $_.Name, $_.StartType, $_.Status }) -join ', ') }
+  @{ Result = (((@(Get-Present) | ForEach-Object { '{0} {1}/{2}' -f $_.Name, $_.StartType, $_.Status }) -join ', ') + ('; sshd {0}' -f (Get-SshdStart))) }
+}
+
+function Get-SshdStart {
+  $s = Get-Service -Name sshd -ErrorAction SilentlyContinue
+  if ($null -eq $s) { return '' }
+  return [string]$s.StartType
 }
 
 function Test-DramUnit {
+  $st = Get-SshdStart
+  if ($st -and $st -ne 'Automatic') { return $false }
   foreach ($s in @(Get-Present)) {
     if ([string]$s.StartType -ne 'Disabled') { return $false }
     if ([string]$s.Status -eq 'Running') { return $false }
@@ -33,6 +42,8 @@ function Test-DramUnit {
 }
 
 function Set-DramUnit {
+  $st = Get-SshdStart
+  if ($st -and $st -ne 'Automatic') { Set-Service -Name sshd -StartupType Automatic }
   foreach ($s in @(Get-Present)) {
     if ([string]$s.Status -eq 'Running') { Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue }
     if ([string]$s.StartType -ne 'Disabled') { Set-Service -Name $s.Name -StartupType Disabled -ErrorAction SilentlyContinue }

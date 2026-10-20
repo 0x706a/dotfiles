@@ -6,7 +6,9 @@
 # enforced, which breaks dram.ps1 (Add-Type, P/Invoke, the parser calls), every unit and
 # debloat.ps1. Off is final without a reinstall; the decision took that.
 # 0 off, 1 enforce, 2 evaluation (Microsoft's App Control for Business documentation); CiTool -r
-# makes the code integrity engine reread its policies at once.
+# makes the code integrity engine reread its policies at once. On cabin-win CiTool -r once sat
+# for ten minutes under the converge, so it runs with no input and at most a minute; the value
+# is written either way, and the next restart reads it.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
 # -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
@@ -33,7 +35,19 @@ function Set-DramUnit {
   if (-not (Test-Path $Key)) { New-Item -Path $Key -Force | Out-Null }
   Set-ItemProperty -Path $Key -Name $Name -Value 0 -Type DWord
   $ci = Join-Path $env:windir 'System32\CiTool.exe'
-  if (Test-Path -LiteralPath $ci) { & $ci -r | Out-Null }
+  if (-not (Test-Path -LiteralPath $ci)) { return }
+  $si = New-Object System.Diagnostics.ProcessStartInfo
+  $si.FileName = $ci
+  $si.Arguments = '-r'
+  $si.UseShellExecute = $false
+  $si.CreateNoWindow = $true
+  $si.RedirectStandardInput = $true
+  $proc = [System.Diagnostics.Process]::Start($si)
+  $proc.StandardInput.Close()
+  if (-not $proc.WaitForExit(60000)) {
+    try { $proc.Kill() } catch { }
+    Write-Warning 'CiTool -r did not finish within a minute: Smart App Control is off from the next restart'
+  }
 }
 
 function Clear-DramUnit {

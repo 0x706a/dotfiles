@@ -302,7 +302,7 @@
       # --- the services that listen for the LAN and that nothing here uses, Disabled and
       # stopped; sshd, ssh-agent, SharedAccess (WSL 2's NAT), Spooler and iphlpsvc stay ---
       services-off = {
-        description = "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled";
+        description = "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled; sshd held Automatic, the Mac's way in after any restart";
         elevated = true;
       };
       boot-guard-task = {

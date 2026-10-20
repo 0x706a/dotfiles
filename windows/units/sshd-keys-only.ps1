@@ -7,7 +7,8 @@
 # the file is the same on every PC of the repo.
 # Set refuses to write while administrators_authorized_keys holds no key, or holds keys sshd
 # would ignore (a file others may read, or one written as UTF-16 or with a byte-order mark): a
-# PC cannot lock its administrators out. It also keeps sshd starting with Windows. It checks the candidate with sshd.exe -t before it replaces the file, keeps the file
+# PC cannot lock its administrators out. sshd's start type is the host's (cabin-win's
+# services-off holds it Automatic, thermos' sshd-manual Manual). It checks the candidate with sshd.exe -t before it replaces the file, keeps the file
 # readable by SYSTEM and Administrators only, and restarts sshd from a SYSTEM task
 # (dram-windows/sshd-restart.ps1) that waits for the converge to end, so the ssh connection that
 # runs this converge is not cut under it. Without that script, sshd restarts at once: so it does
@@ -17,7 +18,7 @@
 # Keywords Windows' sshd does not know (KbdInteractiveAuthentication, StrictModes,
 # PermitRootLogin, PidFile, PrintMotd, X11Forwarding) never go in: sshd would not start.
 # Test compares the file's effective lines (no comments, no blank lines, one space between
-# words) with the declared ones, the file's ACL, and sshd's start type (Automatic).
+# words) with the declared ones, and the file's ACL.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7.
 # -Mode Clear is its inverse: dram forget runs it as pj, elevated, and dram rollback -Apply
@@ -110,7 +111,6 @@ function Test-DramUnit {
   $want = @(Get-Effective $Declared)
   if ($have.Count -ne $want.Count) { return $false }
   for ($i = 0; $i -lt $want.Count; $i++) { if ($have[$i] -cne $want[$i]) { return $false } }
-  if ((Get-StartType) -ne 'Automatic') { return $false }
   return (Test-Acl $Conf)
 }
 
@@ -120,8 +120,6 @@ function Set-DramUnit {
   if ($problem) {
     throw ("sshd-keys-only: {0} {1}, so passwords stay on: put the Mac's public key there as one ASCII line (ssh-ed25519 ...), readable by SYSTEM and Administrators only (icacls ... /inheritance:r /grant *S-1-5-32-544:F /grant *S-1-5-18:F), then converge again. Nothing was changed." -f $Keys, $problem)
   }
-  # sshd starts with Windows: a restart must never leave the Mac without its way in
-  if ((Get-StartType) -ne 'Automatic') { Set-Service -Name sshd -StartupType Automatic }
   $exe = Get-SshdExe
   if (-not (Test-Path -LiteralPath $exe)) { throw "sshd-keys-only: $exe is missing; the candidate cannot be checked. Nothing was changed." }
   $tmp = Join-Path $SshDir 'sshd_config.dram-candidate'

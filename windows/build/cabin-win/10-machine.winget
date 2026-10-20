@@ -1888,7 +1888,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "services-off"
       directives:
-        description: "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled"
+        description: "WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Disabled and stopped; Remote Registry and Routing and Remote Access declared Disabled; sshd held Automatic, the Mac's way in after any restart"
         allowPrerelease: true
         securityContext: "elevated"
       settings:
