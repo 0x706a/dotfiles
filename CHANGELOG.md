@@ -5,6 +5,22 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 How a section is written: `docs/records/changelog.md`.
 
+## v2026.10.32 (2026-10-20)
+
+The [dram] recipes move to pkgbuilds/ and the host records to inventory/, the boot screens become one folder, and each PC shows its own name in the corner of the boot menu, the boot splash, the Windows wallpaper, lock screen and sign-in screen, and the Windows bar.
+
+### Added
+- boot-screens: the PC's name in the corner
+
+### Changed
+- zebar: the masthead shows the PC's name without -win
+- system: the boot screens as one folder, system/boot-screens/
+- inventory: the host records leave hosts/
+- pkgbuilds: the [dram] recipes leave pkgs/; the repo key joins keys/
+
+### Fixed
+- boot-screens: --name refuses a flag; four other latent faults go
+
 ## v2026.10.31 (2026-10-20)
 
 Clearer names and a README in each folder: check.sh guards the paths a rename can miss, the theme generators check their outputs, dead files go, and the tests and setup scripts are named for what they do. Checkpoint: every host passes through this build (`dram update` twice).
