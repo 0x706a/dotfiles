@@ -201,6 +201,7 @@ dotfiles/.local/bin/waybar-*.sh	design	shell-and-bars	waybar	docs/design/shell-a
 dotfiles/.local/bin/gsimplecal-dram.sh	design	shell-and-bars	waybar	docs/design/shell-and-bars/README.md
 bin/check-waybar.py	design	shell-and-bars	waybar	docs/design/shell-and-bars/README.md
 install/windows/letterpress/zebar/	design	shell-and-bars	zebar	docs/design/shell-and-bars/README.md
+install/windows/fancyzones-layout.json	design	shell-and-bars	zebar	docs/design/shell-and-bars/README.md
 dotfiles/.config/rofi/	design	shell-and-bars	launchers	docs/design/shell-and-bars/README.md
 dotfiles/.config/nwg-drawer/	design	shell-and-bars	launchers	docs/design/shell-and-bars/README.md
 dotfiles/.config/swaync/	design	shell-and-bars	notifications	docs/design/shell-and-bars/README.md

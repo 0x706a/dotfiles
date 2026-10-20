@@ -3,7 +3,8 @@
 # Every `windows.*` option is declared here and nowhere else (decisions/0020,
 # docs/platforms/windows/renderer.md).
 # A host file (windows/hosts/<host>.nix) sets host, roles and hold, and its own settings as
-# windows.role.host-<host>; a role file (windows/roles/<role>.nix) sets windows.role.<role>;
+# windows.role.host-<host>; a role file (windows/roles/<role>.nix) sets windows.role.<role>,
+# Start's pins among them (startPins: windows/lower.nix joins every role's into one list);
 # windows/packages.nix says what a packages/winget line cannot. windows/lower.nix turns the
 # host's roles, their lists and its own settings into units; windows/render.nix writes them out
 # as one build (windows/build/<host>/).
@@ -76,6 +77,17 @@ let
     };
   };
 
+  # a pin in Start (Configure Start Pins, docs/design/themes/windows.md#start): a desktop app by
+  # its link in a Start menu folder (Start's desktopAppLink: %ALLUSERSPROFILE% for the links
+  # every account sees, %APPDATA% for pj's own), or a Store app by its AUMID (packagedAppId;
+  # Get-StartApps lists both). Start shows a pin once its app is installed.
+  startPin = types.submodule {
+    options = {
+      link = mkOption { type = types.nullOr (types.strMatching ''%(ALLUSERSPROFILE|APPDATA)%\\Microsoft\\Windows\\Start Menu\\Programs\\.+\.lnk''); default = null; description = "A desktop app's .lnk in a Start menu folder."; };
+      aumid = mkOption { type = types.nullOr (types.strMatching "[^!]+_[a-z0-9]{13}![^!]+"); default = null; description = "A Store app's AUMID, PackageFamilyName!App."; };
+    };
+  };
+
   role = types.submodule {
     options = {
       registry = mkOption { type = types.attrsOf (types.nullOr registry); default = { }; description = "Registry values, by unit id."; };
@@ -83,6 +95,7 @@ let
       steps = mkOption { type = types.attrsOf (types.nullOr step); default = { }; description = "The converge's scripts, by their path under C:\\ProgramData\\dram."; };
       files = mkOption { type = types.attrsOf (types.nullOr file); default = { }; description = "Files the units and scripts read, by their path under C:\\ProgramData\\dram."; };
       generated = mkOption { type = types.attrsOf (types.nullOr generated); default = { }; description = "Text files the render writes into windows/build/<host>/ and stages, by their path under C:\\ProgramData\\dram."; };
+      startPins = mkOption { type = types.listOf startPin; default = [ ]; description = "Start's pins from this role, in order: each a link or an aumid."; };
     };
   };
 
@@ -149,6 +162,7 @@ in
       staged = mkOption { type = types.attrsOf types.attrs; internal = true; description = "Every staged file: path -> { sha256, source }."; };
       byHand = mkOption { type = types.listOf types.attrs; internal = true; description = "Listed names no unit installs."; };
       claims = mkOption { type = types.listOf types.attrs; internal = true; description = "The winget ids the Script units' apps are seen as: { id, unit }."; };
+      startPinsJson = mkOption { type = types.nullOr types.str; internal = true; description = "Every active role's startPins as Start's JSON, one line; null when no role pins (the desktop role's start-pins units write it)."; };
       inputs = mkOption { type = types.listOf types.path; internal = true; description = "Repo files the render reads, besides windows/ and packages/winget/."; };
       build = mkOption { type = types.attrsOf types.str; internal = true; description = "The build: file name under windows/build/<host>/ -> its text."; };
     };

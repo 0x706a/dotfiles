@@ -4,7 +4,8 @@
 # What `winget configure` cannot own: files and keys inside each app's settings, for the user
 # the converge runs as (pj). The sources are what install/windows/apply-windows.sh staged in
 # C:\ProgramData\dram: letterpress\ (bin/gen-windows-look.py), modules\ (install/windows/
-# modules.pin) and the files Arch shares (starship.toml, shell\profile.ps1, both userChrome.css,
+# modules.pin), fancyzones-layout.json (install/windows/) and the files Arch shares
+# (starship.toml, shell\profile.ps1, both userChrome.css,
 # letterpress-colors.css, user.js.default,
 # librewolf.overrides.cfg, settings.json.default). converge.ps1 runs it after the winget
 # configurations. The rules: a file that is ours alone (a theme, a stylesheet, the profile) is
@@ -736,6 +737,57 @@ function Set-PowerToys {
   Done $app @($todo | ForEach-Object { $_.Name }) $msg
 }
 
+# --- FancyZones: the Letterpress layout, the tiling stand-in until GlazeWM -------------------------
+# A custom layout (fancyzones-layout.json, staged from install/windows/: two columns, 12 px apart
+# and 12 px from the work area's edges) kept by its uuid in FancyZones' custom-layouts.json; the
+# user's other layouts stay. FancyZones only reads that file, and rereads it when it changes; its
+# editor writes it whole from what it holds, so the merge waits while the editor or PowerToys
+# Settings is open. Which monitor uses the layout is picked in the editor (Win+Shift+`), once per
+# monitor: applied-layouts.json names each monitor by its device and instance id, so nothing is
+# applied from here; the line says whether the editor has applied it anywhere yet.
+function Set-FancyZones {
+  $app = 'fancyzones'
+  $dir = Join-Path $env:LOCALAPPDATA 'Microsoft\PowerToys\FancyZones'
+  if (-not (Test-Path -LiteralPath $dir)) { Say 'skip' $app 'start PowerToys once with FancyZones on (no FancyZones folder yet)'; return }
+  $want = Read-Json (Join-Path $Here 'fancyzones-layout.json')
+  $id = [string]$want.uuid
+  $file = Join-Path $dir 'custom-layouts.json'
+  $j = $null
+  if (Test-Path -LiteralPath $file) { $j = Read-Json $file }
+  if ($null -eq $j) { $j = [pscustomobject]@{ 'custom-layouts' = @() } }
+  $list = @(@(Get-Prop $j 'custom-layouts') | Where-Object { $null -ne $_ })
+  $mine = @($list | Where-Object { [string](Get-Prop $_ 'uuid') -eq $id })
+  $same = ($mine.Count -eq 1)
+  if ($same) {
+    foreach ($k in 'name', 'type') { if ([string](Get-Prop $mine[0] $k) -cne [string](Get-Prop $want $k)) { $same = $false } }
+    # each value read off its property, not through Get-Prop, whose return would unroll an array
+    # ([10000] would come back as 10000)
+    $info = Get-Prop $mine[0] 'info'
+    foreach ($p in $want.info.PSObject.Properties) {
+      $c = $null
+      if ($null -ne $info) { $c = $info.PSObject.Properties[$p.Name] }
+      if ($null -eq $c -or (Get-Json $c.Value) -ne (Get-Json $p.Value)) { $same = $false }
+    }
+  }
+  $applied = Join-Path $dir 'applied-layouts.json'
+  $used = $false
+  # FancyZones writes this one itself while it runs: it is read only for the note, and a read
+  # that fails leaves the note at the hint
+  if (Test-Path -LiteralPath $applied) {
+    try {
+      $a = Read-Json $applied
+      $used = (@(@(Get-Prop $a 'applied-layouts') | Where-Object { $null -ne $_ -and [string](Get-Prop (Get-Prop $_ 'applied-layout') 'uuid') -eq $id }).Count -gt 0)
+    } catch { $used = $false }
+  }
+  $note = if ($used) { 'applied in its editor' } else { 'pick "Letterpress" once per monitor in its editor, Win+Shift+`' }
+  if ($same) { Done $app @() $note; return }
+  if (Test-Running @('PowerToys.FancyZonesEditor', 'PowerToys.Settings')) { Say 'deferred' $app 'its editor or PowerToys Settings is open: the Letterpress layout waits until it closes'; return }
+  Set-Prop $j 'custom-layouts' (@($list | Where-Object { [string](Get-Prop $_ 'uuid') -ne $id }) + @($want))
+  Save-Original $file
+  Write-Json $file $j
+  Done $app @('custom-layouts.json: the Letterpress layout') ('FancyZones rereads it; ' + $note)
+}
+
 # --- Command Palette: the list on the theme's paper ----------------------------------------------
 # Its settings.json is in its package's redirected local app data (BaseSettingsPath under app-data
 # redirection; which of the folders below that is, is UNVERIFIED on the host, so the first that
@@ -967,7 +1019,7 @@ Write-Host "== look for $env:USERNAME on $env:COMPUTERNAME$(if ($DryRun) { ' (dr
 if (-not (Test-Path -LiteralPath $Lp)) { Write-Host "[x] $Lp missing (install/windows/apply-windows.sh stages it)"; exit 1 }
 foreach ($step in 'Set-Terminal', 'Set-PowerShell', 'Set-PSModules', 'Set-VSCodium', 'Set-LibreWolf', 'Set-Thunderbird', 'Set-Vesktop', 'Set-OBS',
   'Set-NotepadPlusPlus', 'Set-Mumble', 'Set-Halloy', 'Set-Calibre', 'Set-VLC', 'Set-LocalSend',
-  'Set-PowerToys', 'Set-CommandPalette', 'Set-TeamSpeak', 'Set-Nomacs', 'Set-WinDirStat', 'Set-Wireshark', 'Set-WinSCP', 'Set-RuneLite', 'Set-Zebar') {
+  'Set-PowerToys', 'Set-FancyZones', 'Set-CommandPalette', 'Set-TeamSpeak', 'Set-Nomacs', 'Set-WinDirStat', 'Set-Wireshark', 'Set-WinSCP', 'Set-RuneLite', 'Set-Zebar') {
   try { & $step } catch { Say '!' ($step -replace '^Set-', '').ToLower() $_.Exception.Message }
 }
 # the rest of the checklist (docs/design/themes/windows.md)

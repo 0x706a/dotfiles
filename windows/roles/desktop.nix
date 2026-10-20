@@ -1,13 +1,15 @@
-{ lib, repo, wlib, ... }:
+{ config, lib, repo, wlib, ... }:
 
 # desktop - a Windows PC with a screen: the Letterpress desktop (docs/design/README.md; its apps
 # are packages/winget/desktop.txt). Dark paper, ink and the vermilion
 # accent as a rule; the rEFInd/Plymouth art as wallpaper and lock screen; a clear sign-in, Arch's
-# Adwaita pointer, no sounds; a quiet Start and Explorer; the masthead, a Zebar bar across the
-# top of every monitor over an auto-hidden taskbar; the house fonts for every account; conhost
-# in the scheme's colours. What lives inside the apps is look.ps1's (one line per app), the
-# tinted icons icons.ps1's, the "pj" seal account-picture.ps1's, and apply-live.ps1 shows it all
-# on the signed-in desktop at once rather than at the next sign-in.
+# Adwaita pointer, no sounds; a quiet Start and Explorer, Start's pins declared by the roles
+# (startPins); the masthead, a Zebar bar across the top of every monitor over an auto-hidden
+# taskbar; the house fonts for every account; conhost in the scheme's colours. What lives
+# inside the apps is look.ps1's (one line per app, and FancyZones' Letterpress layout, the
+# tiling stand-in until GlazeWM), the tinted icons icons.ps1's, the "pj" seal
+# account-picture.ps1's, and apply-live.ps1 shows it all on the signed-in desktop at once rather
+# than at the next sign-in.
 let
   # the theme the generator rendered (bin/gen-windows-look.py writes it beside the files)
   theme = lib.trim (builtins.readFile (repo + "/install/windows/letterpress/theme"));
@@ -41,7 +43,19 @@ in
         "thunderbird/userChrome.css".source = repo + "/dotfiles/.thunderbird-chrome/userChrome.css";
         "thunderbird/user.js.default".source = repo + "/dotfiles/.thunderbird-chrome/user.js.default";
         "vscodium/settings.json.default".source = repo + "/dotfiles/.config/VSCodium/User/settings.json.default";
+        # FancyZones' Letterpress layout (two columns), which look.ps1 merges into its custom
+        # layouts: the tiling stand-in until GlazeWM (decisions/log.md#d131)
+        "fancyzones-layout.json".source = repo + "/install/windows/fancyzones-layout.json";
       };
+    # Start's pins from this role, in Start's order after base's (the start-pins units below write
+    # every role's; the links are those on cabin-win, 2026-10-19): the browser, mail, music and
+    # the editor. Settings stays off the grid: Win+I, Win+X and Quick Settings reach it.
+    startPins = [
+      { link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\LibreWolf\LibreWolf.lnk''; }
+      { link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\Thunderbird.lnk''; }
+      { aumid = "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"; }
+      { link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\Notepad++\Notepad++.lnk''; }
+    ];
     registry = {
       no-widgets = {
         description = "no widgets board";
@@ -76,6 +90,23 @@ in
         description = "no Most used list in Start, its toggle locked (ShowOrHideMostUsedApps 2 = hide)";
         key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer'';
         name = "ShowOrHideMostUsedApps"; type = "Dword"; data = "2";
+      };
+      # --- Start's pins, by policy: Configure Start Pins (StartMenu.admx, from 24H2 with
+      # KB5062660; the Start CSP lists Pro). Each role names its pins (startPins, above and in the
+      # other role files), and windows/lower.nix joins them in the host's role order into the one
+      # line of JSON these two values carry; a host whose roles pin nothing gets neither.
+      # applyOnce false: Start takes the list again at every sign-in, so a pin made by hand lasts
+      # until the next one (docs/design/themes/windows.md#start). UNVERIFIED until a sign-in on
+      # cabin-win shows them ---
+      start-pins = lib.mkIf (config.windows.startPinsJson != null) {
+        description = "Start's pinned list is the build's (Configure Start Pins), taken again at every sign-in";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer'';
+        name = "ConfigureStartPins"; type = "Dword"; data = "1";
+      };
+      start-pins-json = lib.mkIf (config.windows.startPinsJson != null) {
+        description = "the pins as one line of JSON: every role's startPins in the host's role order (an expandable string, as StartMenu.admx writes it)";
+        key = ''HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer'';
+        name = "ConfigureStartPinsJSON"; type = "ExpandString"; data = config.windows.startPinsJson;
       };
       lock-widgets-off = {
         description = "no widgets on the lock screen (Microsoft lists this policy for Insider builds; no-widgets already removes the board on released ones)";

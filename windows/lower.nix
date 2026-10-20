@@ -8,10 +8,12 @@
 # installed by hand (windows/packages.nix says how). The render refuses a plan it cannot
 # trust: two units with one id, two units writing one registry value, a held or
 # claimed name no list has, a dependency on a later phase, a manual name nobody installs.
+# Start's pins are joined in the same order, and refused when one is listed twice or is not
+# exactly one link or one AUMID.
 let
   w = config.windows;
   active = wlib.active w.host w.roles;
-  data = r: w.role.${r} or { registry = { }; script = { }; steps = { }; files = { }; generated = { }; };
+  data = r: w.role.${r} or { registry = { }; script = { }; steps = { }; files = { }; generated = { }; startPins = [ ]; };
   defined = lib.filterAttrs (_: v: v != null);
   orElse = v: d: if v == null then d else v;
 
@@ -83,6 +85,17 @@ let
   byHand = map (p: { inherit (p) name role; how = (meta p.name).byHand; })
     (lib.filter (p: kindOf p.name == "manual" && !lib.elem p.name claimed) installed);
 
+  # Start's pins: every active role's startPins in the host's order (base, its roles line,
+  # host-<host>), as the one line of JSON that Configure Start Pins takes (Microsoft's
+  # LayoutModification.json). applyOnce false: Start takes the list again at every sign-in, and
+  # a pin made by hand lasts until the next one. The desktop role's start-pins units write it.
+  startPins = lib.concatMap (r: (data r).startPins) active;
+  pinKey = p: if p.link != null then p.link else p.aumid;
+  startPinsJson = if startPins == [ ] then null else builtins.toJSON {
+    applyOnce = false;
+    pinnedList = map (p: if p.link != null then { desktopAppLink = p.link; } else { packagedAppId = p.aumid; }) startPins;
+  };
+
   steps = lib.concatMap (r: lib.mapAttrsToList (file: s: s // { inherit file; role = r; }) (defined (data r).steps)) active;
   # the staged files: each role's, every step's script and every kept Script unit's file
   fileDefs = lib.concatMap (r: lib.mapAttrsToList (path: f: f // { inherit path; role = r; }) (defined (data r).files)) active
@@ -111,7 +124,7 @@ in
 {
   config = {
     windows = {
-      inherit units byHand claims;
+      inherit units byHand claims startPinsJson;
       steps = lib.sort (a: b: if a.phase != b.phase then a.phase < b.phase else a.file < b.file) steps;
       inherit staged;
       inputs = wlib.pinFiles ++ lib.concatMap (f: lib.optional (f.source != null) f.source) fileDefs;
@@ -153,6 +166,14 @@ in
       {
         assertion = lib.subtractLists allListed (lib.attrNames w.packages) == [ ];
         message = "windows/packages.nix describes names no packages/winget list has: ${toString (lib.subtractLists allListed (lib.attrNames w.packages))}";
+      }
+      {
+        assertion = lib.all (p: (p.link == null) != (p.aumid == null)) startPins;
+        message = "a Start pin is a link or an aumid, not both or neither: ${toString (map (p: "link=${toString p.link} aumid=${toString p.aumid}") (lib.filter (p: (p.link == null) == (p.aumid == null)) startPins))}";
+      }
+      {
+        assertion = dupes (map pinKey startPins) == [ ];
+        message = "a Start pin is listed twice for ${w.host}: ${toString (dupes (map pinKey startPins))}";
       }
       {
         assertion = dupes (map (u: u.id) units) == [ ];

@@ -1,0 +1,15 @@
+{
+  "uuid": "{34F6F4F4-90D2-4D15-8CCE-58EE86084474}",
+  "name": "Letterpress",
+  "type": "grid",
+  "info": {
+    "rows": 1,
+    "columns": 2,
+    "rows-percentage": [10000],
+    "columns-percentage": [5000, 5000],
+    "cell-child-map": [[0, 1]],
+    "show-spacing": true,
+    "spacing": 12,
+    "sensitivity-radius": 20
+  }
+}

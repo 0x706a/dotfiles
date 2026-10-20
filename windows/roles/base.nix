@@ -9,6 +9,7 @@
 # Windows Terminal for every console app, and the keyboard (US and Russian, Left Alt+Shift as on
 # Arch). The converge's own passes are base too: debloat.ps1 (what must not be there, with
 # --debloat) and autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
+# Start's first two pins are base's: the terminal and the file manager.
 {
   windows.role.base = {
     steps = {
@@ -25,6 +26,12 @@
       # dot-sources it (docs/design/shell-and-bars/terminal.md#windows)
       "shell/profile.ps1".source = repo + "/install/windows/dram-windows/shell/profile.ps1";
     } // wlib.psmodules;   # the pinned PowerShell Gallery packages (install/windows/modules.pin)
+    # Start's pins, first on every PC (the desktop role's start-pins units write every role's):
+    # Windows Terminal, and File Explorer by pj's own link, as Microsoft's example pins it
+    startPins = [
+      { aumid = "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App"; }
+      { link = ''%APPDATA%\Microsoft\Windows\Start Menu\Programs\File Explorer.lnk''; }
+    ];
     registry = {
       # --- privacy -----------------------------------------------------------------------
       telemetry-required = {

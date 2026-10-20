@@ -121,7 +121,7 @@ The session itself is described in [the Hyprland README](../../../dotfiles/.conf
 
 ## On Windows
 
-cabin-win has no tiling manager and no bind layer of its own, so each Hyprland bind maps to what Windows or an installed app already offers; the Windows side is declared in `windows/roles/desktop.nix` (`explorer-quiet`, `letterpress-look`) and `install/windows/dram-windows/look.ps1` (PowerToys, Command Palette).
+cabin-win has no tiling manager and no bind layer of its own, so each Hyprland bind maps to what Windows or an installed app already offers; the Windows side is declared in `windows/roles/desktop.nix` (`explorer-quiet`, `letterpress-look`) and `install/windows/dram-windows/look.ps1` (PowerToys, FancyZones' Letterpress layout, Command Palette).
 The terminal's own keys are in [Terminal](terminal.md#kittys-keys).
 
 | Hyprland | Does | Windows |
@@ -137,7 +137,7 @@ The terminal's own keys are in [Terminal](terminal.md#kittys-keys).
 | `SUPER + N, SUPER + SHIFT + N` | notifications, do not disturb | Win+N; Focus from the same panel |
 | `SUPER + Tab` | window switcher | Alt+Tab, windows only (`explorer-quiet`); Win+Tab still works with the button hidden |
 | `SUPER + F` | fullscreen | Win+Up maximises; F11 in the apps that have it |
-| `SUPER + V` | toggle floating | FancyZones: Win+Shift+drag to a zone |
+| `SUPER + V` | toggle floating | FancyZones: Shift+drag a window into a zone of the Letterpress layout, picked once per monitor in its editor (`` Win+Shift+` ``) |
 | `SUPER + drag` | move or resize a window | PowerToys Grab And Move, Alt+drag (`look.ps1` turns it on; off under Game Mode) |
 | `Print, SUPER + Print, SUPER + SHIFT + Print` | screenshots | Print opens the Snipping Tool (`explorer-quiet`); Win+Shift+S; Win+PrtScn saves every screen |
 | `SUPER + SHIFT + C` | color picker | PowerToys Color Picker, Win+Shift+C |

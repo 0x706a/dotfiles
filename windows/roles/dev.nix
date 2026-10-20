@@ -6,6 +6,11 @@
 # clone (decisions/log.md#d108).
 {
   windows.role.dev = {
+    # Start's pin from this role (the desktop role's start-pins units write every role's): the
+    # editor, by pj's own link (VSCodium installs for the user)
+    startPins = [
+      { link = ''%APPDATA%\Microsoft\Windows\Start Menu\Programs\VSCodium\VSCodium.lnk''; }
+    ];
     script = {
       # a throwaway desktop to try an installer in before it gets a packages/register.tsv row:
       # the optional feature Containers-DisposableClientVM (Windows Sandbox), on. A restart

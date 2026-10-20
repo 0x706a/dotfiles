@@ -6,6 +6,15 @@
 # (autostart.ps1); emulation stays on Arch (decisions/log.md#d62).
 {
   windows.role.gaming = {
+    # Start's pins from this role (the desktop role's start-pins units write every role's; the
+    # links are those on cabin-win, 2026-10-19): Steam and Battle.net, WowUp for World of
+    # Warcraft's add-ons and Prism Launcher for Minecraft
+    startPins = [
+      { link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\Steam\Steam.lnk''; }
+      { link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\Battle.net\Battle.net.lnk''; }
+      { link = ''%APPDATA%\Microsoft\Windows\Start Menu\Programs\WowUp.lnk''; }
+      { link = ''%APPDATA%\Microsoft\Windows\Start Menu\Programs\Prism Launcher.lnk''; }
+    ];
     script = {
       # --- apps: game launchers ---
       battle-net = {

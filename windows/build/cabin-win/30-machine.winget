@@ -227,7 +227,7 @@ properties:
         id: "glzr-io.zebar"
         source: "winget"
         version: "3.3.1"
-    # --- chat (packages/winget/chat.txt) ---
+    # --- chat (windows/roles/chat.nix, packages/winget/chat.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "halloy"
       directives:
@@ -396,7 +396,7 @@ properties:
       settings:
         id: "OBSProject.OBSStudio"
         source: "winget"
-    # --- office (packages/winget/office.txt) ---
+    # --- office (windows/roles/office.nix, packages/winget/office.txt) ---
     - resource: "Microsoft.WinGet.DSC/WinGetPackage"
       id: "calibre"
       directives:

@@ -8,7 +8,7 @@ On the PC, the desktop role's units set what lives in the registry, and `look.ps
 
 | | |
 |---|---|
-| Code | `bin/gen-windows-look.py`, `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin`, `windows/roles/desktop.nix`, `windows/units/letterpress-look.ps1`, `windows/units/explorer-quiet.ps1`, `windows/units/letterpress-wallpaper.ps1`, `windows/units/letterpress-lock-screen.ps1`, `windows/units/conhost-letterpress.ps1` |
+| Code | `bin/gen-windows-look.py`, `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin`, `windows/roles/desktop.nix`, `windows/units/letterpress-look.ps1`, `windows/units/explorer-quiet.ps1`, `windows/units/letterpress-wallpaper.ps1`, `windows/units/letterpress-lock-screen.ps1`, `windows/units/conhost-letterpress.ps1`, `install/windows/fancyzones-layout.json` |
 | Runs on | cabin-win, with the desktop role |
 | Needs | Windows 11 26H2 and Windows PowerShell 5.1, tested 2026-10; the apps in the lists of `packages/winget/`; Python 3 on the Mac for the generator |
 | Decided in | the look from Arch's palettes ([decided 2026-10-12](../../../decisions/log.md#d84)); each app that can take it, with no taskbar or Start patcher ([2026-10-12](../../../decisions/log.md#d87)); Windhawk kept out ([2026-10-12](../../../decisions/log.md#d133)); Windows from the flake ([decision 0020](../../../decisions/0020-windows-from-the-flake.md)) |
@@ -73,10 +73,44 @@ The units in `windows/roles/desktop.nix` set the shell:
 | `conhost-letterpress` | the classic console's 16 colors and its default pair, from `conhost.json`, for a console outside Windows Terminal |
 | `signin-clear`, `startup-sound-off`, `sounds-off` | a sign-in screen without the acrylic blur, no startup sound, and the No Sounds scheme ([decided 2026-10-12](../../../decisions/log.md#d88)) |
 | `cursors-machine`, `pointer-adwaita` | Arch's Adwaita pointer ([Iconography](../iconography/README.md#the-pointer)) |
-| `taskbar-taskview-policy` and the four `start-` policies | no Task View button, and Start without the Recommended section, website suggestions, the Most used list or the list of new apps |
+| `taskbar-taskview-policy` and the four `start-no-` policies | no Task View button, and Start without the Recommended section, website suggestions, the Most used list or the list of new apps |
+| `start-pins`, `start-pins-json` | Start's pinned grid, from every role's `startPins` ([Start](#start)) |
 | `no-widgets`, `lock-widgets-off` | no widgets board, and no widgets on the lock screen |
 | `explorer-quiet` | Explorer compact, its pane open to the current folder, without the Gallery, the Home node, sync-provider ads or Quick access's recent and frequent items, and End task on the taskbar's menu for a hung game |
 | `explorer-quiet` | the desktop quiet: no Snap bar dropping from the top edge under the masthead and no Snap flyout on the maximize button (FancyZones arranges), Alt+Tab shows windows and never a browser's tabs, clipboard history on (Win+V, as cliphist's Super+Shift+V on Arch), Print opens the Snipping Tool (as Print opens satty), the drag tray off ([D171](../../../decisions/log.md#d171)) |
+
+### Start
+
+Start's pinned grid is declared by policy: Configure Start Pins, which `StartMenu.admx` carries from Windows 11 24H2 with KB5062660, and which the Start CSP lists for Pro.
+Each role names its own pins in `windows/roles/<role>.nix`, as `startPins`: a desktop app by its `.lnk` in a Start menu folder, or a Store app by its AUMID ([Renderer](../../platforms/windows/renderer.md#change-something-render-push)).
+The render joins them in the host's role order, base first, then the roles line, then the host's own.
+The desktop role's two units write the result: `start-pins` sets `ConfigureStartPins` to 1, and `start-pins-json` puts the list in `ConfigureStartPinsJSON` as one line of JSON, an expandable string, as the ADMX writes it.
+A role the host doesn't play pins nothing, and Start shows a pin only once its app is installed.
+
+| Role | Pins on cabin-win |
+|---|---|
+| base | Windows Terminal, File Explorer |
+| desktop | LibreWolf, Thunderbird, Spotify, Notepad++ |
+| chat | Vesktop, Mumble |
+| gaming | Steam, Battle.net, WowUp, Prism Launcher |
+| creator | OBS Studio |
+| office | LibreOffice's Start Center, Zettlr |
+| dev | VSCodium |
+
+Sixteen pins keep the grid readable.
+Settings stays off it, since Win+I, Win+X and Quick Settings reach it.
+Zotero joins as college's pin once it is installed and its link can be read on the PC.
+The links and AUMIDs are the ones on cabin-win on 2026-10-19 (`Get-StartApps` and the two Start menu folders).
+
+`applyOnce` is false: Start takes the list again at every sign-in, so a pin made by hand lasts only until the next one ([decided 2026-10-19](../../../decisions/log.md)).
+With `true`, Start would take the list once and keep what is pinned by hand afterwards.
+The policy is read at sign-in, so a sign-out after the converge applies it.
+To check it, `Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer` lists both values, and Start shows the sixteen pins in this order.
+
+Not yet seen working on cabin-win.
+Reports from 24H2 and 25H2 PCs say the machine policy did nothing on some, and that the user policy, or a file path in the value, left Start unresponsive ([comments on Peter van der Woude's post](https://petervanderwoude.nl/post/customizing-only-the-initial-start-menu-layout), [administrator.de](https://administrator.de/forum/windows11-startmenue-layoutmodification-gpo-677739.html)).
+The build sets only the machine policy, with the JSON itself in the value, as the Start CSP takes it.
+The Group Policy editor's box holds 1023 characters, fewer than the list's 1529, so the build writes the registry directly.
 
 ### Inside the apps
 
@@ -121,6 +155,7 @@ The last line counts them: `== look: <n> themed, <n> would change, <n> ok, <n> d
 | calibre | themed | a named palette in `gui.json` |
 | Vortex | left cabin-win on 2026-10-19; no step runs | the `vortex/` theme folder stays generated, and `Set-Vortex` stays in `look.ps1` for a host that keeps the app |
 | PowerToys | themed, its modules declared | each utility's color keys: the accent on zone borders, the 2 px Always On Top frame, the crosshairs, a left click's highlight and Screen Ruler's cross, and paper behind the zones and Find My Mouse; in its `enabled` map Text Extractor and Grab And Move on, Keyboard Manager and PowerToys Run off, and Grab And Move left off under Game Mode (its default, declared) |
+| FancyZones | its Letterpress layout declared; picked once per monitor in its editor, `` Win+Shift+` `` | `fancyzones-layout.json`: two columns, 12 px apart and 12 px from the edges, kept by its uuid in `custom-layouts.json` while the editor and PowerToys Settings are closed; the user's own layouts stay ([Zebar masthead](../shell-and-bars/zebar.md#limits)) |
 | Command Palette | themed from its next start; `[deferred]` while it runs, so quit it from the tray once | its list on the theme's paper, as a custom color |
 | TeamSpeak 3 | themed once "Letterpress" is picked in Tools › Options › Design | four Qt style sheets in `%APPDATA%\TS3Client\styles` |
 | nomacs | themed | `Letterpress-Dark.css` beside nomacs's own themes in Program Files, through the elevated converge, and `settings.ini` |
@@ -173,13 +208,16 @@ powershell -ExecutionPolicy Bypass -File C:\ProgramData\dram\look.ps1 -DryRun
 | `[deferred] <app>` | the app is open | close it and run `dram apply` again |
 | `[skip] <app>: start it once` | the app has no settings yet | start it once, then converge |
 | `[!] nomacs: cannot write <dir>\themes` | the run was not elevated | run it through `dram apply`, which runs elevated |
+| Start keeps its old pins after a sign-out | `Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer` shows `ConfigureStartPins` 1 and the JSON | the policy does not act on this build: take the two units back on the host (`windows.role.desktop.registry.start-pins = lib.mkForce null;`, the same for `start-pins-json`), render, converge, and pin by hand |
+| Start does not open after a sign-in | the same two values | in an elevated prompt, `reg delete HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer /v ConfigureStartPinsJSON /f`, the same for `ConfigureStartPins`, then sign out and in; take the units back on the host as above before the next converge |
+| `[ok] fancyzones: pick "Letterpress"` at every converge | the editor has not applied the layout to a monitor yet | open the editor with `` Win+Shift+` `` and pick Letterpress on each monitor |
 | VSCodium on Windows keeps the old editor colors | `codium --list-extensions --show-versions` | bump `VERSION` in `bin/gen-vscode-themes.py` and run both generators: `look.ps1` installs the VSIX only when its version is new |
 
 ## Limits
 
 - One theme: Windows has no `dram theme`.
   Windows Terminal offers the 17 schemes and VSCodium the 17 editor themes, to pick by hand.
-- The taskbar and Start keep Windows' own look.
+- The taskbar and Start keep Windows' own look; Start's pins are declared, its look is not.
   Windhawk would restyle them, and it injects into each process, so `packages/register.tsv` lists it as a fail ([decided 2026-10-12](../../../decisions/log.md#d133)).
 - The work apps were not themed on 2026-10-12.
 - WireGuard and OpenVPN GUI stay light, and the games and their launchers keep their own interfaces.

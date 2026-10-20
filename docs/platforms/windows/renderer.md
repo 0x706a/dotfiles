@@ -18,7 +18,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 | What | Where |
 |---|---|
 | the host: its roles on one line, its address, apps held back, its own settings beside Arch | `windows/hosts/cabin-win.nix` |
-| a role's settings: registry values, Script units, staged files, the converge's scripts | `windows/roles/<role>.nix`; base is implicit |
+| a role's settings: registry values, Script units, staged files, the converge's scripts, Start's pins | `windows/roles/<role>.nix`; base is implicit |
 | a role's apps, one `winget:`, `msstore:` or `manual:` name per line, each with a register row | `packages/winget/<role>.txt`, `packages/winget/host-cabin-win.txt` |
 | what a list line can't say: unit id, description, pinned version, the winget id a unit's app is seen as (`claims`), how a manual app arrives | `windows/packages.nix` |
 | each Script unit's PowerShell: Get, Test and Set | `windows/units/<id>.ps1` |
@@ -30,7 +30,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 `windows/lower.nix` turns the host's roles, their lists and its own settings into units, and `windows/render.nix` writes them out: a document holds the units of one phase and one scope, quoted YAML in which every string is a JSON string.
 Nothing on the Arch side reads `windows/`.
 
-The render refuses what it can't trust: two units with one id or one registry value, a held or claimed name no list has, a manual name nobody installs.
+The render refuses what it can't trust: two units with one id or one registry value, a held or claimed name no list has, a manual name nobody installs, a Start pin listed twice.
 It also refuses a dependency on a document that runs later, and a file staged where the scripts or `dram` keep state.
 `bin/check.sh` §19 says when the build is stale: it hashes every file `inputs.json` lists and lists the directories it read again, without Nix.
 `nix flake check` compares the build with a fresh render.
@@ -70,10 +70,14 @@ bin/push-windows.sh cabin-win --apply           # the release to dram on the PC,
   Every Windows host with that role installs it, unless the host's `hold` list names it; removing the line from `hold` installs it.
 - Give a host a new role: its `packages/winget/<role>.txt`, then the role's name on the host's roles line, and `windows/roles/<role>.nix` if it has settings.
 - Turn one role setting off on one host: `windows.role.<role>.registry.<id> = lib.mkForce null;` in the host file, and the same for `script`, `files` and `steps`; null leaves it unmanaged.
+  A role's Start pins go with `windows.role.<role>.startPins = lib.mkForce [ ];`.
 - A registry value is `{ description; key; name; type; data; }`, and its hive decides where it runs: `HKEY_LOCAL_MACHINE` in the machine documents, elevated; `HKEY_CURRENT_USER` in pj's.
 - A Script unit is `{ description; elevated; }` plus `windows/units/<id>.ps1`: three functions run as the unit's script blocks, Test printing one bool, Windows PowerShell 5.1 and ASCII only.
   A unit that installs an app says `phase = "30"` and `package = "manual:<name>"`, so holding the name drops it.
   `dependsOn` may name a unit of a document that runs earlier.
+- Pin an app to Start: an entry in the role's `startPins` list, `{ link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\<app>.lnk''; }` for a desktop app (`%APPDATA%` for a link in pj's own Start menu folder) or `{ aumid = "<PackageFamilyName>!App"; }` for a Store app.
+  `Get-StartApps` on the PC lists the AUMIDs, and the links are the `.lnk` files under the two Start menu folders.
+  The render joins every role's pins in the host's role order, base first, into the desktop role's `start-pins-json` value, one line of JSON ([Windows look](../../design/themes/windows.md#start)); the option's type refuses a link outside those folders or an AUMID not in `PackageFamilyName!App` form, and a pin must be one or the other.
 - A font or the pointer: move `install/windows/fonts.pin` or `cursors.pin`; the render locks the fonts again before it renders, downloading them once into `~/.cache/dram/fonts`.
 - A PowerShell module: a line in `install/windows/modules.pin` (the Gallery package's URL and sha256); the base role stages the `.nupkg` under `modules\`, and `look.ps1` expands it into `psmodules\` on the PC.
 - A generated file is `windows.role.<role>.generated."<path>".text`: the render writes it into `windows/build/<host>/<path>` and the manifest stages it as a `render:` source, like a document; the repo files it is filled from go on `windows.inputs`, so `bin/check.sh` §19 sees them change.
