@@ -15,7 +15,7 @@ The Arch hosts switch between all 17, Windows takes washi, the house theme, and 
 | [Editor](../../../dotfiles/.vscode/extensions/letterpress-themes/README.md) | VSCodium's 17 Letterpress themes as one local extension | `dotfiles/.vscode/extensions/letterpress-themes/` | yes |
 | [Browser and mail](../../../dotfiles/.librewolf/README.md) | LibreWolf's and Thunderbird's chrome on paper | `dotfiles/.librewolf/`, `dotfiles/.thunderbird-chrome/` | yes |
 | [yazi](../../../dotfiles/.config/yazi/README.md) | the file manager's 17 flavors | `dotfiles/.config/yazi/` | yes |
-| [Windows look](windows.md) | the shell, the terminal and each app on Windows that can take the look | `bin/gen-windows-look.py`, `install/windows/letterpress/`, `install/windows/dram-windows/look.ps1` | yes, on Windows 11 |
+| [Windows look](windows-look.md) | the shell, the terminal and each app on Windows that can take the look | `bin/gen-windows-look.py`, `install/windows/letterpress/`, `install/windows/dram-windows/look.ps1` | yes, on Windows 11 |
 
 ## How the branches fit
 

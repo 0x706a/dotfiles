@@ -37,7 +37,7 @@ sudo
 vim
 wget
 yazi
-# --- maintenance (docs/platforms/arch/hooks.md, system/maintenance.sh) ---------
+# --- maintenance (docs/platforms/arch/system-hooks.md, system/maintenance.sh) --
 # pacman-contrib (checkupdates/paccache/pacdiff), reflector and arch-audit are
 # above. rebuild-detector ships checkrebuild + a PostTransaction hook that
 # flags packages built against replaced libraries (dram doctor reads it).

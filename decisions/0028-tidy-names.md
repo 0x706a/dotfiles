@@ -19,6 +19,8 @@ The `[dram]` repo's public key sat among the recipes as `pkgs/dram.asc`, away fr
 `docs/operations/dram/windows.md` repeated the command table, the folder layout and the rules of `docs/platforms/windows/dram-ps1.md`, so a change to `dram.ps1` had two pages to keep in step.
 The boot screens' palette, their four themes and the script that renders their images sat loose among the setup scripts and `/etc` files of `system/`.
 The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away from the theme, because `system/plymouth-setup.sh` installed every file of the folder and a README there would have ridden in every UKI.
+Two pages had names their branch did not: the Windows look's page was `docs/design/themes/windows.md`, which beside the other themes' pages read as a theme called Windows, and the System hooks' page was `docs/platforms/arch/hooks.md`, which read as the pacman hooks of `system/pacman-hooks/`.
+`bin/serve-repo.sh` hands a clone of this repo to the Arch ISO, while every other "repo" in `bin/` is the `[dram]` package repo (`pkgs.sh`, `sync-dram-repo.sh`).
 
 ## Decision
 
@@ -38,6 +40,8 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - A command has one page, in the division that holds its code: `dram.ps1`'s is `docs/platforms/windows/dram-ps1.md`, and the dram CLI's pages link to it.
 - The parts of one look share a folder: the boot screens' palette, themes and generator are `system/boot-screens/`, while the setup scripts that install them stay flat in `system/` with the other setup scripts.
   A theme's page is the README in its folder; `system/plymouth-setup.sh` installs a Plymouth theme without its Markdown.
+- A page takes the name and title of its branch: `windows-look.md` is the Windows look, `system-hooks.md` the System hooks.
+  A tool that hands out this repo says so in its name: `bin/serve-clone.sh`, since "repo" alone means `[dram]`.
 - A rename edits every live reference in the same commit, decision records and the log included.
   `docs/history/` and [ADR 0007](0007-rename-rice-to-dram.md) keep their text as written, and this record keeps the old names, so `bin/check-docs.py` leaves both records out of §6's path check.
 
@@ -72,6 +76,9 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 | `system/house-palette.sh` | `system/boot-screens/house-palette.sh` |
 | `system/gen-boot-assets.py` | `system/boot-screens/gen-boot-assets.py` |
 | `docs/design/shell-and-bars/plymouth.md` | `system/boot-screens/plymouth-letterpress/README.md`, its Catppuccin section `system/boot-screens/plymouth-catppuccin/README.md` |
+| `docs/design/themes/windows.md` | `docs/design/themes/windows-look.md` |
+| `docs/platforms/arch/hooks.md` | `docs/platforms/arch/system-hooks.md` |
+| `bin/serve-repo.sh` | `bin/serve-clone.sh` |
 
 `tests/yubikey-offline.sh` is not `tests/yubikey.sh`, which would share a basename with `bin/yubikey.sh`.
 
@@ -90,6 +97,8 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - `.gitignore` keeps its `pkgs/*/` lines beside the new `pkgbuilds/*/` ones, so the makepkg leftovers git does not move on the builder stay ignored.
   `dram doctor` reads `pkgbuilds/manifest.txt` and `keys/dram-repo.asc`, or `pkgs/manifest.txt` and `pkgs/dram.asc` in a checkout from before the rename.
   Both go once every host has run the release with the move and the seven days of `dram update --clean`'s generations have passed.
+- `install/windows/dram-windows/look.ps1` names `docs/design/themes/windows.md` in two comments. It is staged to both PCs as it is, so the comments change with the script's next real change.
+- `system/limits-hyprland.conf` names `docs/platforms/arch/hooks.md` in a comment. It is an `/etc` copy that `system/files.tsv` installs, so the comment waits for the file's next real change.
 - `dram pkgs`, `bin/pkgs.sh`, `~/.cache/dram-pkgs`, `/srv/dram`, `/var/lib/dram-repo` and the harvest's `inventory/<host>/packages/aur.txt` keep their names: the first two are the subcommand, the rest live on hosts.
 
 ## Consequences
@@ -109,6 +118,7 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - Only `dram harvest` writes `inventory/` on a host, and it is a call of its own that runs the new checkout's `dram`; `dram update` never reads the folder, so the move needs no release that reads both names.
   A harvest left uncommitted on a host stops `dram update`, as any edit to a tracked file does, so it is committed and pulled to the Mac first; a file the harvest added and git never tracked stays behind in `hosts/<host>/` after the update, and is deleted by hand.
 - The page merge changes nothing on a host: no staged file or render input names either page.
+- The pages' and `serve-clone.sh`'s new names change nothing on a host: two render inputs name the Windows look's page in a comment, so the Windows renders change only in `windows/build/<host>/inputs.json`; `system/maintenance.sh` and `waybar-updates.sh` change in a comment; `serve-clone.sh` runs on the Mac, and the tar it serves is still `dotfiles.tar`.
 - A foreign package that is not in `pkgbuilds/manifest.txt` is unaccounted, with no list left to silence the warning; the hint is to vendor it or remove it.
 - The Windows renders change only in `windows/build/<host>/inputs.json`: three render inputs name the case display's page in a comment, and no document or staged file changes.
 - The boot screens' destinations take their names from the theme, so `<ESP>/EFI/refind/themes/letterpress/` and `/usr/share/plymouth/themes/letterpress/` stay where they are.
@@ -127,6 +137,7 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
   §12 runs `bin/pkgs.sh check` against `pkgbuilds/`, §4 leaves `pkgbuilds/` out of shellcheck as it left out `pkgs/`, and §3 reads the harvested `inventory/<host>/packages/aur.txt` for AUR names.
 - §13 runs `--help` on `system/boot-screens/gen-boot-assets.py`, and `bin/gen-commands-doc.py` lists it with the `system/` scripts; §22 places the folder under Shell & bars, its icons under Iconography and its palette under Themes, as before; the pre-commit and treefmt excludes and `REUSE.toml` name the vendored themes at their new paths.
 - §2 pairs each `modules/hosts/<host>.nix` with an `inventory/<host>/`, §6 reads backticked paths under `inventory/`, which replaced `hosts/` in its list of top-level folders, and the pre-commit, treefmt and `.editorconfig` excludes and `REUSE.toml` name `inventory/`.
+- §6 reads the `see:` lines of `system/maintenance.sh` and `waybar-updates.sh`, §13 runs `bin/serve-clone.sh --help`, and §22 places `bin/serve-clone.sh` under Install.
 
 ## History
 
@@ -137,3 +148,4 @@ The Plymouth theme's page sat in `docs/design/shell-and-bars/plymouth.md`, away 
 - 2026-10-20: the host records moved to `inventory/` ([D213](log.md#d213)).
 - 2026-10-20: the page for `dram` on Windows merged into `docs/platforms/windows/dram-ps1.md`.
 - 2026-10-20: the boot screens' palette, themes and generator gathered in `system/boot-screens/`, and the Plymouth theme's page moved into its folder ([D214](log.md#d214)).
+- 2026-10-20: the Windows look's and the System hooks' pages named for their branches, and `bin/serve-repo.sh` renamed `bin/serve-clone.sh`.

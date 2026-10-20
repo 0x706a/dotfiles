@@ -112,7 +112,7 @@ When Zebar does not start, `%USERPROFILE%\.glzr\zebar\errors.log` says why.
   Nothing is injected, but test it beside anti-cheat software like any new process.
 - Nothing restyles the taskbar or Start themselves.
   Windhawk would, and it injects into every process, so it is a `fail` in `packages/register.tsv`.
-  Start and Explorer are quieted by policy instead ([Windows look](../themes/windows.md)).
+  Start and Explorer are quieted by policy instead ([Windows look](../themes/windows-look.md)).
 
 ## License
 

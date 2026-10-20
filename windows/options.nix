@@ -94,7 +94,7 @@ let
     };
   };
 
-  # a pin in Start (Configure Start Pins, docs/design/themes/windows.md#start): a desktop app by
+  # a pin in Start (Configure Start Pins, docs/design/themes/windows-look.md#start): a desktop app by
   # its link in a Start menu folder (Start's desktopAppLink: %ALLUSERSPROFILE% for the links
   # every account sees, %APPDATA% for pj's own), or a Store app by its AUMID (packagedAppId;
   # Get-StartApps lists both). Start shows a pin once its app is installed.

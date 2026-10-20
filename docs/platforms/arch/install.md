@@ -9,7 +9,7 @@ Two scripts take a machine from a blank disk to a dram host.
 
 | | |
 |---|---|
-| Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/roles.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-repo.sh`, `system/locale-setup.sh` |
+| Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/roles.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-clone.sh`, `system/locale-setup.sh` |
 | Runs on | every Arch host; a WSL clone runs bootstrap's phases 1 and 3 only ([WSL](../wsl/README.md)) |
 | Needs | the Arch ISO 2026.10.01 that `install/iso.pin` names, tested 2026-10 in the VM tests and on cabin |
 | Decided in | [decision 0010](../../../decisions/0010-install-path.md) (the script), [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (disk, boot, snapshots), [decision 0017](../../../decisions/0017-cabin-bench-layout.md) (cabin's disks) |
@@ -19,7 +19,7 @@ Two scripts take a machine from a blank disk to a dram host.
 ### The ISO and the repo
 
 `install/get-iso.sh` downloads the ISO that `install/iso.pin` names and checks its sha256 and Arch's release signature against the pinned key, in a throwaway GnuPG home.
-The ISO has curl and tar but no git, so `bin/serve-repo.sh` on the Mac packs a clone of the checked-out branch with its release tags into a tar and serves it over HTTP, printing the sha256 to type in the ISO.
+The ISO has curl and tar but no git, so `bin/serve-clone.sh` on the Mac packs a clone of the checked-out branch with its release tags into a tar and serves it over HTTP, printing the sha256 to type in the ISO.
 `--out FILE` writes the tar to a USB stick instead.
 
 ### The disk installer
@@ -59,7 +59,7 @@ Each phase is safe to run again, and `--phase N` runs one.
 | 1 | `[multilib]` on, one `pacman -Syu`, then `dram apply`: the lists for the host's roles and hardware, the enabled units, the role hooks |
 | 2 | the signed `[dram]` repo (`system/pacman-dram-repo.sh`), the packages every host takes from it, and `dram apply` again for the `[dram]` packages a role claims; skipped in WSL |
 | 3 | Nix from its pinned installer (`install/nix-install.sha256`) unless one is present, flakes on, then the user layer built with the Home Manager that `flake.lock` pins |
-| 4 | the ly greeter on tty2, one Hyprland session in the greeter, then `system/maintenance.sh` ([System hooks](hooks.md)) |
+| 4 | the ly greeter on tty2, one Hyprland session in the greeter, then `system/maintenance.sh` ([System hooks](system-hooks.md)) |
 | 5 | a UKI preset for every installed kernel (`system/uki-presets.sh`), the GPU's early KMS modules in a mkinitcpio drop-in and `/etc/kernel/cmdline`, then `mkinitcpio -P` |
 | 6 | `system/harden.sh`, which always asks ([Security](../../security/README.md)) |
 

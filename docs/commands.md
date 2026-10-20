@@ -745,7 +745,7 @@ and send SIGRTMIN+8 to refresh.
   -h, --help    this text
 
 exit: 0 ok · 2 bad usage
-see: docs/platforms/arch/hooks.md
+see: docs/platforms/arch/system-hooks.md
 ```
 
 ### `welcome.sh`
@@ -1443,7 +1443,7 @@ invoked by: by hand on the Mac after a palette change (commit the output); `bin/
 ```
 usage: gen-windows-look.py [theme] [--check]
 
-Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; bin/push-windows.sh stages the directory as C:\ProgramData\dram\letterpress (install/windows/apply-windows.sh does the same), where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows.md).
+Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; bin/push-windows.sh stages the directory as C:\ProgramData\dram\letterpress (install/windows/apply-windows.sh does the same), where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows-look.md).
 
     dotfiles/.config/themes/<t>/kitty.conf   color0-15, foreground, background, cursor, selection
   + dotfiles/.config/themes/<t>/waybar.css   base mantle crust text subtext overlay surface0/1, hues
@@ -1493,7 +1493,7 @@ made from (washi, the house theme, when there is none).
   -h, --help    this text
 
 exit: 0 ok (or up to date) · 1 stale (--check) or an input failed · 2 bad usage
-see: docs/design/themes/windows.md
+see: docs/design/themes/windows-look.md
 ```
 
 ### `gen-yazi-flavors.py`
@@ -1948,14 +1948,14 @@ exit:   0 all reproducible · 1 one was not, or a build failed (repro exits 1 fo
 see:    docs/security/software-supply/integrity.md
 ```
 
-### `serve-repo.sh`
+### `serve-clone.sh`
 
 invoked by: by hand
 
 ```
-usage: serve-repo.sh [--port N | --out FILE]
+usage: serve-clone.sh [--port N | --out FILE]
 
-Hands this repo to a machine booted from the Arch ISO (handbook 01 §4): a clone of the
+Hands a clone of this repo to a machine booted from the Arch ISO (handbook 01 §4): the
 checked-out branch with every release tag (the installed host's `dram update` follows
 the tags), packed as a tar — the ISO has curl and tar but no git — with its sha256 and
 the commands to type in the ISO, served over HTTP on this machine's LAN address until
@@ -2533,7 +2533,7 @@ env: MAINT_COUNTRY="Germany" sudo -E ...   mirror country (default United States
      MAINT_IWD=1                            enable iwd even without a Wi-Fi device
 
 exit: 0 ok · 1 not root or a step failed · 2 bad usage
-see: docs/platforms/arch/hooks.md
+see: docs/platforms/arch/system-hooks.md
 ```
 
 ### `network-setup.sh`

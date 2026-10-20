@@ -4,7 +4,7 @@ What to run, how often, what healthy output looks like, and which timer already
 does it. Nothing updates unattended: the timers trim, re-rank mirrors, scan and
 snapshot; `dram update` is yours. Every pacman transaction takes a pre/post snapshot of
 `/` and a boot entry for it (`decisions/0011-disk-boot-secure-boot-snapshots.md`).
-Backups are paused until the NAS (`decisions/0014-backups-paused-until-nas.md`). Depth: `docs/platforms/arch/hooks.md` (every timer and
+Backups are paused until the NAS (`decisions/0014-backups-paused-until-nas.md`). Depth: `docs/platforms/arch/system-hooks.md` (every timer and
 hook), `docs/operations/dram/README.md` (every subcommand), `docs/commands.md` (which command when).
 
 ## Before you start
@@ -54,7 +54,7 @@ warns `maintenance not installed: …` with the fix when one is missing.
 | Quarterly | `dram check` | `bin/check.sh` all `[ok]`, `nix flake check` silent, exit 0 | — |
 | **After a hardware change** (board, disk slot, GPU, monitor) | `sudo mkinitcpio -P` (rebuilds and re-signs the UKIs); GPU: set `dram.gpu` in `modules/hosts/<host>.nix`, `bash install/bootstrap.sh --phase 1` and `--phase 5`, `dram switch`; a new board: Secure Boot from Setup Mode again (chapter 1 §8) and, on a laptop, `sudo bash system/tpm2-enroll.sh --reenroll`; a BIOS update, CMOS clear or "Load Defaults": check the firmware's Secure Boot settings (MSI: Secure Boot Preset → Maximum Security) and prove enforcement again (chapter 1 §8, `system/secureboot-test.sh`); then `dram harvest` | `facts.lua: gpu = <vendor> (lspci agrees)`; `dram doctor --boot` all `[ok]`; `secureboot-test.sh --check` prints `[ok]` | — |
 | After a hardware change | `monitors-pin.sh` once the monitors stand where they belong, then `hyprctl reload` (it rewrites `~/.config/dram/monitors.lua`) | each workspace lands on the intended output | — |
-| **After a move** (`docs/platforms/arch/hooks.md`, "Moving house") | `sudo timedatectl set-timezone <Zone>`; `dram.location = "LAT LON"` in `modules/options.nix` or the host file, `dram switch`; a new subnet in each host's `/etc/dram/lan.nft` and new `HostName` lines in the Mac's `~/.ssh/config` (chapter 9, §3); a new WireGuard `.conf` | `timedatectl` shows the zone; `dram-theme-auto --print` shows the new sunrise/sunset; `ssh <user>@<host>` still works from the Mac | — |
+| **After a move** (`docs/platforms/arch/system-hooks.md`, "Moving house") | `sudo timedatectl set-timezone <Zone>`; `dram.location = "LAT LON"` in `modules/options.nix` or the host file, `dram switch`; a new subnet in each host's `/etc/dram/lan.nft` and new `HostName` lines in the Mac's `~/.ssh/config` (chapter 9, §3); a new WireGuard `.conf` | `timedatectl` shows the zone; `dram-theme-auto --print` shows the new sunrise/sunset; `ssh <user>@<host>` still works from the Mac | — |
 
 ## 3. `dram update` and its flags
 

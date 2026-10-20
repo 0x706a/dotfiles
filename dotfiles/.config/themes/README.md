@@ -74,7 +74,7 @@ Seven scripts in `bin/` write the generated files from the hand-written ones: th
 
 Rule 1 is why this README sits here and never inside a theme's directory.
 The boot chain does not follow the theme: rEFInd, Plymouth and ly keep a fixed house palette, explained under [boot screens](../../../docs/design/shell-and-bars/boot-screens.md).
-Windows takes its look from washi's files through `bin/gen-windows-look.py`: see the [Windows look](../../../docs/design/themes/windows.md).
+Windows takes its look from washi's files through `bin/gen-windows-look.py`: see the [Windows look](../../../docs/design/themes/windows-look.md).
 The steps for switching and for adding a theme on a host are in [handbook chapter 6](../../../docs/records/handbook/06-theme-and-look.md).
 
 ## The palette slots

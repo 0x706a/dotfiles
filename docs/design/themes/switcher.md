@@ -176,7 +176,7 @@ The routine steps, with what to look at after a switch, are in handbook chapter 
 
 ## Limits
 
-- Arch only: Windows keeps one look, washi's, and has no switcher ([Windows look](windows.md)).
+- Arch only: Windows keeps one look, washi's, and has no switcher ([Windows look](windows-look.md)).
 - The boot menu, the splash and the ly greeter keep the fixed house palette ([Boot screens](../shell-and-bars/boot-screens.md)).
 - The day and night cycle knows two themes, washi and washi-day.
 - The night light has one warmth, 4000 K, for the sun's schedule and for the manual override.

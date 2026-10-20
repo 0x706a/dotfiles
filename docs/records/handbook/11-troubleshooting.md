@@ -3,7 +3,7 @@
 Symptom → the check that proves the diagnosis → the fix. Grouped by where it happens. Every
 fix that writes a boot file leaves the previous one as `<file>.bak-<stamp>` next to it.
 Depth: `decisions/0011-disk-boot-secure-boot-snapshots.md` (the disk, systemd-boot,
-Secure Boot, the snapshots), `docs/security/identity/yubikeys.md`, `docs/platforms/arch/hooks.md` ("What `dram doctor`
+Secure Boot, the snapshots), `docs/security/identity/yubikeys.md`, `docs/platforms/arch/system-hooks.md` ("What `dram doctor`
 checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `docs/security/identity/secrets.md`, `docs/toolchain/packaging/README.md`.
 `docs/platforms/arch/boot-chain.md` (rEFInd in front, the splash) and `docs/platforms/arch/boot-chain.md` (every way around a layer).
 

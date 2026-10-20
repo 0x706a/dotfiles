@@ -83,7 +83,7 @@ bin/harvest.sh	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/diff-hosts.sh	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/forget-host.sh	platforms	arch	hosts	docs/platforms/arch/README.md
 install/	platforms	arch	install	docs/platforms/arch/README.md
-bin/serve-repo.sh	platforms	arch	install	docs/platforms/arch/README.md
+bin/serve-clone.sh	platforms	arch	install	docs/platforms/arch/README.md
 install/lib/roles.sh	platforms	arch	roles	docs/platforms/arch/README.md
 packages/	platforms	arch	roles	docs/platforms/arch/README.md
 system/	platforms	arch	system-hooks	docs/platforms/arch/README.md

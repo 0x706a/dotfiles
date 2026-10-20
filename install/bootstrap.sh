@@ -372,7 +372,7 @@ if phase_wanted 4 && [ "$PLATFORM" != wsl ]; then
   fi
   # pacman upkeep, declared once in system/maintenance.sh: package-list +
   # Proton Pass sandbox hooks, paccache/reflector/arch-audit timers
-  # (every PKGBUILD reviewed, no SudoLoop). Idempotent; docs/platforms/arch/hooks.md.
+  # (every PKGBUILD reviewed, no SudoLoop). Idempotent; docs/platforms/arch/system-hooks.md.
   if [ "$ASSUME" = 1 ] || ask "Run system/maintenance.sh (pacman hooks, timers, pacman.conf options)?"; then
     run "sudo bash '$REPO/system/maintenance.sh'" || warn "maintenance.sh reported problems — re-run it after the first 'dram update'"
   fi

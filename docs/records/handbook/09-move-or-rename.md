@@ -5,7 +5,7 @@ the hostname and changes where the machine lives: time zone, sun position, LAN
 subnet and addresses, the UniFi gateway. A **rename** keeps the house and
 changes the one string that the host file, its harvest, a sops anchor and a key comment
 are built from. Both end with `dram doctor` clean. Backups are paused until the NAS
-(chapter 5), so neither touches a Borg repository today. Depth: `docs/platforms/arch/hooks.md`
+(chapter 5), so neither touches a Borg repository today. Depth: `docs/platforms/arch/system-hooks.md`
 ("Moving house"), `docs/security/identity/secrets.md` ("Adding or re-keying a host"), `docs/security/network/vpn.md`.
 
 ## Before you start

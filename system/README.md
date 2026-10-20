@@ -1,6 +1,6 @@
 # system
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [System hooks](../docs/platforms/arch/hooks.md)
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [System hooks](../docs/platforms/arch/system-hooks.md)
 
 The system layer of an Arch host: idempotent root scripts, the files they install under `/etc`, and three tables that tell `dram apply` which script, file and unit each role takes.
 Every script answers `--help` (`bin/check.sh` §13 checks it).
@@ -27,12 +27,12 @@ A single script carries its facts in its header; this page indexes them and desc
 
 ## How it is wired here
 
-`dram apply` runs the scripts as role hooks from `apply-hooks.tsv`, copies the files listed in `files.tsv`, and enables the units listed in `units.tsv`; `dram doctor` reports drift from all three ([System hooks](../docs/platforms/arch/hooks.md)).
+`dram apply` runs the scripts as role hooks from `apply-hooks.tsv`, copies the files listed in `files.tsv`, and enables the units listed in `units.tsv`; `dram doctor` reports drift from all three ([System hooks](../docs/platforms/arch/system-hooks.md)).
 
 | Entry | What it does | Branch |
 |---|---|---|
-| `apply-hooks.tsv`, `files.tsv`, `units.tsv` | the hooks, the `/etc` files and the units each role takes | [System hooks](../docs/platforms/arch/hooks.md) |
-| `maintenance.sh`, `pacman-hooks/50-pkglist.hook`, `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/hooks.md) |
+| `apply-hooks.tsv`, `files.tsv`, `units.tsv` | the hooks, the `/etc` files and the units each role takes | [System hooks](../docs/platforms/arch/system-hooks.md) |
+| `maintenance.sh`, `pacman-hooks/50-pkglist.hook`, `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/system-hooks.md) |
 | `boot-screens-setup.sh`, `refind-setup.sh`, `pacman-hooks/99-refind.hook`, `plymouth-setup.sh`, `ly-setup.sh`, `uki-presets.sh` | the boot chain from rEFInd to the greeter | [Boot chain](../docs/platforms/arch/boot-chain.md) |
 | `snapshots-setup.sh`, `dram-snapshot.sh`, `snapper/`, `initcpio/dram-volatile`, `pacman-hooks/00-dram-snap-pre.hook`, `pacman-hooks/zz-dram-snap-post.hook` | snapshots and their boot entries | [Boot chain](../docs/platforms/arch/boot-chain.md#snapshots) |
 | `locale-setup.sh` | generates `en_US.UTF-8` and `ru_RU.UTF-8`, run by hand once | [Install](../docs/platforms/arch/install.md) |

@@ -41,7 +41,7 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 | `forget-host.sh` | retires a host from the repo: its host files, records, keys and backups |
 | `pull-backups.sh` | pulls each host's Borg repository to the Mac |
 | `mac-launchd.sh` | installs the Mac's launchd job that runs `pull-backups.sh` daily ([macOS](../docs/platforms/macos/README.md)) |
-| `serve-repo.sh` | hands the repo to a machine booted from the Arch ISO, as a tar over HTTP |
+| `serve-clone.sh` | hands a clone of the repo to a machine booted from the Arch ISO, as a tar over HTTP |
 | `pkgs.sh` | the `[dram]` package repo: check, update, build, publish; `dram pkgs` runs it |
 | `sync-dram-repo.sh` | carries the `[dram]` repo from the builder to the other hosts through the Mac |
 | `repro.sh` | rebuilds packages in a clean container and reports which ones reproduce |

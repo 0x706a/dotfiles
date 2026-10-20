@@ -143,7 +143,7 @@ if mode == "--markdown":
         ("SUPER + SHIFT + X", "OCR", "PowerToys Text Extractor, Win+Shift+T (`look.ps1` turns it on)"),
         ("SUPER + slash", "keybind cheatsheet", "PowerToys Shortcut Guide: hold Win"),
         ("SUPER + X, SUPER + M", "power menu", "Win+X; Alt+F4 on the desktop"),
-        ("SUPER + T, SUPER + SHIFT + W", "theme, wallpaper picker", "none: one theme on Windows ([Windows look](../themes/windows.md#limits))"),
+        ("SUPER + T, SUPER + SHIFT + W", "theme, wallpaper picker", "none: one theme on Windows ([Windows look](../themes/windows-look.md#limits))"),
         ("SUPER + ALT + N", "night light", "Settings > Display > Night light; not declarable"),
         ("SUPER + SHIFT + B", "toggle the bar", "none; Zebar has no toggle"),
     ]:

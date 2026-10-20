@@ -4,7 +4,7 @@
 
 Three files from other projects that `bin/gen-windows-look.py` recolors into Letterpress themes for Windows apps.
 Each is the upstream file at a release tag, pinned by URL and sha256 in the generator's `VENDORED` table, and the generator stops when a file differs from its pin.
-The [Windows look](../../../docs/design/themes/windows.md) covers the rest of the theme on Windows.
+The [Windows look](../../../docs/design/themes/windows-look.md) covers the rest of the theme on Windows.
 
 | | |
 |---|---|

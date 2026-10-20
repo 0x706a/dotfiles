@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# usage: serve-repo.sh [--port N | --out FILE]
+# usage: serve-clone.sh [--port N | --out FILE]
 #
-# Hands this repo to a machine booted from the Arch ISO (handbook 01 §4): a clone of the
+# Hands a clone of this repo to a machine booted from the Arch ISO (handbook 01 §4): the
 # checked-out branch with every release tag (the installed host's `dram update` follows
 # the tags), packed as a tar — the ISO has curl and tar but no git — with its sha256 and
 # the commands to type in the ISO, served over HTTP on this machine's LAN address until

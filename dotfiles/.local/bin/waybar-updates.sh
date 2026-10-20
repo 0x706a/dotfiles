@@ -16,7 +16,7 @@
 #   -h, --help    this text
 #
 # exit: 0 ok · 2 bad usage
-# see: docs/platforms/arch/hooks.md
+# see: docs/platforms/arch/system-hooks.md
 
 case "${1:-}" in
   "" | --force) ;;

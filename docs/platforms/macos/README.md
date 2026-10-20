@@ -20,7 +20,7 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 | check | `bin/check.sh`, which `bin/release.sh` runs first |
 | release and push | `bin/release.sh`, `bin/push-host.sh`, `bin/push-windows.sh`, `bin/sync-dram-repo.sh` ([Releases](../../operations/releases/README.md), [Pushes](../../operations/releases/pushes.md)) |
 | render Windows | `bin/render-windows.sh`, in the `nixos/nix` container ([renderer](../windows/renderer.md)) |
-| install a machine | `install/get-iso.sh`, `bin/serve-repo.sh` ([Install](../arch/install.md)) |
+| install a machine | `install/get-iso.sh`, `bin/serve-clone.sh` ([Install](../arch/install.md)) |
 | host records | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` |
 | backups | `bin/pull-backups.sh`, run daily by `bin/mac-launchd.sh` while backups run ([Backups](../../operations/backups/README.md)) |
 | secrets | `system/secrets-bootstrap.sh --register` and its siblings |

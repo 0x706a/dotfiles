@@ -79,7 +79,7 @@ for this live session), `ip -4 addr` for its address, then `ssh root@<address>` 
 On the Mac, on `master`, with a clean tree:
 
 ```sh
-bash bin/serve-repo.sh
+bash bin/serve-clone.sh
 # Serving master at <sha> with <n> tag(s)
 #   sha256 <64 hex>
 # In the Arch ISO (as root):
@@ -94,7 +94,7 @@ what proves the download is the tar the Mac made (a clone of `master` with its r
 tags; the ISO has no git, so it travels as a tar). If macOS asks whether python3 may accept
 incoming connections, allow it. Ctrl-C on the Mac once the download is done.
 
-Without a network between them: `bash bin/serve-repo.sh --out /Volumes/<STICK>/dotfiles.tar`
+Without a network between them: `bash bin/serve-clone.sh --out /Volumes/<STICK>/dotfiles.tar`
 on the Mac, then in the ISO `mkdir /media && mount /dev/disk/by-label/<STICK> /media` and the
 two lines it printed (`sha256sum`, `tar -xf`).
 

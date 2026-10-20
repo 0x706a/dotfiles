@@ -263,7 +263,7 @@ rm ~/.config/btop/btop.conf ~/.config/cava/config && dram theme <id>   # seed bo
 
 `gen-tui-themes.py` prints one `wrote dotfiles/.config/themes/<id>/btop.theme` line for each file it changed, and stays silent when the files are current.
 On Windows, `python3 bin/gen-windows-look.py` writes `install/windows/letterpress/` again after a palette change, and `bin/check.sh` §19 fails while that directory is stale; `python3 bin/gen-windows-look.py --keymap` prints the key table above.
-[Windows look](../themes/windows.md) has the push that takes it to the PC.
+[Windows look](../themes/windows-look.md) has the push that takes it to the PC.
 After a converge there, these show the shell as declared:
 
 ```powershell

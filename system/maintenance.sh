@@ -24,7 +24,7 @@
 #      MAINT_IWD=1                            enable iwd even without a Wi-Fi device
 #
 # exit: 0 ok · 1 not root or a step failed · 2 bad usage
-# see: docs/platforms/arch/hooks.md
+# see: docs/platforms/arch/system-hooks.md
 
 set -uo pipefail
 DRY=0
@@ -319,7 +319,7 @@ for p in dolphin hyprpaper paru-debug scdoc paru 7zip unrar unzip qt6ct ipmitool
 # (NInit::gainRealTime) and logs "Failed to change process scheduling strategy"
 # / "Failed to gain realtime scheduling" when pj has no rtprio limit. One
 # pam_limits line instead of the rtkit daemon; applies at the next login.
-# https://wiki.hypr.land/Configuring/Performance/, docs/platforms/arch/hooks.md
+# https://wiki.hypr.land/Configuring/Performance/, docs/platforms/arch/system-hooks.md
 say "Hyprland realtime scheduling (/etc/security/limits.d/20-hyprland.conf)"
 install_file "$REPO/system/limits-hyprland.conf" /etc/security/limits.d/20-hyprland.conf
 

@@ -47,7 +47,7 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `nix-install.sha256` | the pinned Nix installer bootstrap checks before running it |
 | `windows/` | installing and converging a Windows PC ([install/windows/README.md](windows/README.md)) |
 
-`bin/serve-repo.sh` on the Mac hands this repo to the ISO as a tar, since the ISO has no git.
+`bin/serve-clone.sh` on the Mac hands a clone of this repo to the ISO as a tar, since the ISO has no git.
 `tests/install-vm.sh` runs the installer and bootstrap end to end in a VM on the Mac, and `tests/rollback-vm.sh` drills a rollback.
 [Handbook chapter 1](../docs/records/handbook/01-install.md) is the walk-through.
 

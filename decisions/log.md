@@ -1144,7 +1144,7 @@ Decided 2026-10-19, amended by [D184](#d184) on 2026-10-19 · Design › Themes 
 Vortex, unused, left cabin-win's gaming list on 2026-10-19, and mintty comes only with Git for Windows ([D108](#d108)), so `look.ps1` runs neither step.
 Both functions and both generated theme folders stay, as qBittorrent's do, for a host that has the app.
 
-Decided 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`, `docs/design/themes/windows.md`
+Decided 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`, `docs/design/themes/windows-look.md`
 
 ### D174
 
@@ -1222,7 +1222,7 @@ Start's pinned grid is declared: each Windows role names its pins in `windows/ro
 cabin-win pins seventeen apps, with Settings off the grid and Zotero added once it was installed.
 A sign-in on cabin-win (26H2, build 26300) showed the first sixteen on 2026-10-19, with Start responsive, where 24H2 and 25H2 PCs have been reported on which the policy did nothing or, in its user form, left Start unresponsive.
 
-Decided 2026-10-19, amended on 2026-10-19 · Design › Themes · `windows/options.nix`, `windows/lower.nix`, `windows/roles/desktop.nix`, `windows/roles/base.nix`, `windows/roles/college.nix`, `docs/design/themes/windows.md`
+Decided 2026-10-19, amended on 2026-10-19 · Design › Themes · `windows/options.nix`, `windows/lower.nix`, `windows/roles/desktop.nix`, `windows/roles/base.nix`, `windows/roles/college.nix`, `docs/design/themes/windows-look.md`
 
 ### D184
 
