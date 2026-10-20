@@ -53,7 +53,8 @@ function Test-DramUnit {
 function Set-DramUnit {
   $f = Get-Facts
   if (-not $f.distro) { throw "$Facts is not staged (the render's wsl\facts.txt; the wsl role)" }
-  $who = "$env:USERDOMAIN\$env:USERNAME"
+  # the account as Windows names it (CABIN\pj): USERDOMAIN reads WORKGROUP in winget configure's host
+  $who = [Security.Principal.WindowsIdentity]::GetCurrent().Name
   $wsl = Join-Path $env:windir 'System32\wsl.exe'
   $a = New-ScheduledTaskAction -Execute (Join-Path $env:windir 'System32\conhost.exe') -Argument ("--headless {0} -d {1} -u {2} -- bash -lc 'dram receive'" -f $wsl, $f.distro, $f.user)
   $p = New-ScheduledTaskPrincipal -UserId $who -LogonType Interactive

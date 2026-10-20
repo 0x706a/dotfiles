@@ -66,11 +66,13 @@ function Get-KeyCount {
   @(Get-Content -LiteralPath $Keys -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(ssh-|ecdsa-|sk-)' }).Count
 }
 function Test-Acl([string]$path) {
+  # the rules read through .NET, with SIDs: the Access property is an extended-type member, and
+  # winget configure's hosted PowerShell does not load it (a Set once threw there on it)
   try { $acl = Get-Acl -LiteralPath $path -ErrorAction Stop } catch { return $false }
-  foreach ($a in @($acl.Access)) {
-    $sid = $null
-    try { $sid = $a.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value } catch { return $false }
-    if ($Owners -notcontains $sid) { return $false }
+  $rules = $null
+  try { $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) } catch { return $false }
+  foreach ($a in $rules) {
+    if ($Owners -notcontains [string]$a.IdentityReference.Value) { return $false }
   }
   return $true
 }

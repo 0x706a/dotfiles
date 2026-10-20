@@ -42,7 +42,8 @@ function Test-DramUnit {
 }
 
 function Set-DramUnit {
-  $who = "$env:USERDOMAIN\$env:USERNAME"
+  # the account as Windows names it (CABIN\pj): USERDOMAIN reads WORKGROUP in winget configure's host
+  $who = [Security.Principal.WindowsIdentity]::GetCurrent().Name
   $a = New-ScheduledTaskAction -Execute $Exe -Argument $Line
   $p = New-ScheduledTaskPrincipal -UserId $who -LogonType Interactive -RunLevel Highest
   $tr = New-ScheduledTaskTrigger -AtLogOn -User $who

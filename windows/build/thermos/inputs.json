@@ -118,7 +118,7 @@
     "windows/units/cursors-machine.ps1": "ef4a0175730e1f8a9988c79fd4775cc60bd32f25fee671f85c6498421aa6e0fa",
     "windows/units/defender-hardening.ps1": "bf8a5452b5861b030bb68ee99ba3d938ede8280e5abd90d9b150e3ffa15ed504",
     "windows/units/dns-quad9-doh.ps1": "fca76049ae9836cadade51638f9f88172af88665eb89b1a975624a90debdcfe3",
-    "windows/units/dram-apply-user.ps1": "1f65bd72d65af9980b35b13746ae5f05cf3a3b1d453db5201439ca5aff4cc618",
+    "windows/units/dram-apply-user.ps1": "9d8340ff8d7f212341839bc92f282aab379eb3f99d4030bba9220168be7678e6",
     "windows/units/edge-policies.ps1": "2698c59dea0b89181b8a61b10063ad9a67b297bf4806fee1de8c38672cf3adbd",
     "windows/units/explorer-quiet.ps1": "26cdddece7272f6c015ae53295fdb483a2112dbec028d0197a50d115cdc166de",
     "windows/units/firewall-lan.ps1": "f258d82b862d977cc94809b71679325c5d00a8f299b4b1cfe093d0e68ebff56c",
@@ -141,7 +141,7 @@
     "windows/units/smart-app-control-off.ps1": "9e529d713f81e97503fe856ddd6da3122ecea7062e23abd66b2b44abaff86ea4",
     "windows/units/smb-server-off.ps1": "65ced375cf07fa7211e611ad2659a804418eb7451f011c623c7e5652cbd5bbdf",
     "windows/units/sounds-off.ps1": "faa1cfdc1dec6f71916aa14f1f3c850d35f400057e5bffccc678e60244bfbd2c",
-    "windows/units/sshd-keys-only.ps1": "3d1d88559b58c9b85405fa82f80eb6561c8494143e32f0dfa19f102a2c6b6598",
+    "windows/units/sshd-keys-only.ps1": "949858cd571883c7d688288ecbab1749f435171de41b5bb3c951d60677fc168f",
     "windows/units/sshd-manual.ps1": "261a05135bb3bf1f07ceb5e6fd62c5dbfa88c10debf605c7c037af5a393e7344",
     "windows/units/sudo-inbox.ps1": "ef8ffa9aa534ce43cc1c2849ffdac61e0e925861d893472db6d42780a64450c0",
     "windows/units/telemetry-tasks.ps1": "54c247839c351f0af7d3feb77b10a0324a43511eafffdc7336b7fa963dff490d",
@@ -159,7 +159,7 @@
     "windows/units/wsl-config.ps1": "b48b1821e42ed5b02b3a9895993b0bdd7d773753b719d649962c745e2119f422",
     "windows/units/wsl-distro-present.ps1": "c7348cf612e35d4c9041a268dfba40f8eb2b7d87d039add88ad81eaa807485da",
     "windows/units/wsl-features.ps1": "612a3e86cb88e5d21dd8dce17235c1165bec2bdec9ce50dea3f5e4d12a989bbe",
-    "windows/units/wsl-receive-task.ps1": "104e53b19ecedfda55dbebc6e99914e9aea45a6e4ca0f859a85f13ba206f3ac2",
+    "windows/units/wsl-receive-task.ps1": "fa0f02657966498d8ffa854961f3eda2276353371047ef0585bde637de54a338",
     "windows/units/wsl-ssh-config.ps1": "21868d629c38a267e2b88ab0cc5dfcb920333c33d8af49adc918aa03ecd11ae7"
   }
 }
