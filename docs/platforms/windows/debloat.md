@@ -52,7 +52,6 @@ The two tables below are its `$Appx` and `$Win32` lists, name for name, and `tes
 | `Microsoft.WindowsSoundRecorder` | Sound Recorder, for the same reason |
 | `Microsoft.ZuneMusic` | Media Player, for the same reason |
 | `Microsoft.WindowsCamera` | Camera, for the same reason |
-| `Microsoft.Edge.GameAssist` | Edge's in-game browser overlay for Game Bar; no Edge policy turns it off, and an Edge update may provision it again, which the next run removes |
 | `Microsoft.WidgetsPlatformRuntime` | the widgets runtime, left behind when the board went |
 | `9426MICRO-STARINTERNATION.MSICenter` | MSI Center, from MSI's firmware bundle |
 | `9426MICRO-STARINTERNATION.MSIGameBar` | MSI's game bar, from the same bundle |
@@ -96,6 +95,7 @@ The user's paths are the converge's account's, pj's.
 An app that comes back takes its paths off `$Leftovers` first, or the next run deletes them.
 
 Kept: the Store, winget, Terminal, Notepad, Paint, Photos, Snipping Tool, Calculator, Game Bar and the Xbox sign-in pieces games use, the codecs, Edge, the drivers and their consoles.
+Edge's Game Assist, its in-game overlay for Game Bar, stays too: Edge installs it, no Edge policy turns it off, and Windows keeps it after `Remove-AppxPackage -AllUsers` reports no error.
 A Win32 uninstaller that only works with clicks, Norton's, opens on the signed-in user's desktop and is reported.
 An NSIS uninstaller runs in place and silent, for at most two minutes: winget hands it to a copy in `%TEMP%` that returns at once, which left qBittorrent installed on 2026-10-12.
 `DisableWpbtExecution`, in cabin-win's host file, stops Windows running anything a firmware table hands it, whatever the BIOS says; turn off "MSI Driver Utility Installer" in the BIOS too.

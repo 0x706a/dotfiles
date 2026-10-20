@@ -41,10 +41,10 @@ $Appx = @(
   # Get Started lives in MicrosoftWindows.Client.CBS beside Windows Backup and Click to Do in
   # the CoreAI system package (switched off by policy: the unit windows-ai-off): both stay
   'Microsoft.WindowsAlarms', 'Microsoft.WindowsSoundRecorder', 'Microsoft.ZuneMusic', 'Microsoft.WindowsCamera',
-  # 2026-10-19: Edge's in-game browser overlay for Game Bar (no Edge policy turns it off, and an
-  # Edge update may provision it again, which the next run removes), and the widgets runtime the
-  # board's removal left behind
-  'Microsoft.Edge.GameAssist', 'Microsoft.WidgetsPlatformRuntime',
+  # 2026-10-19: the widgets runtime the board's removal left behind. Edge's Game Assist is not
+  # here: Edge installs it, and Windows keeps it after Remove-AppxPackage -AllUsers reports no
+  # error, so it would fail every run (cabin-win, 2026-10-19)
+  'Microsoft.WidgetsPlatformRuntime',
   # MSI's bundle
   '9426MICRO-STARINTERNATION.MSICenter', '9426MICRO-STARINTERNATION.MSIGameBar'
 )

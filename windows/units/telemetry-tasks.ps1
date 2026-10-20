@@ -9,7 +9,8 @@
 # Defender's, Windows Update's, the Store's and WSL's tasks, the Compatibility Appraiser (the
 # next feature update needs it) or the Xbox cloud saves. A task this build of Windows lacks is
 # skipped, so Test holds on every build; a feature update that turns one back on is undone at
-# the next converge. Disabling deletes nothing: Enable-ScheduledTask brings a task back.
+# the next converge. Not listed either: UsageAndQualityInsights' maintenance task, which Windows
+# protects (Disable-ScheduledTask answers Access is denied, even elevated). Disabling deletes nothing: Enable-ScheduledTask brings a task back.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set. Windows PowerShell 5.1 and 7, elevated.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
@@ -26,7 +27,6 @@ $Tasks = @(
   '\Microsoft\Windows\AccountHealth\RecoverabilityToastTask',
   '\Microsoft\Windows\PerformanceTrace\ShowFeedbackToast',
   '\Microsoft\Windows\PerformanceTrace\WhesvcToast',
-  '\Microsoft\Windows\UsageAndQualityInsights\UsageAndQualityInsights-MaintenanceTask',
   '\Microsoft\Windows\Sustainability\SustainabilityTelemetry',
   '\Microsoft\Windows\Maps\MapsToastTask',
   '\Microsoft\Windows\Shell\FamilySafetyMonitor',
