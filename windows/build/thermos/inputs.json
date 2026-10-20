@@ -139,7 +139,7 @@
     "windows/units/secureboot-no-revocations.ps1": "a187cf14339524af76d1c3f3c163db72e5579036b0934defa6409c6c970f47d1",
     "windows/units/services-off.ps1": "5cd93aa385c8fa5e37767e3ff6bbbf2f50cb8cbd3afd43218c235023907c26b4",
     "windows/units/smart-app-control-off.ps1": "9e529d713f81e97503fe856ddd6da3122ecea7062e23abd66b2b44abaff86ea4",
-    "windows/units/smb-server-off.ps1": "65ced375cf07fa7211e611ad2659a804418eb7451f011c623c7e5652cbd5bbdf",
+    "windows/units/smb-server-off.ps1": "625dd3e6ae0ef85ca62dbac1dc06b8c2ad3dcd77d490b0d351dfed8813761005",
     "windows/units/sounds-off.ps1": "faa1cfdc1dec6f71916aa14f1f3c850d35f400057e5bffccc678e60244bfbd2c",
     "windows/units/sshd-keys-only.ps1": "949858cd571883c7d688288ecbab1749f435171de41b5bb3c951d60677fc168f",
     "windows/units/sshd-manual.ps1": "261a05135bb3bf1f07ceb5e6fd62c5dbfa88c10debf605c7c037af5a393e7344",

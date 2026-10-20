@@ -732,8 +732,11 @@ function Get-DriftedUnits([string]$log) {
   $unit = $null
   if ([IO.File]::Exists($log)) {
     foreach ($l in (Get-Content -LiteralPath $log -Encoding UTF8)) {
+      # a unit's own result is indented under its header; the document's summary line at the end
+      # ("System is not in the described configuration state.") is not, and names no unit
       if ($l -match '^\S.*\[([^\]]+)\]\s*$') { $unit = $Matches[1] }
-      elseif ($unit -and $l -match 'not in the (desired|described)' -and -not $units.Contains($unit)) { [void]$units.Add($unit) }
+      elseif ($l -match '^\S') { $unit = $null }
+      elseif ($unit -and $l -match '^\s+.*not in the (desired|described)' -and -not $units.Contains($unit)) { [void]$units.Add($unit) }
     }
   }
   if ($units.Count -eq 0) { return '' }

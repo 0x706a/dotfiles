@@ -209,7 +209,7 @@
     {"path":"units/secureboot-no-revocations.ps1","sha256":"a187cf14339524af76d1c3f3c163db72e5579036b0934defa6409c6c970f47d1","source":"repo:windows/units/secureboot-no-revocations.ps1"},
     {"path":"units/services-off.ps1","sha256":"5cd93aa385c8fa5e37767e3ff6bbbf2f50cb8cbd3afd43218c235023907c26b4","source":"repo:windows/units/services-off.ps1"},
     {"path":"units/smart-app-control-off.ps1","sha256":"9e529d713f81e97503fe856ddd6da3122ecea7062e23abd66b2b44abaff86ea4","source":"repo:windows/units/smart-app-control-off.ps1"},
-    {"path":"units/smb-server-off.ps1","sha256":"65ced375cf07fa7211e611ad2659a804418eb7451f011c623c7e5652cbd5bbdf","source":"repo:windows/units/smb-server-off.ps1"},
+    {"path":"units/smb-server-off.ps1","sha256":"625dd3e6ae0ef85ca62dbac1dc06b8c2ad3dcd77d490b0d351dfed8813761005","source":"repo:windows/units/smb-server-off.ps1"},
     {"path":"units/sounds-off.ps1","sha256":"faa1cfdc1dec6f71916aa14f1f3c850d35f400057e5bffccc678e60244bfbd2c","source":"repo:windows/units/sounds-off.ps1"},
     {"path":"units/sshd-keys-only.ps1","sha256":"949858cd571883c7d688288ecbab1749f435171de41b5bb3c951d60677fc168f","source":"repo:windows/units/sshd-keys-only.ps1"},
     {"path":"units/sudo-inbox.ps1","sha256":"ef8ffa9aa534ce43cc1c2849ffdac61e0e925861d893472db6d42780a64450c0","source":"repo:windows/units/sudo-inbox.ps1"},

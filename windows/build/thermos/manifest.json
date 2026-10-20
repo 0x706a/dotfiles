@@ -197,7 +197,7 @@
     {"path":"units/power-laptop.ps1","sha256":"9a93803daa2b77ac9070a1b8a0bce65c58b5d9522e4edc21f9650f824cc8af62","source":"repo:windows/units/power-laptop.ps1"},
     {"path":"units/privacy-user.ps1","sha256":"efd8864b34b37d9f568f6851591e50b26c662e09902862f910a228ea661d3693","source":"repo:windows/units/privacy-user.ps1"},
     {"path":"units/smart-app-control-off.ps1","sha256":"9e529d713f81e97503fe856ddd6da3122ecea7062e23abd66b2b44abaff86ea4","source":"repo:windows/units/smart-app-control-off.ps1"},
-    {"path":"units/smb-server-off.ps1","sha256":"65ced375cf07fa7211e611ad2659a804418eb7451f011c623c7e5652cbd5bbdf","source":"repo:windows/units/smb-server-off.ps1"},
+    {"path":"units/smb-server-off.ps1","sha256":"625dd3e6ae0ef85ca62dbac1dc06b8c2ad3dcd77d490b0d351dfed8813761005","source":"repo:windows/units/smb-server-off.ps1"},
     {"path":"units/sounds-off.ps1","sha256":"faa1cfdc1dec6f71916aa14f1f3c850d35f400057e5bffccc678e60244bfbd2c","source":"repo:windows/units/sounds-off.ps1"},
     {"path":"units/sshd-keys-only.ps1","sha256":"949858cd571883c7d688288ecbab1749f435171de41b5bb3c951d60677fc168f","source":"repo:windows/units/sshd-keys-only.ps1"},
     {"path":"units/sshd-manual.ps1","sha256":"261a05135bb3bf1f07ceb5e6fd62c5dbfa88c10debf605c7c037af5a393e7344","source":"repo:windows/units/sshd-manual.ps1"},

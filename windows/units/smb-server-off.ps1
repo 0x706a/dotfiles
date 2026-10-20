@@ -38,7 +38,8 @@ function Test-DramUnit {
 function Set-DramUnit {
   foreach ($n in @(Get-BoundAdapters)) { Disable-NetAdapterBinding -Name $n -ComponentID ms_server -ErrorAction SilentlyContinue }
   if (Get-AutoShare) { Set-SmbServerConfiguration -AutoShareWorkstation $false -Force -ErrorAction SilentlyContinue }
-  foreach ($s in @(Get-AdminShares)) { Remove-SmbShare -Name $s -Force -ErrorAction SilentlyContinue }
+  # net.exe, not Remove-SmbShare: the cmdlet left them in place under winget configure's host
+  foreach ($s in @(Get-AdminShares)) { & "$env:windir\System32\net.exe" share $s /delete /y 2>&1 | Out-Null }
 }
 
 function Clear-DramUnit {
