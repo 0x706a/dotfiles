@@ -26,10 +26,10 @@ Why Windows comes from the flake at all: [decision 0020](../../../decisions/0020
 
 ## The PCs
 
-| PC | Hardware | Roles | State (2026-10-13) |
+| PC | Hardware | Roles | State (2026-10-19) |
 |---|---|---|---|
-| cabin-win | cabin's Crucial MX500 1 TB; Windows 11 Pro, activated, version 26H2 | desktop, chat, gaming, creator, office, college, dev, sysadmin | converged from the flake; `dram doctor` finds no drift |
-| thermos | Lenovo ThinkPad L14 Gen 1 AMD: Ryzen 5 PRO 4650U, 32 GB, a 512 GB NVMe; Windows 11 Pro 25H2 | base, desktop, chat, office, college, dev, sysadmin, re-lab, once rendered | not managed yet: reviewed 2026-10-12, reset planned |
+| cabin-win | cabin's Crucial MX500 1 TB; Windows 11 Pro, activated, version 26H2 | desktop, chat, gaming, creator, office, college, dev, sysadmin, wsl | converged from the flake after a restart; `dram doctor` all clear |
+| thermos | Lenovo ThinkPad L14 Gen 1 AMD: Ryzen 5 PRO 4650U, 32 GB, a 512 GB NVMe; Windows 11 Pro 25H2 | desktop, chat, office, college, dev, sysadmin, re-lab, wsl | rendered (`windows/build/thermos/`), pushed nowhere: its reset is planned |
 
 The Arch clone in WSL 2 on each PC is the [WSL](../wsl/README.md) division.
 How `dram` on Windows differs from Arch's, from the command's side: [dram on Windows](../../operations/dram/windows.md).
@@ -150,9 +150,13 @@ How the panel and the frame work: [pkgs/dram-case-display/README.md](../../../pk
 
 ## Status
 
-As of 2026-10-19: cabin-win runs release v2026.10.29; League, Blitz, Marvel Rivals, CurseForge, Overwolf, the native Discord client and Vortex left it, WowUp manages the WoW add-ons, and Defender, the firewall and the kernel guards are declared ([D149](../../../decisions/log.md#d149) to [D152](../../../decisions/log.md#d152)).
+As of 2026-10-19: cabin-win runs the build of master b077a9d, converged after a restart with `dram doctor` all clear ([D153](../../../decisions/log.md#d153) to [D206](../../../decisions/log.md#d206)).
+That day's converges brought sshd to keys only, proved from the Mac with a key in and a password out, Smart App Control off, the discovery and casting firewall groups, the remote-access services and the SMB server off the LAN, the credential, logging and network baselines, Microsoft's telemetry tasks and the missing Pro privacy policies, the shell's CLI staples with kitty's keys in Windows Terminal, a quiet desktop, Start's pins by policy, a FancyZones layout, Windows Sandbox, the new apps, and the WSL clone's Windows side as the `wsl` role.
 Open:
 
+- a sign-in on cabin-win that shows Start's pinned grid, which confirms the policy on this build ([D183](../../../decisions/log.md#d183));
+- `dram update` in the clone cabin-wsl, which asks for the password, then `dram harvest` there;
+- the first run of `tests/windows-vm.sh --converge` on cabin's Arch ([D190](../../../decisions/log.md#d190));
 - thermos' reset from this repo;
-- the boot hardening on cabin (dbx, the KEK, the keys offline), which [Boot trust](../../security/boot-trust/README.md) tracks;
-- DSC 3's own resources in place of `PSDscResources` ([renderer](renderer.md#not-yet)).
+- the boot hardening on cabin (dbx, the KEK, the keys offline), which [Boot trust](../../security/boot-trust/README.md) tracks, and BitLocker after it;
+- the switch to DSC 3's document, rendered and proven but waiting on its test on the PC and the processor's pin ([D182](../../../decisions/log.md#d182)).
