@@ -177,6 +177,7 @@ The desktop role adds the quiet: no event sounds (`sounds-off`), and Start and E
 The gaming role keeps Game Bar and turns its background recording off (`game-bar-no-dvr`).
 
 Nothing is uninstalled for these, and Windows AI goes by policy instead of by removing its packages: Click to Do lives in the CoreAI package, and removing that has left Explorer on its old ribbon.
+`dram forget` takes the policies back to not configured and the other settings with an inverse back to Windows' own; the protections stay (Defender's hardening, the kernel guards, UAC's prompts, the credential and network values), and Smart App Control stays off, since only a reinstall turns it on ([dram.ps1](dram-ps1.md#the-way-back-out)).
 No service is touched except the AI Fabric's, the Downloaded Maps Manager and the four `services-off` disables.
 Of Windows' own scheduled tasks, only the telemetry, feedback and nag tasks `telemetry-tasks` lists are changed, and Disabled rather than deleted: Defender's, Windows Update's, the Store's and WSL's are not on its list, and a feature update that turns one back on is undone at the next converge.
 Defender stays the only antivirus: no open-source scanner on Windows has on-access protection, and the labs place Defender with the paid suites, so the free hardening above is the whole of it ([D152](../../../decisions/log.md#d152)). Controlled Folder Access guards disk sectors only, never a folder, so games keep saving under Documents ([D162](../../../decisions/log.md#d162)).

@@ -8,14 +8,18 @@
 # `winget configure`, then its scripts, then the look on the signed-in desktop. Commands, options
 # and exit codes mirror Arch's dram (dotfiles/.local/bin/dram); `dram help` lists them. receive
 # installs this file as C:\ProgramData\dram\dram.ps1 and a dram.cmd shim in
-# C:\ProgramData\dram\bin on the machine PATH, so `ssh <host> dram version -Json` works.
+# C:\ProgramData\dram\bin on the machine PATH, so `ssh <host> dram version -Json` works. The way
+# back out: `rollback -Apply` undoes the units the live release added and applies the release
+# before, `forget` takes dram off the PC (each unit's Clear, the render's undo documents, the
+# tasks, the shim, C:\ProgramData\dram itself).
 #
 # C:\ProgramData\dram, as receive leaves it:
 #   dram.ps1, bin\dram.cmd   this script and its shim
-#   build\                   the live render: manifest.json and the documents, plus what
-#                            push-windows.sh adds: packages.tsv (the winget and Store ids the
-#                            documents declare) and push.json (the version, build and commit it
-#                            pushed); and files.sha256, every file the release put here
+#   build\                   the live render: manifest.json, the documents and their undo
+#                            documents (undo\), plus what push-windows.sh adds: packages.tsv
+#                            (the winget and Store ids the documents declare) and push.json (the
+#                            version, build and commit it pushed); and files.sha256, every file
+#                            the release put here
 #   build.previous\          the render before it (rollback reads it)
 #   state.json               version, build, commit, received, applied (its phases and Windows'
 #                            build: a -Phase apply is recorded as partial), previous, channel, doctor
@@ -76,18 +80,31 @@ usage: dram <command> [options]   (Windows: C:\ProgramData\dram\dram.ps1)
                            -DryRun checks only; -Force takes a push the channel or this PC's name
                            would refuse
   update [-Force]          receive what is staged (when something is), then apply
-  apply [-DryRun] [-Phase <list>]
+  apply [-DryRun] [-Phase <list>] [-IfStale]
                            converge to the live release: each phase's documents (winget configure),
                            then its scripts, then the look on the signed-in desktop. -DryRun:
                            winget configure test and the scripts' -DryRun, nothing applied. Phases,
                            by number or name, comma-separated: 00 debloat, 10 system, 20 user,
-                           30 apps, 40 autostart
+                           30 apps, 40 autostart. -IfStale (the sign-in task \dram\apply-user):
+                           exit 0 at once unless the live release was never applied, a phase named
+                           never ran for it, Windows' build moved since its last apply, or that
+                           apply failed over an hour ago
   doctor [-Json] [-Brief]  read-only drift report: winget configure test per document, the scripts'
                            -DryRun lines, every file's sha256, the boot guard, the case panel, the
                            masthead; every warning names its fix; exit 1 when one fired
   harvest                  installed winget and Store packages no document of the release declares
-  rollback                 the release before this one: its apply plan, what going back would undo
-                           (uninstall lines printed, never run), and the way back
+  rollback [-Apply] [-DryRun]
+                           the release before this one: its apply plan, what going back would undo
+                           (uninstall lines printed, never run), and the way back. -Apply: the units
+                           this release adds are undone (their Clear, the undo documents' entries),
+                           then the release before goes live again and is applied, when its files
+                           are all here (else the way back from the Mac); -DryRun prints each step
+  forget [-DryRun] [-KeepApps]
+                           take dram off this PC: the icons put back, every unit's Clear (the last
+                           phase first), the undo documents, dram's tasks, its Terminal fragment, its
+                           PATH entry and shim, then C:\ProgramData\dram itself; apps are never
+                           uninstalled (their uninstall lines are printed, none with -KeepApps);
+                           what stays is listed. -DryRun prints each step and changes nothing
   upgrade [-DryRun]        winget upgrade --all for what the release declares without a version, the
                            declared pins set first (a version in windows/packages.nix; Battle.net
                            blocked, its version is Unknown); then doctor -Brief. -DryRun lists what
@@ -221,7 +238,7 @@ function Read-Packages([string]$dir) {
 # a path a release may write: relative, no .. or drive, not dram's own bookkeeping and not a
 # directory the scripts keep state in (windows/lower.nix refuses to stage there too; build\ is
 # the render's own, and its documents are listed as build/<name>)
-$OwnPaths = @('incoming', 'build.previous', 'bin', 'state.json', 'state.json.new', 'dram.log',
+$OwnPaths = @('incoming', 'build.previous', 'build.rollback', 'bin', 'state.json', 'state.json.new', 'dram.log',
   'cache', 'case-display', 'icons', 'repo', 'start-tidy', 'state')
 function Test-SafePath([string]$p) {
   if (-not $p -or $p -match '^[\\/]|:|[\x00-\x1f*?"<>|]') { return $false }
@@ -247,11 +264,34 @@ function Get-WindowsBuild {
 }
 # the phases an apply without -Phase runs: every one
 $DefaultPhases = @('00', '10', '20', '30', '40')
-# the default phases the last apply left out: a -Phase apply is recorded as partial
+# the default phases no apply of the live release ran: applied.phases gathers the phases of each
+# apply of the release while they succeed, so a -Phase apply alone is recorded as partial
 function Get-SkippedPhases($ap) {
   if (-not $ap) { return @() }
   $ran = @(([string]$ap.phases) -split '\s+' | Where-Object { $_ })
   return @($DefaultPhases | Where-Object { $ran -notcontains $_ })
+}
+# why this PC needs an apply of the phases $run (apply -IfStale), or '' when it does not: the
+# live release never applied, another applied last, its last apply failed, a phase of $run never
+# ran for it, or Windows' build moved since that apply (a Windows update brings defaults back)
+function Get-StaleReason($st, [string[]]$run) {
+  $ap = $st.applied
+  if (-not $ap) { return ('{0} was received and never applied' -f $st.version) }
+  if ($ap.commit -ne $st.commit) { return ('{0} was received; the last apply was of {1}' -f $st.version, $ap.version) }
+  if ([int]$ap.rc -ne 0) { return ('the last apply ({0}) exited {1}' -f (Show-Date $ap.at), $ap.rc) }
+  $ran = @(([string]$ap.phases) -split '\s+' | Where-Object { $_ })
+  $miss = @($run | Where-Object { $ran -notcontains $_ })
+  if ($miss.Count -gt 0) { return ('phase {0} never ran for {1}' -f ($miss -join ' '), $st.version) }
+  $win = Get-WindowsBuild
+  if ($ap.windows -and $win -and [string]$ap.windows -ne $win) { return ('Windows moved from {0} to {1} since the last apply' -f $ap.windows, $win) }
+  return ''
+}
+# another dram apply, update or forget, or a converge, running on this PC: their process ids (the
+# sign-in task leaves the PC to it)
+function Get-OtherApply {
+  @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' or Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and [string]$_.CommandLine -match 'dram\.ps1"?\s+(apply|update|forget)\b|converge\.ps1' } |
+    ForEach-Object { [string]$_.ProcessId })
 }
 # what asks for a restart: Component Based Servicing (a Windows update's pending work) or
 # Windows Update's own flag; '' when nothing does
@@ -411,6 +451,8 @@ function Invoke-Receive([bool]$dry, [bool]$force) {
   }
   foreach ($d in $man.documents) { Test-Entry 'document' $d $stage $bad }
   foreach ($s in $man.scripts) { Test-Entry 'script' $s $stage $bad }
+  # the undo documents (forget and rollback -Apply run them), where a render has them
+  foreach ($u in @($man.undo)) { if ($u) { Test-Entry 'undo document' $u $stage $bad } }
   # 3) this PC: cabin-win is the PC called CABIN (the -win names its Windows side, as the Mac's
   #    HostKeyAlias does)
   $hn = [string]$man.host
@@ -514,9 +556,9 @@ function Invoke-Update([bool]$force) {
 # --- apply ----------------------------------------------------------------------------------------
 $script:Rc = 0
 function Note([int]$code) { if ($code -ne 0 -and $script:Rc -eq 0) { $script:Rc = $code } }
-function Invoke-Document([string]$w, $it, [bool]$dry) {
+function Invoke-Document([string]$w, $it, [bool]$dry, [string]$logAs = 'configure') {
   $name = [IO.Path]::GetFileNameWithoutExtension($it.path)
-  $log = Join-Path $Root "configure-$name.log"
+  $log = Join-Path $Root "$logAs-$name.log"
   $verb = 'winget configure'
   if ($dry) { $verb = 'winget configure test' }
   $cargs = @('configure') + @(if ($dry) { 'test' }) + @('-f', $it.path, '--accept-configuration-agreements', '--disable-interactivity')
@@ -563,7 +605,7 @@ function Invoke-DesktopStep {
   }
   else { Warn 'live: apply-live.ps1 did not report within 60 s; the look shows at the next sign-in' }
 }
-function Invoke-Apply([bool]$dry, [string]$phaseArg) {
+function Invoke-Apply([bool]$dry, [string]$phaseArg, [bool]$ifStale) {
   Assert-Admin 'apply'
   if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
     Die 'dram apply runs as the user whose settings it converges (user-scope documents write HKCU, and winget is that user''s App Installer), never as SYSTEM'
@@ -581,6 +623,31 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
     $run += $code
   }
   if ($run.Count -eq 0) { $run = $DefaultPhases }
+  # -IfStale (the sign-in task \dram\apply-user): a current PC ends here, at once; so does one
+  # whose last apply of this release failed under an hour ago (a bad release never loops at each
+  # sign-in) or one another apply is converging now
+  if ($ifStale) {
+    $why = Get-StaleReason $st $run
+    if (-not $why) { Ok ('dram apply -IfStale: {0} (build {1}) is applied and Windows has not moved since: nothing to do' -f $st.version, $st.build); exit 0 }
+    $ap = $st.applied
+    if ($ap -and $ap.commit -eq $st.commit -and [int]$ap.rc -ne 0) {
+      $at = $null
+      try { $at = [datetime]$ap.at } catch { }
+      if ($at -and ((Get-Date) - $at).TotalMinutes -lt 60) {
+        Write-Host ('[skip] dram apply -IfStale: {0}; it failed under an hour ago, so the next try waits' -f $why)
+        Write-Log ('apply -IfStale: skipped, {0} (under an hour ago)' -f $why)
+        exit 0
+      }
+    }
+    $other = @(Get-OtherApply)
+    if ($other.Count -gt 0) {
+      Write-Host ('[skip] dram apply -IfStale: {0}; another apply runs now (process {1})' -f $why, ($other -join ', '))
+      Write-Log ('apply -IfStale: skipped, {0} (another apply runs: {1})' -f $why, ($other -join ', '))
+      exit 0
+    }
+    Write-Log ('apply -IfStale: {0}' -f $why)
+    Write-Host ('==> dram apply -IfStale: {0}' -f $why)
+  }
   $plan = (Get-Plan $man $Build).items
   $missing = @($plan | Where-Object { -not $_.path } | ForEach-Object { $_.file })
   if ($missing.Count -gt 0) { Die ('not in the release: {0} - push again (bin/push-windows.sh)' -f ($missing -join ', ')) }
@@ -616,7 +683,14 @@ function Invoke-Apply([bool]$dry, [string]$phaseArg) {
   if (-not $dry) {
     Invoke-DesktopStep
     $st = Get-State
-    $st['applied'] = [ordered]@{ version = $st.version; build = $st.build; commit = $st.commit; at = (Get-Now); rc = $script:Rc; user = $env:USERNAME; phases = ($run -join ' '); windows = (Get-WindowsBuild) }
+    # the phases applied for this release: this run's, and the last apply's when it was of this
+    # release and succeeded (a failed apply's phases are not counted as done)
+    $phases = @($run)
+    $last = $st.applied
+    if ($last -and $last.commit -eq $st.commit -and [int]$last.rc -eq 0) {
+      $phases = @(@(([string]$last.phases) -split '\s+' | Where-Object { $_ }) + @($run) | Sort-Object -Unique)
+    }
+    $st['applied'] = [ordered]@{ version = $st.version; build = $st.build; commit = $st.commit; at = (Get-Now); rc = $script:Rc; user = $env:USERNAME; phases = ($phases -join ' '); windows = (Get-WindowsBuild) }
     Save-State $st
     Write-Log ('apply {0} (build {1}) phases {2}: exit {3}' -f $st.version, $st.build, ($run -join ' '), $script:Rc)
   }
@@ -733,7 +807,7 @@ function Invoke-Doctor([bool]$json, [bool]$brief) {
   else { Check 'release' 'ok' ('{0} applied {1} (phases {2})' -f $ap.version, (Show-Date $ap.at), $ap.phases) '' $false }
   $skipped = @(Get-SkippedPhases $ap)
   if ($ap -and $ap.commit -eq $st.commit -and $skipped.Count -gt 0) {
-    Check 'release' 'warn' ('the last apply ran phases {0} only; {1} never ran for this release' -f $ap.phases, ($skipped -join ' ')) 'dram apply' $true
+    Check 'release' 'warn' ('the applies of this release ran phases {0} only; {1} never ran' -f $ap.phases, ($skipped -join ' ')) 'dram apply' $true
   }
   if ($ap -and $ap.user -and $ap.user -ne $env:USERNAME) {
     Check 'release' 'info' ('the last apply ran as {0}: the user-scope documents test the settings of {1} here' -f $ap.user, $env:USERNAME) '' $false
@@ -880,7 +954,9 @@ function Invoke-Status {
   elseif ([int]$ap.rc -ne 0) { Warn ('applied {0}, exit {1}: dram apply again (its lines name the step)' -f (Show-Date $ap.at), $ap.rc) }
   else { Write-Host ('  {0,-10} {1}, exit 0 (phases {2})' -f 'applied', (Show-Date $ap.at), $ap.phases) }
   $skipped = @(Get-SkippedPhases $ap)
-  if ($ap -and $ap.commit -eq $st.commit -and $skipped.Count -gt 0) { Warn ('the last apply ran phases {0} only; {1} never ran for this release: dram apply' -f $ap.phases, ($skipped -join ' ')) }
+  if ($ap -and $ap.commit -eq $st.commit -and $skipped.Count -gt 0) { Warn ('the applies of this release ran phases {0} only; {1} never ran: dram apply' -f $ap.phases, ($skipped -join ' ')) }
+  $au = Get-ScheduledTask -TaskPath '\dram\' -TaskName 'apply-user' -ErrorAction SilentlyContinue
+  if ($au) { Write-Host ('  {0,-10} \dram\apply-user runs dram apply -IfStale at each sign-in ({1})' -f 'sign-in', $au.State) }
   $pending = Get-PendingRestart
   if ($pending) { Write-Host ('  {0,-10} pending ({1})' -f 'restart', $pending) } else { Write-Host ('  {0,-10} none' -f 'restart') }
   $live = Read-Sums (Join-Path $Build 'files.sha256')
@@ -943,7 +1019,7 @@ function Invoke-Channel([object[]]$words) {
   exit 0
 }
 
-# --- harvest, rollback --------------------------------------------------------------------------------
+# --- harvest ------------------------------------------------------------------------------------------
 # what winget lists that no list ever names: the runtimes the apps bring (VC++, VCLibs, UI.Xaml,
 # the Windows App Runtime, .NET, PhysX), Windows' own inbox apps (App Installer, Edge, GameInput,
 # WSL, Terminal). Counted, not shown.
@@ -1000,7 +1076,151 @@ function Invoke-Harvest {
   Write-Host '    windows/packages.nix claims that id for the manual: name)'
   exit 0
 }
-function Invoke-Rollback {
+# --- the way back: each unit's inverse --------------------------------------------------------------
+# A Script unit's inverse is its Clear-DramUnit (windows/units/<id>.ps1 with -Mode Clear, in a
+# Windows PowerShell of its own), a registry unit's its entry in the render's undo documents
+# (build\undo\, manifest.json's "undo"; its undo in the role and host files says delete, the data
+# Windows ships, or keep); a package is never uninstalled here, its uninstall line is printed. The
+# last phase goes first, a phase's user document before its machine one, each document's units in
+# reverse order, so a unit is undone before the ones it was built on.
+
+# a document's units in their order, @{ id; resource }: the render writes "- resource:" (DSC 3:
+# "- type:") and then the unit's id (name:)
+function Get-DocUnits([string]$path) {
+  $out = New-Object System.Collections.ArrayList
+  if ($path -and [IO.File]::Exists($path)) {
+    $res = $null
+    foreach ($l in [IO.File]::ReadAllLines($path)) {
+      if ($l -match '^\s*-\s+(resource|type):\s*"?([^"\s]+)') { $res = $Matches[2]; continue }
+      if ($res -and $l -match '^\s+(id|name):\s*"([^"]*)"') { [void]$out.Add(@{ id = $Matches[2]; resource = $res }); $res = $null }
+    }
+  }
+  return @{ units = $out }
+}
+function Test-HasClear([string]$path) {
+  if (-not [IO.File]::Exists($path)) { return $false }
+  foreach ($l in [IO.File]::ReadAllLines($path)) { if ($l -match '^function Clear-DramUnit\b') { return $true } }
+  return $false
+}
+# manifest entries (documents or undo documents), the last phase first and a phase's user
+# document before its machine one
+function Get-Reversed($entries) {
+  @(@($entries) | Where-Object { $_ } | Sort-Object -Property @{ Expression = { [string]$_.phase }; Descending = $true }, @{ Expression = { [string]$_.scope }; Descending = $true })
+}
+# what undoes the units of the release $man (its render in $dir), or only of the ids in $only
+# (null: every unit): clears (@{ id; where; path }), undo (@{ file; phase; scope; path; units }),
+# none (Script units without a Clear), kept (registry values whose undo is keep), apps (packages)
+function Get-Inverses($man, [string]$dir, [string[]]$only) {
+  $r = @{ clears = (New-Object System.Collections.ArrayList); undo = (New-Object System.Collections.ArrayList)
+    none = (New-Object System.Collections.ArrayList); kept = (New-Object System.Collections.ArrayList); apps = (New-Object System.Collections.ArrayList) }
+  $want = $null
+  if ($null -ne $only) { $want = @{}; foreach ($id in $only) { $want[[string]$id] = 1 } }
+  $undone = @{}
+  foreach ($u in @(Get-Reversed $man.undo)) {
+    $ids = @(@($u.units) | ForEach-Object { [string]$_ } | Where-Object { $null -eq $want -or $want.ContainsKey($_) })
+    foreach ($id in $ids) { $undone[$id] = 1 }
+    if ($ids.Count -gt 0) { [void]$r.undo.Add(@{ file = [string]$u.file; phase = [string]$u.phase; scope = [string]$u.scope; path = (Resolve-Entry ([string]$u.file) $dir); units = $ids }) }
+  }
+  foreach ($d in @(Get-Reversed $man.documents)) {
+    $res = @{}
+    foreach ($x in (Get-DocUnits (Resolve-Entry ([string]$d.file) $dir)).units) { $res[$x.id] = $x.resource }
+    $ids = @(@($d.units) | ForEach-Object { [string]$_ })
+    [array]::Reverse($ids)
+    foreach ($id in $ids) {
+      if ($null -ne $want -and -not $want.ContainsKey($id)) { continue }
+      $kind = [string]$res[$id]
+      $f = Join-Path $Root ('units\{0}.ps1' -f $id)
+      if ($kind -match 'WinGetPackage$|WinGet/Package$') { [void]$r.apps.Add($id) }
+      elseif ($kind -match 'Registry$') { if (-not $undone.ContainsKey($id)) { [void]$r.kept.Add($id) } }
+      elseif (Test-HasClear $f) { [void]$r.clears.Add(@{ id = $id; where = ('{0}-{1}' -f $d.phase, $d.scope); path = $f }) }
+      else { [void]$r.none.Add($id) }
+    }
+  }
+  return $r
+}
+# a heading, then ids six to a line
+function Write-Ids([string]$head, $ids) {
+  $all = @(@($ids) | ForEach-Object { [string]$_ })
+  if ($all.Count -eq 0) { return }
+  Write-Host $head
+  for ($i = 0; $i -lt $all.Count; $i += 6) { Write-Host ('      ' + (@($all[$i..([Math]::Min($i + 5, $all.Count - 1))]) -join ', ')) }
+}
+# a document cut down to the units in $ids: its lines up to the first unit, then each unit's lines
+# (from its "- resource:" or "- type:" line to the next one) whose id is named; the render's
+# comment lines between roles are left out
+function Write-DocSubset([string]$path, $ids, [string]$out) {
+  $want = @{}
+  foreach ($id in @($ids)) { $want[[string]$id] = 1 }
+  $lines = New-Object System.Collections.ArrayList
+  $cur = $null
+  $curId = ''
+  foreach ($l in [IO.File]::ReadAllLines($path)) {
+    if ($l -match '^\s*-\s+(resource|type):') {
+      if ($null -ne $cur -and $want.ContainsKey($curId)) { [void]$lines.AddRange($cur) }
+      $cur = New-Object System.Collections.ArrayList
+      $curId = ''
+      [void]$cur.Add($l)
+      continue
+    }
+    if ($null -eq $cur) { [void]$lines.Add($l); continue }
+    if ($l -match '^\s*#') { continue }
+    if (-not $curId -and $l -match '^\s+(id|name):\s*"([^"]*)"') { $curId = $Matches[2] }
+    [void]$cur.Add($l)
+  }
+  if ($null -ne $cur -and $want.ContainsKey($curId)) { [void]$lines.AddRange($cur) }
+  [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($out))
+  [IO.File]::WriteAllLines($out, [string[]]$lines.ToArray(), $Utf8)
+}
+# the inverses, in order: each Clear, then each undo document through winget configure (cut down
+# to the units named when $cut: a rollback's); -DryRun prints them
+function Invoke-Inverses($inv, [bool]$dry, [bool]$cut) {
+  foreach ($c in $inv.clears) {
+    if ($dry) { Write-Host ('   would clear {0} ({1}): units\{0}.ps1 -Mode Clear' -f $c.id, $c.where); continue }
+    $out = @(& $PSExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $c.path -Mode Clear 2>&1 | ForEach-Object { [string]$_ })
+    $code = $LASTEXITCODE
+    Note $code
+    # its own lines, without PowerShell's error decoration
+    foreach ($l in $out) { if ($l.Trim() -and $l -notmatch '^\s*(At |\+ |~|CategoryInfo|FullyQualifiedErrorId)') { Write-Host ('      {0}' -f $l.Trim()) } }
+    if ($code -eq 0) { Ok ('cleared {0} ({1})' -f $c.id, $c.where) } else { Warn ('{0} ({1}): its Clear exited {2}' -f $c.id, $c.where, $code) }
+  }
+  if ($inv.undo.Count -eq 0) { return }
+  $w = $null
+  if (-not $dry) {
+    $w = Get-Winget
+    if (-not $w) { Warn 'winget missing (App Installer, from the Store): the undo documents did not run, their registry values stay'; Note 1; return }
+  }
+  foreach ($u in $inv.undo) {
+    if (-not $u.path) { Warn ('{0} is not in the release: its registry values stay' -f $u.file); Note 1; continue }
+    $cutNote = ''
+    if ($cut) { $cutNote = ', cut down to these' }
+    if ($dry) { Write-Ids ('   would run winget configure -f {0}{1}: {2} unit(s)' -f $u.path, $cutNote, $u.units.Count) $u.units; continue }
+    $path = $u.path
+    if ($cut) {
+      $path = Join-Path (Join-Path ([IO.Path]::GetTempPath()) 'dram-undo') ([IO.Path]::GetFileName($u.path))
+      Write-DocSubset $u.path $u.units $path
+    }
+    Invoke-Document $w @{ phase = $u.phase; kind = 'document'; file = $u.file; scope = $u.scope; args = @(); path = $path } $false 'undo'
+    if ($cut) { Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue }
+  }
+}
+# the Mac's way back to the release before: its commit pushed and applied
+function Write-WayBack($st, $pv) {
+  $force = ''
+  if ((Get-Channel $st) -eq 'stable' -and -not $pv.tagged) { $force = ' --force' }
+  Write-Host '  the way back, on the Mac, from a clean tree:'
+  Write-Host ('    git -C ~/git/dotfiles checkout --detach {0}' -f $pv.commit)
+  Write-Host ('    bin/push-windows.sh {0} --apply{1}' -f $st.host, $force)
+  Write-Host '    git -C ~/git/dotfiles checkout -    (where you were; here, dram rollback then shows the way forward)'
+}
+
+# --- rollback -------------------------------------------------------------------------------------------
+# The release before (build.previous), what going back would and would not undo, and the way back.
+# -Apply goes back here: the units the live release adds are undone first (going back to a release
+# that never declared them would leave them set), then, when every file the release before lists
+# is here with its sha256 (the engine aside: this one runs), build and build.previous trade places,
+# state.json follows, the files only the live release listed go (as a receive would), and dram apply
+# runs. Otherwise the units stay undone and the way back is the Mac's push of that commit.
+function Invoke-Rollback([bool]$apply, [bool]$dry) {
   $st = Get-State
   $pm = Read-Json (Join-Path $Prev 'manifest.json')
   if (-not $st.previous -or -not $pm) {
@@ -1008,6 +1228,12 @@ function Invoke-Rollback {
     if ($st.version) { $v = $st.version }
     Warn "no release before $v is recorded here (a receive keeps the one it replaces)"
     exit 1
+  }
+  $man = Read-Json (Join-Path $Build 'manifest.json')
+  if (-not $man) { Die "no live release here ($Build\manifest.json)" }
+  if ($apply -and -not $dry) {
+    Assert-Admin 'rollback -Apply'
+    if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) { Die 'dram rollback -Apply runs as the user whose settings the build converged, never as SYSTEM' }
   }
   $pv = $st.previous
   $when = 'never applied'
@@ -1043,20 +1269,260 @@ function Invoke-Rollback {
   $a = Read-Sums (Join-Path $Build 'files.sha256')
   $b = Read-Sums (Join-Path $Prev 'files.sha256')
   $chg = 0
-  $add = 0
+  $gone = New-Object System.Collections.ArrayList
   $del = 0
-  foreach ($p in $a.order) { if ($p -like 'build/*') { continue }; if (-not $b.sha.ContainsKey($p)) { $add++ } elseif ($b.sha[$p] -ne $a.sha[$p]) { $chg++ } }
+  foreach ($p in $a.order) { if ($p -like 'build/*') { continue }; if (-not $b.sha.ContainsKey($p)) { [void]$gone.Add($p) } elseif ($b.sha[$p] -ne $a.sha[$p]) { $chg++ } }
   foreach ($p in $b.order) { if ($p -notlike 'build/*' -and -not $a.sha.ContainsKey($p)) { $del++ } }
-  Write-Host ('    files in {0}: {1} differ, {2} only in {3}, {4} only in {5}' -f $Root, $chg, $add, $st.version, $del, $pv.version)
-  Write-Host '    settings: what this release set stays set unless the older documents set it back'
-  Write-Host '    (winget configure undoes nothing a document no longer declares)'
-  $force = ''
-  if ((Get-Channel $st) -eq 'stable' -and -not $pv.tagged) { $force = ' --force' }
-  Write-Host '  the way back, on the Mac, from a clean tree:'
-  Write-Host ('    git -C ~/git/dotfiles checkout --detach {0}' -f $pv.commit)
-  Write-Host ('    bin/push-windows.sh {0} --apply{1}' -f $st.host, $force)
-  Write-Host '    git -C ~/git/dotfiles checkout -    (where you were; here, dram rollback then shows the way forward)'
-  Write-Host '  then here, the uninstall lines above that you want.'
+  Write-Host ('    files in {0}: {1} differ, {2} only in {3}, {4} only in {5}' -f $Root, $chg, $gone.Count, $st.version, $del, $pv.version)
+  # the units this release declares and the one before does not: the older documents never set
+  # them back, so their inverses run first
+  $had = @{}
+  foreach ($d in @($pm.documents)) { if ($d) { foreach ($id in @($d.units)) { $had[[string]$id] = 1 } } }
+  $adds = New-Object System.Collections.ArrayList
+  foreach ($d in @($man.documents)) { if ($d) { foreach ($id in @($d.units)) { if (-not $had.ContainsKey([string]$id)) { [void]$adds.Add([string]$id) } } } }
+  $inv = Get-Inverses $man $Build ([string[]]$adds.ToArray())
+  Write-Host ('  the units only {0} declares ({1}), set until something undoes them:' -f $st.version, $adds.Count)
+  if ($adds.Count -eq 0) { Write-Host '    none' }
+  foreach ($c in $inv.clears) { Write-Host ('    {0} ({1}): its Clear (dram rollback -Apply runs it)' -f $c.id, $c.where) }
+  foreach ($u in $inv.undo) { Write-Ids ('    {0}, the undo document (dram rollback -Apply runs these entries):' -f $u.file) $u.units }
+  Write-Ids '    no inverse, they stay as set:' $inv.none
+  Write-Ids '    registry values kept (their undo is keep):' $inv.kept
+  Write-Ids '    apps (the uninstall lines above):' $inv.apps
+  if (-not $apply) {
+    Write-WayBack $st $pv
+    Write-Host '  then here, the uninstall lines above that you want; or all of it here: dram rollback -Apply (-DryRun first)'
+    exit 0
+  }
+
+  $how = ''
+  if ($dry) { $how = ' -DryRun' }
+  Say ('dram rollback -Apply{0}: {1} (build {2}) back to {3} (build {4})' -f $how, $st.version, $st.build, $pv.version, $pv.build)
+  if ($dry) { Write-Host '   nothing changes: each line is what dram rollback -Apply would do' }
+  else { Write-Log ('rollback -Apply: {0} (build {1}) back to {2} (build {3}), {4} unit(s) to undo' -f $st.version, $st.build, $pv.version, $pv.build, $adds.Count) }
+  Write-Host ''
+  Write-Host ('== 1. the units only {0} declares, undone' -f $st.version)
+  if ($adds.Count -eq 0) { Write-Host '   none' } else { Invoke-Inverses $inv $dry $true }
+  Write-Host ''
+  Write-Host ('== 2. {0} live again' -f $pv.version)
+  # the release before's files, here as it listed them (dram.ps1 aside: the engine that runs stays)
+  $diff = New-Object System.Collections.ArrayList
+  foreach ($p in $b.order) {
+    if ($p -like 'build/*' -or $p -eq 'dram.ps1') { continue }
+    $f = Get-LocalPath $p
+    if (-not [IO.File]::Exists($f)) { [void]$diff.Add("$p (missing)") }
+    elseif ((Get-Sha256 $f) -ne $b.sha[$p]) { [void]$diff.Add($p) }
+  }
+  if ($b.order.Count -eq 0 -or $diff.Count -gt 0) {
+    if ($b.order.Count -eq 0) { Warn "$Prev\files.sha256 is missing: the files of $($pv.version) cannot be checked here" }
+    else { Warn ('{0} file(s) of {1} are not here as it listed them: {2}' -f $diff.Count, $pv.version, (@($diff | Select-Object -First 6) -join ', ')) }
+    Write-WayBack $st $pv
+    if ($dry) { Ok 'dry run: nothing changed'; exit 0 }
+    Write-Log ('rollback -Apply: the units undone; {0} not switched to ({1} file(s) differ)' -f $pv.version, $diff.Count)
+    Write-Host ('   the units above are undone; {0} stays live until the Mac pushes {1}' -f $st.version, $pv.version)
+    exit 1
+  }
+  if ($dry) {
+    Write-Host ('   would switch build and build.previous: {0} (build {1}) live, {2} (build {3}) the release before' -f $pv.version, $pv.build, $st.version, $st.build)
+    if ($gone.Count -gt 0) { Write-Ids ('   would remove the {0} file(s) only {1} lists:' -f $gone.Count, $st.version) $gone }
+    Write-Host ('   would run dram apply (phases {0})' -f ($DefaultPhases -join ' '))
+    Ok 'dry run: nothing changed'
+    exit 0
+  }
+  $tmp = Join-Path $Root 'build.rollback'
+  try {
+    if ([IO.Directory]::Exists($tmp)) { [IO.Directory]::Delete($tmp, $true) }
+    [IO.Directory]::Move($Build, $tmp)
+    [IO.Directory]::Move($Prev, $Build)
+    [IO.Directory]::Move($tmp, $Prev)
+  }
+  catch {
+    Write-Log ('rollback -Apply: the switch stopped: {0}' -f $_.Exception.Message)
+    Die ('the switch stopped: {0}. build\ and build.previous\ may be half-switched: push a release from the Mac' -f $_.Exception.Message)
+  }
+  # the files only the newer release listed go, as a receive of the older one would take them
+  foreach ($p in $gone) {
+    $f = Get-LocalPath $p
+    try {
+      if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) }
+      Remove-EmptyDirs ([IO.Path]::GetDirectoryName($f))
+    }
+    catch { Warn ('{0} stays ({1}): dram tidy, or the next receive, takes it' -f $p, $_.Exception.Message) }
+  }
+  $now = [ordered]@{ version = $st.version; tagged = $st.tagged; build = $st.build; commit = $st.commit; received_at = $st.received_at; applied = $st.applied }
+  $push = Read-Json (Join-Path $Build 'push.json')
+  if ($push) { foreach ($k in 'version', 'tagged', 'ahead', 'build', 'commit', 'branch', 'date', 'pushed_at') { $st[$k] = $push.$k } }
+  else { foreach ($k in 'version', 'tagged', 'build', 'commit') { $st[$k] = $pv.$k } }
+  $st['received_at'] = $pv.received_at
+  $st['applied'] = $pv.applied
+  $st['render'] = [ordered]@{ version = [string]$pm.release; commit = [string]$pm.commit }
+  $st['previous'] = $now
+  Save-State $st
+  Write-Log ('rollback -Apply: {0} (build {1}) live again; {2} file(s) of {3} removed' -f $st.version, $st.build, $gone.Count, $now.version)
+  Ok ('{0} (build {1}) is live again; {2} is the release before (dram rollback shows the way forward)' -f $st.version, $st.build, $now.version)
+  $code = Invoke-Child $Self @('apply')
+  # 1 when the apply failed, or an inverse of step 1 did
+  if ($code -ne 0 -or $script:Rc -ne 0) { exit 1 }
+  exit 0
+}
+
+# --- forget ---------------------------------------------------------------------------------------------
+# dram off this PC, as far as each unit has an inverse: the icons and the Start menu put back
+# (icons.ps1 -Revert), every unit's Clear, the undo documents (the last phase first), dram's own
+# scheduled tasks (\dram\ and dram-*), its Windows Terminal fragment, its PATH entry and shim, and last
+# C:\ProgramData\dram itself, from a one-shot SYSTEM task 30 s after this script ends (a script cannot
+# delete the folder it runs from). Apps are never uninstalled: their uninstall lines are printed, none
+# with -KeepApps. What stays is listed. Runs as pj, elevated: the user units' Clear writes pj's HKCU.
+$DramTerminal = @((Join-Path $env:ProgramData 'Microsoft\Windows Terminal\Fragments\dram'), (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\dram'))
+# dram's scheduled tasks: the \dram\ folder's and the root's dram-*
+function Get-DramTasks {
+  $seen = @{}
+  $out = New-Object System.Collections.ArrayList
+  foreach ($t in @(@(Get-ScheduledTask -TaskPath '\dram\' -ErrorAction SilentlyContinue) + @(Get-ScheduledTask -TaskName 'dram-*' -ErrorAction SilentlyContinue))) {
+    if (-not $t) { continue }
+    $k = [string]$t.TaskPath + [string]$t.TaskName
+    if ($seen.ContainsKey($k)) { continue }
+    $seen[$k] = 1
+    [void]$out.Add($t)
+  }
+  return @{ tasks = $out }
+}
+# Install-Shim's inverse: bin off the machine PATH (unexpanded, every other entry kept as it is).
+# bin\dram.cmd itself goes with the folder, after this ends: cmd.exe reads a batch file line by
+# line, and the shim that started this forget still has its exit line to read
+function Remove-Shim([bool]$dry) {
+  $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+  $raw = [string](Get-Item -LiteralPath $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+  $parts = @($raw -split ';')
+  $keep = @($parts | Where-Object { $_.Trim().TrimEnd('\') -ne $BinDir })
+  $cmd = Join-Path $BinDir 'dram.cmd'
+  if ($keep.Count -eq $parts.Count) { Write-Host "   $BinDir is not on the machine PATH" }
+  elseif ($dry) { Write-Host "   would take $BinDir off the machine PATH" }
+  else {
+    New-ItemProperty -LiteralPath $key -Name Path -PropertyType ExpandString -Value ($keep -join ';') -Force | Out-Null
+    Ok "$BinDir is off the machine PATH (a new ssh connection no longer finds dram)"
+  }
+  if ([IO.File]::Exists($cmd)) { Write-Host "   $cmd goes with $Root (step 9): the shim that runs this still reads it" }
+}
+# C:\ProgramData\dram goes from a one-shot SYSTEM task, once this script has ended: cmd.exe deletes
+# the folder, then the task itself
+function Register-RootRemoval([bool]$dry) {
+  $t = 'dram-forget'
+  if ($dry) { Write-Host ('   would register the one-shot SYSTEM task {0}: rmdir /s /q {1}, 30 s after dram forget ends, then the task deletes itself' -f $t, $Root); return }
+  $arg = '/d /c rmdir /s /q "{0}" & schtasks.exe /Delete /TN {1} /F' -f $Root, $t
+  $a = New-ScheduledTaskAction -Execute (Join-Path $env:windir 'System32\cmd.exe') -Argument $arg -WorkingDirectory $env:windir
+  $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+  $tr = New-ScheduledTaskTrigger -Once -At (Get-Date).AddSeconds(30)
+  $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+  try {
+    Register-ScheduledTask -TaskName $t -Action $a -Principal $p -Trigger $tr -Settings $s -Force -ErrorAction Stop | Out-Null
+    Ok ('{0} goes in 30 s (the one-shot SYSTEM task {1}); afterwards Test-Path {0} says False' -f $Root, $t)
+  }
+  catch { Warn ('could not register {0} ({1}): delete {2} by hand once this ends' -f $t, $_.Exception.Message, $Root); Note 1 }
+}
+function Invoke-Forget([bool]$dry, [bool]$keepApps) {
+  if (-not $dry) { Assert-Admin 'forget' }
+  if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) { Die 'dram forget runs as the user whose settings the build converged (the user units'' Clear writes HKCU), never as SYSTEM' }
+  if ((Split-Path -Leaf $Root) -ne 'dram' -or $Here -ne $Root) { Die "dram forget runs from C:\ProgramData\dram\dram.ps1, not from $Self" }
+  $st = Get-State
+  $man = Read-Json (Join-Path $Build 'manifest.json')
+  $how = ''
+  if ($dry) { $how = ' -DryRun' }
+  $what = 'no release received'
+  if ($st.version) { $what = ('{0} (build {1})' -f $st.version, $st.build) }
+  Say ('dram forget{0}: {1} on {2}' -f $how, $what, $env:COMPUTERNAME)
+  if ($dry) { Write-Host '   nothing changes: each line is what dram forget would do' }
+  else { Write-Log ('forget: {0}' -f $what) }
+
+  Write-Host ''
+  Write-Host '== 1. the icons and the Start menu as they were (icons.ps1 -Revert)'
+  $icons = Join-Path $Root 'icons.ps1'
+  if (-not [IO.File]::Exists($icons)) { Write-Host '   no icons.ps1 here: nothing was tinted' }
+  else {
+    $ia = @('-Revert')
+    if ($dry) { $ia += '-DryRun' }
+    $code = Invoke-Child $icons $ia
+    Note $code
+    if ($code -ne 0) { Warn ('icons.ps1 -Revert exited {0}' -f $code) }
+  }
+
+  $inv = $null
+  if ($man) { $inv = Get-Inverses $man $Build $null }
+  Write-Host ''
+  Write-Host '== 2. each unit''s Clear, the last phase first'
+  if (-not $inv) { Write-Host "   no release here ($Build\manifest.json): no unit is known" }
+  elseif ($inv.clears.Count -eq 0) { Write-Host '   no unit of this release has a Clear' }
+  else { Invoke-Inverses @{ clears = $inv.clears; undo = @() } $dry $false }
+
+  Write-Host ''
+  Write-Host '== 3. the undo documents: registry values back as Windows ships them'
+  if (-not $inv) { Write-Host '   no release here: no registry unit is known' }
+  elseif ($inv.undo.Count -eq 0) { Write-Host '   this release has no undo documents (a render from before them): its registry values stay' }
+  else { Invoke-Inverses @{ clears = @(); undo = $inv.undo } $dry $false }
+
+  Write-Host ''
+  Write-Host '== 4. dram''s scheduled tasks'
+  $tasks = (Get-DramTasks).tasks
+  if ($tasks.Count -eq 0) { Write-Host '   none is left' }
+  foreach ($t in $tasks) {
+    $tn = '{0}{1}' -f $t.TaskPath, $t.TaskName
+    if ($dry) { Write-Host ('   would unregister {0}' -f $tn); continue }
+    if ([string]$t.State -eq 'Running') { Stop-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName -ErrorAction SilentlyContinue }
+    try { Unregister-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName -Confirm:$false -ErrorAction Stop; Ok ('unregistered {0}' -f $tn) }
+    catch { Warn ('{0}: {1}' -f $tn, $_.Exception.Message); Note 1 }
+  }
+  # the \dram\ folder itself, which Task Scheduler keeps once it is empty
+  if (-not $dry) { try { $ts = New-Object -ComObject Schedule.Service; $ts.Connect(); $ts.GetFolder('\').DeleteFolder('dram', 0) } catch { } }
+
+  Write-Host ''
+  Write-Host '== 5. the Windows Terminal fragment (the Letterpress schemes)'
+  $nf = 0
+  foreach ($fr in $DramTerminal) {
+    if (-not [IO.Directory]::Exists($fr)) { continue }
+    $nf++
+    if ($dry) { Write-Host ('   would remove {0}' -f $fr); continue }
+    try { [IO.Directory]::Delete($fr, $true); Ok ('removed {0}' -f $fr) } catch { Warn ('{0}: {1}' -f $fr, $_.Exception.Message); Note 1 }
+  }
+  if ($nf -eq 0) { Write-Host '   none here' }
+
+  Write-Host ''
+  Write-Host '== 6. the dram command'
+  Remove-Shim $dry
+
+  Write-Host ''
+  Write-Host '== 7. the apps: never uninstalled here'
+  $pk = Read-Packages $Build
+  $rows = @(@($pk.Keys | Sort-Object) | ForEach-Object { $pk[$_] } | Where-Object { $_.ensure -ne 'Absent' })
+  if ($rows.Count -eq 0) { Write-Host "   no $Build\packages.tsv, or no package in it" }
+  elseif ($keepApps) { Write-Host ('   -KeepApps: the {0} app(s) the release declares stay installed' -f $rows.Count) }
+  else {
+    Write-Host ('   the {0} app(s) the release declares stay installed; to remove one, its line (-KeepApps leaves these out):' -f $rows.Count)
+    foreach ($r in $rows) { Write-Host ('     winget uninstall --id {0} --exact --source {1}' -f $r.id, $r.source) }
+  }
+
+  Write-Host ''
+  Write-Host '== 8. what stays'
+  if ($inv) {
+    Write-Ids '   settings with no inverse (each unit''s own page says what it set):' $inv.none
+    Write-Ids '   registry values kept, a protection or a value whose Windows default is not known (their undo is keep):' $inv.kept
+  }
+  Write-Host '   the settings inside the apps look.ps1 wrote: each file it changed has its original beside it as <file>.before-dram'
+  Write-Host '   the PowerShell profile stub look.ps1 wrote: it reads C:\ProgramData\dram\shell\profile.ps1 only while that exists'
+  $facts = Join-Path $Root 'wsl\facts.txt'
+  if ([IO.File]::Exists($facts)) {
+    $distro = ''
+    foreach ($l in [IO.File]::ReadAllLines($facts)) { if ($l -match '^distro=(.+)$') { $distro = $Matches[1].Trim() } }
+    if ($distro) { Write-Host ('   the WSL clone {0} and its disk: wsl --unregister {0} deletes both, by hand' -f $distro) }
+  }
+  Write-Host '   sign out once: the pointer, the fonts and the colours Windows loaded at sign-in go then'
+
+  Write-Host ''
+  Write-Host ('== 9. {0}' -f $Root)
+  Register-RootRemoval $dry
+  Write-Host ''
+  if ($dry) { Write-Host '== forget (dry run): nothing changed'; exit 0 }
+  Write-Log ('forget: done, exit {0}' -f $script:Rc)
+  Write-Host ('== forget: exit {0}' -f $script:Rc)
+  if ($script:Rc -ne 0) { exit 1 }
   exit 0
 }
 
@@ -1175,10 +1641,11 @@ switch ($Command.ToLower()) {
   'channel' { $o = Get-Opts $Rest @() @() 1; Invoke-Channel $o['words']; break }
   'receive' { $o = Get-Opts $Rest @('dryrun', 'force') @() 0; Invoke-Receive ([bool]$o['dryrun']) ([bool]$o['force']); break }
   'update' { $o = Get-Opts $Rest @('force') @() 0; Invoke-Update ([bool]$o['force']); break }
-  'apply' { $o = Get-Opts $Rest @('dryrun') @('phase') 0; Invoke-Apply ([bool]$o['dryrun']) ([string]$o['phase']); break }
+  'apply' { $o = Get-Opts $Rest @('dryrun', 'ifstale') @('phase') 0; Invoke-Apply ([bool]$o['dryrun']) ([string]$o['phase']) ([bool]$o['ifstale']); break }
   'doctor' { $o = Get-Opts $Rest @('json', 'brief') @() 0; Invoke-Doctor ([bool]$o['json']) ([bool]$o['brief']); break }
   'harvest' { $null = Get-Opts $Rest @() @() 0; Invoke-Harvest; break }
-  'rollback' { $null = Get-Opts $Rest @() @() 0; Invoke-Rollback; break }
+  'rollback' { $o = Get-Opts $Rest @('apply', 'dryrun') @() 0; Invoke-Rollback ([bool]$o['apply']) ([bool]$o['dryrun']); break }
+  'forget' { $o = Get-Opts $Rest @('dryrun', 'keepapps') @() 0; Invoke-Forget ([bool]$o['dryrun']) ([bool]$o['keepapps']); break }
   'tidy' { $o = Get-Opts $Rest @('dryrun') @() 0; Invoke-Tidy ([bool]$o['dryrun']); break }
   'upgrade' { $o = Get-Opts $Rest @('dryrun') @() 0; Invoke-Upgrade ([bool]$o['dryrun']); break }
   'help' { Write-Host $Help; exit 0 }

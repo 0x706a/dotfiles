@@ -120,7 +120,7 @@ Say '-- scheduled tasks (outside \Microsoft\, with a logon, boot, unlock or conn
 foreach ($t in Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and $_.State -ne 'Disabled' }) {
   $kinds = @($t.Triggers | ForEach-Object { $_.CimClass.CimClassName })
   if (-not ($kinds -match 'Logon|Boot|SessionStateChange')) { continue }
-  $keep = (Allowed $t.TaskName $AllowStart) -or (Allowed $t.TaskName $AllowTasks) -or ($t.TaskPath -like '\dram\*')   # \dram\: this repo's own tasks (boot-guard)
+  $keep = (Allowed $t.TaskName $AllowStart) -or (Allowed $t.TaskName $AllowTasks) -or ($t.TaskPath -like '\dram\*')   # \dram\: this repo's own tasks (boot-guard, apply-user)
   Row 'task' $t.TaskPath $t.TaskName $(if ($keep) { 'on' } else { 'off' })
   if ($keep) { Say "   [on] task $($t.TaskPath)$($t.TaskName)"; continue }
   if ($DryRun) { Say "   would disable task $($t.TaskPath)$($t.TaskName)"; continue }

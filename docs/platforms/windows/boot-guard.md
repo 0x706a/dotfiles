@@ -23,6 +23,7 @@ It finds the firmware entry for `\EFI\refind\refind_x64.efi`, and when the order
 Windows stays reachable: rEFInd's Windows tile and `dram boot-to windows` start its entry once, by BootNext.
 On Arch, `dram-refind-first.service` does the same at every boot ([Boot chain](../arch/boot-chain.md#refind-in-front)).
 `dram doctor` on the PC checks the task and the order, and `dram doctor --boot` on Arch checks the order.
+`dram forget` unregisters the task with the rest of `dram`: after that, a Windows update can put its Boot Manager first again; pick rEFInd once from the firmware's boot menu, and Arch's `dram-refind-first.service` puts it back in front.
 
 ### Windows' own ESP
 

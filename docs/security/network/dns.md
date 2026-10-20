@@ -41,6 +41,7 @@ resolvectl query archlinux.org                          # answers through resolv
 An adapter without IPv6 takes the IPv4 pair alone.
 A WireGuard or OpenVPN tunnel keeps the DNS its own config names.
 The router's DNS is no longer asked, so names that only the LAN knows do not resolve there, as on Arch.
+The four addresses are on Windows' own DoH list (`DohWellKnownServers`), so `dram forget` never removes them: its Clear gives the adapter DHCP's servers again and the four entries Windows' shipped flags, no automatic upgrade and no fallback.
 
 ```powershell
 powershell -File dns-quad9-doh.ps1 -Mode Test   # True when the adapter and the four DoH entries are in state

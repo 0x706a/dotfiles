@@ -23,7 +23,7 @@ The build is committed in `windows/build/<host>/`, so the Mac and the PC never n
 | what a list line can't say: unit id, description, pinned version, the winget id a unit's app is seen as (`claims`), how a manual app arrives | `windows/packages.nix` |
 | each Script unit's PowerShell: Get, Test and Set | `windows/units/<id>.ps1` |
 | a text file the render fills from the repo's data and stages like a document (the WSL clone's `.wslconfig`, `wsl.conf`, ssh stanza and facts) | `windows.role.<role>.generated.<path>`, written to `windows/build/<host>/<path>` |
-| the build, committed: six documents, `manifest.json`, `inputs.json` | `windows/build/cabin-win/` |
+| the build, committed: six documents, their undo documents, `manifest.json`, `inputs.json` | `windows/build/cabin-win/`, the undo documents in `undo/` |
 | the font files the pins stage, each with its sha256 | `install/windows/fonts.lock` |
 
 `flake.nix` evaluates each host file with `lib.evalModules` over the option set, every role file and `windows/packages.nix`, as `windowsConfigurations.<host>`.
@@ -73,7 +73,9 @@ bin/push-windows.sh cabin-win --apply           # the release to dram on the PC,
 - Turn one role setting off on one host: `windows.role.<role>.registry.<id> = lib.mkForce null;` in the host file, and the same for `script`, `files` and `steps`; null leaves it unmanaged.
   A role's Start pins go with `windows.role.<role>.startPins = lib.mkForce [ ];`.
 - A registry value is `{ description; key; name; type; data; }`, and its hive decides where it runs: `HKEY_LOCAL_MACHINE` in the machine documents, elevated; `HKEY_CURRENT_USER` in pj's.
+  Its `undo` says what `dram forget` puts back: `delete`, the default under `\Policies\` (the value goes: not configured); `keep`, the default elsewhere (a protection that stays, or a value whose Windows default is not known); or `undo.data = "..."`, the value Windows ships.
 - A Script unit is `{ description; elevated; }` plus `windows/units/<id>.ps1`: three functions run as the unit's script blocks, Test printing one bool, Windows PowerShell 5.1 and ASCII only.
+  A unit with an inverse adds `Clear-DramUnit` and `'Clear'` to its ValidateSet; `dram forget` runs it ([dram.ps1](dram-ps1.md#the-way-back-out)).
   A unit that installs an app says `phase = "30"` and `package = "manual:<name>"`, so holding the name drops it.
   `dependsOn` may name a unit of a document that runs earlier.
 - Pin an app to Start: an entry in the role's `startPins` list, `{ link = ''%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\<app>.lnk''; }` for a desktop app (`%APPDATA%` for a link in pj's own Start menu folder) or `{ aumid = "<PackageFamilyName>!App"; }` for a Store app.
@@ -93,9 +95,11 @@ Phases run in order, each phase's documents first, machine then user, then its s
 | 10 system | `10-machine.winget`: policies, privacy, fonts and cursors for every account, the lock screen, the dual-boot and Windows Update settings, DNS, the Secure Boot opt-outs, no WCH driver, the boot guard, Windows Sandbox, the WSL features and policies | none |
 | 20 user | `20-user.winget`: pj's look, pointer, sounds, Explorer, privacy, winget's settings, Game Bar's recording, prompt, keyboard, the clone's `.wslconfig` and ssh stanza | `account-picture.ps1` |
 | 30 apps | `30-machine.winget` (winget, machine-wide, WSL among them), `30-user.winget` (the Store, VSCodium's Open Remote - SSH, the registered clone) | `icons.ps1`, `look.ps1` |
-| 40 autostart | `40-machine.winget` (the case display's task), `40-user.winget` (Zebar's Run entry, the clone's receive task) | `autostart.ps1` |
+| 40 autostart | `40-machine.winget` (the case display's task, the sign-in task `\dram\apply-user`), `40-user.winget` (Zebar's Run entry, the clone's receive task) | `autostart.ps1` |
 
 A machine document's units all run elevated and none writes HKCU; a user document runs in pj's own context, never as SYSTEM.
+Beside a document whose registry values have an undo other than `keep`, `undo/<phase>-<scope>.winget` holds each of them flipped under its own id: `Ensure: Absent` for `delete`, the shipped data for `undo.data`.
+No apply runs them; `dram forget` does, last phase first, and `dram rollback -Apply` runs the lines of the units the release before does not have.
 There was a phase 50, for steps that need pj at the desktop; nothing used it, and it went on 2026-10-19 (BitLocker stays a hand step, [decision log](../../../decisions/log.md#d75)).
 
 ## The manifest
@@ -111,10 +115,12 @@ There was a phase 50, for steps that need pj at the desktop; nothing used it, an
                  { "path": "build/10-machine.winget", "sha256": "...", "source": "render:windows/build/cabin-win/10-machine.winget" } ],
   "byHand":    [ { "name": "manual:nvidia-app", "role": "host-cabin-win", "how": "..." } ],
   "unmanaged": [],
-  "claims":    [ { "id": "Ubisoft.Connect", "unit": "ubisoft-connect" } ] }
+  "claims":    [ { "id": "Ubisoft.Connect", "unit": "ubisoft-connect" } ],
+  "undo":      [ { "file": "undo/10-machine.winget", "phase": "10", "scope": "machine", "units": ["..."] } ] }
 ```
 
 `files[].path` is relative to `C:\ProgramData\dram`, and `source` is `repo:<path>`, `render:<path>` or `pin:<pin file>#<line>`.
+`undo[]` lists the undo documents as `documents[]` lists the documents, and `files[]` stages them under `build/undo/`; the key came on 2026-10-19 and is additive, so the format is still 1 (`converge.ps1` never reads it, and `dram.ps1` reads a manifest without it as a release with nothing to undo by document).
 `claims[]` names the winget ids a Script unit's app is seen as (`windows.packages."manual:<name>".claims`), so the push lists them in `packages.tsv` and `dram harvest` counts them as declared.
 The documents and the manifest live in `build\`, the scripts at the top; a document's or script's `file` is looked up in `build\` first.
 One render is the whole setup: the documents, the unit scripts, the generated look and Zebar pack, the fonts, the cursors, the art, the seal and the files Arch shares, each by sha256.

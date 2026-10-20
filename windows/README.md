@@ -40,8 +40,8 @@ The build is committed in `build/<host>/`, so neither the Mac nor the PC needs N
 | `packages.nix` | what a list line can't say: unit id, description, pinned version, how a manual app arrives |
 | `roles/<role>.nix` | a role's settings and Start pins: base, desktop, chat, creator, dev, gaming, office |
 | `hosts/<host>.nix` | a PC: its roles, address, held and unmanaged apps, and its own settings beside Arch |
-| `units/<id>.ps1` | each Script unit's PowerShell, with Get, Test and Set |
-| `build/<host>/` | the committed render: six documents, `manifest.json`, `inputs.json` |
+| `units/<id>.ps1` | each Script unit's PowerShell, with Get, Test and Set, and Clear where the unit has an inverse (`dram forget` runs it) |
+| `build/<host>/` | the committed render: six documents, their undo documents in `undo/` (the registry values put back as Windows ships them), `manifest.json`, `inputs.json` |
 
 `bin/check.sh` §19 runs `bin/render-windows.sh --check`, which hashes every file `inputs.json` lists and lists the directories it read again, without Nix; `nix flake check` compares the build with a fresh render.
 Markdown files are never render inputs, so this README doesn't make the build stale.

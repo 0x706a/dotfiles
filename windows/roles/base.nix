@@ -9,7 +9,8 @@
 # 7, starship, the CLI staples eza/bat/fd/ripgrep/fzf/zoxide/dust and PSFzf, the inbox sudo) and
 # Windows Terminal for every console app, and the keyboard (US and Russian, Left Alt+Shift as on
 # Arch). The converge's own passes are base too: debloat.ps1 (what must not be there, with
-# --debloat) and autostart.ps1 (what may start by itself), and converge.ps1, which applies the build.
+# --debloat) and autostart.ps1 (what may start by itself), converge.ps1, which applies the build,
+# and the sign-in task that applies it again when the PC has drifted from it (dram-apply-user).
 # Start's first two pins are base's: the terminal and the file manager.
 {
   windows.role.base = {
@@ -651,6 +652,14 @@
       keyboard-us-ru = {
         description = "English (US) first, so Windows stays in English, then Russian; no language pack";
         elevated = false;
+      };
+      # --- dram itself: the PC converges at sign-in when it needs to (a release received and
+      # not applied, a phase that never ran, Windows' build moved), and does nothing when it is
+      # current (docs/platforms/windows/dram-ps1.md) ---
+      dram-apply-user = {
+        description = "the sign-in task \\dram\\apply-user: dram apply -Phase 10,20,30,40 -IfStale, hidden and elevated as pj two minutes in; a current PC ends it at once";
+        elevated = true;
+        phase = "40";
       };
     };
   };

@@ -25,7 +25,9 @@ What differs from Arch:
 - A release arrives as the render plus the files its manifest lists, because Windows has no git checkout.
 - `apply` is `winget configure` and the scripts, phase by phase.
 - `channel stable` makes `receive` refuse a push that is not a tagged release.
-- `rollback` prints the way back and the uninstall lines, and runs none of them.
+- `rollback` goes back one release: it prints the way back and the uninstall lines, and with `-Apply` undoes the units the live release adds and applies the release before on the PC; it never uninstalls.
+- `forget` takes `dram` off the PC, as far as each unit has an inverse; `system/decommission.sh` is Arch's counterpart.
+- A sign-in task converges the PC by itself when it needs it (`dram apply -IfStale`).
 - There is no `switch`, `theme`, `pkgs` or `backup`.
 
 ## Use it
@@ -37,14 +39,16 @@ What differs from Arch:
 | `dram channel [stable\|main]` | which pushes `receive` takes: `stable` takes tagged releases only, `main` any commit; `main` is the default ([D64](../../../decisions/log.md#d64)) |
 | `dram receive [-DryRun] [-Force]` | checks what the push staged and switches to it; `-Force` takes a push the channel or the computer name would refuse |
 | `dram update [-Force]` | receives what is staged, then applies |
-| `dram apply [-DryRun] [-Phase <list>]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart |
-| `dram doctor [-Json] [-Brief]` | drift: the last apply (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, sshd's config (keys only), the case panel's task, Zebar on the desktop |
+| `dram apply [-DryRun] [-Phase <list>] [-IfStale]` | the converge, phase by phase: 00 debloat, 10 system, 20 user, 30 apps, 40 autostart; `-IfStale` ends at once unless the release was never applied, a named phase never ran for it, Windows' build moved since, or its last apply failed over an hour ago (the sign-in task `\dram\apply-user` runs it) |
+| `dram doctor [-Json] [-Brief]` | drift: the applies of the release (every default phase ran, Windows' build has not moved), `winget configure test` per document, the scripts' `-DryRun` lines that would change something, each file's sha256, the boot guard's task and the firmware order, sshd's config (keys only), the case panel's task, Zebar on the desktop |
 | `dram harvest` | installed winget and Store packages that no document of the release declares, as `winget:<id>` lines to paste; the runtimes and inbox packages are one count; read-only |
-| `dram rollback` | the release before: its apply plan, the `winget uninstall` lines going back would need, and the way back from the Mac |
+| `dram rollback [-Apply] [-DryRun]` | the release before: its apply plan, the `winget uninstall` lines going back would need, the units only the live release declares, and the way back from the Mac; `-Apply` undoes those units, then makes the release before live and applies it when its files are on the PC |
+| `dram forget [-DryRun] [-KeepApps]` | `dram` off the PC: the icons back, each unit's Clear and the undo documents, `dram`'s tasks, Terminal fragment, PATH entry and shim, then `C:\ProgramData\dram`; apps stay, their uninstall lines printed (none with `-KeepApps`) |
 | `dram upgrade [-DryRun]` | `winget upgrade --all` for what the release declares, after `winget pin add` for the declared pins (a version in `windows/packages.nix`; Battle.net blocking); then `dram doctor -Brief`; `-DryRun` lists what would move |
 | `dram tidy [-DryRun]` | removes the stray files at the top of `C:\ProgramData\dram` (neither the release's nor `dram`'s state), trims logs over 1 MB, deletes winget's logs older than 30 days; `-DryRun` lists |
 
-`-DryRun` on `apply` runs `winget configure test` and the scripts' `-DryRun`, and applies nothing.
+`-DryRun` on `apply` runs `winget configure test` and the scripts' `-DryRun`, and applies nothing; on `rollback -Apply` and `forget` it prints every step and changes nothing.
+What each unit's inverse puts back, and what stays after a forget, is on [dram.ps1](../../platforms/windows/dram-ps1.md#the-way-back-out).
 Declared packages carry no version; `dram upgrade` moves them; pins hold the exceptions (Zebar's `version` in `windows/packages.nix`, Battle.net blocked because winget reads its version as Unknown), and `--include-unknown` is never passed.
 The output follows Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
 Exit 0 is success, 1 a failure (for `doctor`, a warning), 2 bad usage.
@@ -57,8 +61,8 @@ Options are spelled `-Name` or `--name`.
 | Path | What |
 |---|---|
 | `dram.ps1`, `bin\dram.cmd` | the engine and its shim; `bin` is on the machine `PATH`, where cmd.exe, which Windows' OpenSSH runs, finds `dram` |
-| `build\` | the live render: `manifest.json` and the documents, plus `packages.tsv` and `push.json` from the push, and `files.sha256` |
-| `build.previous\` | the render before, which `rollback` reads; a second push of the same commit keeps it |
+| `build\` | the live render: `manifest.json`, the documents and their undo documents (`undo\`), plus `packages.tsv` and `push.json` from the push, and `files.sha256` |
+| `build.previous\` | the render before, which `rollback` reads and `rollback -Apply` makes live again; a second push of the same commit keeps it |
 | `state.json` | the release's version, build and commit, when it was received and applied (with the phases that ran and Windows' build), the channel, the last doctor's result |
 | `incoming\` | what a push staged, until a receive takes it |
 | the release's files | scripts at the top, `units\`, `fonts\`, `cursors\`, `letterpress\`, `avatar\`, the files Arch shares |

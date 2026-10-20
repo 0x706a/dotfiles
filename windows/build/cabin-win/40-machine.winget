@@ -8,6 +8,17 @@
 properties:
   configurationVersion: "0.2.0"
   resources:
+    # --- base (windows/roles/base.nix, packages/winget/base.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "dram-apply-user"
+      directives:
+        description: "the sign-in task \\dram\\apply-user: dram apply -Phase 10,20,30,40 -IfStale, hidden and elevated as pj two minutes in; a current PC ends it at once"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\dram-apply-user.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\dram-apply-user.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\dram-apply-user.ps1'))) -Mode Set"
     # --- host-cabin-win (windows/hosts/cabin-win.nix, packages/winget/host-cabin-win.txt) ---
     - resource: "PSDscResources/Script"
       id: "case-display-task"
