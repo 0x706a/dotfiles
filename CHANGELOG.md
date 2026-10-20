@@ -5,6 +5,97 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 How a section is written: `docs/records/changelog.md`.
 
+## v2026.10.30 (2026-10-20)
+
+windows: keys-only sshd and the security, privacy and debloat baselines; the shell's CLI tools, Start's pins and FancyZones; new apps; the WSL role; dram tidy, upgrade, forget and rollback
+
+### Removed
+- windows: phase 50 goes; nothing used it
+- install: debloat drops Edge Game Assist, the widgets runtime, leftovers
+- windows: windows-features-trim removes the optional parts no role uses
+
+### Added
+- bin: forget-host.sh --windows forgets a Windows PC
+- windows: dram forget, rollback -Apply and the sign-in apply
+- windows: registry values carry an undo; units gain a Clear
+- docs: Operate from the Mac; the install leaves no hand step at the PC
+- tests: windows-vm.sh --converge pushes into the VM, reads its doctor
+- windows, packages: thermos rendered, a laptop's power, sshd by hand
+- install: the first sign-in opens OpenSSH to the Mac, keys only
+- tests: every Windows script parsed on the Mac by PowerShell 7 under Colima
+- windows: Start's pins from the roles; a FancyZones layout for tiling
+- tests: windows-v3.sh proves the DSC v3 render; DSC's schemas pinned
+- bin: winget-diff.rb compares a build with its DSC v3 render
+- windows: a DSC v3 emitter behind windows.schema; cabin-win stays 0.2
+- tests: windows-units.sh reads the PowerShell's rules off its text
+- bin: push-windows gains --phase, --doctor and the clones' bundle; win.sh runs one command
+- windows: dram upgrade moves the declared packages, pins held
+- windows: dram tidy removes stray files and trims the logs
+- windows: dram records a -Phase apply as partial and Windows' build
+- windows: a wsl role declares the clone's Windows side
+- windows: the desktop quiet and no desktop icons; cabin-win rendered
+- packages: the CLI staples on Windows; yazi, btop4win, gsudo refused
+- windows: the shell's profile staged, PSFzf pinned, the inbox sudo on
+- packages: nine Windows never-add rows
+- base: restic, Windows' backup tool
+- re-lab: ImHex, Zadig and PulseView listed for thermos
+- sysadmin: WinSCP and CrystalDiskInfo on Windows
+- creator: MediaInfo on Windows
+- dev: Windows Sandbox on; Bruno listed, held on cabin-win
+- gaming: Playnite as a trial; WowUp's winget id explained
+- college: Zotero on Windows
+- desktop: Monitorian takes brightnessctl's place on Windows
+
+### Changed
+- windows: WARDOGS leaves, Helldivers 2 is waived, Start's pins hold
+- windows: a forget keeps sshd keys-only and cabin's dual-boot values
+- windows: game-bar-no-dvr turns Game Bar's background recording off
+- windows: winget-settings turns winget's telemetry off
+- windows: edge-policies drops new-tab ads, AI extras and experiments
+- windows: Microsoft's telemetry tasks and the Maps broker are off
+- windows: privacy-user turns off Settings' nags and suggestion toasts
+- windows: the base role declares the missing Pro privacy policies
+- windows: Teredo stays for Xbox network play; shadow stacks stay in audit
+- windows: dram harvest counts the runtimes once and prints lines to paste
+- install: wsl.ps1 installs the pinned Arch image, spares a running WSL, locks root
+- docs: the terminal, the prompt and the keybinds on Windows
+- windows: look.ps1 merges the terminal's keys and expands the modules
+- bin: Windows Terminal takes kitty's keys and the shell its environment
+- windows: defender-hardening sums its exclusion lists as arrays
+- windows: defender-hardening keeps its lists as arrays under the strict test
+- windows: defender-hardening reads an empty exclusion list as empty (PowerShell 5.1 hands back one null)
+- windows: defender-hardening tests the cloud block level by its own code (2 is High)
+- windows: Defender hardened, the firewall LAN-only for sshd, the kernel guards declared; Vortex leaves
+- gaming: Marvel Rivals leaves cabin-win; the waiver D138 lapses
+- gaming: WowUp manages the World of Warcraft add-ons; CurseForge and Overwolf leave cabin-win
+- gaming: cabin-win drops League and Blitz; the Vanguard waiver lapses
+- ci, dram: the runner gets bsdtar; build_id takes no argument
+
+### Fixed
+- windows: dram upgrade holds the launchers that update themselves
+- windows: debloat and telemetry-tasks leave what Windows will not let go
+- windows: the doctor names only drifted units; admin shares go at once
+- windows: units read ACLs and the account name the hosted way
+- windows: CiTool runs bounded; sshd's start type is the host's
+- tests, docs: the debloat page's tables are checked against its lists
+- windows: the review's fixes before the first apply of the day's work
+- windows: the feature units ask dism.exe, not the DISM cmdlets
+- install: wsl.ps1 parses under Windows PowerShell 5.1 again
+- windows: case-display-lhm starts the panel's task again after a Set
+- windows: dry runs leave the phase scripts' logs alone; a failed step exits 1
+- windows: dram reads winget 1.29's wording for a unit's state
+- install: the clone compares its configs comments aside, locks root, trims its disk
+
+### Security
+- windows, docs: BitLocker's policy declared; the hardening documented
+- windows: Controlled Folder Access guards disk sectors; VCam driver out
+- windows: the network surfaces off; services-off and smb-server-off
+- windows: AutoRun off, SmartScreen pinned, shadow stacks audited, winget shut
+- windows: the credential, UAC and logging baseline, audit-policy
+- windows: the firewall shuts the discovery groups, declares defaults
+- windows: sshd takes keys only, Smart App Control off
+- windows: dram refuses a release path into a directory the scripts keep state in
+
 ## v2026.10.29 (2026-10-13)
 
 The first public release: the configuration of my Arch Linux hosts, my Windows PCs and their WSL clones, under the MIT license, with its pages arranged by an org chart.
