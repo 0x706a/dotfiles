@@ -5,6 +5,17 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 How a section is written: `docs/records/changelog.md`.
 
+## v2026.10.31 (2026-10-20)
+
+Clearer names and a README in each folder: check.sh guards the paths a rename can miss, the theme generators check their outputs, dead files go, and the tests and setup scripts are named for what they do. Checkpoint: every host passes through this build (`dram update` twice).
+
+### Changed
+- windows: the DSC 3 render is render-dsc3.nix, its test windows-dsc3.sh
+- system: setup scripts named <topic>-setup.sh; pacman hooks in pacman-hooks/
+
+### Fixed
+- repo: dead files and stale text go; dram doctor reads pkgbuilds/ or pkgs/
+
 ## v2026.10.30 (2026-10-20)
 
 windows: keys-only sshd and the security, privacy and debloat baselines; the shell's CLI tools, Start's pins and FancyZones; new apps; the WSL role; dram tidy, upgrade, forget and rollback
