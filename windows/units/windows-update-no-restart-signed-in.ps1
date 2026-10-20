@@ -1,6 +1,6 @@
-# windows-update-no-restart-signed-in (windows/hosts/cabin-win.nix): updates download and
-# install by themselves, but Windows never restarts for them while pj is signed in (option 4,
-# the one that restart rule needs).
+# windows-update-no-restart-signed-in (windows/hosts/cabin-win.nix, thermos.nix): updates
+# download and install by themselves, but Windows never restarts for them while pj is signed in
+# (option 4, the one that restart rule needs).
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what its document ran inline before. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)

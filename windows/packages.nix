@@ -106,7 +106,7 @@
     "winget:WinSCP.WinSCP" = { id = "winscp"; description = "WinSCP (SFTP and SCP with a window, as Thunar's gvfs mounts; look.ps1 turns its update check and usage statistics off)"; };
     "winget:CrystalDewWorld.CrystalDiskInfo" = { id = "crystaldiskinfo"; description = "CrystalDiskInfo (the disks' SMART data, as smartmontools; the plain edition, without the bundled offer)"; };
 
-    # --- re-lab (thermos, not rendered yet): the native half beside the clone's tools ---
+    # --- re-lab (thermos): the native half beside the clone's tools ---
     "winget:WerWolv.ImHex" = { id = "imhex"; description = "ImHex (the hex editor, as imhex-bin on Arch)"; };
     "winget:akeo.ie.Zadig" = { id = "zadig"; description = "Zadig (WinUSB for the analyzers and programmers usbipd hands to the clone; a portable exe)"; };
     "winget:Sigrok.PulseView" = { id = "pulseview"; description = "PulseView 0.4.2 (waveforms; the last release, 2020; sigrok-cli stays in the clone)"; };

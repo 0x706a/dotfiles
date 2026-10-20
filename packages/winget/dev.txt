@@ -13,5 +13,5 @@ winget:VSCodium.VSCodium
 # unit; on Arch, modules/dev.nix installs the same extension)
 manual:open-remote-ssh
 # the API client: Postman's swap (its fail row names Bruno), for thermos' dev role; cabin-win
-# holds it back (windows/hosts/cabin-win.nix) until thermos is rendered
+# holds it back (windows/hosts/cabin-win.nix)
 winget:Bruno.Bruno

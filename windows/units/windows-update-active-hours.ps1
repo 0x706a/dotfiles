@@ -1,5 +1,5 @@
-# windows-update-active-hours (windows/hosts/cabin-win.nix): active hours 08:00 to 02:00 (18
-# hours, the most Windows allows): no update restart inside them.
+# windows-update-active-hours (windows/hosts/cabin-win.nix, thermos.nix): active hours 08:00 to
+# 02:00 (18 hours, the most Windows allows): no update restart inside them.
 # The Script unit runs this text as its script block, with -Mode Get, Test (exactly one bool)
 # or Set; the three bodies are what its document ran inline before. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)

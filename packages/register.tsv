@@ -465,7 +465,7 @@ winget:Anki.Anki	pass-flag	-	= anki (Arch)
 winget:AntibodySoftware.WizTree	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; WinDirStat instead; re-adding needs a new decision
 winget:ArduinoSA.CLI	pass	-	= arduino-cli (Arch)
 winget:AutoHotkey.AutoHotkey	fail	-	removed from cabin-win 2026-10-12 (D136): anti-cheat, not the three rules (it passes them: GPL-2.0; AutoHotkey Foundation LLC, Indiana, US): ARC Raiders' anti-cheat FAQ counts "AutoHotkey active" as a detection, and no binds script ever used it; debloat.ps1 uninstalls it; re-adding needs a new decision
-winget:Bruno.Bruno	pass	-	MIT; Anoop M D (India), Anusree P S and contributors; 4.2.1 2026-09-30; Community 4 of 4; collections as files in the repo, no account or cloud; its paid tiers are a closed add-on behind a licence key, not installed; Postman's swap (its fail row); held on cabin-win until thermos is rendered
+winget:Bruno.Bruno	pass	-	MIT; Anoop M D (India), Anusree P S and contributors; 4.2.1 2026-09-30; Community 4 of 4; collections as files in the repo, no account or cloud; its paid tiers are a closed add-on behind a licence key, not installed; Postman's swap (its fail row); thermos' dev role installs it, cabin-win holds it back
 winget:bootandy.dust	pass	-	= dust (Arch)
 winget:BurntSushi.ripgrep.MSVC	pass	-	= ripgrep (Arch): the MSVC build
 winget:calibre.calibre	pass	-	GPL-3.0; Kovid Goyal (Mumbai, India), 2,151 of 2,761 commits

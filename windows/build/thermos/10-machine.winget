@@ -1,0 +1,1605 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+#
+# windows/build/thermos/10-machine.winget - rendered by bin/render-windows.sh from
+# windows/hosts/thermos.nix and what it names; edit those, never this (decisions/0020).
+# Phase 10, system, the machine's settings; scope machine: every unit elevated, none writing HKCU.
+# dram.ps1 (or converge.ps1) applies the documents in manifest.json's order, from build\:
+#   winget configure -f C:\ProgramData\dram\build\10-machine.winget --accept-configuration-agreements --disable-interactivity
+properties:
+  configurationVersion: "0.2.0"
+  resources:
+    # --- base (windows/roles/base.nix, packages/winget/base.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "account-password-required"
+      directives:
+        description: "pj's account requires a password (the OEM image's flag that lets a blank one through is cleared); passwords from 14 characters at the next change, and five wrong tries lock the account for 10 minutes, as faillock on Arch"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\account-password-required.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\account-password-required.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\account-password-required.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "activity-history-off"
+      directives:
+        description: "no activity history published (the record Windows keeps of the apps and files used)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "PublishUserActivities"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "activity-history-off-upload"
+      directives:
+        description: "no activity history uploaded to Microsoft"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "UploadUserActivities"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "administrator-protection-off"
+      directives:
+        description: "Administrator protection off (1, the legacy admin approval mode): on, remote logons of a local administrator run deprivileged and dram apply over ssh could not elevate"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "TypeOfAdminApprovalMode"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "application-log-size"
+      directives:
+        description: "the Application log holds 32 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Application"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "32768"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "audit-policy"
+      directives:
+        description: "the audit subcategories a workstation needs: process creation, credential validation, the logon family, account and policy changes, privilege use, the system family, removable storage and Plug and Play, shares and other object access; the PowerShell/Operational channel at 64 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\audit-policy.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "audit-subcategories-win"
+      directives:
+        description: "the audit subcategories (the unit audit-policy) override the legacy category settings"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "SCENoApplyLegacyAuditPolicy"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "autoplay-off-non-volume"
+      directives:
+        description: "no AutoPlay for devices that are not volumes (cameras, phones)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "NoAutoplayfornonVolume"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "autorun-off"
+      directives:
+        description: "no autorun.inf command runs, whatever the drive"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "NoAutorun"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "autorun-off-all-drives"
+      directives:
+        description: "AutoRun off for every drive type (255)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+        ValueName: "NoDriveTypeAutoRun"
+        ValueType: "Dword"
+        ValueData: "255"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bsod-details"
+      directives:
+        description: "a stop screen shows its four parameters beside the stop code (something to search on when PawnIO or the NVIDIA driver fails)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CrashControl"
+        ValueName: "DisplayParameters"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bsod-details-no-emoticon"
+      directives:
+        description: "a stop screen without the sad face"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CrashControl"
+        ValueName: "DisableEmoticon"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "cdp-off"
+      directives:
+        description: "no Connected Devices Platform (Nearby Share, Phone Link, Continue on PC): its listener on port 5040 goes"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "EnableCdp"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "cross-device-clipboard-off"
+      directives:
+        description: "no clipboard shared across devices"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "AllowCrossDeviceClipboard"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "defender-hardening"
+      directives:
+        description: "Defender's cloud block level High, Network Protection, no exclusions, scans only when idle (removable drives included, signatures checked first), Controlled Folder Access guarding disk sectors only, and the attack surface reduction rules: twelve in Block, four heuristics in Warn, the prevalence rule in Audit"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\defender-hardening.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\defender-hardening.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\defender-hardening.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "defender-pua-block"
+      directives:
+        description: "Defender blocks potentially unwanted apps (bundlers, adware, miners) by its own policy; Protection history lists what it stopped"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender"
+        ValueName: "PUAProtection"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "delivery-optimization-http-only"
+      directives:
+        description: "updates and Store apps download from Microsoft alone, never from or for other PCs (Delivery Optimization over HTTP only)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization"
+        ValueName: "DODownloadMode"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "edge-policies"
+      directives:
+        description: "Edge is not preloaded or left running, asks nothing at first run, shows no rewards, shopping, sidebar, widgets or suggestions, shares no browsing data and blocks the Copilot extension; SmartScreen on with no way past its warnings; no proxy auto-detection; Edge Update makes no desktop shortcut"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\edge-policies.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "firewall-lan"
+      directives:
+        description: "the Ethernet connection is Private, inbound Block and outbound Allow declared on every profile, sshd reached only through its own Private rule; the discovery, casting, Remote Assistance, mDNS, Wi-Fi Direct, Connected Devices and Windows Backup transfer groups off; rules of uninstalled apps and Store packages gone; every profile logs what it blocks"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\firewall-lan.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "kernel-shadow-stacks-audit"
+      directives:
+        description: "kernel shadow stacks in audit mode (2); enforcement waits while a game with a kernel anti-cheat is installed"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceGuard"
+        ValueName: "ConfigureKernelShadowStacksLaunch"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "llmnr-off"
+      directives:
+        description: "no LLMNR name queries broadcast on the network, as Arch's harden.sh"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient"
+        ValueName: "EnableMulticast"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lltd-mapper-off"
+      directives:
+        description: "no Link-Layer Topology Discovery mapping (the network map)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LLTD"
+        ValueName: "EnableLLTDIO"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lltd-responder-off"
+      directives:
+        description: "this PC answers no Link-Layer Topology Discovery mapper"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LLTD"
+        ValueName: "EnableRspndr"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lm-compatibility-ntlmv2-only"
+      directives:
+        description: "NTLMv2 only, and LM and NTLM refused (LmCompatibilityLevel 5)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "LmCompatibilityLevel"
+        ValueType: "Dword"
+        ValueData: "5"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "lsa-protected"
+      directives:
+        description: "LSA runs as a protected process (no firmware lock), so its sign-in secrets cannot be read out of it"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "RunAsPPL"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "mdns-off"
+      directives:
+        description: "no mDNS queries or answers (Windows' multicast DNS off, as Arch's MulticastDNS=no); its firewall group goes with it"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient"
+        ValueName: "EnableMDNS"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "memory-integrity"
+      directives:
+        description: "Memory Integrity (hypervisor-protected code integrity): only signed, allowed drivers run in the kernel"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity"
+        ValueName: "Enabled"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "netbios-off"
+      directives:
+        description: "NetBIOS over TCP/IP off on every interface, as LLMNR is"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\netbios-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\netbios-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\netbios-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "no-admin-enumeration"
+      directives:
+        description: "a UAC credential prompt lists no administrator accounts"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\CredUI"
+        ValueName: "EnumerateAdministrators"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-device-metadata"
+      directives:
+        description: "no device companion apps or icons fetched for new hardware (the way MSI's and Lenovo's helpers arrive); drivers still come from Windows Update"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata"
+        ValueName: "PreventDeviceMetadataFromNetwork"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-null-session-fallback"
+      directives:
+        description: "no fall back to a null session when NTLM fails"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "allownullsessionfallback"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-online-id-pku2u"
+      directives:
+        description: "no online identities (Microsoft accounts) authenticating to this PC through PKU2U"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\pku2u"
+        ValueName: "AllowOnlineID"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-password-reset-questions"
+      directives:
+        description: "no security questions for a local account's password reset (they are a weaker password)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "NoLocalPasswordResetQuestions"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-password-reveal"
+      directives:
+        description: "no password reveal button in credential prompts"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CredUI"
+        ValueName: "DisablePasswordReveal"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "ntlm-min-client-sec"
+      directives:
+        description: "NTLM SSP clients require NTLMv2 session security and 128-bit encryption"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "NTLMMinClientSec"
+        ValueType: "Dword"
+        ValueData: "537395200"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "ntlm-min-server-sec"
+      directives:
+        description: "NTLM SSP servers require NTLMv2 session security and 128-bit encryption"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0"
+        ValueName: "NTLMMinServerSec"
+        ValueType: "Dword"
+        ValueData: "537395200"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "powershell-script-block-logging"
+      directives:
+        description: "PowerShell logs each script block it runs (event 4104); no invocation logging, no transcription, no Constrained Language Mode"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging"
+        ValueName: "EnableScriptBlockLogging"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "powershell-telemetry-off"
+      directives:
+        description: "PowerShell 7 sends no telemetry (a machine environment variable, read by each new session)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"
+        ValueName: "POWERSHELL_TELEMETRY_OPTOUT"
+        ValueType: "String"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "print-driver-install-admins-only"
+      directives:
+        description: "only an administrator installs a print driver (Point and Print; the default, declared)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Printers\\PointAndPrint"
+        ValueName: "RestrictDriverInstallationToAdministrators"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "process-command-line-audit"
+      directives:
+        description: "event 4688 (process creation) carries the command line"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit"
+        ValueName: "ProcessCreationIncludeCmdLine_Enabled"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "rdp-off"
+      directives:
+        description: "Remote Desktop off by policy (OpenSSH is the way in)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fDenyTSConnections"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "remote-assistance-no-unsolicited"
+      directives:
+        description: "no unsolicited Remote Assistance offers"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fAllowUnsolicited"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "remote-assistance-off"
+      directives:
+        description: "no solicited Remote Assistance"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+        ValueName: "fAllowToGetHelp"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "restrict-anonymous"
+      directives:
+        description: "no anonymous enumeration of accounts and shares"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "RestrictAnonymous"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "restrict-remote-sam"
+      directives:
+        description: "remote calls to the account database (SAM) allowed to administrators only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+        ValueName: "RestrictRemoteSAM"
+        ValueType: "String"
+        ValueData: "O:BAG:BAD:(A;;RC;;;BA)"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "rpc-authenticated-only"
+      directives:
+        description: "the RPC endpoint mapper (port 135) answers authenticated clients only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Rpc"
+        ValueName: "RestrictRemoteClients"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "security-log-size"
+      directives:
+        description: "the Security log holds 192 MB (Windows ships 20)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Security"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "196608"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "smart-app-control-off"
+      directives:
+        description: "Smart App Control off, not in evaluation (it would promote itself, block unsigned builds and put PowerShell in Constrained Language Mode)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smart-app-control-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "smartscreen-on"
+      directives:
+        description: "SmartScreen checks downloaded programs before they run (declared on; Edge's half is in edge-policies)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "EnableSmartScreen"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "smartscreen-warn"
+      directives:
+        description: "SmartScreen warns and lets an administrator run an unknown program anyway (Warn, not Block)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "ShellSmartScreenLevel"
+        ValueType: "String"
+        ValueData: "Warn"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "smb-server-off"
+      directives:
+        description: "the SMB server unbound from every physical adapter (445 and 139 stop listening on the LAN) and no administrative shares; the Server service stays for WSL's and Hyper-V's adapters"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\smb-server-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "spooler-no-remote-rpc"
+      directives:
+        description: "the print spooler accepts no client connections over RPC (Print to PDF is local)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Printers"
+        ValueName: "RegisterSpoolerRemoteRpcEndPoint"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "sshd-keys-only"
+      directives:
+        description: "Windows' OpenSSH takes keys only: sshd_config declared whole (no password or empty-password login, three tries, administrators by administrators_authorized_keys), checked with sshd -t, never written while that file holds no key; sshd restarts after the converge"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-keys-only.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "sudo-inbox"
+      directives:
+        description: "the inbox Sudo for Windows on, in its forceNewWindow mode (the elevated command runs in a new window; the in-window modes stay off); nothing on a build without sudo.exe"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sudo-inbox.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "system-log-size"
+      directives:
+        description: "the System log holds 32 MB"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\System"
+        ValueName: "MaxSize"
+        ValueType: "Dword"
+        ValueData: "32768"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "telemetry-required"
+      directives:
+        description: "diagnostic data at required only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection"
+        ValueName: "AllowTelemetry"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "uac-admin-consent"
+      directives:
+        description: "UAC asks an administrator for consent on the secure desktop at every elevation, Windows' own tools included"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "ConsentPromptBehaviorAdmin"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "uac-remote-token-filter"
+      directives:
+        description: "a local administrator's remote logon over the network gets a filtered token (the default, declared; sshd's logons are not filtered)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "LocalAccountTokenFilterPolicy"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "uac-user-no-elevation"
+      directives:
+        description: "a standard user's elevation request is denied outright, not answered with a credential prompt"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "ConsentPromptBehaviorUser"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "vulnerable-driver-blocklist"
+      directives:
+        description: "Microsoft's blocklist of vulnerable drivers stays on"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config"
+        ValueName: "VulnerableDriverBlocklistEnable"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wcn-registrars-off"
+      directives:
+        description: "no Windows Connect Now registrars (wireless setup over the network or USB)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\Registrars"
+        ValueName: "EnableRegistrars"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wcn-ui-off"
+      directives:
+        description: "no Windows Connect Now wizards"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\UI"
+        ValueName: "DisableWcnUi"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wdigest-no-plaintext"
+      directives:
+        description: "WDigest keeps no plaintext credentials in memory (the default since Windows 8.1, declared)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest"
+        ValueName: "UseLogonCredential"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "windows-ai-fabric-manual"
+      directives:
+        description: "the Windows AI Fabric service starts only when something asks for it (Manual), on builds that have it"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-fabric-manual.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-fabric-manual.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-fabric-manual.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "windows-ai-off"
+      directives:
+        description: "Recall removed (at the next restart) and no snapshots, no Click to Do, no AI in Notepad or Paint"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-experimental"
+      directives:
+        description: "winget's experimental features stay off"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableExperimentalFeatures"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-hash-override"
+      directives:
+        description: "winget's --ignore-security-hash stays unavailable: an installer whose hash is not the manifest's never runs"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableHashOverride"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-local-manifests"
+      directives:
+        description: "no local manifest files: every package comes from a source"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableLocalManifestFiles"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-malware-scan-override"
+      directives:
+        description: "archives from local manifests keep their malware scan"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableLocalArchiveMalwareScanOverride"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-protocol-handler"
+      directives:
+        description: "no ms-appinstaller: links from a browser installing packages"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableMSAppInstallerProtocol"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winget-no-store-pinning-bypass"
+      directives:
+        description: "the Store source keeps its certificate pin"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppInstaller"
+        ValueName: "EnableBypassCertificatePinningForMicrosoftStore"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-basic"
+      directives:
+        description: "the WinRM client uses no Basic authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowBasic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-digest"
+      directives:
+        description: "the WinRM client uses no Digest authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowDigest"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-client-no-unencrypted"
+      directives:
+        description: "the WinRM client sends no unencrypted traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client"
+        ValueName: "AllowUnencryptedTraffic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-autoconfig"
+      directives:
+        description: "the WinRM service never configures its listener by itself"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowAutoConfig"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-basic"
+      directives:
+        description: "the WinRM service takes no Basic authentication"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowBasic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "winrm-service-no-unencrypted"
+      directives:
+        description: "the WinRM service takes no unencrypted traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+        ValueName: "AllowUnencryptedTraffic"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wpad-off"
+      directives:
+        description: "no proxy auto-detection (WPAD) for WinHTTP callers: a spoofed proxy on the LAN gets no traffic"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\WinHttp"
+        ValueName: "DisableWpad"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    # --- desktop (windows/roles/desktop.nix, packages/winget/desktop.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "cursors-machine"
+      directives:
+        description: "the Adwaita cursors (install/windows/cursors.pin, each checked against its sha256 again) in the Windows Cursors folder, Adwaita, with GNOME's licence NOTICE; one dropped from the pin is removed"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\cursors-machine.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\cursors-machine.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\cursors-machine.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "fonts-machine"
+      directives:
+        description: "the house fonts for every account (Windows Fonts folder + HKLM), pinned by install/windows/fonts.pin; one removed from the pin is removed here"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\fonts-machine.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "letterpress-lock-screen"
+      directives:
+        description: "the same art on the lock screen"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\letterpress-lock-screen.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\letterpress-lock-screen.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\letterpress-lock-screen.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "lock-widgets-off"
+      directives:
+        description: "no widgets on the lock screen (Microsoft lists this policy for Insider builds; no-widgets already removes the board on released ones)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Dsh"
+        ValueName: "DisableWidgetsOnLockScreen"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-widgets"
+      directives:
+        description: "no widgets board"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Dsh"
+        ValueName: "AllowNewsAndInterests"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "signin-clear"
+      directives:
+        description: "the sign-in screen shows the lock picture as it is, without the acrylic blur"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System"
+        ValueName: "DisableAcrylicBackgroundOnLogon"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-no-most-used"
+      directives:
+        description: "no Most used list in Start, its toggle locked (ShowOrHideMostUsedApps 2 = hide)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "ShowOrHideMostUsedApps"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-no-recent-apps"
+      directives:
+        description: "Start shows no recently added apps"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "HideRecentlyAddedApps"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-no-recommended"
+      directives:
+        description: "Start shows no Recommended section (HideRecommendedSection)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "HideRecommendedSection"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-no-sites"
+      directives:
+        description: "no personalised website recommendations in Start (HideRecommendedPersonalizedSites)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "HideRecommendedPersonalizedSites"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-pins"
+      directives:
+        description: "Start's pinned list is the build's (Configure Start Pins), taken again at every sign-in"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "ConfigureStartPins"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "start-pins-json"
+      directives:
+        description: "the pins as one line of JSON: every role's startPins in the host's role order (an expandable string, as StartMenu.admx writes it)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "ConfigureStartPinsJSON"
+        ValueType: "ExpandString"
+        ValueData: "{\"applyOnce\":false,\"pinnedList\":[{\"packagedAppId\":\"Microsoft.WindowsTerminal_8wekyb3d8bbwe!App\"},{\"desktopAppLink\":\"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\File Explorer.lnk\"},{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\LibreWolf\\\\LibreWolf.lnk\"},{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Thunderbird.lnk\"},{\"packagedAppId\":\"SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify\"},{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Notepad++\\\\Notepad++.lnk\"},{\"desktopAppLink\":\"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Vesktop.lnk\"},{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Mumble\\\\Mumble.lnk\"},{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\LibreOffice\\\\LibreOffice.lnk\"},{\"desktopAppLink\":\"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Zettlr.lnk\"},{\"desktopAppLink\":\"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\VSCodium\\\\VSCodium.lnk\"}]}"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "startup-sound-off"
+      directives:
+        description: "no startup sound (policy)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"
+        ValueName: "DisableStartupSound"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "startup-sound-off-logonui"
+      directives:
+        description: "no startup sound (the sign-in screen's own switch)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation"
+        ValueName: "DisableStartupSound"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "taskbar-taskview-policy"
+      directives:
+        description: "no Task View button, its Settings toggle locked (HideTaskViewButton)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer"
+        ValueName: "HideTaskViewButton"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    # --- dev (windows/roles/dev.nix, packages/winget/dev.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "windows-sandbox"
+      directives:
+        description: "Windows Sandbox on (Containers-DisposableClientVM): a disposable desktop to try an installer before it gets a register row; a restart finishes the enable"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-sandbox.ps1'))) -Mode Set"
+    # --- wsl (windows/roles/wsl.nix, packages/winget/wsl.txt) ---
+    - resource: "PSDscResources/Script"
+      id: "wsl-features"
+      directives:
+        description: "Virtual Machine Platform on, the WSL 1 component off (a restart turns the feature on)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-features.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "wsl-firewall-locked"
+      directives:
+        description: "the Hyper-V firewall filters the clone, and .wslconfig cannot turn it off"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowFirewallUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-mirrored-default"
+      directives:
+        description: "mirrored networking is the default mode (3): 127.0.0.1 shared with Windows"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "DefaultNetworkingMode"
+        ValueType: "Dword"
+        ValueData: "3"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-containers"
+      directives:
+        description: "no WSL containers: rootless Podman lives in the clone (decisions/log.md#d54)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSLContainer"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-custom-kernel"
+      directives:
+        description: "Microsoft's kernel only: no kernel= in .wslconfig"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-debug-shell"
+      directives:
+        description: "no wsl --debug-shell into the VM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowDebugShell"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-disk-mount"
+      directives:
+        description: "no wsl --mount: Arch's disks stay Arch's (decisions/0021)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowDiskMount"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-inbox"
+      directives:
+        description: "only the packaged WSL (the microsoft-wsl unit's), never the Windows component"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowInboxWSL"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-kernel-cmdline"
+      directives:
+        description: "no kernel command line from .wslconfig"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelCommandLineUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-kernel-debug"
+      directives:
+        description: "no kernel debugger port"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowKernelDebugUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-nested-virt"
+      directives:
+        description: "no nested virtualisation: the VM kit stays on Arch"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowNestedVirtualization"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-priv-containers"
+      directives:
+        description: "no privileged WSL containers either"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSLContainerPrivileged"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-system-distro"
+      directives:
+        description: "Microsoft's system distribution only"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowSystemDistroUserSetting"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "wsl-no-wsl1"
+      directives:
+        description: "no WSL 1 distributions (the clone is WSL 2; the component stays off)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WSL"
+        ValueName: "AllowWSL1"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    # --- host-thermos (windows/hosts/thermos.nix, packages/winget/host-thermos.txt) ---
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-advanced-startup"
+      directives:
+        description: "BitLocker requires additional authentication at startup"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseAdvancedStartup"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-enhanced-pin"
+      directives:
+        description: "the startup PIN may hold letters and symbols (typed on a US layout at boot)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseEnhancedPin"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-fixed-xts-256"
+      directives:
+        description: "fixed data drives encrypt with XTS-AES-256 (7)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EncryptionMethodWithXtsFdv"
+        ValueType: "Dword"
+        ValueData: "7"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-min-pin"
+      directives:
+        description: "the startup PIN has at least 8 characters"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "MinimumPIN"
+        ValueType: "Dword"
+        ValueData: "8"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-dma-under-lock"
+      directives:
+        description: "new external DMA devices get no access while the laptop is locked"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "DisableExternalDMAUnderLock"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-key"
+      directives:
+        description: "no USB startup key with the TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMKey"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-key-pin"
+      directives:
+        description: "no USB startup key and PIN with the TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMKeyPIN"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-no-tpm-only"
+      directives:
+        description: "the TPM alone is not allowed as the protector (0: do not allow)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPM"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-ad-backup"
+      directives:
+        description: "no recovery information backed up to Active Directory (there is none)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSActiveDirectoryBackup"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-ad-backup-required"
+      directives:
+        description: "BitLocker does not wait for an Active Directory backup"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRequireActiveDirectoryBackup"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-dra"
+      directives:
+        description: "no data recovery certificate (a DRA; there is no domain to issue one)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSManageDRA"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-no-recovery-key"
+      directives:
+        description: "no recovery key on a USB drive (0: do not allow)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecoveryKey"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery"
+      directives:
+        description: "how the OS drive is recovered is set by policy"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecovery"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery-page"
+      directives:
+        description: "the recovery options page is shown when BitLocker is turned on (0: not hidden)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSHideRecoveryPage"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-recovery-password"
+      directives:
+        description: "a 48-digit recovery password is required (2); it goes to Proton Pass"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "OSRecoveryPassword"
+        ValueType: "Dword"
+        ValueData: "2"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-os-xts-256"
+      directives:
+        description: "the OS drive encrypts with XTS-AES-256 (7)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EncryptionMethodWithXtsOs"
+        ValueType: "Dword"
+        ValueData: "7"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-tpm-pin"
+      directives:
+        description: "a startup PIN with the TPM is required (1: require)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "UseTPMPIN"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "bitlocker-tpm-required"
+      directives:
+        description: "no BitLocker without a TPM"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FVE"
+        ValueName: "EnableBDEWithNoTPM"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-auto-device-encryption"
+      directives:
+        description: "no automatic device encryption (TPM alone, its key in a Microsoft account): BitLocker is turned on by hand with a TPM and a PIN"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\BitLocker"
+        ValueName: "PreventDeviceEncryption"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-fast-startup"
+      directives:
+        description: "Fast Startup off: a shut-down laptop is off, not half hibernated with its drivers and the clone's disk mid-state"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power"
+        ValueName: "HiberbootEnabled"
+        ValueType: "Dword"
+        ValueData: "0"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "no-firmware-installers"
+      directives:
+        description: "Windows runs nothing a firmware table hands it (WPBT; Lenovo has shipped software that way)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager"
+        ValueName: "DisableWpbtExecution"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "power-laptop"
+      directives:
+        description: "as Arch's hypridle on a laptop: the screen locks at 30 min idle; on battery the laptop sleeps at 30 min idle and hibernates on a 30-minute timeout, and a closed lid hibernates it; on AC it never sleeps by itself, the screen goes off at 45 min and a closed lid sleeps; hibernation on"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\power-laptop.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\power-laptop.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\power-laptop.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "sshd-manual"
+      directives:
+        description: "sshd starts by hand (Manual) and its firewall rule answers Private networks and the local subnet only; a running sshd is left running"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-manual.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-manual.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\sshd-manual.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "windows-update-active-hours"
+      directives:
+        description: "active hours 08:00 to 02:00 (18 hours, the most Windows allows): no update restart inside them"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-active-hours.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-active-hours.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-active-hours.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "windows-update-feature-version"
+      directives:
+        description: "Windows 11 stays on 25H2, the version thermos runs, until this line moves"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate"
+        ValueName: "TargetReleaseVersionInfo"
+        ValueType: "String"
+        ValueData: "25H2"
+        Force: true
+    - resource: "PSDscResources/Script"
+      id: "windows-update-no-restart-signed-in"
+      directives:
+        description: "updates download and install by themselves, but Windows never restarts for them while pj is signed in (option 4, the one that restart rule needs)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-no-restart-signed-in.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-no-restart-signed-in.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-update-no-restart-signed-in.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Registry"
+      id: "windows-update-product-version"
+      directives:
+        description: "the product the held version belongs to: Windows 11"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate"
+        ValueName: "ProductVersion"
+        ValueType: "String"
+        ValueData: "Windows 11"
+        Force: true
+    - resource: "PSDscResources/Registry"
+      id: "windows-update-target-release"
+      directives:
+        description: "Windows Update holds the feature version named below (TargetReleaseVersion)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate"
+        ValueName: "TargetReleaseVersion"
+        ValueType: "Dword"
+        ValueData: "1"
+        Force: true

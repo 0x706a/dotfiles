@@ -10,7 +10,10 @@
 # PC cannot lock its administrators out. It also keeps sshd starting with Windows. It checks the candidate with sshd.exe -t before it replaces the file, keeps the file
 # readable by SYSTEM and Administrators only, and restarts sshd from a SYSTEM task
 # (dram-windows/sshd-restart.ps1) that waits for the converge to end, so the ssh connection that
-# runs this converge is not cut under it.
+# runs this converge is not cut under it. Without that script, sshd restarts at once: so it does
+# at a PC's first sign-in, where install/windows/dram-windows/firstlogon.ps1 runs this unit from
+# the install stick (dram-windows\units\sshd-keys-only.ps1) before any push, and no ssh
+# connection exists to cut.
 # Keywords Windows' sshd does not know (KbdInteractiveAuthentication, StrictModes,
 # PermitRootLogin, PidFile, PrintMotd, X11Forwarding) never go in: sshd would not start.
 # Test compares the file's effective lines (no comments, no blank lines, one space between
@@ -141,7 +144,8 @@ function Set-DramUnit {
     $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 13) -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskPath '\dram\' -TaskName 'sshd-restart' -Action $a -Principal $p -Trigger $t -Settings $s -Force | Out-Null
   } else {
-    # the script is not staged (a build without it): restart now; this connection may be cut
+    # no script to wait with: the first sign-in (firstlogon.ps1, nothing connected yet) or a
+    # build without it; restart now, and a connection running this one may be cut
     Restart-Service -Name sshd -Force -ErrorAction SilentlyContinue
   }
 }

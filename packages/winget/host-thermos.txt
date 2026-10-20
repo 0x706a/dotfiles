@@ -1,0 +1,9 @@
+# host: thermos only - what is about that laptop, not a role, as packages/host-<host>.txt is on
+# Arch: nothing yet. No Lenovo tool is needed while the BIOS and the drivers come through
+# Windows Update (decisions/log.md#d112, open), and the USB tools are the re-lab role's
+# (packages/winget/re-lab.txt).
+# One name per line, own-line comments only: winget:<id>, msstore:<id> (the Microsoft Store)
+# or manual:<name> (a Script unit installs it, or it is installed by hand); each name in one
+# packages/winget list, each with a packages/register.tsv row (bin/check-register.py). A Windows
+# host installs every name of its roles' lists unless it holds one back (windows/,
+# bin/render-windows.sh; packages/README.md).
