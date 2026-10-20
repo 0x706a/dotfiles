@@ -118,7 +118,8 @@ let
   # inputs.json: every repo file the render read, with its sha256, and the directories read
   # whole: bin/render-windows.sh --check (bin/check.sh §19) hashes them again, without Nix, and
   # calls the build stale when a file changed, went or was added. The Markdown pages beside the
-  # code (windows/README.md) are documentation, never inputs; the check skips them too.
+  # code (windows/README.md) and in the directories staged whole are documentation, never
+  # inputs; the check skips them too.
   windowsFiles = lib.filter (p: !lib.hasPrefix "${toString ./build}/" (toString p) && !lib.hasSuffix ".md" (toString p))
     (lib.filesystem.listFilesRecursive ./.);
   inputFiles = lib.unique (windowsFiles ++ map (n: repo + "/packages/winget/${n}.txt") wlib.lists ++ w.inputs);

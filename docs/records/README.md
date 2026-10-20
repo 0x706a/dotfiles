@@ -20,7 +20,7 @@ It also keeps the pieces every other directorate relies on: the map that places 
 | [Catalogue](../catalogue.md) | each part that can be copied alone, from its README's fact box | `bin/gen-catalogue.py`, §23 |
 | [Decision index](../../decisions/README.md) | the records, the open decisions, the decisions of each division | `bin/gen-org-doc.py`, §23 |
 | [Style guide](style.md) | how pages, records, headers and comments are written | review |
-| [Templates](templates/README.md) | the directorate, division, branch and module README pages | review |
+| [Templates](templates/README.md) | the directorate, division, branch, module README and folder README pages | review |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | MIT for my own work; each third-party file under its own license | review; §22 (each `REUSE.toml` path matches a tracked file); `reuse lint` where it is installed |
 | `docs/history/` | dated pages about how the hosts got here, frozen | left out of §6 |
 

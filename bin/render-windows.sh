@@ -16,7 +16,7 @@
 #
 #   --check     no Nix, no network: every committed build is current (each file of its
 #               inputs.json hashed again, the directories it read listed again from git, the
-#               Markdown pages under windows/ aside) and every host file has a build;
+#               Markdown pages in them aside) and every host file has a build;
 #               bin/check.sh §19 runs it
 #   --lock      write install/windows/fonts.lock again even if fonts.pin has not moved
 #   --out DIR   write each build to DIR/<HOST>/ instead of windows/build/<HOST>/, and check
@@ -135,8 +135,9 @@ for h in hosts:
             why.append("%s (changed)" % p)
     for d in inputs["dirs"]:
         for p in tracked:
-            # the Markdown pages under windows/ are documentation: windows/render.nix never reads them
-            if p.startswith("windows/") and p.endswith(".md"):
+            # a Markdown page in a directory read whole is documentation: windows/render.nix
+            # never reads one, and windows/lib.nix stages none
+            if p.endswith(".md"):
                 continue
             if p.startswith(d + "/") and p not in inputs["files"] \
                     and not any(p == e or p.startswith(e + "/") for e in excl):

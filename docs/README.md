@@ -25,6 +25,7 @@ The chart arranges the pages only; the code stays where the flake, `dram`, the i
 | Division page | says what the division covers and lists its branches | `docs/<directorate>/<division>/README.md` |
 | Branch page | explains one branch that spans several modules: how it works, how to use it, how it fails | `docs/<directorate>/<division>/<branch>.md` |
 | Module README | a part someone can copy alone: what it needs, how to copy it, how it is wired here | next to its code |
+| Folder README | what a folder holds and who reads it, for a folder that is not a part to copy alone | in that folder |
 | Handbook | tasks, step by step, with real output | [`docs/records/handbook/`](records/handbook/README.md) |
 | Decision record and log | why things are the way they are | [`decisions/`](../decisions/README.md) |
 | Generated page | written by a script from the files that hold the facts | [commands](commands.md), [keybinds](design/shell-and-bars/keybinds.md), [catalogue](catalogue.md), [decision index](../decisions/README.md) |

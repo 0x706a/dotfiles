@@ -70,10 +70,7 @@ A WSL clone skips the names in `packages/wsl-skip.tsv`.
 The pacman lists here, and `packages/flatpak/*.txt`, hold one name per line, with comments on their own lines only.
 A name lives in one list.
 
-The winget lists in `packages/winget/` hold one name per line with a prefix: `winget:<id>`, `msstore:<id>` for the Microsoft Store, or `manual:<name>` for a program a Script unit installs, or that is installed by hand.
-Each name lives in one winget list and has a `packages/register.tsv` row; a name that matches an Arch package carries that row's verdict through a `= <name> (Arch)` note.
-A Windows host installs each name of its roles' lists unless its host file holds one back.
-`packages/winget/` is an input of the Windows render, so a file added there changes the build: no README goes in it, and this page describes it.
+The winget lists in `packages/winget/` hold one name per line with a prefix, `winget:`, `msstore:` or `manual:`, as [the winget README](../winget/README.md) describes.
 
 ## License
 

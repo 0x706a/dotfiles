@@ -129,7 +129,7 @@ The push refuses what the PC would: an unknown phase or scope, a path outside `C
 `tests/fixtures/cabin-win.manifest.json` is a small manifest in this shape for the push test.
 
 `inputs.json` lists every repo file the render read with its sha256, and the directories it read whole.
-Markdown files are never inputs, so a README under `windows/` doesn't make the build stale.
+Markdown files are never inputs and never staged, so a README under `windows/` or in a directory read whole (`packages/winget/`, `install/windows/letterpress/`) doesn't make the build stale: `windows/lib.nix` stages no Markdown, and `bin/render-windows.sh --check` skips it.
 
 ## Merging an older branch
 

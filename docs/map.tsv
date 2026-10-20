@@ -263,7 +263,7 @@ packages/roles/office.txt	toolchain	profiles	office	docs/toolchain/profiles/READ
 packages/winget/office.txt	toolchain	profiles	office	docs/toolchain/profiles/README.md
 modules/office.nix	toolchain	profiles	office	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/office-init	toolchain	profiles	office	docs/toolchain/profiles/README.md
-templates/	toolchain	profiles	office	docs/toolchain/profiles/README.md
+/templates/	toolchain	profiles	office	docs/toolchain/profiles/README.md
 packages/roles/college.txt	toolchain	profiles	college	docs/toolchain/profiles/README.md
 packages/winget/college.txt	toolchain	profiles	college	docs/toolchain/profiles/README.md
 system/printing-setup.sh	toolchain	profiles	college	docs/toolchain/profiles/README.md
@@ -355,6 +355,7 @@ docs/operations/backups/	operations	backups	-	docs/operations/backups/README.md
 docs/operations/quality/	operations	quality	-	docs/operations/quality/README.md
 docs/commands.md	operations	dram	commands	docs/operations/dram/README.md
 bin/gen-commands-doc.py	operations	dram	commands	docs/operations/dram/README.md
+bin/README.md	operations	dram	commands	docs/operations/dram/README.md
 # dram CLI
 dotfiles/.local/bin/dram	operations	dram	dram	docs/operations/dram/README.md
 dotfiles/.local/bin/dram-switch	operations	dram	dram	docs/operations/dram/README.md

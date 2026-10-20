@@ -31,10 +31,11 @@ rec {
     let f = repo + "/packages/winget/${name}.txt"; in
     if builtins.pathExists f then lines f else [ ];
 
-  # a repo directory staged whole under `to`: { "<to>/<path inside it>" = { source; dir; }; }
+  # a repo directory staged whole under `to`: { "<to>/<path inside it>" = { source; dir; }; },
+  # its Markdown pages aside: a README in the directory is documentation, never staged to a PC
   dir = to: from: lib.listToAttrs (map
     (p: lib.nameValuePair "${to}/${lib.removePrefix "${toString from}/" (toString p)}" { source = p; dir = rel from; })
-    (lib.filesystem.listFilesRecursive from));
+    (lib.filter (p: !lib.hasSuffix ".md" (toString p)) (lib.filesystem.listFilesRecursive from)));
 
   # the house fonts: install/windows/fonts.lock names each file fonts.pin stages and its sha256
   # (bin/render-windows.sh --lock writes it from the downloads, which Nix never makes); a lock
@@ -74,9 +75,10 @@ rec {
   # The WSL clone a Windows PC carries (windows.wsl.clone, decisions/0021): what the wsl role's
   # units need from the clone's host file - modules/hosts/<clone>.nix, read as install/lib/roles.sh
   # reads it (comment lines dropped, the first `<key> = "..."` of a line) - and the PC's `#:`
-  # row of install/windows/wslconfig. Pure: a function of the two files, which are the render's
-  # inputs. `pc` is the Windows host without its -win (cabin-win -> cabin, as HostKeyAlias and
-  # dram.ps1 name the PC).
+  # row of install/windows/wslconfig. Pure: a function of the two files. They are the render's
+  # inputs, with system/wsl/wsl.conf, which windows/roles/wsl.nix fills in for the clone. `pc` is
+  # the Windows host without its -win (cabin-win -> cabin, as HostKeyAlias and dram.ps1 name the
+  # PC).
   wslClone = pc: clone:
     let
       hostFile = repo + "/modules/hosts/${clone}.nix";
@@ -96,6 +98,6 @@ rec {
     in
     {
       inherit clone pc user distro windowsHost form row;
-      inputs = [ hostFile wslconfig ];
+      inputs = [ hostFile wslconfig (repo + "/system/wsl/wsl.conf") ];
     };
 }

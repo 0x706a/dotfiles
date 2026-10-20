@@ -1,4 +1,4 @@
-# upstream
+# Windows theme sources
 
 [Design](../../../docs/design/README.md) › [Themes](../../../docs/design/themes/README.md) › Windows look
 

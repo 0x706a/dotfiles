@@ -1,4 +1,4 @@
-# avatar
+# Account picture
 
 [Design](../../../../docs/design/README.md) › [Iconography](../../../../docs/design/iconography/README.md) › The seal
 

@@ -1,0 +1,19 @@
+# workflows
+
+[Operations](../../docs/operations/README.md) › [Quality](../../docs/operations/quality/README.md) › [CI](../../docs/operations/quality/README.md#ci)
+
+The GitHub Actions workflows: the same two gates a host runs, on each push, and a weekly bump of `flake.lock`.
+Each action is pinned to a commit, with its tag in a comment, so a moved tag cannot change what runs.
+
+## Contents
+
+| File | When | What it runs |
+|---|---|---|
+| `check.yml` | each push and pull request, Mondays at 06:17 UTC, and by hand | `nix flake check --all-systems --no-build` and `bin/check.sh`, with shellcheck and a pinned shfmt |
+| `update-lock.yml` | Mondays at 05:23 UTC, and by hand | `nix flake update` as a pull request; `dram update --full` does the same on a host |
+
+## How it is wired here
+
+Actions reads only the `*.yml` files of this folder, so this README runs nothing.
+No README goes one level up in `.github/`: GitHub would show it in place of the repo's own front page.
+A pull request that `update-lock.yml` opens with the default token starts no `check.yml` run, so the bumped lock is checked by the next weekly run, after the merge.

@@ -7,7 +7,8 @@ A directory module gets this README; a single-file module carries the same facts
 
 The fact box under the lead is fixed: three rows with the labels Needs, Copy alone and License, in that order.
 `bin/gen-catalogue.py` reads it from every module README into [the catalogue](../../catalogue.md), and `bin/check.sh` §23 fails when the catalogue is stale or a box breaks the shape.
-Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`), check that the app ignores a stray `README.md`.
+Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`), check that the app ignores a stray `README.md`, and check the list under [Where a README cannot go](#where-a-readme-cannot-go).
+A folder that is not a part someone would copy alone takes a [folder README](folder.md) instead.
 
 ````markdown
 # <name>
@@ -60,3 +61,28 @@ A single-file module keeps the shell header that `--help` prints and adds three 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
 ```
+
+## Where a README cannot go
+
+A README is a file like any other to the tools that read a folder whole, copy it, or delete what they did not write.
+These folders take none:
+
+| Folder | Why |
+|---|---|
+| `.github/` | GitHub shows `.github/README.md` in place of the repo's own front page; `.github/workflows/` is fine, since Actions reads only `*.yml` |
+| `LICENSES/` | REUSE expects only license texts named by their SPDX identifier there |
+| `dotfiles/.config/themes/<theme>/` | `bin/check-themes.py` holds every theme to one set of files (`bin/check.sh` §14) |
+| `dotfiles/.config/yazi/flavors/<flavor>/` | `bin/gen-yazi-flavors.py` writes each flavor's README and reports any file it did not write |
+| `dotfiles/.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
+| `dotfiles/obs/<role>/` | `rec` reads each role's folders whole as the OBS seed |
+| `templates/office/` and below | `office-init` copies each folder into the user's documents, where a README becomes a file of a new repo |
+| `hosts/<host>/etc/`, `hosts/<host>/packages/`, `hosts/<host>/systemd/` | `dram harvest` and `bin/harvest.sh` empty and rewrite them |
+| `windows/build/<host>/` and below | `bin/render-windows.sh` deletes each file it did not render; `windows/build/` itself is fine |
+| `install/windows/letterpress/` and below | `bin/gen-windows-look.py` writes the folder's README and deletes each file it did not write |
+| `install/windows/upstream/<app>/` | vendored files, pinned by sha256 in `bin/gen-windows-look.py` and licensed by path in `REUSE.toml` |
+| `tests/schemas/dsc/` and below | `tests/windows-v3.sh` refuses a file `schemas.pin` does not name; `tests/schemas/` itself is fine |
+| `pkgs/<name>/` of a vendored recipe | its `REVIEW.md` is the page, and the catalogue reads it; my own packages have a module README beside it, and `pkgs/game-devices-udev/keys/` holds only the vendored signing keys |
+| `system/plymouth-catppuccin/`, `system/plymouth-letterpress/` | `system/plymouth-setup.sh` installs every file of the folder as the boot splash theme in `/usr/share/plymouth/themes` |
+| `system/refind-letterpress/icons/` | `system/gen-boot-assets.py` writes each icon there and checks each file it finds as one of its outputs |
+
+A folder the Windows render reads or stages whole (`packages/winget/`, `dotfiles/.local/share/dram/avatar/`) can hold a README: `windows/lib.nix` stages no Markdown, and `bin/render-windows.sh --check` reads no Markdown page as an input.

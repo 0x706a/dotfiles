@@ -61,6 +61,9 @@ A `[dram]` name that no packages list mentions goes to every host (`dram pkgs li
 A name listed in a role, hardware or host file installs only with that role or on that host, through `dram apply`.
 `dram pkgs list --repo` is everything installable from `[dram]`.
 
+Each recipe folder's page is its `REVIEW.md`, which [the catalogue](../docs/catalogue.md) lists, so a vendored recipe takes no README.
+My own packages, `dram-case-display` and `dram-gaming-mode`, also have a module README beside it.
+
 ## Policy
 
 Each package goes through review, bump, build, sign and publish.

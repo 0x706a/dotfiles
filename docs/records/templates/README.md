@@ -12,3 +12,4 @@ Where each kind of page lives: [Organization](../../README.md#kinds-of-page).
 | [Division](division.md) | `docs/<directorate>/<division>/README.md`: what the division covers and a table of its branches |
 | [Branch](branch.md) | `docs/<directorate>/<division>/<branch>.md`: one branch that spans several modules |
 | [Module README](module.md) | `README.md` next to the code of a part someone could copy alone |
+| [Folder README](folder.md) | `README.md` in a folder that is not a part to copy alone: what it holds and who reads it |

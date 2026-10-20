@@ -1,4 +1,4 @@
-# windows
+# Windows install and payload
 
 [Platforms](../../docs/platforms/README.md) › [Windows](../../docs/platforms/windows/README.md)
 
@@ -27,6 +27,11 @@ The build itself is rendered from `windows/` ([renderer](../../docs/platforms/wi
    Its section 5 opens OpenSSH only when the stick also carries a public key as `dram-windows\authorized_keys`, and makes sshd take keys only when it carries this repo's `windows/units/sshd-keys-only.ps1` as `dram-windows\units\sshd-keys-only.ps1`.
 
 ## How it is wired here
+
+The Windows side of the repo is split in two by one rule.
+Every file under `windows/` except its Markdown pages and `build/` is a render input, read by Nix, so an edit there makes each build stale until `bin/render-windows.sh` renders it again.
+This folder holds what that declaration points at: the install media, `dram.ps1` and the scripts it runs, the pins, and the generated look.
+A file here reaches a PC only when a role stages it by path, and each build's `inputs.json` lists the files here that its render read.
 
 | File | What it does | Branch |
 |---|---|---|

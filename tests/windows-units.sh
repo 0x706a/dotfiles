@@ -4,7 +4,7 @@
 # Test tier T0 for the Windows PowerShell of this repo (decisions/0020), any machine with
 # bash, grep, python3 and ruby; no Windows, no network, under five seconds. The rules the
 # scripts hold are read off their text first, as dram receive would refuse them on the
-# PC. Checked, for every install/windows/dram-windows/*.ps1 and
+# PC. Checked, for every install/windows/dram-windows/*.ps1, its shell/*.ps1 and
 # windows/units/*.ps1: ASCII only, no byte-order mark, no CR (Windows PowerShell 5.1 reads a
 # BOM-less file as the ANSI code page); no PowerShell 7 syntax - `??`, `?.`, `? :` and `&&` or
 # `||` between commands - outside strings, comments and here-strings. For each unit: the
@@ -50,7 +50,11 @@ bad() {
   FAILS=$((FAILS + 1))
 }
 
-SCRIPTS=(install/windows/dram-windows/*.ps1)
+# the engine's scripts and the shell profile it stages (shell/); a pattern that matches nothing adds nothing
+SCRIPTS=()
+for f in install/windows/dram-windows/*.ps1 install/windows/dram-windows/shell/*.ps1; do
+  [ -f "$f" ] && SCRIPTS+=("$f")
+done
 UNITS=(windows/units/*.ps1)
 ALL=("${SCRIPTS[@]}" "${UNITS[@]}")
 

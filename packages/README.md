@@ -39,7 +39,7 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 | `aur.txt` | bootstrap, which only warns | empty: an AUR package is vendored into `pkgs/` instead | [Toolchain](../docs/toolchain/README.md) |
 | `wsl-skip.tsv` | `install/lib/roles.sh` | names a WSL clone's roles declare but it never installs, one reason each | [WSL](../docs/platforms/wsl/README.md) |
 | `register.tsv` | `bin/check-register.py`, `dram apply` | a verdict for every name in every list | [Register](../docs/security/software-supply/register.md) |
-| `winget/<role>.txt`, `winget/host-<host>.txt` | the Windows renderer (`windows/lib.nix`), `bin/check-register.py` | a Windows host's roles and name | below |
+| `winget/<role>.txt`, `winget/host-<host>.txt` | the Windows renderer (`windows/lib.nix`), `bin/check-register.py` | a Windows host's roles and name | [winget/README.md](winget/README.md) |
 
 `bin/check.sh` §3 lints the Arch lists: no inline comments, no duplicates, no AUR name in a repo list.
 It warns when a declared name is installed on no host, or when a host's explicit package is in no list it reads, using the host's last harvest in `hosts/<host>/packages/`.
@@ -47,19 +47,8 @@ With `CHECK_PKGDB=1` every name must also resolve in core, extra, multilib or `[
 
 ### The Windows lists
 
-`packages/winget/` holds the Windows PCs' lists under Arch's role names, plus `host-<host>.txt` for what concerns one PC: cabin-win's case panel driver and the NVIDIA App; thermos' list is empty so far.
-A line is one prefixed name:
-
-| Prefix | Meaning | Example |
-|---|---|---|
-| `winget:<id>` | a winget package | `winget:Valve.Steam` |
-| `msstore:<id>` | a Microsoft Store product | `msstore:9NCBCSZSJRSB` (Spotify) |
-| `manual:<name>` | installed by a Script unit, or by hand as `windows/packages.nix` says | `manual:nvidia-app` |
-
-Each name is in one list only, with comments on lines of their own.
-The renderer installs every name of the lists a host's roles name, unless the host file holds it back ([renderer](../docs/platforms/windows/renderer.md)).
-A register row whose note starts `= <name> (Arch)` keeps that Arch row's verdict and date, so renewing a waiver renews both rows in one commit.
-This directory takes no README of its own: every file under `packages/winget/` is a stamped render input, and a new one would make the build stale.
+`packages/winget/` holds the Windows PCs' lists under Arch's role names, plus `host-<host>.txt` for what concerns one PC.
+Each line is one name with a prefix, `winget:`, `msstore:` or `manual:`; the format, who reads each list and how a host installs it are on [winget/README.md](winget/README.md).
 
 ## License
 

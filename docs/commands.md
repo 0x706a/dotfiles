@@ -1476,9 +1476,11 @@ Writes install/windows/letterpress/, the Letterpress look for Windows and its ap
       zebar/                 the masthead: Waybar's bar as a Zebar widget pack (letterpress/:
                              zpack.json, masthead.html/.css/.js) and settings.json starting it;
                              look.ps1 puts both in %USERPROFILE%\.glzr\zebar
+      README.md              the directory's page; windows/lib.nix stages no Markdown, so it
+                             stays in the repo
 
 Deterministic (no dates, fixed zip timestamps, a fixed @version: VERSION below, bumped by hand),
-so --check can compare; bin/check.sh section 19 runs it. Every text output is ASCII, and every
+so --check can compare; bin/check.sh section 19 runs it. Every staged text output is ASCII, and every
 ink the TeamSpeak, nomacs and Wireshark outputs set on a paper reads at 4.5:1 or better (the
 build fails otherwise). Without a theme argument it regenerates the theme the directory was
 made from (washi, the house theme, when there is none).
@@ -1866,7 +1868,7 @@ nothing and the manifest lists every font file.
 
   --check     no Nix, no network: every committed build is current (each file of its
               inputs.json hashed again, the directories it read listed again from git, the
-              Markdown pages under windows/ aside) and every host file has a build;
+              Markdown pages in them aside) and every host file has a build;
               bin/check.sh §19 runs it
   --lock      write install/windows/fonts.lock again even if fonts.pin has not moved
   --out DIR   write each build to DIR/<HOST>/ instead of windows/build/<HOST>/, and check
