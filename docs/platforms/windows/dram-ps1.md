@@ -50,7 +50,7 @@ What differs from Arch: a release arrives as the flake's render plus the files i
 `rollback` goes back one release, the one `build.previous\` holds, and there is no `switch`, `theme`, `pkgs` or `backup`; `forget` is `system/decommission.sh`'s counterpart for a Windows PC.
 
 Declared packages carry no version: a `WinGetPackage` unit is in state at whatever version is installed, `dram upgrade` moves them, and the pins hold the exceptions.
-A `version` in `windows/packages.nix` (Zebar 3.3.1, whose IPC the masthead speaks) travels in `build\packages.tsv` and becomes a gating pin before the upgrade; Battle.net gets a blocking pin, since winget reads its version as Unknown.
+A `version` in `windows/packages.nix` (Zebar 3.3.1, whose IPC the masthead speaks) travels in `build\packages.tsv` and becomes a gating pin before the upgrade; the launchers that update themselves on launch get a blocking pin: Battle.net, whose version winget reads as Unknown, Hytale, whose installer sits with no window under winget's silent switches, and the EA app, whose orphaned first MSI entry makes winget's upgrade fail.
 `--include-unknown` is never passed, for the same reason, and `--include-pinned` never.
 Store apps upgrade through the Store.
 

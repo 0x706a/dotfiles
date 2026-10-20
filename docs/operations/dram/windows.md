@@ -49,7 +49,7 @@ What differs from Arch:
 
 `-DryRun` on `apply` runs `winget configure test` and the scripts' `-DryRun`, and applies nothing; on `rollback -Apply` and `forget` it prints every step and changes nothing.
 What each unit's inverse puts back, and what stays after a forget, is on [dram.ps1](../../platforms/windows/dram-ps1.md#the-way-back-out).
-Declared packages carry no version; `dram upgrade` moves them; pins hold the exceptions (Zebar's `version` in `windows/packages.nix`, Battle.net blocked because winget reads its version as Unknown), and `--include-unknown` is never passed.
+Declared packages carry no version; `dram upgrade` moves them; pins hold the exceptions (Zebar's `version` in `windows/packages.nix`, Battle.net, Hytale and the EA app blocked, since they update themselves on launch and winget's upgrade of each fails), and `--include-unknown` is never passed.
 The output follows Arch's: `[ok]`, `[!]` with a `fix:` line, `[x]`, `==>`.
 Exit 0 is success, 1 a failure (for `doctor`, a warning), 2 bad usage.
 Options are spelled `-Name` or `--name`.

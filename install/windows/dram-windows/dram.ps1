@@ -106,9 +106,9 @@ usage: dram <command> [options]   (Windows: C:\ProgramData\dram\dram.ps1)
                            uninstalled (their uninstall lines are printed, none with -KeepApps);
                            what stays is listed. -DryRun prints each step and changes nothing
   upgrade [-DryRun]        winget upgrade --all for what the release declares without a version, the
-                           declared pins set first (a version in windows/packages.nix; Battle.net
-                           blocked, its version is Unknown); then doctor -Brief. -DryRun lists what
-                           would move
+                           declared pins set first (a version in windows/packages.nix; Battle.net,
+                           Hytale and the EA app blocked: they update themselves); then doctor
+                           -Brief. -DryRun lists what would move
   tidy [-DryRun]           remove the files at the top of C:\ProgramData\dram that are neither the
                            release's nor dram's state, trim any log over 1 MB to its last 500 lines,
                            delete winget's own logs older than 30 days; -DryRun lists them
@@ -1532,9 +1532,13 @@ function Invoke-Forget([bool]$dry, [bool]$keepApps) {
 # --- upgrade ------------------------------------------------------------------------------------
 # Declared packages carry no version: winget's catalogue decides, and this moves them. The pins
 # hold the exceptions - a version in windows/packages.nix (packages.tsv's fifth column) is a
-# gating pin, Battle.net a blocking one (winget sees its version as Unknown, and a Battle.net
-# winget reinstalls loses its install location). Never --include-unknown (it would move
-# Battle.net) and never --include-pinned. Pins are per user: this user's.
+# gating pin, and the launchers that update themselves on launch get a blocking one: Battle.net
+# (winget sees its version as Unknown, and a winget reinstall loses its install location),
+# Hytale (its installer sits with no window under winget's silent switches) and the EA app
+# (an orphaned MSI entry of its first install makes winget's upgrade fail, cabin-win
+# 2026-10-19). Never --include-unknown (it would move Battle.net) and never --include-pinned.
+# Pins are per user: this user's.
+$SelfUpdating = @('blizzard.battlenet', 'hypixelstudios.hytale', 'electronicarts.eadesktop')
 function Invoke-Upgrade([bool]$dry) {
   if (-not $dry) { Assert-Admin 'upgrade' }
   $w = Get-Winget
@@ -1552,7 +1556,7 @@ function Invoke-Upgrade([bool]$dry) {
     $p = $pk[$k]
     if ($p.ensure -eq 'Absent' -or $p.source -ne 'winget') { continue }
     if ($p.version) { [void]$pins.Add(@{ id = $p.id; args = @('pin', 'add', '--id', $p.id, '--exact', '--version', $p.version, '--force', '--accept-source-agreements', '--disable-interactivity'); what = ('{0} at {1} (gating)' -f $p.id, $p.version) }) }
-    elseif ($k -eq 'blizzard.battlenet') { [void]$pins.Add(@{ id = $p.id; args = @('pin', 'add', '--id', $p.id, '--exact', '--blocking', '--force', '--accept-source-agreements', '--disable-interactivity'); what = ('{0} (blocking: its version is Unknown)' -f $p.id) }) }
+    elseif ($SelfUpdating -contains $k) { [void]$pins.Add(@{ id = $p.id; args = @('pin', 'add', '--id', $p.id, '--exact', '--blocking', '--force', '--accept-source-agreements', '--disable-interactivity'); what = ('{0} (blocking: it updates itself on launch)' -f $p.id) }) }
   }
   $bad = 0
   foreach ($pin in $pins) {
