@@ -40,6 +40,18 @@ The checks:
 - `bin/check.sh` §11 fails on a host that names a role without a list.
 - `bin/check.sh` §15 fails on a name without a verdict in `packages/register.tsv`, for the pacman, Flatpak and winget lists alike.
 
+## Adding a package
+
+1. Add the name to `<role>.txt` on a line of its own, with a comment above it that says why.
+2. Give it a row in `packages/register.tsv`: its verdict on the three rules of [decision 0013](../../decisions/0013-software-rules-and-waivers.md).
+3. Run `CHECK_PKGDB=1 bash bin/check.sh` on the Mac: §15 wants the row, and `CHECK_PKGDB=1` also proves the name exists in core, extra, multilib or `[dram]`.
+4. Commit, and release with `bin/release.sh`, which pushes the release to each host.
+5. On each host with the role, `dram update` moves to the release, and `dram apply` installs the name.
+   `dram update` upgrades what is installed and does not read the lists.
+
+An AUR name is vendored into `[dram]` first, and a Windows app goes in `packages/winget/<role>.txt` instead.
+Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-packages.md#adding-or-removing-an-official-package), [an AUR package](../../docs/records/handbook/07-packages.md#adding-an-aur-package-vendor-it-into-dram) and [a Windows app](../../docs/records/handbook/07-packages.md#windows-packageswinget).
+
 ## The roles
 
 | Role | For | pacman | Flatpak | winget | Hosts | Page |

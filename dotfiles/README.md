@@ -91,3 +91,4 @@ These folders take no README all the same, because a tool reads them whole:
 | `.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
 
 The full list, for the whole repo, is in the module template's [Where a README cannot go](../docs/records/templates/module.md#where-a-readme-cannot-go).
+The folders here that a README one level up describes instead are under [Folders their parent's README describes](../docs/records/templates/module.md#folders-their-parents-readme-describes).

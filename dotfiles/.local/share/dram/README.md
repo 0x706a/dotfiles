@@ -4,7 +4,7 @@
 
 The "pj" seal: my initials in EB Garamond Italic, light paper on a vermilion disc ringed in paper, on washi's dark paper.
 Windows shows it as my account picture: on the sign-in screen, in Start and in Settings.
-`avatar/` holds it at 12 sizes, from 32 to 1080 px.
+[`avatar/`](avatar/README.md) holds it at 12 sizes, from 32 to 1080 px.
 
 ![The "pj" seal: light italic letters on a vermilion disc inside a thin light ring, on dark paper.](avatar/pj-240.png)
 

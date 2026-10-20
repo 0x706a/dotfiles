@@ -143,7 +143,7 @@ How the panel and the frame work: [pkgbuilds/dram-case-display/README.md](../../
 
 ## Operating it
 
-- Adding an app, a role or a setting: [renderer](renderer.md#change-something-render-push).
+- Adding an app, a role, a setting or a Script unit: [renderer](renderer.md#change-something-render-push), and [windows/units/](../../../windows/units/README.md#adding-a-unit) for the unit's file.
 - What a Windows list holds and how the register checks it: [handbook chapter 7](../../records/handbook/07-packages.md).
 - Every command from the Mac, and where the logs are: [Operate from the Mac](operate.md).
 - The commands on the PC: [dram.ps1](dram-ps1.md#on-windows).

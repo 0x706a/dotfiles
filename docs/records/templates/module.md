@@ -86,3 +86,20 @@ These folders take none:
 
 A folder the Windows render reads or stages whole (`packages/winget/`, `dotfiles/.local/share/dram/avatar/`) can hold a README: `windows/lib.nix` stages no Markdown, and `bin/render-windows.sh --check` reads no Markdown page as an input.
 A Plymouth theme in `system/boot-screens/` can hold one too: `system/plymouth-setup.sh` installs the theme without its Markdown, so the README never reaches a UKI.
+
+## Folders their parent's README describes
+
+These folders could hold a README, and need none: the README one level up names their files, and their readers take files by name or pattern.
+
+| Folder | Described by | Its reader |
+|---|---|---|
+| `system/boot-screens/host-marks/<name>/` | [host-marks](../../../system/boot-screens/host-marks/README.md) | `gen-boot-assets.py --check` checks the two PNGs of each name, and `system/refind-setup.sh`, `system/plymouth-setup.sh` and `windows/roles/desktop.nix` copy them by name |
+| `system/boot-screens/refind-catppuccin/assets/` and below | [refind-catppuccin](../../../system/boot-screens/refind-catppuccin/README.md) | vendored as Catppuccin ships it; `system/refind-setup.sh` copies the theme whole to the ESP and drops its Markdown on the way |
+| `tests/fixtures/cabin-win/` and below | [fixtures](../../../tests/fixtures/README.md) | `tests/windows-push.sh` reads `manifest.json` by name and copies the `*.winget` documents |
+| `dotfiles/obs/<role>/` and below | [obs](../../../dotfiles/obs/README.md) | `modules/creator.nix` copies only `scenes/*.json` and `profiles/*/basic.ini` |
+| `dotfiles/.config/hypr/shaders/` | [hypr](../../../dotfiles/.config/hypr/README.md) | one file, `grain.frag`, which `hyprland.lua` and `gamemode.sh` name by path |
+| `dotfiles/.config/VSCodium/User/` | [VSCodium](../../../dotfiles/.config/VSCodium/README.md) | `modules/desktop.nix` links its two files by name |
+| `dotfiles/.librewolf/chrome/` | [LibreWolf](../../../dotfiles/.librewolf/README.md) | one sheet, `userChrome.css`, which `dram-theme` links into each profile and the Windows desktop role stages by name |
+| `dotfiles/.local/share/applications/`, `bash-completion/` and below, `flatpak/` | [.local/share](../../../dotfiles/.local/share/README.md) | `modules/desktop.nix` and `modules/shell.nix` link each file by name; `flatpak/` holds only `overrides/`, which takes no README |
+| `dotfiles/.vscode/`, `dotfiles/.vscode/extensions/` | [dotfiles](../../../dotfiles/README.md) | none: they only lead to `letterpress-themes/`, which has its own README |
+| `install/windows/dram-windows/shell/` | [dram-windows](../../../install/windows/dram-windows/README.md) | one file, `profile.ps1`, which the base role stages by name |
