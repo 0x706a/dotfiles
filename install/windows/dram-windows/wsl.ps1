@@ -27,8 +27,9 @@
 #      wheel in sudoers, linger, /etc/wsl.conf from wsl.conf (hostname <Machine>-wsl,
 #      systemd, the default user, appendWindowsPath=false), /etc/hostname and root's password
 #      locked (wsl -u root needs none); then `wsl --terminate` so the distro starts again
-#      under its own name, `wsl --manage --set-default-user` (the registry's default, not
-#      only wsl.conf's) and `--set-sparse true` (freed blocks go back to C:)
+#      under its own name, and `wsl --manage --set-default-user` (the registry's default, not
+#      only wsl.conf's). The disk is not made sparse: WSL 2.5.6 put --set-sparse behind
+#      --allow-unsafe, and the wsl-distro-present unit reports the flag
 #   5) as the user: ~/git/dotfiles cloned from dotfiles.bundle and checked out at the newest
 #      release that knows this host (else master, channel main), then
 #      install/bootstrap.sh --yes (in WSL its phases 1 and 3: dram apply, Nix, Home
@@ -131,7 +132,7 @@ if ($ver.Code -ne 0 -or -not $ver.Out) {
 }
 $num = if ($ver.Out[0] -match '(\d+\.\d+\.\d+)') { [version]$Matches[1] } else { [version]'0.0.0' }
 # no `wsl --update` here: the version is the microsoft-wsl unit's, pinned in windows/packages.nix
-if ($num -lt [version]'2.5.0') { Fail "WSL ${num}: --install --from-file, --manage --set-default-user and --set-sparse need 2.5 or newer (dram apply installs the pinned WSL; or wsl --update)" }
+if ($num -lt [version]'2.5.0') { Fail "WSL ${num}: --install --from-file and --manage --set-default-user need 2.5 or newer (dram apply installs the pinned WSL; or wsl --update)" }
 Say "[ok] WSL $num (pinned in windows/packages.nix; dram apply holds it)"
 $svc = Get-Service -Name ssh-agent -ErrorAction SilentlyContinue
 if (-not $svc) { Say "[!] no OpenSSH Authentication Agent service (the OpenSSH Client capability): the clone's ssh has no agent" }
@@ -227,7 +228,7 @@ passwd -l root >/dev/null
 echo "root pass done: $U in wheel, /etc/wsl.conf names the distro $H, root locked"
 '@
 $rootSh = Join-Path $Here 'wsl-root.sh'
-if ($DryRun) { Say "[would] the root pass in $Distro (keyring, pacman -Syu git sudo, $User in wheel, /etc/wsl.conf, /etc/hostname, root locked); then --set-default-user $User and --set-sparse true" }
+if ($DryRun) { Say "[would] the root pass in $Distro (keyring, pacman -Syu git sudo, $User in wheel, /etc/wsl.conf, /etc/hostname, root locked); then --set-default-user $User" }
 else {
   Write-LfFile $rootSh $rootScript
   Say "root pass in $Distro"
@@ -250,14 +251,10 @@ else {
   }
   Say "[ok] $Distro stopped: it starts again as $Distro, user $User"
   # the registry's default user (DefaultUid; a lost /etc/wsl.conf would otherwise make every
-  # session root) and the sparse disk (freed blocks go back to C:; [experimental] sparseVhd did
-  # not apply at the install), both with the distro stopped; the wsl role's wsl-distro-present
-  # unit holds them from here on
+  # session root), with the distro stopped; the wsl role's wsl-distro-present unit holds it
+  # from here on. The disk is not made sparse: WSL 2.5.6 put --set-sparse behind --allow-unsafe
   $r = Invoke-WslQuiet @('--manage', $Distro, '--set-default-user', $User)
   if ($r.Code -ne 0) { Say "[!] wsl --manage $Distro --set-default-user $User failed ($($r.Code)): $($r.Out -join ' ')" } else { Say "[ok] default user $User (the registry's, not only wsl.conf's)" }
-  $null = Invoke-WslQuiet @('--terminate', $Distro)
-  $r = Invoke-WslQuiet @('--manage', $Distro, '--set-sparse', 'true')
-  if ($r.Code -ne 0) { Say "[!] wsl --manage $Distro --set-sparse true failed ($($r.Code)): $($r.Out -join ' ')" } else { Say "[ok] $Distro's VHDX is sparse" }
 }
 if ($NoBootstrap) { Say 'stopped before the bootstrap (-NoBootstrap)'; exit 0 }
 

@@ -6,7 +6,7 @@
 # the stick, bin/push-windows.sh thermos puts it on the PC for dram.ps1. Nothing is pushed yet.
 #   Disk:  the NVMe alone; no Arch beside it, so none of cabin-win's dual-boot settings
 #   Reach: Windows' OpenSSH at the name below, HostKeyAlias thermos, keys only; sshd starts by
-#          hand (decisions/log.md#d60), so `Start-Service sshd` on the laptop before a push
+#          hand (decisions/log.md#d60, #d189), so `Start-Service sshd` on the laptop before a push
 #
 # base is implicit; host-thermos (packages/winget/host-thermos.txt, empty for now, and the
 # settings below) comes with the host. Its own settings are a laptop's: Fast Startup off,
@@ -185,7 +185,7 @@
         description = "updates download and install by themselves, but Windows never restarts for them while pj is signed in (option 4, the one that restart rule needs)";
         elevated = true;
       };
-      # --- sshd by hand, its rule for the local subnet (decisions/log.md#d60); keys only is
+      # --- sshd by hand, its rule for the local subnet (decisions/log.md#d60, #d189); keys only is
       # the base role's sshd-keys-only ---
       sshd-manual = {
         description = "sshd starts by hand (Manual) and its firewall rule answers Private networks and the local subnet only; a running sshd is left running";

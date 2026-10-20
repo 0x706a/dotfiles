@@ -101,7 +101,7 @@ When Zebar does not start, `%USERPROFILE%\.glzr\zebar\errors.log` says why.
 
 - No workspace numeral: GlazeWM is held because its IPC accepts any WebSocket ([glzr-io/glazewm#1443](https://github.com/glzr-io/glazewm/issues/1443)).
   Its builder would ask GlazeWM on `127.0.0.1:6123`, and that origin would join the page's CSP.
-- Tiling until GlazeWM: FancyZones' Letterpress layout stands in ([decided 2026-10-19](../../../decisions/log.md)).
+- Tiling until GlazeWM: FancyZones' Letterpress layout stands in ([D184](../../../decisions/log.md#d184)).
   `look.ps1` keeps it among FancyZones' custom layouts (`install/windows/fancyzones-layout.json`): two columns, 12 px apart and 12 px from the edges of the work area under the bar.
   Shift+drag drops a window into a zone.
   The layout is picked once per monitor in the FancyZones editor, `` Win+Shift+` ``, since FancyZones keeps each monitor's layout under that monitor's device and instance id, which the repo does not write.

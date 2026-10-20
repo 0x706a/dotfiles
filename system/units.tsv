@@ -12,7 +12,7 @@ nftables.service	metal	the default-deny firewall (system/nftables.conf); WSL: Wi
 systemd-networkd.service	metal,!desktop	wired networking on headless hosts (desktops and laptops: NetworkManager; WSL: Windows')
 systemd-resolved.service	metal	DNS (DNS-over-TLS opportunistic, harden.sh); WSL generates resolv.conf, resolved stays masked
 systemd-timesyncd.service	metal	clock (a WSL VM keeps Windows' time)
-fstrim.timer	base	weekly TRIM on SSDs (in WSL: freed blocks back to the sparse VHDX, once wsl-setup.sh's drop-in clears the unit's ConditionVirtualization=!container, which systemd's view of WSL as a container would trip)
+fstrim.timer	base	weekly TRIM on SSDs (in WSL: freed blocks back to a sparse VHDX, once wsl-setup.sh's drop-in clears the unit's ConditionVirtualization=!container, which systemd's view of WSL as a container would trip)
 paccache.timer	base	package cache cleanup (maintenance.sh)
 reflector.timer	base	mirrorlist refresh (maintenance.sh; failure-tolerant since 2026-10-11)
 arch-audit.timer	base	CVE report (security.archlinux.org is reachable)

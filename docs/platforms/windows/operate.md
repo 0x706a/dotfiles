@@ -101,7 +101,7 @@ By hand: `bin/push-host.sh --wsl cabin-wsl pj@cabin`, or `bin/push-host.sh --wsl
 
 ## thermos
 
-sshd starts by hand on the laptop ([D60](../../../decisions/log.md#d60)): after a restart, `Start-Service sshd` in Terminal (Admin) there, then push as above.
+sshd starts by hand on the laptop ([D60](../../../decisions/log.md#d60), [D189](../../../decisions/log.md#d189)): after a restart, `Start-Service sshd` in Terminal (Admin) there, then push as above.
 Its address is its name, `thermos`, until it has a reservation on the LAN.
 
 ## When it breaks

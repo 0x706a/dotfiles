@@ -1,6 +1,6 @@
 # 0020: Windows from the flake, roles rendered to winget configuration
 
-[Platforms › Windows](../docs/platforms/windows/README.md) · accepted 2026-10-12 · amends 0018 · amended 2026-10-13
+[Platforms › Windows](../docs/platforms/windows/README.md) · accepted 2026-10-12 · amends 0018 · amended 2026-10-19
 
 Each Windows PC is a host file in the flake, rendered to winget configuration documents and a manifest that `dram.ps1` applies; the cost is a committed render, made on the Mac through a container.
 
@@ -86,9 +86,8 @@ here, apply there).
 - Still the 0.2 schema and `PSDscResources` (archived, 2019): its modules come from
   PSGallery at apply time until they are vendored with `--module-path` or the units
   move to DSC 3's built-in resources. Six documents per converge instead of two.
-- Not yet: DSC 3's settings resources, apps after a VM proof, the autostart phase as data,
-  thermos's host file, the clone as a renderer, undo stored with each unit, and drift checks
-  after Windows Update.
+  The DSC 3 form is rendered and proven unit for unit ([D182](log.md#d182)); the switch waits for its test on the PC and the processor's pin.
+- Not yet: the switch to DSC 3's document (rendered and proven, [D182](log.md#d182)), DSC 3's other settings resources, apps after a VM proof, the autostart phase as data, the clone as a renderer, undo stored with each unit, and drift checks after Windows Update.
 
 ## As built
 
@@ -113,3 +112,4 @@ On the PC, `dram doctor` tests every document in its desired state.
 - 2026-10-12: accepted ([D63](log.md#d63)) and built the same day: the render, the per-file Script units, and `dram.ps1` with the push ([D140](log.md#d140)).
 - 2026-10-12: the work roles and the WCH ban merged into the render.
 - 2026-10-13: amended: apps kept by hand outside the build ([D144](log.md#d144)).
+- 2026-10-19: amended: the DSC 3 form rendered and proven beside the 0.2 documents ([D182](log.md#d182)); thermos's host file rendered ([D187](log.md#d187)).

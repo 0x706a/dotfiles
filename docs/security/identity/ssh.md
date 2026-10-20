@@ -58,7 +58,7 @@ Its first write keeps the file it replaces as `sshd_config.before-dram`; `dram f
 Keywords Windows' sshd does not know (`KbdInteractiveAuthentication`, `PermitRootLogin`, `StrictModes`) stay out of the file, since sshd would not start with them; `PubkeyAuthOptions touch-required` is not written until the YubiKeys' `sk-` lines reach the keys file and `sshd -t` accepts it there.
 cabin-win answers at the address Arch uses on the same PC, so the Mac checks its host key as `HostKeyAlias cabin-win` on a connection of its own (`bin/push-windows.sh`).
 That way Arch answering at the address is refused, not written into `known_hosts`.
-On thermos, sshd stays Manual and admits only the Private profile and the local subnet, keys only ([D60](../../../decisions/log.md#d60)): the host's unit `sshd-manual` sets both, and leaves a running sshd running.
+On thermos, sshd stays Manual and admits only the Private profile and the local subnet, keys only ([D60](../../../decisions/log.md#d60), [D189](../../../decisions/log.md#d189)): the host's unit `sshd-manual` sets both, and leaves a running sshd running.
 A WSL clone's sshd (`system/wsl/sshd.conf`) listens on `127.0.0.1:2222` for VSCodium on the same PC, keys only, with the same second keys file and touch rule; the YubiKey there is Windows' ([YubiKeys](yubikeys.md)).
 
 ## When it breaks

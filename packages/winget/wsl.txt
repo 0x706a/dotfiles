@@ -11,5 +11,5 @@
 
 winget:Microsoft.WSL
 # the official Arch image (install/windows/wsl-image.pin), registered as <pc>-wsl by wsl.ps1 on
-# the first build; the unit keeps its default user and sparse disk afterwards
+# the first build; the unit keeps its default user afterwards and reports its disk's sparse flag
 manual:archlinux-wsl

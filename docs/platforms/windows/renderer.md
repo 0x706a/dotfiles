@@ -51,7 +51,7 @@ A laptop's (hibernation on battery, a closed lid, sshd started by hand) are ther
 | homelab | sysadmin | Wireshark without Npcap, WireGuard, PuTTY, Rufus, WinSCP for SFTP and SCP, CrystalDiskInfo for the disks' SMART data | nmap, tcpdump, mtr, iperf3, kubectl, helm, k9s, kind, talosctl |
 | re-lab (thermos) | re-lab | x64dbg, System Informer, ImHex, Zadig, PulseView; usbipd-win, held until its waiver ([D118](../../../decisions/log.md#d118)) | Ghidra, radare2, pwntools, flashrom, openocd |
 | chat | chat | Mumble, Halloy, TeamSpeak 3, Vesktop | none |
-| WSL clone | wsl | WSL itself, pinned; Microsoft's WSL policies; `.wslconfig`, the ssh stanza, the registered clone with its default user and sparse disk, the `dram-wsl-receive` task | the clone itself ([WSL](../wsl/README.md)) |
+| WSL clone | wsl | WSL itself, pinned; Microsoft's WSL policies; `.wslconfig`, the ssh stanza, the registered clone with its default user, the `dram-wsl-receive` task | the clone itself ([WSL](../wsl/README.md)) |
 
 Never on Windows: the docker, builder, dump-kit, telephony and ml-cuda roles, and emulation ([decision log](../../../decisions/log.md#d62)).
 Machine learning stays on cabin's Arch, where the GPU is.

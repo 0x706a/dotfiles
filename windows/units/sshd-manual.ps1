@@ -1,5 +1,5 @@
 # sshd-manual (windows/hosts/thermos.nix): the laptop's sshd as decided for it
-# (decisions/log.md#d60): it starts by hand, so after a restart it stays off until
+# (decisions/log.md#d60, #d189): it starts by hand, so after a restart it stays off until
 # `Start-Service sshd` in Terminal (Admin) before a push from the Mac, and its firewall rule
 # answers Private networks and the local subnet only; keys only is the base role's unit
 # sshd-keys-only. The first sign-in (firstlogon.ps1) set sshd to start at every boot, so the

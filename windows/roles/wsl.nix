@@ -3,10 +3,10 @@
 # wsl - the PC carries an Arch clone in WSL 2 (decisions/0021, docs/platforms/wsl/README.md),
 # declared like the rest of the build: WSL itself is the role's pinned winget package
 # (packages/winget/wsl.txt, windows/packages.nix), its Group Policy values pin what the decision
-# says (no WSL 1, no inbox WSL, no wsl --mount, Microsoft's kernel, no nested virtualisation,
+# says (no WSL 1, no inbox WSL, no wsl --mount, Microsoft's kernel, no nested virtualization,
 # the Hyper-V firewall on, mirrored networking, no WSL containers), and the Script units hold
 # the clone's steady state: the Windows features, %UserProfile%\.wslconfig, the ssh stanza
-# VSCodium uses, the registered distro with its default user and sparse disk, and the task
+# VSCodium uses, the registered distro with its default user, and the task
 # that pulls the staged bundle into the clone. The clone's first build stays
 # install/windows/dram-windows/wsl.ps1 (-Bootstrap once; it asks for the password, which a unit
 # cannot type), and everything inside the clone is the clone's own dram apply.
@@ -94,7 +94,7 @@ in
       # the distro itself: registered by wsl.ps1 (it asks for the password), kept here. After the
       # microsoft-wsl package (30-machine runs before 30-user) and the .wslconfig it reads
       wsl-distro-present = {
-        description = "the clone ${w.wsl.clone} registered at ${w.wsl.location}\\<distro>, default user ${if c == null then "pj" else c.user}, its disk sparse (wsl.ps1 builds it; this holds it)";
+        description = "the clone ${w.wsl.clone} registered at ${w.wsl.location}\\<distro>, default user ${if c == null then "pj" else c.user}, its disk's sparse flag reported, not set (wsl.ps1 builds it; this holds it)";
         elevated = false;
         phase = "30";
         package = "manual:archlinux-wsl";

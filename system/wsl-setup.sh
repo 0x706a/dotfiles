@@ -144,7 +144,7 @@ for u in nftables.service smartd.service snapper-cleanup.timer snapper-timeline.
 done
 ok "Microsoft's list is masked; no metal unit is enabled"
 # fstrim.timer and .service carry ConditionVirtualization=!container, and systemd classes WSL
-# as one: the weekly trim never ran, and the sparse VHDX never gave its freed blocks back
+# as one: the weekly trim never ran, and a sparse VHDX never gave its freed blocks back
 FSTRIM_CHANGED=0
 for d in fstrim.timer.d fstrim.service.d; do
   install_file "$REPO/system/wsl/fstrim-wsl.conf" "/etc/systemd/system/$d/wsl.conf" && FSTRIM_CHANGED=1

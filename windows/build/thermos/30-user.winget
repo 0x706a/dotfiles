@@ -31,7 +31,7 @@ properties:
     - resource: "PSDscResources/Script"
       id: "wsl-distro-present"
       directives:
-        description: "the clone thermos-wsl registered at C:\\WSL\\<distro>, default user pj, its disk sparse (wsl.ps1 builds it; this holds it)"
+        description: "the clone thermos-wsl registered at C:\\WSL\\<distro>, default user pj, its disk's sparse flag reported, not set (wsl.ps1 builds it; this holds it)"
         allowPrerelease: true
       settings:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\wsl-distro-present.ps1'))) -Mode Get"

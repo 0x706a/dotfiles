@@ -102,7 +102,7 @@ Settings stays off it, since Win+I, Win+X and Quick Settings reach it.
 Zotero joins as college's pin once it is installed and its link can be read on the PC.
 The links and AUMIDs are the ones on cabin-win on 2026-10-19 (`Get-StartApps` and the two Start menu folders).
 
-`applyOnce` is false: Start takes the list again at every sign-in, so a pin made by hand lasts only until the next one ([decided 2026-10-19](../../../decisions/log.md)).
+`applyOnce` is false: Start takes the list again at every sign-in, so a pin made by hand lasts only until the next one ([D183](../../../decisions/log.md#d183)).
 With `true`, Start would take the list once and keep what is pinned by hand afterwards.
 The policy is read at sign-in, so a sign-out after the converge applies it.
 To check it, `Get-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer` lists both values, and Start shows the sixteen pins in this order.

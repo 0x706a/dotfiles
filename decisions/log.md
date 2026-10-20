@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D181, one section each.
+Every numbered decision behind this repo, D1 to D192, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, and D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, and D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1041,18 +1041,19 @@ Decided 2026-10-19 · Operations › Releases & pushes · `bin/push-windows.sh`,
 
 ### D160
 
-`tests/windows-units.sh`, a T0 test that `bin/check.sh` §19 runs, checks the Windows PowerShell's rules from its text on the Mac: ASCII with no BOM or CR, no PowerShell 7 syntax outside strings, each unit's shape, `[switch]$DryRun` in each script a manifest runs with `-DryRun`, YAML and JSON that parse, and PowerShell 7's parser over each `.ps1` when `pwsh` is installed.
-It runs in under two seconds, so the PC's parse gate has a counterpart in every check.
+`tests/windows-units.sh`, a T0 test that `bin/check.sh` §19 runs, checks the Windows PowerShell's rules from its text on the Mac: ASCII with no BOM or CR, no PowerShell 7 syntax outside strings, each unit's shape, `[switch]$DryRun` in each script a manifest runs with `-DryRun`, and YAML and JSON that parse.
+PowerShell's own parser then reads each `.ps1`, as `dram receive` does on the PC: `pwsh` when it is installed, else `tests/ps-parse.sh`, PowerShell 7 from the nixpkgs that `flake.lock` pins in a `nixos/nix` container under Colima, which also fails the syntax Windows PowerShell 5.1 lacks.
+A `"$sum:"` that 5.1 read as a scoped variable made a receive refuse a release on 2026-10-19, and the Mac's parse fails such a line before a push; with neither `pwsh` nor Colima the step is skipped with a note.
 
-Decided 2026-10-19 · Operations › Quality · `tests/windows-units.sh`, `bin/check.sh`, `tests/README.md`
+Decided 2026-10-19, amended on 2026-10-19 · Operations › Quality · `tests/windows-units.sh`, `tests/ps-parse.sh`, `bin/check.sh`, `tests/README.md`
 
 ### D161
 
-Windows' OpenSSH takes keys only, as Arch's sshd does: the unit `sshd-keys-only` declares the whole `sshd_config`, checks it with `sshd -t`, refuses to write while `administrators_authorized_keys` holds no key sshd would read (a key in a file others may read, or in UTF-16 or behind a byte-order mark, is ignored by sshd), keeps sshd starting with Windows, and restarts it from a SYSTEM task once no converge has run for half a minute, so the connection running one is never cut.
+Windows' OpenSSH takes keys only, as Arch's sshd does: the unit `sshd-keys-only` declares the whole `sshd_config`, checks it with `sshd -t`, refuses to write while `administrators_authorized_keys` holds no key sshd would read (a key in a file others may read, or in UTF-16 or behind a byte-order mark, is ignored by sshd), and restarts sshd from a SYSTEM task once no converge has run for half a minute, so the connection running one is never cut.
 cabin-win's sshd took passwords with Windows' stock file from its install on 2026-10-12 until this unit, and `dram doctor` on Windows warns when the file lacks `PasswordAuthentication no`.
-`PubkeyAuthOptions touch-required` waits until the YubiKeys' `sk-` keys are in the keys file and `sshd -t` accepts it.
+sshd's start type is the host's, as [D60](#d60) has it, cabin-win's `services-off` holding it Automatic and thermos' `sshd-manual` Manual ([D189](#d189)), and `PubkeyAuthOptions touch-required` waits until the YubiKeys' `sk-` keys are in the keys file and `sshd -t` accepts it.
 
-Decided 2026-10-19 · Security › Identity · `windows/units/sshd-keys-only.ps1`, `install/windows/dram-windows/sshd-restart.ps1`, `windows/roles/base.nix`, `docs/security/identity/ssh.md`
+Decided 2026-10-19, amended on 2026-10-19 · Security › Identity · `windows/units/sshd-keys-only.ps1`, `install/windows/dram-windows/sshd-restart.ps1`, `windows/roles/base.nix`, `windows/units/services-off.ps1`, `docs/security/identity/ssh.md`
 
 ### D162
 
@@ -1082,7 +1083,7 @@ Decided 2026-10-19 · Security › Identity · `windows/roles/base.nix`, `window
 AutoRun and AutoPlay are off for every drive, SmartScreen is on at Warn for Windows and on for Edge with no way past its warnings, and winget's ways around its own checks (hash override, the malware scan override, local manifests, protocol links, the Store pin bypass, experimental features) are shut by policy, leaving unset the three policies `dram` needs.
 Kernel-mode hardware-enforced stack protection runs in audit, and enforcement waits while a game with a kernel anti-cheat is installed: Epic documents Easy Anti-Cheat drivers that fail under it, and GameGuard is reported to block it.
 
-Decided 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/edge-policies.ps1`
+Decided 2026-10-19, amended on 2026-10-19 · Platforms › Windows · `windows/roles/base.nix`, `windows/units/edge-policies.ps1`
 
 ### D166
 
@@ -1090,7 +1091,7 @@ Microsoft's policies turn off, on each Windows PC, the network surfaces a deskto
 `smb-server-off` unbinds the SMB server from the physical adapters and drops the administrative shares, and cabin-win also turns off the 6to4 and ISATAP tunnels, keeping Teredo, which Xbox network play needs, and, with `services-off`, the WinRM, SSDP Discovery, UPnP Device Host and Remote Desktop services.
 sshd, ssh-agent, Internet Connection Sharing for WSL 2's NAT, the spooler for Print to PDF and IP Helper keep running.
 
-Decided 2026-10-19 · Security › Network · `windows/roles/base.nix`, `windows/hosts/cabin-win.nix`, `windows/units/services-off.ps1`, `windows/units/smb-server-off.ps1`, `windows/units/privacy-user.ps1`
+Decided 2026-10-19, amended on 2026-10-19 · Security › Network · `windows/roles/base.nix`, `windows/hosts/cabin-win.nix`, `windows/units/services-off.ps1`, `windows/units/smb-server-off.ps1`, `windows/units/privacy-user.ps1`
 
 ### D167
 
@@ -1134,9 +1135,9 @@ Decided 2026-10-19 · Design › Themes · `windows/units/explorer-quiet.ps1`, `
 ### D172
 
 `look.ps1` sets four of PowerToys' module switches while PowerToys is closed, as it does the colors: Text Extractor on for Win+Shift+T, Arch's OCR bind, and Grab And Move on for Alt+drag, as Hyprland's Super+drag, but off under Game Mode.
-Keyboard Manager is off, since a game PC needs no low-level keyboard hook, PowerToys Run is off, since Command Palette is the launcher, and the other switches, the FancyZones layout and Workspaces are left to me.
+Keyboard Manager is off, since a game PC needs no low-level keyboard hook, PowerToys Run is off, since Command Palette is the launcher, and the other switches and Workspaces are left to me, as is picking FancyZones' declared layout on each monitor ([D184](#d184)).
 
-Decided 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`
+Decided 2026-10-19, amended by [D184](#d184) on 2026-10-19 · Design › Themes · `install/windows/dram-windows/look.ps1`
 
 ### D173
 
@@ -1180,15 +1181,15 @@ The WSL clone's Windows side is the `wsl` role of the PC's build, and Microsoft'
 WSL is a winget package pinned in `windows/packages.nix`, not the Store's, so a bump there is its update and `dram upgrade` holds it ([D156](#d156)), and the role's units hold the clone's steady state up to the `dram-wsl-receive` task, which pulls the bundles the push stages ([D159](#d159)) two minutes after sign-in, in a hidden console, and never at a fixed hour, when the clone's VM would boot in the middle of a game.
 The first build stays `wsl.ps1` by hand and `dram update` in the clone a step by hand, since both ask for the password, and a role may stage generated text files into the build (`windows.role.<role>.generated.<path>`).
 
-Decided 2026-10-19 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), `windows/roles/wsl.nix`, `windows/units/wsl-receive-task.ps1`, `packages/winget/wsl.txt`, `windows/packages.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/hosts/cabin-win.nix`
+Decided 2026-10-19, amended on 2026-10-19 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), `windows/roles/wsl.nix`, `windows/units/wsl-receive-task.ps1`, `packages/winget/wsl.txt`, `windows/packages.nix`, `windows/options.nix`, `windows/lower.nix`, `windows/hosts/cabin-win.nix`
 
 ### D179
 
 The clone's root account is locked (`passwd -l root`): `wsl -d <distro> -u root` is the console and sshd forbids root, so a password served only `su`, and `dram doctor` warns when root is not locked, while metal keeps root's password as its console fallback.
-The default user is set in the registry with `wsl --manage --set-default-user`, so a broken `/etc/wsl.conf` cannot make every shell root, and the disk is sparse with `fstrim.timer` allowed in WSL, so freed blocks go back to C:.
-`/etc/wsl.conf` and `.wslconfig` are compared without their comment lines, and no unit runs `wsl --shutdown` or `--terminate` while a distribution runs: it reports pending instead.
+The default user is set in the registry with `wsl --manage --set-default-user`, so a broken `/etc/wsl.conf` cannot make every shell root, and whether the disk is sparse, which `fstrim.timer` needs to give freed blocks back to C:, is reported and not set, since WSL 2.5.6 put `--set-sparse` behind `--allow-unsafe`, which neither `wsl.ps1` nor a converge passes.
+`/etc/wsl.conf` and `.wslconfig` are compared without their comment lines, no unit runs `wsl --shutdown`, since WSL's VM stops by itself a minute after its last distribution and reads `.wslconfig` at its next start, and `--terminate` runs only while no distribution runs, an error from `wsl.exe` counting as one running: otherwise the unit reports pending.
 
-Decided 2026-10-19 · Platforms › WSL clone · `install/windows/dram-windows/wsl.ps1`, `system/wsl-setup.sh`, `system/wsl/fstrim-wsl.conf`, `windows/units/wsl-distro-present.ps1`, `windows/units/wsl-config.ps1`, `dotfiles/.local/bin/dram`
+Decided 2026-10-19, amended on 2026-10-19 · Platforms › WSL clone · `install/windows/dram-windows/wsl.ps1`, `system/wsl-setup.sh`, `system/wsl/fstrim-wsl.conf`, `windows/units/wsl-distro-present.ps1`, `windows/units/wsl-config.ps1`, `dotfiles/.local/bin/dram`
 
 ### D180
 
@@ -1205,3 +1206,87 @@ The `wsl-export-task` unit would run `wsl --export` into `C:\WSL\exports` from a
 The data-level copy is the clone's own borgmatic once the NAS exists ([ADR 0014](0014-backups-paused-until-nas.md)).
 
 Held since 2026-10-19 · Platforms › WSL clone · `docs/platforms/wsl/README.md`
+
+### D182
+
+A host's documents can be rendered in DSC 3's form (`windows.schema = "0.3"`) by `windows/render-v3.nix`: registry values as `Microsoft.Windows/Registry`, Script units as `Microsoft.DSC.Transitional/WindowsPowerShellScript` calling the same `units\<id>.ps1`, and packages as `Microsoft.WinGet/Package` with their version when pinned, never `useLatest`, while cabin-win stays on `"0.2"`.
+`bin/winget-diff.rb --v3` finds no difference between the two forms over all 244 of cabin-win's units, and `tests/windows-v3.sh` checks the v3 documents against DSC's own schemas, vendored with their sha256s, all but the instance-name pattern, which refuses the dashes winget's processor takes.
+The switch waits for each v3 document to pass `winget configure test` on cabin-win and for a pinned processor, since the Store's DSC package updates itself and `dsc.exe` from DSC's GitHub release, pinned by sha256, is the other way, so [ADR 0020](0020-windows-from-the-flake.md)'s 0.2 schema stands until then.
+
+Decided 2026-10-19 · Platforms › Windows · [ADR 0020](0020-windows-from-the-flake.md), `windows/render-v3.nix`, `windows/options.nix`, `windows/render.nix`, `bin/render-windows.sh`, `bin/winget-diff.rb`, `tests/windows-v3.sh`, `tests/schemas/dsc/`, `docs/platforms/windows/renderer.md`
+
+### D183
+
+Start's pinned grid is declared: each Windows role names its pins in `windows/roles/<role>.nix` (`startPins`, a Start menu link or a Store app's AUMID), the render joins them in the host's role order with base first, and the desktop role writes them as the machine policy Configure Start Pins.
+`applyOnce` is false, so Start takes the list again at each sign-in and a pin made by hand lasts until the next one.
+cabin-win pins sixteen apps, with Settings off the grid and Zotero waiting for its install, and the policy is unconfirmed until a sign-in on cabin-win shows the pins, since 24H2 and 25H2 PCs have been reported where it did nothing or, in its user form, left Start unresponsive.
+
+Decided 2026-10-19 · Design › Themes · `windows/options.nix`, `windows/lower.nix`, `windows/roles/desktop.nix`, `windows/roles/base.nix`, `docs/design/themes/windows.md`
+
+### D184
+
+With GlazeWM held ([D131](#d131)), FancyZones stands in for tiling: `look.ps1` keeps a declared two-column Letterpress layout (`install/windows/fancyzones-layout.json`) among FancyZones' custom layouts while its editor and PowerToys' settings are closed, and Shift+drag drops a window into a zone.
+Its spacing is 12, the gap between two windows on Hyprland, where a `gaps_in` of 6 insets each window, and since a grid has one spacing, the screen's edge gets 12 rather than `gaps_out`'s 18.
+The layout is picked once per monitor in the editor (`` Win+Shift+` ``), since FancyZones keeps each monitor's choice under the monitor's device and instance id, which the repo does not write; this amends [D172](#d172), which left the layout to me.
+
+Decided 2026-10-19 · Design › Shell & bars · `install/windows/fancyzones-layout.json`, `install/windows/dram-windows/look.ps1`, `windows/roles/desktop.nix`, `docs/design/shell-and-bars/zebar.md`
+
+### D185
+
+A Windows PC installed from the stick lets the Mac in from its first sign-in, keys only: `firstlogon.ps1` installs the OpenSSH server, starts sshd and ssh-agent at every boot, writes the stick's copy of the Mac's key into `administrators_authorized_keys`, makes the network Private and runs `sshd-keys-only` ([D161](#d161)), which restarts sshd at once, since its restart helper comes with the first push.
+The first logon no longer waits for a key at its end, its log being the record: I set pj's password at the next sign-in and the first push follows, and OpenSSH by hand stays only for a stick without the key.
+
+Decided 2026-10-19 · Platforms › Windows · `install/windows/dram-windows/firstlogon.ps1`, `windows/units/sshd-keys-only.ps1`, `install/windows/autounattend.xml`, `docs/platforms/windows/README.md`, `docs/security/identity/ssh.md`
+
+### D186
+
+The answer file keeps both ways past the Microsoft account: `HideOnlineAccountScreens` with the `LocalAccounts` block, the answer file's documented way, and the `BypassNRO` registry value beside it, since Microsoft removed `bypassnro.cmd` in build 26200.5516 and either may stop working in a later build.
+`tests/windows-vm.sh` runs again after each new ISO, before the install steps name it.
+
+Decided 2026-10-19 · Platforms › Windows · `install/windows/autounattend.xml`, `tests/windows-vm.sh`
+
+### D187
+
+thermos is declared and rendered (`windows/hosts/thermos.nix`, `windows/build/thermos/`) and pushed nowhere until its reset: the desktop, chat, office, college, dev, sysadmin, re-lab and wsl roles with the clone thermos-wsl, reached at its own name until it has a LAN reservation, with Proton Pass's CLI, ykman, SumatraPDF and Qalculate held as on cabin-win and usbipd-win held until [D118](#d118) is ruled.
+Its own settings are Fast Startup off, BitLocker's policy as cabin-win's ([D167](#d167)), no installers from firmware tables, cabin-win's two Windows Update restart units, and the feature version held at 25H2 by three registry values.
+None of cabin-win's dual-boot or desktop settings come along: the UTC clock, the boot guard, the Secure Boot opt-outs, the firmware-class block while [D112](#d112) is open, the WCH ban ([D142](#d142)), DNS over HTTPS on Ethernet, `services-off`, the time zone and the case panel.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/hosts/thermos.nix`, `packages/winget/host-thermos.txt`, `windows/build/thermos/`, `docs/platforms/windows/README.md`
+
+### D188
+
+thermos' power follows Arch's laptop idle rules (hypridle, logind): the screen locks at 30 minutes idle, and on battery the screen goes off and the laptop sleeps at 30 minutes, a 30-minute hibernate timeout takes it on to hibernation, and a closed lid hibernates it at once, since its sleep is Modern Standby, which drains and warms in a bag.
+On AC it never sleeps or hibernates by itself, the screen goes off at 45 minutes and a closed lid sleeps, and since Windows cannot tell a docked lid from an undocked one, a docked laptop with its lid closed sleeps too.
+Hibernation is on for it, and Fast Startup stays off.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/power-laptop.ps1`, `windows/hosts/thermos.nix`
+
+### D189
+
+[D60](#d60)'s half for thermos is the unit `sshd-manual`: sshd starts by hand, its firewall rule answers Private networks and the local subnet only, and keys only stays the base role's `sshd-keys-only`.
+The first sign-in leaves sshd starting at every boot ([D185](#d185)), so the first push needs nobody at the laptop, and the converge turns it back to Manual without stopping a running sshd; after a restart, `Start-Service sshd` comes before a push.
+
+Decided 2026-10-19 · Security › Identity · `windows/units/sshd-manual.ps1`, `windows/hosts/thermos.nix`, `docs/platforms/windows/operate.md`
+
+### D190
+
+`tests/windows-vm.sh --converge` takes the stick to a converged PC in a VM on cabin: `bin/push-windows.sh` pushes the commit to the VM's sshd on 127.0.0.1:2222 with the run's own key, a restart and a second apply follow, and `dram doctor -Json` may warn only about the boot guard, since a VM has no rEFInd, and the WSL clone and the Jagex installer, which no PC converges alone.
+For it the stick's `vm-test` holds a throwaway password that `firstlogon.ps1` sets in place of mine, and each VM test carries a throwaway key as `authorized_keys`, so the first logon's OpenSSH steps run each time.
+It had not run on 2026-10-19, when cabin was running Windows.
+
+Decided 2026-10-19 · Operations › Quality · `tests/windows-vm.sh`, `tests/README.md`, `install/windows/dram-windows/firstlogon.ps1`
+
+### D191
+
+Where a read fails, nothing is removed: `firewall-lan` keeps each Store package's rule when the package list does not load, and `dram tidy` removes nothing without a current `build\files.sha256` and manifest, since a stale list would name as stray the scripts that tasks run from the top of `C:\ProgramData\dram` ([D155](#d155)).
+`firewall-lan` drops the spare ssh rule only once the Ethernet connection reads Private, where the built-in rule admits the Mac, and `dram upgrade` upgrades nothing when a pin does not hold ([D156](#d156)).
+`sshd-keys-only` puts its checked candidate in place of `sshd_config` in one step, the first time keeping Windows' own file as `sshd_config.before-dram` ([D161](#d161)).
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/firewall-lan.ps1`, `install/windows/dram-windows/dram.ps1`, `windows/units/sshd-keys-only.ps1`
+
+### D192
+
+The feature units `wsl-features` and `windows-sandbox` read and set a Windows feature with `dism.exe /English`, never the DISM cmdlets, which throw "Class not registered" in the PowerShell 7 host that `winget configure` runs units in.
+Exit code 3010, done with a restart pending, counts as done, as [D177](#d177) has it.
+
+Decided 2026-10-19 · Platforms › Windows · `windows/units/wsl-features.ps1`, `windows/units/windows-sandbox.ps1`

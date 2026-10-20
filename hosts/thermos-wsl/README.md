@@ -7,7 +7,7 @@ Not created yet: it follows thermos' reset from this repo, then `dram harvest` i
 | | |
 |---|---|
 | Distro | `thermos-wsl`, the official Arch image, registered for pj on thermos |
-| Disk | ext4 VHDX at `C:\WSL\thermos-wsl` (thermos has only C:), capped at 96 GB; sparse once thermos' build plays the `wsl` role |
+| Disk | ext4 VHDX at `C:\WSL\thermos-wsl` (thermos has only C:), capped at 96 GB; its sparse flag reported by `wsl-distro-present`, not set |
 | Name | `/etc/wsl.conf`: `hostname=thermos-wsl`, systemd on, user pj, `appendWindowsPath=false` |
 | USB | the re-lab hardware through `usbipd attach --wsl` on demand, once usbipd-win has its waiver ([decision log](../../decisions/log.md#d118)) |
 | Updates | no LAN reservation yet, so no `address`: stage a bundle by hand (`bin/push-host.sh --wsl thermos-wsl pj@<address>`) |

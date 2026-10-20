@@ -15,11 +15,11 @@ VSCodium runs natively on Windows and edits inside the clone; git, the toolchain
 
 | Host | Windows PC | Roles | Disk | Address, for pushes |
 |---|---|---|---|---|
-| `cabin-wsl` | cabin-win | dev, sysadmin, office, college | `C:\WSL\cabin-wsl`, capped at 128 GB; sparse by the `wsl-distro-present` unit | `cabin`, Windows' OpenSSH as `cabin-win` |
+| `cabin-wsl` | cabin-win | dev, sysadmin, office, college | `C:\WSL\cabin-wsl`, capped at 128 GB; its sparse flag reported by `wsl-distro-present`, not set | `cabin`, Windows' OpenSSH as `cabin-win` |
 | `thermos-wsl` | thermos | dev, sysadmin, re-lab, office, college | `C:\WSL\thermos-wsl`, capped at 96 GB | none yet: no LAN reservation, so stage by hand |
 
 The host files set `form = "wsl"`, `gpu = "none"` and a `wsl` block.
-The Windows side is the `wsl` role of the PC's build ([Renderer](../windows/renderer.md)): WSL itself as a pinned winget package, Microsoft's WSL policies, and five units that hold the clone's steady state (the Windows features, `.wslconfig`, the ssh stanza VSCodium uses, the registered distro with its default user and sparse disk, the task that pulls staged bundles), rendered from the clone's host file and `install/windows/wslconfig` into `windows/build/<pc>/wsl/`.
+The Windows side is the `wsl` role of the PC's build ([Renderer](../windows/renderer.md)): WSL itself as a pinned winget package, Microsoft's WSL policies, and five units that hold the clone's steady state (the Windows features, `.wslconfig`, the ssh stanza VSCodium uses, the registered distro with its default user, the task that pulls staged bundles), rendered from the clone's host file and `install/windows/wslconfig` into `windows/build/<pc>/wsl/`.
 What a unit cannot do, typing the user's password, stays `install/windows/dram-windows/wsl.ps1`, the first build.
 Each clone's record is its README: [cabin-wsl](../../../hosts/cabin-wsl/README.md), [thermos-wsl](../../../hosts/thermos-wsl/README.md).
 
@@ -82,13 +82,14 @@ On thermos, its reset comes first ([Windows](../windows/README.md#thermos)).
 
    It checks `.wslconfig` first (comments aside), since `defaultVhdSize` caps only a new disk, and exits 3 when WSL was missing and Windows needs a restart.
    It sets the OpenSSH Authentication Agent to Automatic, downloads the pinned Arch image into `C:\ProgramData\dram\cache\wsl`, refuses it unless its sha256 is the pin's, and runs `wsl --install --from-file <it> --name cabin-wsl --location C:\WSL\cabin-wsl --no-launch`; without the pin it falls back to `wsl --install archlinux`, with a warning.
-   The root pass fills the keyring, runs `pacman -Syu git sudo`, puts pj in wheel with the password you type, turns on linger, writes `/etc/wsl.conf` with the distro's name and locks root's password; the distro restarts, and `wsl --manage` sets pj as the registry's default user and the disk sparse.
+   The root pass fills the keyring, runs `pacman -Syu git sudo`, puts pj in wheel with the password you type, turns on linger, writes `/etc/wsl.conf` with the distro's name and locks root's password; the distro restarts, and `wsl --manage` sets pj as the registry's default user.
+   The disk is not made sparse: WSL 2.5.6 put `wsl --manage --set-sparse` behind `--allow-unsafe`, which neither `wsl.ps1` nor a converge passes, so `wsl-distro-present` reports the flag only ([D179](../../../decisions/log.md#d179)).
    Then, as pj, it clones the repo from the bundle and runs `install/bootstrap.sh --yes`, of which WSL runs phases 1 (`dram apply`) and 3 (Nix and Home Manager) only.
    The clone checks out the newest release that knows the host, else `master` on channel main.
 
 4. Open it (`wsl -d cabin-wsl`, or its Windows Terminal profile, which takes the Letterpress defaults) and run `dram doctor`.
    Its wsl section checks the clone; the boot, network and firewall checks say they don't apply.
-   `dram apply` on Windows again: `wsl-distro-present` now holds the default user and the sparse disk, and `wsl-receive-task` installs the task.
+   `dram apply` on Windows again: `wsl-distro-present` now holds the default user and reports whether the disk is sparse, and `wsl-receive-task` installs the task.
 
 5. The YubiKey through Windows' agent, the default ([decision log](../../../decisions/log.md#d79)):
    - on Windows, with the key plugged in, `ssh-add -K` loads its resident SSH key into Windows' agent, asking for its FIDO2 PIN;
@@ -126,7 +127,7 @@ On thermos, its reset comes first ([Windows](../windows/README.md#thermos)).
   `dram update` stays yours: it asks for the password.
 - The clone: `dram update` receives a newer staged bundle first (`dram receive`), then runs as on Arch: the channel's target, the keyring, the cache, `pacman -Syu`, `dram switch`, `dram doctor --brief`.
   Instead of asking to reboot, it asks to restart the distro after `/etc/wsl.conf` changed: from Windows, `wsl.exe --terminate cabin-wsl`, then open it again.
-- Windows' side is the `wsl` role's, so `dram apply` on Windows: `.wslconfig` when its settings differ (WSL is shut down for it only when no distribution runs; otherwise the next idle stop reads it), WSL's version when `windows/packages.nix` moves the pin (never `wsl --update` by hand: it would leave the pin), the default user and the sparse disk, the ssh stanza, the task.
+- Windows' side is the `wsl` role's, so `dram apply` on Windows: `.wslconfig` when its settings differ (no unit shuts WSL down for it: WSL's VM stops by itself a minute after its last distribution and reads it at its next start), WSL's version when `windows/packages.nix` moves the pin (never `wsl --update` by hand: it would leave the pin), the default user, the ssh stanza, the task.
   The image pin moves with `bin/pin-wsl-image.sh <version>` on the Mac, which verifies the image's Sigstore signature; it matters only for the next build.
   `wsl.ps1` is for a rebuild.
 
@@ -180,6 +181,6 @@ The data-level copy is the clone's own borgmatic, as on metal, once the NAS exis
 
 ## Status
 
-As of 2026-10-19: cabin-wsl is converged and follows releases through staged bundles; cabin-win's build carries the `wsl` role, and its first `dram apply` with it (the policies, `.wslconfig`, the ssh stanza, the default user and the sparse disk, the receive task) is the next live step.
+As of 2026-10-19: cabin-wsl is converged and follows releases through staged bundles; cabin-win's build carries the `wsl` role, and its first `dram apply` with it (the policies, `.wslconfig`, the ssh stanza, the default user, the receive task) is the next live step.
 thermos-wsl waits for thermos' reset.
 The `system/` files the clone installs are described in [system/wsl/README.md](../../../system/wsl/README.md).

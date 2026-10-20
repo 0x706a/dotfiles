@@ -44,7 +44,7 @@ in
         "thunderbird/user.js.default".source = repo + "/dotfiles/.thunderbird-chrome/user.js.default";
         "vscodium/settings.json.default".source = repo + "/dotfiles/.config/VSCodium/User/settings.json.default";
         # FancyZones' Letterpress layout (two columns), which look.ps1 merges into its custom
-        # layouts: the tiling stand-in until GlazeWM (decisions/log.md#d131)
+        # layouts: the tiling stand-in until GlazeWM (decisions/log.md#d131, #d184)
         "fancyzones-layout.json".source = repo + "/install/windows/fancyzones-layout.json";
       };
     # Start's pins from this role, in Start's order after base's (the start-pins units below write

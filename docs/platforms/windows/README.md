@@ -112,7 +112,7 @@ Its own settings are a laptop's:
 | Setting | thermos | cabin-win |
 |---|---|---|
 | power | `power-laptop`: hibernation on; the laptop locks at 30 min idle; on battery it sleeps at 30 min idle and hibernates on a 30-minute timeout, and a closed lid hibernates it; on AC it never sleeps by itself, the screen goes off at 45 min and a closed lid sleeps, as Arch's hypridle and logind keep a laptop | `power-like-arch`: never sleeps, hibernation off |
-| sshd | keys only, as on every PC; it starts by hand and its rule answers Private networks and the local subnet only (`sshd-manual`, [D60](../../../decisions/log.md#d60)) | keys only, started at every boot |
+| sshd | keys only, as on every PC; it starts by hand and its rule answers Private networks and the local subnet only (`sshd-manual`, [D60](../../../decisions/log.md#d60), [D189](../../../decisions/log.md#d189)) | keys only, started at every boot |
 | Windows Update | 25H2 held by three policy values in the host file, active hours 08:00 to 02:00, no restart while pj is signed in | 26H2 held by the unit `windows-update-feature-pin`, the same two units |
 | BitLocker | the same policy: a TPM and a startup PIN, XTS-AES-256, a 48-digit recovery password; no automatic device encryption | the same |
 | boot and firmware | Fast Startup off; no installers from firmware tables; Lenovo's BIOS, EC and drivers through Windows Update while [D112](../../../decisions/log.md#d112) is open | the boot guard, the Secure Boot opt-outs, the Firmware class denied |
