@@ -42,7 +42,7 @@ The container reads the tracked files only, so a new host file or unit is render
 | `bin/push-windows.sh <host> --apply` | received and converged: `dram apply`, phases 00 to 40 |
 | `bin/push-windows.sh <host> --apply --doctor` | then `dram doctor -Brief`, exit 1 on drift |
 | `bin/push-windows.sh <host> --apply --dry-run` | received, then `winget configure test` and each script's `-DryRun`: what a converge would change |
-| `bin/push-windows.sh <host> --phase 10,30` | `dram apply -Phase 10,30`, by number or name: a partial apply, which `dram status` reports until a full one runs |
+| `bin/push-windows.sh <host> --phase 10,30` | `dram apply -Phase 10,30`, by number or name: a partial apply, which `dram status` reports until the other phases have run for the release too |
 | `bin/push-windows.sh <host> --to pj@<address>` | another address than the host file's `address` |
 | `bin/push-windows.sh <host> --force` | a push the PC's channel (`stable`) or its computer name would refuse |
 
@@ -62,7 +62,10 @@ The push needs a clean tree and a current render, and sends only the files whose
 | `bin/win.sh cabin-win dram harvest` | installed packages no document declares, as `winget:<id>` lines to paste into a list |
 | `bin/win.sh cabin-win dram upgrade -DryRun` | what `winget upgrade` would move with the declared pins set; without `-DryRun` it upgrades, then runs the doctor |
 | `bin/win.sh cabin-win dram tidy -DryRun` | the stray files at the top of `C:\ProgramData\dram` and the logs over 1 MB; without `-DryRun` it removes and trims them |
-| `bin/win.sh cabin-win dram rollback` | the release before: its plan, the uninstall lines (printed, never run), the way back |
+| `bin/win.sh cabin-win dram rollback` | the release before: its plan, the uninstall lines (printed, never run), the units only the live release declares, the way back |
+| `bin/win.sh cabin-win dram rollback -Apply -DryRun` | going back on the PC: those units undone, then the release before live and applied when its files are all there; without `-DryRun` it does it |
+| `bin/win.sh cabin-win dram apply -IfStale` | nothing, at once, on a PC that is current; what the sign-in task `\dram\apply-user` runs |
+| `bin/win.sh cabin-win dram forget -DryRun` | every step of taking `dram` off the PC; without `-DryRun` it goes (the apps stay); the Mac's half is `bin/forget-host.sh --windows <host>` |
 | `bin/win.sh cabin-win dram channel` | `stable` or `main`; `dram channel stable` takes tagged releases only |
 
 `dram` is on the PC's machine PATH (`C:\ProgramData\dram\bin\dram.cmd`).
@@ -72,9 +75,10 @@ A cmd.exe line knows no `;`, so each call is one command; on the Mac, a Windows 
 
 | File in `C:\ProgramData\dram` | Written by |
 |---|---|
-| `dram.log` | each receive and apply, one line each with its exit code; its last 500 lines once it passes 1 MB |
+| `dram.log` | each receive and apply, one line each with its exit code, and why the sign-in task applied or skipped; its last 500 lines once it passes 1 MB |
 | `configure-<document>.log` | the last apply's `winget configure` of that document, such as `configure-10-machine.log`: winget's own words for a unit that failed |
 | `doctor-<document>.log` | the last doctor's `winget configure test` of it |
+| `undo-<document>.log` | the last `dram rollback -Apply` or `dram forget` run of that undo document |
 | `debloat.log`, `autostart.log`, `autostart-report.csv`, `look.log` | the phase scripts |
 | `apply-live.log` | the desktop step after an apply |
 | `upgrade.log` | `dram upgrade` |
