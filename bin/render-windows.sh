@@ -110,7 +110,9 @@ def sha(p):
 tracked = [p for p in subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True,
            text=True).stdout.split("\0") if p and os.path.lexists(p)]
 hosts = sys.argv[1:]
-known = sorted(f[:-4] for f in os.listdir("windows/hosts") if f.endswith(".nix"))
+# no windows/hosts/ at all once the last Windows PC is forgotten (bin/forget-host.sh --windows)
+known = sorted(f[:-4] for f in os.listdir("windows/hosts") if f.endswith(".nix")) \
+    if os.path.isdir("windows/hosts") else []
 built = sorted(d for d in os.listdir("windows/build") if os.path.isdir(os.path.join("windows/build", d))) \
     if os.path.isdir("windows/build") else []
 bad = 0

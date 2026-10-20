@@ -989,7 +989,7 @@ see:    docs/operations/releases/README.md
 invoked by: by hand
 
 ```
-usage: forget-host.sh <host> [--plan | --execute [--delete-backups] [--dry-run]]
+usage: forget-host.sh [--windows] <host> [--plan | --execute [--delete-backups] [--dry-run]]
 
 Mac side of retiring a host (the host side is system/decommission.sh).
 --plan (the default) prints what --execute would do and changes nothing.
@@ -1010,18 +1010,31 @@ second typed confirmation, and ~/backups/borg/on-<host>/ (the PEER's repo
 as that host stored it) is never deleted here. Peer-side steps and the
 UniFi / GitHub steps are printed for you. Nothing is committed. Runs on the
 Mac (bash 3.2).
+With --windows the host is a Windows PC (windows/hosts/<host>.nix,
+decisions/0020), and the PC goes first: bin/win.sh <host> dram forget -DryRun,
+then dram forget, while the Mac still reaches it (a PC wiped instead needs
+neither). --execute then git rms windows/hosts/<host>.nix, windows/build/<host>/,
+packages/winget/host-<host>.txt and each windows/units/<id>.ps1 only that host
+file names, prints the packages/register.tsv rows only that host used, the
+windows/packages.nix entries for its names (the render refuses an entry no list
+has), the roles no other Windows PC plays and the docs that name it, and runs
+bin/render-windows.sh --check. Its WSL clone is an Arch host of its own:
+forget-host.sh <clone>.
 
   --plan              print the plan (default)
   --execute           do it, after the typed host name
   --delete-backups    with --execute: also rm -rf ~/backups/borg/on-<peer>/<host>
   --dry-run           with --execute: print the commands, change nothing, no prompt
+  --windows           the host is a Windows PC (no backups: --delete-backups is refused)
   -h, --help          this text
 
 needs:  git, awk, sed; sops for the recipient update (it prints the command without);
-        install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh
+        install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh; with
+        --windows install/lib/windows-host.sh and bin/render-windows.sh
 alone:  no: it edits this repo's host files, .sops.yaml and the pull list
 here:   by hand on the Mac, after system/decommission.sh --plan on the host
-exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh failed · 2 bad usage
+exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh (with --windows:
+        render-windows.sh --check) failed · 2 bad usage
 see:    docs/records/handbook/10-teardown.md, docs/operations/releases/README.md
 ```
 

@@ -17,7 +17,8 @@ let
   repo = ../.;
   wlib = import ./lib.nix { inherit lib repo; };
   nixFiles = d: map (n: d + "/${n}") (lib.attrNames (lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".nix" n) (builtins.readDir d)));
-  hosts = map (p: lib.removeSuffix ".nix" (baseNameOf p)) (nixFiles ./hosts);
+  # no hosts/ at all once the last Windows PC is forgotten (bin/forget-host.sh --windows)
+  hosts = map (p: lib.removeSuffix ".nix" (baseNameOf p)) (if builtins.pathExists ./hosts then nixFiles ./hosts else [ ]);
 
   configure = host: extra:
     let

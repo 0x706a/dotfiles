@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: forget-host.sh <host> [--plan | --execute [--delete-backups] [--dry-run]]
+# usage: forget-host.sh [--windows] <host> [--plan | --execute [--delete-backups] [--dry-run]]
 #
 # Mac side of retiring a host (the host side is system/decommission.sh).
 # --plan (the default) prints what --execute would do and changes nothing.
@@ -20,18 +20,31 @@
 # as that host stored it) is never deleted here. Peer-side steps and the
 # UniFi / GitHub steps are printed for you. Nothing is committed. Runs on the
 # Mac (bash 3.2).
+# With --windows the host is a Windows PC (windows/hosts/<host>.nix,
+# decisions/0020), and the PC goes first: bin/win.sh <host> dram forget -DryRun,
+# then dram forget, while the Mac still reaches it (a PC wiped instead needs
+# neither). --execute then git rms windows/hosts/<host>.nix, windows/build/<host>/,
+# packages/winget/host-<host>.txt and each windows/units/<id>.ps1 only that host
+# file names, prints the packages/register.tsv rows only that host used, the
+# windows/packages.nix entries for its names (the render refuses an entry no list
+# has), the roles no other Windows PC plays and the docs that name it, and runs
+# bin/render-windows.sh --check. Its WSL clone is an Arch host of its own:
+# forget-host.sh <clone>.
 #
 #   --plan              print the plan (default)
 #   --execute           do it, after the typed host name
 #   --delete-backups    with --execute: also rm -rf ~/backups/borg/on-<peer>/<host>
 #   --dry-run           with --execute: print the commands, change nothing, no prompt
+#   --windows           the host is a Windows PC (no backups: --delete-backups is refused)
 #   -h, --help          this text
 #
 # needs:  git, awk, sed; sops for the recipient update (it prints the command without);
-#         install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh
+#         install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh; with
+#         --windows install/lib/windows-host.sh and bin/render-windows.sh
 # alone:  no: it edits this repo's host files, .sops.yaml and the pull list
 # here:   by hand on the Mac, after system/decommission.sh --plan on the host
-# exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh failed · 2 bad usage
+# exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh (with --windows:
+#         render-windows.sh --check) failed · 2 bad usage
 # see:    docs/records/handbook/10-teardown.md, docs/operations/releases/README.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
@@ -39,7 +52,7 @@
 
 set -uo pipefail
 
-HOST="" MODE=plan DRY=0 DEL_BACKUPS=0
+HOST="" MODE=plan DRY=0 DEL_BACKUPS=0 WIN=0
 for a in "$@"; do
   case "$a" in
     -h | --help)
@@ -54,6 +67,7 @@ while [ $# -gt 0 ]; do
     --execute) MODE=execute ;;
     --dry-run) DRY=1 ;;
     --delete-backups) DEL_BACKUPS=1 ;;
+    --windows) WIN=1 ;;
     -*)
       sed -n '2s/^# \{0,1\}//p' "$0" >&2
       exit 2
@@ -72,6 +86,11 @@ done
   sed -n '2s/^# \{0,1\}//p' "$0" >&2
   exit 2
 }
+# a Windows PC has no Borg repository to delete
+[ "$WIN" = 0 ] || [ "$DEL_BACKUPS" = 0 ] || {
+  sed -n '2s/^# \{0,1\}//p' "$0" >&2
+  exit 2
+}
 
 die() {
   printf '\033[1;31m[!]\033[0m %s\n' "$*" >&2
@@ -80,9 +99,197 @@ die() {
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# --- what the plans share -------------------------------------------------------
+N=0
+item() {
+  N=$((N + 1))
+  printf '\n\033[1m%2d. %s\033[0m  \033[2m[%s]\033[0m\n' "$N" "$1" "$2"
+}
+cmd() { printf '      $ %s\n' "$*"; }
+note() { printf '      %s\n' "$*"; }
+# a command --execute runs, or prints under --dry-run
+run() {
+  if [ "$DRY" = 1 ]; then
+    printf '  \033[2m[dry-run] %s\033[0m\n' "$*"
+  else
+    printf '  $ %s\n' "$*"
+    "$@"
+  fi
+}
+
+# --- a Windows PC (--windows): facts, plan, execute --------------------------------
+win_facts() {
+  WMOD="windows/hosts/$HOST.nix"
+  [ -f "$WMOD" ] || die "unknown Windows host '$HOST' (hosts: $(for f in windows/hosts/*.nix; do [ -f "$f" ] && basename "$f" .nix; done | paste -sd' ' -))"
+  WBUILD="windows/build/$HOST"
+  WLIST="packages/winget/host-$HOST.txt"
+  PC="${HOST%-win}"
+  WRM="$WMOD"
+  [ ! -d "$WBUILD" ] || WRM="$WRM $WBUILD"
+  [ ! -f "$WLIST" ] || WRM="$WRM $WLIST"
+  # shellcheck source=install/lib/windows-host.sh
+  . "$REPO/install/lib/windows-host.sh"
+  TARGET="$(win_target_for "$REPO" "$HOST")"
+  OTHERS="$(for f in windows/hosts/*.nix; do if [ -f "$f" ] && [ "$f" != "$WMOD" ]; then echo "$f"; fi; done)"
+  # the units only its host file names (tests/windows-units.sh wants each id named by a role or
+  # a host file, so they go with it)
+  WUNITS=""
+  for u in windows/units/*.ps1; do
+    id="$(basename "$u" .ps1)"
+    grep -qE "^[[:space:]]+$id = \{" "$WMOD" || continue
+    # shellcheck disable=SC2086 # the other host files, one word each
+    if grep -qE "^[[:space:]]+$id = \{" windows/roles/*.nix $OTHERS; then continue; fi
+    WUNITS="${WUNITS:+$WUNITS }$u"
+  done
+  # the names of its own list, the roles no other Windows PC plays, its WSL clones (Arch hosts
+  # whose wsl.windowsHost is the PC) and the docs that name its files
+  NAMES=""
+  [ ! -f "$WLIST" ] || NAMES="$(grep -vE '^[[:space:]]*(#|$)' "$WLIST" | tr -d ' \t' | paste -sd' ' -)"
+  LONE=""
+  for r in $(sed -nE 's/^[[:space:]]*roles = \[([^]]*)\].*/\1/p' "$WMOD" | head -1 | tr -d '"'); do
+    # shellcheck disable=SC2086 # the other host files, one word each
+    grep -qE "^[[:space:]]*roles = \[[^]]*\"$r\"" $OTHERS /dev/null || LONE="${LONE:+$LONE }$r"
+  done
+  CLONES=""
+  for f in modules/hosts/*.nix; do
+    [ -f "$f" ] || continue
+    h="$(basename "$f" .nix)"
+    [ "$(host_form "$REPO" "$h")" = wsl ] || continue
+    [ "$(host_wsl "$REPO" "$h" windowsHost)" = "$PC" ] || continue
+    CLONES="${CLONES:+$CLONES }$h"
+  done
+  WDOCS="$(git grep -lE "windows/(hosts/$HOST\.nix|build/$HOST/)" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || true)"
+}
+
+# the by-hand lists the plan and --execute both print
+win_rows() {
+  local n hits=0
+  for n in $NAMES; do
+    awk -F'\t' -v n="$n" '$1 == n { printf "      packages/register.tsv:%d  %s (%s)\n", NR, $1, $2; f = 1 } END { exit !f }' packages/register.tsv && hits=1
+  done
+  if [ "$hits" = 1 ]; then
+    note "bin/check-register.py then warns that nothing declares them: drop each row, or keep it as a fail row that forbids the name."
+  else
+    note "none: $WLIST names nothing with a row."
+  fi
+}
+win_pkgnix() {
+  local n hits=0
+  for n in $NAMES; do
+    if grep -nF "\"$n\"" windows/packages.nix | sed 's/^/      windows\/packages.nix:/' | grep .; then hits=1; fi
+  done
+  if [ "$hits" = 1 ]; then
+    note "the render refuses an entry for a name no list has: delete these lines (and a comment that only they need)."
+  else
+    note "none."
+  fi
+}
+win_rest() {
+  local c s
+  [ -z "$LONE" ] || note "roles no other Windows PC plays: $LONE (their lists and role files stay, for the next PC that names them)."
+  for c in $CLONES; do
+    note "its WSL clone $c is an Arch host of its own: bin/forget-host.sh $c (dram forget leaves the clone and its disk on the PC: wsl --unregister there deletes both)."
+  done
+  grep -nE "^#:[[:space:]]+${PC}[[:space:]]" install/windows/wslconfig 2>/dev/null | sed 's/^/      install\/windows\/wslconfig:/'
+  # scripts only its host file stages: they stay in the repo, read by nothing
+  for s in $(grep -oE 'repo \+ "/install/windows/dram-windows/[^"]+"' "$WMOD" | sed -E 's/.*"\/(.*)"/\1/'); do
+    # shellcheck disable=SC2086 # the other host files, one word each
+    grep -qF "\"/$s\"" windows/roles/*.nix $OTHERS /dev/null || note "only $WMOD stages $s: it stays in the repo, staged by nothing"
+  done
+  [ -z "$WDOCS" ] || note "docs that name $WMOD or $WBUILD/ (bin/check.sh's link checks fail on them after the rm): $WDOCS"
+}
+
+win_plan() {
+  printf '\033[1mforget %s\033[0m  (a Windows PC: %s; the Mac reaches it as %s)\n' "$HOST" "$WMOD" "${TARGET:-no address}"
+  echo "--plan changes nothing. Items marked [--execute] are what --execute does; the rest is yours, by hand."
+
+  item "the PC first, while the Mac still reaches it" "by hand"
+  cmd "bin/win.sh $HOST dram forget -DryRun     # every step, nothing changed"
+  cmd "bin/win.sh $HOST dram forget             # or -KeepApps; C:\\ProgramData\\dram goes 30 s after it ends"
+  note "it puts back what each unit can undo (docs/platforms/windows/dram-ps1.md); the apps, Defender's hardening and the kernel guards stay."
+  note "a PC that is wiped or reinstalled instead needs neither line."
+
+  item "its host file, build and list" "--execute"
+  cmd "git rm -r -q $WRM"
+
+  item "the units only its host file names" "--execute"
+  if [ -n "$WUNITS" ]; then cmd "git rm -q $WUNITS"; else note "none: every unit it uses is a role's too."; fi
+
+  item "packages/register.tsv rows only it used" "by hand"
+  win_rows
+
+  item "windows/packages.nix entries for its names" "by hand"
+  win_pkgnix
+
+  item "what else names it" "by hand"
+  win_rest
+  [ -n "$LONE$CLONES$WDOCS" ] || note "nothing."
+
+  item "bin/render-windows.sh --check" "--execute"
+  cmd "bash bin/render-windows.sh --check"
+  note "every other Windows host's build is stale then (all of windows/ is each render's input): bin/render-windows.sh, commit windows/build/."
+
+  item "the Mac" "by hand"
+  cmd "ssh-keygen -R $HOST     # the known_hosts line HostKeyAlias $HOST wrote"
+  cmd "git commit -m 'forget $HOST'"
+}
+
+win_execute() {
+  cat <<EOF
+
+  ##########################################################################
+  #  FORGET $HOST (a Windows PC) on this Mac
+  #
+  #  git rm $WMOD, $WBUILD/, $WLIST and the units only it names,
+  #  then bin/render-windows.sh --check. Nothing is committed.
+  #  Not touched: the PC (dram forget runs there first), the register,
+  #  windows/packages.nix and the docs: printed for you.
+  ##########################################################################
+
+EOF
+  if [ "$DRY" = 1 ]; then
+    say "dry run: the commands, nothing changes"
+  else
+    [ -t 0 ] && [ -t 1 ] || die "refusing: --execute needs a terminal (no TTY). --dry-run shows the steps."
+    printf 'type the host name (%s) to continue, anything else to stop: ' "$HOST"
+    read -r answer
+    [ "$answer" = "$HOST" ] || die "that is not '$HOST' — nothing done"
+  fi
+
+  say "host file, build, list"
+  # shellcheck disable=SC2086 # the paths, one word each
+  run git rm -r -q $WRM
+  say "the units only $WMOD named"
+  # shellcheck disable=SC2086 # the paths, one word each
+  if [ -n "$WUNITS" ]; then run git rm -q $WUNITS; else echo "  none"; fi
+
+  say "packages/register.tsv rows only it used (by hand)"
+  win_rows
+  say "windows/packages.nix entries for its names (by hand)"
+  win_pkgnix
+  say "what else names it (by hand)"
+  win_rest
+
+  say "bin/render-windows.sh --check"
+  rc=0
+  if [ "$DRY" = 1 ]; then run bash bin/render-windows.sh --check; else bash bin/render-windows.sh --check || rc=1; fi
+
+  echo
+  say "next: the by-hand items above; bin/render-windows.sh for the remaining Windows hosts; ssh-keygen -R $HOST; git commit -m 'forget $HOST'"
+  return $rc
+}
+
 # --- facts --------------------------------------------------------------------
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO" || exit 1
+if [ "$WIN" = 1 ]; then
+  win_facts
+  case "$MODE" in
+    plan) win_plan ;;
+    execute) win_execute ;;
+  esac
+  exit $?
+fi
 MOD="modules/hosts/$HOST.nix"
 [ -f "$MOD" ] || die "unknown host '$HOST' (hosts: $(for f in modules/hosts/*.nix; do basename "$f" .nix; done | paste -sd' ' -))"
 nixval() { sed -n "s/^[[:space:]]*\(dram\.\)\{0,1\}$1[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\2/p" "$2" | head -1; }
@@ -116,14 +323,6 @@ present() { if [ -e "$1" ]; then echo "present"; else echo "absent"; fi; }
 sz() { du -sh "$1" 2>/dev/null | cut -f1; }
 
 # --- the plan (also the checklist --execute walks) ----------------------------
-N=0
-item() {
-  N=$((N + 1))
-  printf '\n\033[1m%2d. %s\033[0m  \033[2m[%s]\033[0m\n' "$N" "$1" "$2"
-}
-cmd() { printf '      $ %s\n' "$*"; }
-note() { printf '      %s\n' "$*"; }
-
 do_plan() {
   printf '\033[1mforget %s\033[0m  (its peer: %s @ %s; its address: %s; hosts backing up to it: %s)\n' \
     "$HOST" "${PEER:-none}" "${PEER_ADDR:-?}" "${ADDR:-unknown}" "${DEPENDANTS:-none}"
@@ -206,14 +405,6 @@ do_plan() {
 }
 
 # --- execute ------------------------------------------------------------------
-run() {
-  if [ "$DRY" = 1 ]; then
-    printf '  \033[2m[dry-run] %s\033[0m\n' "$*"
-  else
-    printf '  $ %s\n' "$*"
-    "$@"
-  fi
-}
 # in-place edit that keeps the file's mode and works on bash 3.2 / BSD sed
 rewrite() { # rewrite <file> <cmd...>   (cmd reads the file on stdin, writes stdout)
   local f="$1" tmp

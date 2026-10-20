@@ -91,7 +91,7 @@
     "packages/winget/sysadmin.txt": "ac83aaf3fd26e2f4577a48c63eaaf4b9188369620fef1030bce8a6a515f7b287",
     "packages/winget/wsl.txt": "6d67c261a6bc5d6978cc98b74b5aa4967e7cb282757d6d097b8f47e5a3695d2e",
     "system/refind-letterpress/background.png": "2a9b0409cfe126f1d51f4b72fc9b3b6a9eb06eafaff0406243eac1f02ebf9579",
-    "windows/default.nix": "83a9f1b42f707a7083ec30f57af63573f129e2958c15e6c4d9eb8b132de94155",
+    "windows/default.nix": "4f901f258393872c25b24df764290a3cbb1f918c002dc08aabda9f383fe40e53",
     "windows/hosts/cabin-win.nix": "fc76eb2b70902a5bc63749e98027eb5e7ffaace03fae6a2745693230912c1f0f",
     "windows/hosts/thermos.nix": "0bab2afcf25668213f6de3575e40748d5a641f510116609d1d843f66e4183a19",
     "windows/lib.nix": "ed2a3fb353bacef1679a63dff75b5e9606e4d9d22e080b98f0d00d6d8d28c574",
