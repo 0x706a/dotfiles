@@ -27,7 +27,11 @@ How copying works: [Take a piece](../README.md#take-a-piece).
 
 | Module | Division | Where | Needs | Copy alone | License |
 |---|---|---|---|---|---|
+| [btop](../dotfiles/.config/btop/README.md) | Shell & bars | `dotfiles/.config/btop/` | btop 1.4.7 from nixpkgs, tested 2026-10; a terminal with true color; one theme's `btop.theme` | yes, after copying the seed to `btop.conf` and a theme to `themes/dram.theme` | MIT |
+| [cava](../dotfiles/.config/cava/README.md) | Shell & bars | `dotfiles/.config/cava/` | cava 1.0.0, tested 2026-10; a PulseAudio server, or PipeWire with its PulseAudio service; one theme's `cava.theme` | yes, after copying the seed to `config` | MIT |
 | [gsimplecal](../dotfiles/.config/gsimplecal/README.md) | Shell & bars | `dotfiles/.config/gsimplecal/` | gsimplecal 2.5.3, tested 2026-10; Fraunces, Literata; a palette file; `dotfiles/.local/bin/gsimplecal-dram.sh` | yes, with the wrapper script and a palette | MIT |
+| [gtk-3.0](../dotfiles/.config/gtk-3.0/README.md) | Themes | `dotfiles/.config/gtk-3.0/` | GTK 3.24.52 and adw-gtk-theme 6.5, tested 2026-10; Literata; one theme's `gtk3.css` | yes, after copying the seed to `settings.ini` and a theme's `gtk3.css` to `gtk.css` | MIT |
+| [gtk-4.0](../dotfiles/.config/gtk-4.0/README.md) | Themes | `dotfiles/.config/gtk-4.0/` | GTK 4.24.1 and libadwaita 1.10.0, tested on cabin 2026-10; Literata; one theme's `gtk.css` | yes, after copying the seed to `settings.ini` and a theme's `gtk.css` beside it | MIT |
 | [hypr](../dotfiles/.config/hypr/README.md) | Shell & bars | `dotfiles/.config/hypr/` | Hyprland 0.56.2 with its Lua configuration, hypridle 0.1.8, hyprlock 0.9.6, tested 2026-10; Fraunces, Literata, EB Garamond, Monaspace Xenon; two palette files | yes, after replacing my monitors and giving it a palette | MIT; `hyprland.lua` began as Hyprland's example configuration, which is BSD-3-Clause |
 | [kitty](../dotfiles/.config/kitty/README.md) | Shell & bars | `dotfiles/.config/kitty/` | kitty 0.49.2, tested 2026-10; Monaspace Xenon and Radon, Symbols Nerd Font Mono; a colors file | yes, after giving the `include` on its last line a colors file | MIT |
 | [nwg-drawer](../dotfiles/.config/nwg-drawer/README.md) | Shell & bars | `dotfiles/.config/nwg-drawer/` | nwg-drawer 0.7.5, tested 2026-10; Fraunces, Literata; a palette file | yes, after giving `drawer.css` a palette | MIT |
@@ -56,6 +60,8 @@ How copying works: [Take a piece](../README.md#take-a-piece).
 
 | Module | Division | Where | Needs | Copy alone | License |
 |---|---|---|---|---|---|
+| [VSCodium](../dotfiles/.config/VSCodium/README.md) | Development | `dotfiles/.config/VSCodium/` | VSCodium 1.135, tested 2026-10; Monaspace Xenon, Symbols Nerd Font Mono and Noto Color Emoji; the Letterpress themes extension for the color theme | yes, after copying the seed to `settings.json`; without the extension, change or delete the `workbench.colorTheme` line | MIT |
+| [qutebrowser](../dotfiles/.config/qutebrowser/README.md) | - | `dotfiles/.config/qutebrowser/` | qutebrowser 3.7.0, tested 2026-10; Literata and Monaspace Xenon | yes | MIT |
 | [obs](../dotfiles/obs/README.md) | Profiles | `dotfiles/obs/` | OBS Studio with PipeWire screen capture; a UVC capture card and a webcam on the recorder; tested 2026-10 | yes, after choosing your own devices in OBS | MIT |
 | [flatpak](../packages/flatpak/README.md) | Packaging | `packages/flatpak/` | flatpak, `xdg-desktop-portal-gtk` and a portal for the compositor; Flathub; tested 2026-10 | yes, with `install/lib/roles.sh`; without a host file it installs the desktop list | MIT |
 | [winget](../packages/winget/README.md) | Packaging | `packages/winget/` | winget 1.28 or later on the PC, and the Microsoft Store for the `msstore:` names; a reader such as `windows/lib.nix`; tested 2026-10 | yes: each list is plain text, one prefixed name per line, comments on their own lines | MIT |

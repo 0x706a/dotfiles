@@ -38,6 +38,13 @@ Set `DRAM_REPO` when your checkout is not at `~/git/dotfiles`.
 - `bin/check.sh` §4 lints each bash script here, and §13 runs each script's `--help` and each `dram` subcommand's.
 - `bin/gen-commands-doc.py` copies each header into [Commands](../../../docs/commands.md).
 
+## Names
+
+A name with no suffix is a command: I type it, or a timer or another command runs it by that name.
+`dram-theme-auto` runs from its systemd timer, and `dram theme` runs `codium-themes-install`.
+A name that ends in `.sh` is a bash helper that Hyprland, Waybar or a keybind runs.
+A Python program never hides behind `.sh`: `dram-theme-auto` and `rec` are Python with no suffix, and `bin/check.sh` §5 warns about a `.sh` file whose first line names Python.
+
 ## Files
 
 | File | What it does | Branch |

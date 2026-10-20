@@ -76,6 +76,7 @@ docs/platforms/bench/	platforms	bench	-	docs/platforms/bench/README.md
 # Arch Linux: the user layer, the installer, roles and lists, the system layer, snapshots, hosts
 /flake.nix	platforms	arch	user-layer	docs/platforms/arch/README.md
 modules/	platforms	arch	user-layer	docs/platforms/arch/README.md
+/dotfiles/	platforms	arch	user-layer	docs/platforms/arch/README.md
 modules/hosts/	platforms	arch	hosts	docs/platforms/arch/README.md
 /hosts/	platforms	arch	hosts	docs/platforms/arch/README.md
 bin/harvest.sh	platforms	arch	hosts	docs/platforms/arch/README.md

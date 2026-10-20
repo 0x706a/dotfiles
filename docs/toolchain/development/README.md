@@ -56,7 +56,7 @@ It replaced Microsoft's VS Code on 2026-10-10: Microsoft's build fails the FOSS 
 `pkgs/vscodium-bin/` repackages the release tarball, and `REVIEW.md` there records what it checks.
 
 - `dotfiles/.config/codium-flags.conf` starts it on Wayland, with the input method and `--password-store=gnome-libsecret`.
-- `dotfiles/.config/VSCodium/User/settings.json.default` seeds the settings once. The live `settings.json` stays machine state.
+- `dotfiles/.config/VSCodium/User/settings.json.default` seeds the settings once. The live `settings.json` stays machine state ([VSCodium](../../../dotfiles/.config/VSCodium/README.md)).
 - The Letterpress themes are a generated extension ([Design](../../design/README.md)). Other extensions are not tracked: reinstall them.
 
 ## Containers

@@ -8,7 +8,7 @@ On Windows, Windows Terminal takes kitty's settings and washi's colors.
 
 | | |
 |---|---|
-| Code | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix`, `dotfiles/.config/btop/`, `dotfiles/.config/cava/`, [`dotfiles/.config/yazi/`](../../../dotfiles/.config/yazi/README.md), `bin/gen-tui-themes.py`; on Windows `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin` |
+| Code | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix`, [`dotfiles/.config/btop/`](../../../dotfiles/.config/btop/README.md), [`dotfiles/.config/cava/`](../../../dotfiles/.config/cava/README.md), [`dotfiles/.config/yazi/`](../../../dotfiles/.config/yazi/README.md), `bin/gen-tui-themes.py`; on Windows `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin` |
 | Runs on | each Arch host and WSL clone; kitty and cava with the desktop role (cabin, lantern, campfire); Windows Terminal on cabin-win |
 | Needs | kitty 0.49.2, cava 1.0.0 and yazi 26.9.1 from pacman, the other tools from nixpkgs at the versions below, Monaspace 1.400; tested 2026-10 |
 | Decided in | Windows Terminal and the prompt as on Arch ([decided 2026-10-12](../../../decisions/log.md#d86)); fastfetch, ble.sh and duf removed under [the software rules](../../../decisions/0013-software-rules-and-waivers.md) |

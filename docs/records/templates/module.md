@@ -7,7 +7,7 @@ A directory module gets this README; a single-file module carries the same facts
 
 The fact box under the lead is fixed: three rows with the labels Needs, Copy alone and License, in that order.
 `bin/gen-catalogue.py` reads it from every module README into [the catalogue](../../catalogue.md), and `bin/check.sh` §23 fails when the catalogue is stale or a box breaks the shape.
-Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`), check that the app ignores a stray `README.md`, and check the list under [Where a README cannot go](#where-a-readme-cannot-go).
+Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`, as [dotfiles](../../../dotfiles/README.md) lists them), check that the app ignores a stray `README.md`, and check the list under [Where a README cannot go](#where-a-readme-cannot-go).
 A folder that is not a part someone would copy alone takes a [folder README](folder.md) instead.
 
 ````markdown
@@ -72,7 +72,8 @@ These folders take none:
 | `.github/` | GitHub shows `.github/README.md` in place of the repo's own front page; `.github/workflows/` is fine, since Actions reads only `*.yml` |
 | `LICENSES/` | REUSE expects only license texts named by their SPDX identifier there |
 | `dotfiles/.config/themes/<theme>/` | `bin/check-themes.py` holds every theme to one set of files (`bin/check.sh` §14) |
-| `dotfiles/.config/yazi/flavors/<flavor>/` | `bin/gen-yazi-flavors.py` writes each flavor's README and reports any file it did not write |
+| `dotfiles/.config/yazi/flavors/` and below | `bin/gen-yazi-flavors.py` writes each flavor's README and reports any file it did not write |
+| `dotfiles/.vscode/extensions/letterpress-themes/themes/` | `bin/gen-vscode-themes.py` reports any file there it did not write |
 | `dotfiles/.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
 | `dotfiles/obs/<role>/` | `rec` reads each role's folders whole as the OBS seed |
 | `templates/office/` and below | `office-init` copies each folder into the user's documents, where a README becomes a file of a new repo |
