@@ -150,12 +150,13 @@ How the panel and the frame work: [pkgs/dram-case-display/README.md](../../../pk
 
 ## Status
 
-As of 2026-10-19: cabin-win runs the build of master b077a9d, converged after a restart with `dram doctor` all clear ([D153](../../../decisions/log.md#d153) to [D206](../../../decisions/log.md#d206)).
-That day's converges brought sshd to keys only, proved from the Mac with a key in and a password out, Smart App Control off, the discovery and casting firewall groups, the remote-access services and the SMB server off the LAN, the credential, logging and network baselines, Microsoft's telemetry tasks and the missing Pro privacy policies, the shell's CLI staples with kitty's keys in Windows Terminal, a quiet desktop, Start's pins by policy, a FancyZones layout, Windows Sandbox, the new apps, and the WSL clone's Windows side as the `wsl` role.
+As of 2026-10-20: cabin-win runs the build of master 1fcfc54, converged with `dram doctor` all clear ([D153](../../../decisions/log.md#d153) to [D208](../../../decisions/log.md#d208)).
+The converges of 2026-10-19 brought sshd to keys only, proved from the Mac with a key in and a password out, Smart App Control off, the discovery and casting firewall groups, the remote-access services and the SMB server off the LAN, the credential, logging and network baselines, Microsoft's telemetry tasks and the missing Pro privacy policies, the shell's CLI staples with kitty's keys in Windows Terminal, a quiet desktop, Start's pins by policy, a FancyZones layout, Windows Sandbox, the new apps, and the WSL clone's Windows side as the `wsl` role.
+A sign-in then showed Start's pins ([D183](../../../decisions/log.md#d183)), and the next converge uninstalled Elytra, the kernel anti-cheat WARDOGS brought ([D207](../../../decisions/log.md#d207)).
 Open:
 
-- a sign-in on cabin-win that shows Start's pinned grid, which confirms the policy on this build ([D183](../../../decisions/log.md#d183));
-- `dram update` in the clone cabin-wsl, which asks for the password, then `dram harvest` there;
+- WARDOGS' own uninstall, through Steam;
+- `dram update` in the clone cabin-wsl to v2026.10.30, which asks for the password, then `dram harvest` there;
 - the first run of `tests/windows-vm.sh --converge` on cabin's Arch ([D190](../../../decisions/log.md#d190));
 - thermos' reset from this repo;
 - the boot hardening on cabin (dbx, the KEK, the keys offline), which [Boot trust](../../security/boot-trust/README.md) tracks, and BitLocker after it;
