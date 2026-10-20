@@ -30,7 +30,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 | T0 | bash, git and python3; bsdtar and curl for `push-windows.sh`; ruby for `windows-units.sh` (its YAML check, as `bin/winget-diff.rb`), and for its parse step PowerShell 7 if present, else docker answering on Colima for `ps-parse.sh` (the image `nixos/nix:latest`; the network once per nixpkgs revision, to build PowerShell into the volume `dram-nix-cache`); no network otherwise and no root |
 | T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` for `linux/amd64`; pacman's download sandbox does not run under Rosetta, so the T1 tests turn it off inside the container |
 | T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
-| `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, and a Windows 11 ISO |
+| `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, openssh, and a Windows 11 ISO; `--converge` also needs a clean checkout with a current render, what the push needs (git, scp, curl, bsdtar), and 127.0.0.1:2222 free |
 | `windows-v3.sh` | what `bin/render-windows.sh` needs (Colima and the `nixos/nix` image on the Mac, or Nix), ruby and python3; no Python package, no network beyond the render's |
 
 ## Copy it alone
@@ -67,7 +67,7 @@ To reuse it, copy both files, then replace the installer call in `vm-auto.sh` an
 | `t2-bootstrap.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand on the Mac, an hour or more |
 | `t3-vm.sh` | T2-SB, T3 | Secure Boot enforcing with swtpm, snapshots with signed boot entries, a snapshot boot, the rollback | by hand on the Mac |
 | `gaming-vm.sh` | T2 | a real switch from the desktop into Gaming Mode through ly and polkit | by hand on the Mac |
-| `windows-vm.sh` | none | Windows 11 installed from `install/windows/autounattend.xml`, through the first logon, in a VM | by hand on cabin |
+| `windows-vm.sh` | none | Windows 11 installed from `install/windows/autounattend.xml`, through the first logon with the stick's key and OpenSSH keys only, in a VM; `--converge` goes on: cabin-win's release pushed over the forwarded sshd with `bin/push-windows.sh --apply`, a restart, a second apply, and `dram doctor -Json` with no drift but the boot guard's and that of the units no PC converges alone (the WSL clone, the Jagex installer) | by hand on cabin, again after every new ISO; `--converge` was written on 2026-10-19 while cabin ran Windows and has not run yet |
 
 ## Run them
 
