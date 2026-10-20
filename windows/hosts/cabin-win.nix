@@ -42,19 +42,19 @@
     };
     registry = {
       # --- beside Arch ----------------------------------------------------------------
-      # A forget puts the clock and Fast Startup back as Windows ships them (local time, on): a
-      # Windows that keeps Arch beside it after leaving dram wants both set again by hand
+      # A forget leaves both as they are: Arch still sits beside this Windows, and a clock read
+      # as local time or a hibernated NTFS volume would break it there
       utc-clock = {
         description = "the hardware clock is read as UTC (Arch keeps it so)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation'';
         name = "RealTimeIsUniversal"; type = "Dword"; data = "1";
-        undo.data = "0";
+        undo = "keep";
       };
       no-fast-startup = {
         description = "Fast Startup off (Arch mounts this disk cleanly)";
         key = ''HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power'';
         name = "HiberbootEnabled"; type = "Dword"; data = "0";
-        undo.data = "1";
+        undo = "keep";
       };
       no-auto-device-encryption = {
         description = "no automatic device encryption (BitLocker is turned on by hand)";

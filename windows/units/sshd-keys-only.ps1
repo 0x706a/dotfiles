@@ -155,23 +155,14 @@ function Set-DramUnit {
 }
 
 function Clear-DramUnit {
-  # the file from before dram's first write, when Set kept one; otherwise the keys-only file
-  # stays: a forget never turns passwords on unless the file before did. No restart here: it
-  # would cut the ssh connection that runs this; sshd reads the file at its next start
+  # keys-only stays: a PC that leaves dram keeps its sshd as hardened as it was. The file from
+  # before dram's first write stays beside it, for a restore by hand
   if (-not (Get-Sshd)) { Write-Output 'no sshd service: nothing to put back'; return }
-  if (-not (Test-Path -LiteralPath $Before)) {
-    Write-Output "sshd_config stays keys-only: there is no copy from before dram ($Before)"
-    return
+  if (Test-Path -LiteralPath $Before) {
+    Write-Output ('sshd_config stays keys-only; the file from before dram is kept as {0} (copy it over sshd_config and restart sshd to take passwords again)' -f $Before)
+  } else {
+    Write-Output 'sshd_config stays keys-only'
   }
-  Copy-Item -LiteralPath $Before -Destination $Conf -Force
-  Protect-File $Conf
-  Remove-Item -LiteralPath $Before -Force
-  $pw = 'yes (sshd''s default)'
-  foreach ($l in @(Get-Effective @(Get-Content -LiteralPath $Conf -ErrorAction SilentlyContinue))) {
-    if ($l -match '^Match ') { break }
-    if ($l -match '^PasswordAuthentication (\S+)$') { $pw = $Matches[1] }
-  }
-  Write-Output ('[!] sshd_config is the file from before dram again, PasswordAuthentication {0}: sshd takes it at its next start (Restart-Service sshd, or a restart)' -f $pw)
 }
 
 switch ($Mode) {

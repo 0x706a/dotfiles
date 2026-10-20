@@ -1077,18 +1077,6 @@ properties:
         ValueName: "ISATAP_State"
         Ensure: "Absent"
     - resource: "PSDscResources/Registry"
-      id: "no-fast-startup"
-      directives:
-        description: "undo of: Fast Startup off (Arch mounts this disk cleanly) (back to 1, as Windows ships it)"
-        allowPrerelease: true
-        securityContext: "elevated"
-      settings:
-        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power"
-        ValueName: "HiberbootEnabled"
-        ValueType: "Dword"
-        ValueData: "1"
-        Force: true
-    - resource: "PSDscResources/Registry"
       id: "six-to-four-off"
       directives:
         description: "undo of: no 6to4 tunnel (the value removed)"
@@ -1098,18 +1086,6 @@ properties:
         Key: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition"
         ValueName: "6to4_State"
         Ensure: "Absent"
-    - resource: "PSDscResources/Registry"
-      id: "utc-clock"
-      directives:
-        description: "undo of: the hardware clock is read as UTC (Arch keeps it so) (back to 0, as Windows ships it)"
-        allowPrerelease: true
-        securityContext: "elevated"
-      settings:
-        Key: "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation"
-        ValueName: "RealTimeIsUniversal"
-        ValueType: "Dword"
-        ValueData: "0"
-        Force: true
     - resource: "PSDscResources/Registry"
       id: "windows-update-drivers"
       directives:

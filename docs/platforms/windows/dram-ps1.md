@@ -83,7 +83,8 @@ A registry value's `undo` (`windows/options.nix`) decides its line: `delete` is 
 | Registry values | After a forget |
 |---|---|
 | every policy (privacy, Edge, WSL, Windows Update's drivers, BitLocker's, winget's, the network surfaces, logging) | removed: not configured, Windows' own default |
-| the UTC clock, Fast Startup, the stop screen's details and face, Sticky Keys' prompt, the layout hotkey | Windows' own value: 0, 1, 0, 0, 510, 2 |
+| the stop screen's details and face, Sticky Keys' prompt, the layout hotkey; Fast Startup on thermos | Windows' own value: 0, 0, 510, 2; 1 |
+| the UTC clock and Fast Startup on a PC beside Arch (cabin-win) | kept: Arch still reads the clock as UTC and mounts the disk |
 | `STARSHIP_CONFIG`, PowerShell 7's telemetry opt-out, 5.1's execution policy, the console delegation to Windows Terminal, Zebar's Run entry | removed: Windows ships none of them |
 | Memory Integrity, the vulnerable-driver blocklist, LSA protection, UAC's two prompts, the credential and network hardening values, the firmware-class and WCH device bans, the Secure Boot and firmware-table opt-outs, no automatic device encryption | kept: security stays on after `dram` leaves |
 
@@ -95,7 +96,7 @@ A registry value's `undo` (`windows/options.nix`) decides its line: `delete` is 
 | `dns-quad9-doh` | DNS from DHCP on the Ethernet adapter; Quad9's four addresses stay on Windows' own DoH list as shipped, no automatic upgrade and no fallback |
 | `windows-update-feature-pin`, `windows-update-active-hours`, `windows-update-no-restart-signed-in` | their policy values go: a forgotten PC is not held on 26H2 |
 | `edge-policies`, `windows-ai-off` | their policy values go |
-| `sshd-keys-only` | `sshd_config.before-dram` (Set keeps the file it first replaces) goes back, and the line says what `PasswordAuthentication` is then; without that copy the keys-only file stays; sshd reads it at its next start, never restarted under the ssh connection that runs this |
+| `sshd-keys-only` | nothing: the keys-only file stays, so a PC that leaves dram keeps taking keys only; `sshd_config.before-dram`, the file Set first replaced, stays beside it for a restore by hand |
 | `services-off` | WinRM, SSDP Discovery, the UPnP Device Host and Remote Desktop Services Manual, as shipped; Remote Registry and Routing and Remote Access stay Disabled, as shipped |
 | `smb-server-off` | the SMB server bound to the adapters again and the administrative shares allowed (back after a restart) |
 | `audit-policy` | its 23 subcategories as Windows ships them (never `auditpol /clear`, which would turn Windows' own logon auditing off), the PowerShell channel 15 MB |
@@ -109,7 +110,6 @@ A registry value's `undo` (`windows/options.nix`) decides its line: `delete` is 
 `dram forget` runs as pj, elevated, from `C:\ProgramData\dram\dram.ps1`, in nine steps: `icons.ps1 -Revert` (the icons and the Start menu as they were); every unit's Clear; the undo documents through `winget configure`; every task in `\dram\` and every `dram-*` task; the Windows Terminal fragment (`%ProgramData%\Microsoft\Windows Terminal\Fragments\dram`); `bin` off the machine PATH (`bin\dram.cmd` goes with the folder: cmd.exe still reads the shim that started the forget); the apps' uninstall lines (none with `-KeepApps`; nothing is uninstalled either way); what stays; and last `C:\ProgramData\dram`, deleted by the one-shot SYSTEM task `dram-forget` 30 s after `forget` ends, since a script cannot delete the folder it runs from.
 What stays: the apps, the settings without an inverse, the kept values above, the apps' own settings `look.ps1` wrote (each changed file has its original beside it as `<file>.before-dram`), the PowerShell profile stub (inert once `C:\ProgramData\dram` is gone), and the WSL clone with its disk (`wsl --unregister <distro>` by hand).
 Sign out once afterwards: Windows keeps the pointer, fonts and colours it loaded at sign-in until then.
-On a PC that keeps Arch beside Windows, set the UTC clock and Fast Startup off again by hand.
 The Mac's half is `bin/forget-host.sh --windows <host>` ([Teardown](../../records/handbook/10-teardown.md)).
 
 `dram rollback -Apply` goes back to `build.previous\` on the PC: the units only the live release declares are undone first (the older documents never set them back), with the undo documents cut down to those units; then, when every file the release before lists is here with its sha256 (the engine aside: the running `dram.ps1` stays), `build\` and `build.previous\` trade places, `state.json` follows, the files only the live release listed go, and `dram apply` runs.
