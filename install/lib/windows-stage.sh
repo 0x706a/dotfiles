@@ -28,7 +28,7 @@
 # needs:  bash, python3, curl, bsdtar; sha256sum or shasum
 # alone:  yes, for a manifest of the same shape: files[] entries with path, sha256 and source
 # here:   sourced by bin/push-windows.sh, install/windows/apply-windows.sh and
-#         bin/render-windows.sh; tests/push-windows.sh covers it (bin/check.sh §19)
+#         bin/render-windows.sh; tests/windows-push.sh covers it (bin/check.sh §19)
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT

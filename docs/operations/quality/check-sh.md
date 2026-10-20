@@ -36,8 +36,8 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 15 | the register | `bin/check-register.py` fails ([Quality](README.md#the-register-checker)) |
 | 16 | Gaming Mode | `tests/gaming-switch.sh` fails, or a `hypr/*.lua` file does not parse |
 | 17 | recording | `tests/rec-websocket.py` fails, or `dotfiles/obs/` holds a stream key, a password or a home path |
-| 18 | YubiKeys | `keys/ssh.pub` or `keys/pam-u2f.txt` breaks its format, a label repeats, or `tests/yubikey-t0.sh` fails |
-| 19 | Windows | `install/windows/letterpress/` or `windows/build/` is stale, a Windows source has a non-ASCII byte, or `tests/push-windows.sh` fails |
+| 18 | YubiKeys | `keys/ssh.pub` or `keys/pam-u2f.txt` breaks its format, a label repeats, or `tests/yubikey-offline.sh` fails |
+| 19 | Windows | `install/windows/letterpress/` or `windows/build/` is stale, a Windows source has a non-ASCII byte, or `tests/windows-push.sh` fails |
 | 20 | the case display | `tests/case-display.py` fails |
 | 21 | WSL clones | a `packages/wsl-skip.tsv` row has no reason or names nothing, or a clone's plan holds a metal, hardware or `[dram]` name or a session role |
 | 22 | the org chart | `docs/map.tsv` leaves a tracked path to the catch-all row, has a rule that places no path, or a directorate or division of the chart has no page (`bin/check-docs.py map`); a path pattern of `REUSE.toml` matches no tracked file (`bin/check-docs.py reuse`) |
@@ -49,7 +49,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 §6 reads `README.md`, `CHANGELOG.md`, `docs/*.md`, `docs/records/handbook/*.md`, `decisions/*.md` and a few named READMEs.
 It checks each backticked path under `system/`, `bin/`, `install/`, `modules/`, `packages/`, `docs/`, `dotfiles/`, `hosts/`, `decisions/`, `pkgs/` and `secrets/`, and accepts a prefix such as `decisions/0003`.
 It skips placeholders: a path with `...`, and a segment in capitals such as `hosts/OLD/`.
-`docs/history/` and `decisions/0007-rename-rice-to-dram.md` are left out: both record paths that no longer exist.
+`docs/history/`, `decisions/0007-rename-rice-to-dram.md` and `decisions/0028-tidy-names.md` are left out: they record paths that no longer exist.
 
 §13 puts stand-ins for `ssh`, `hyprctl`, `rofi`, `home-manager`, `borgmatic`, `pacman` and `notify-send` first on `PATH`, so a script with broken help cannot act.
 It runs each `dram` subcommand with `--help` and with a bad flag against a throwaway clone and a throwaway `HOME`, and fails if the clone changed.

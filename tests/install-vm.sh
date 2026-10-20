@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# usage: t2-vm.sh [--keep] [--boot-only] [--bench] [--roles LIST] [--sys-gib N]
+# usage: install-vm.sh [--keep] [--boot-only] [--bench] [--roles LIST] [--sys-gib N]
 #
 # Test tier T2 on the Mac (tests/README.md): an unattended
 # install into a QEMU x86_64 VM, then a boot of the installed disk with checks
 # over ssh. Uses the pinned, verified ISO (install/get-iso.sh), OVMF without
-# Secure Boot (tests/t3-vm.sh adds it), TCG emulation (slow: tens of minutes) and a local
-# http server that serves tests/vm-auto.sh and a tarball of this repo. Work dir:
+# Secure Boot (tests/rollback-vm.sh adds it), TCG emulation (slow: tens of minutes) and a local
+# http server that serves tests/install-vm-auto.sh and a tarball of this repo. Work dir:
 # ~/vm-bench/t2 (disk image, firmware vars, logs).
 #
 #   --keep        keep the disk image afterwards (default: keep too; --clean drops it)
 #   --boot-only   skip the install, boot the existing disk and run the checks
 #   --bench       the cabin bench preset (decisions/0017): two disks — system + data pool
 #                 and a work pool — in ~/vm-bench/t2-bench (the plain T2 disk is untouched)
-#   --roles LIST  the new host's roles, comma-separated (default sysadmin; tests/t2-bootstrap.sh
+#   --roles LIST  the new host's roles, comma-separated (default sysadmin; tests/bootstrap-vm.sh
 #                 needs desktop)
 #   --sys-gib N   the system pool's size (default: the preset's; 12 GiB is too small for
 #                 the desktop role plus Nix)
@@ -83,7 +83,7 @@ if [ "$BOOT_ONLY" = 0 ]; then
   bsdtar -xf "$ISO" -C "$W/kernel" arch/boot/x86_64/vmlinuz-linux arch/boot/x86_64/initramfs-linux.img || die "extract kernel"
   uuid="$(bsdtar -xOf "$ISO" loader/entries/01-archiso-linux.conf | sed -n 's/.*archisosearchuuid=\([^ ]*\).*/\1/p')"
   [ -n "$uuid" ] || die "no archisosearchuuid in the ISO"
-  cp "$REPO/tests/vm-auto.sh" "$W/www/vm-auto.sh"
+  cp "$REPO/tests/install-vm-auto.sh" "$W/www/vm-auto.sh"
   # the working tree as it is now, .git included (the installed host gets a checkout);
   # without macOS's AppleDouble ._* files, which git reads as broken pack indexes
   COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$REPO" -cf "$W/www/dotfiles.tar" . || die "tar"

@@ -40,6 +40,7 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 | `diff-hosts.sh` | compares the package sets two hosts' harvests record |
 | `forget-host.sh` | retires a host from the repo: its host files, records, keys and backups |
 | `pull-backups.sh` | pulls each host's Borg repository to the Mac |
+| `mac-launchd.sh` | installs the Mac's launchd job that runs `pull-backups.sh` daily ([macOS](../docs/platforms/macos/README.md)) |
 | `serve-repo.sh` | hands the repo to a machine booted from the Arch ISO, as a tar over HTTP |
 | `pkgs.sh` | the `[dram]` package repo: check, update, build, publish; `dram pkgs` runs it |
 | `sync-dram-repo.sh` | carries the `[dram]` repo from the builder to the other hosts through the Mac |
@@ -65,7 +66,7 @@ These paths are read by code that runs outside this folder, so a rename here cha
 | `bin/check.sh` | `dram check` on every host, and the CI workflow in `.github/workflows/check.yml` |
 | `bin/pkgs.sh` | `dram pkgs` and `dram doctor` on the hosts, and phase 2 of `install/bootstrap.sh` |
 | `bin/yubikey.sh` | `dram yubikey` on the hosts |
-| `bin/pull-backups.sh` | the Mac's launchd job, whose plist `install/mac-launchd.sh` writes with this path |
+| `bin/pull-backups.sh` | the Mac's launchd job, whose plist `bin/mac-launchd.sh` writes with this path |
 | `bin/render-windows.sh` | the flake's message for a stale Windows build, and `bin/check.sh` §19 |
 
 `bin/check.sh` §13 runs `--help` for each `bin/*.sh` and `bin/*.py`, and `bin/gen-commands-doc.py` lists them in [Commands](../docs/commands.md).

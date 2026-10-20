@@ -44,7 +44,7 @@
 #  16. Gaming Mode switching (tests/gaming-switch.sh); hypr/*.lua parse
 #  17. recording: rec against a mock obs-websocket; dotfiles/obs/ holds no keys
 #  18. YubiKeys: keys/ssh.pub and keys/pam-u2f.txt formats, one label per key across
-#      them and .sops.yaml; the pam_u2f hook and --register-yubikey (tests/yubikey-t0.sh)
+#      them and .sops.yaml; the pam_u2f hook and --register-yubikey (tests/yubikey-offline.sh)
 #  19. Windows: install/windows/letterpress/ matches what bin/gen-windows-look.py renders
 #      from the palettes; every build in windows/build/ is current - the stamp: each file
 #      its inputs.json lists hashed again, the directories it read listed again
@@ -52,7 +52,7 @@
 #      decisions/0020); every *.ps1 under install/windows and windows and every build file
 #      (the *.winget among them) is ASCII (Windows PowerShell 5.1 reads a BOM-less file as
 #      the ANSI code page); bin/push-windows.sh, install/windows/apply-windows.sh and
-#      install/lib/windows-stage.sh against a stand-in ssh/scp (tests/push-windows.sh, T0);
+#      install/lib/windows-stage.sh against a stand-in ssh/scp (tests/windows-push.sh, T0);
 #      the PowerShell's own rules read off its text - no PowerShell 7 syntax, each unit's
 #      shape, -DryRun declared, the documents YAML, the manifests JSON - then PowerShell's
 #      own parser: pwsh when it is here, else PowerShell 7 in a container under Colima,
@@ -615,7 +615,7 @@ for f in dotfiles/obs/*/scenes/*.json; do
 done
 
 # --- 18) YubiKeys: the public halves in keys/, the pam_u2f line (decisions/0019) -------
-sec "18. YubiKeys: keys/ formats and labels; tests/yubikey-t0.sh (T0)"
+sec "18. YubiKeys: keys/ formats and labels; tests/yubikey-offline.sh (T0)"
 bad=0
 # ssh.pub: resident FIDO2 keys only, each with a `yubikey:<label>` comment, labels unique
 hits="$(grep -vE '^[[:space:]]*(#|$)' keys/ssh.pub | grep -vE '^sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com AAAA[A-Za-z0-9+/]+=* yubikey:[a-z][a-z0-9-]{0,15}$' || true)"
@@ -649,15 +649,15 @@ for l in $all_l; do
   [ -z "$miss" ] || warn "YubiKey '$l' is not in:$miss (enrolled for only part of its jobs? docs/security/identity/yubikeys.md)"
 done
 [ "$bad" -eq 0 ] && ok "keys/: $(printf '%s\n' "$all_l" | grep -c .) YubiKey label(s), formats valid"
-if out="$(bash tests/yubikey-t0.sh 2>&1)"; then
+if out="$(bash tests/yubikey-offline.sh 2>&1)"; then
   ok "$(tail -1 <<<"$out")"
 else
-  fail "tests/yubikey-t0.sh:"
+  fail "tests/yubikey-offline.sh:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
 
 # --- 19) Windows: the generated Letterpress files, the rendered builds, the push; ASCII ----
-sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1 and the builds are ASCII; tests/push-windows.sh and tests/windows-units.sh (T0)"
+sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1 and the builds are ASCII; tests/windows-push.sh and tests/windows-units.sh (T0)"
 if out="$(python3 bin/gen-windows-look.py --check 2>&1)"; then
   ok "install/windows/letterpress matches the palettes (bin/gen-windows-look.py)"
 else
@@ -688,10 +688,10 @@ sys.exit(1 if bad else 0)
 else
   fail "non-ASCII bytes in Windows sources (use [char]0x2014 and friends): $out"
 fi
-if out="$(bash tests/push-windows.sh 2>&1)"; then
+if out="$(bash tests/windows-push.sh 2>&1)"; then
   ok "$(tail -1 <<<"$out")"
 else
-  fail "tests/push-windows.sh:"
+  fail "tests/windows-push.sh:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
 # the PowerShell itself, without a PC: 5.1-only syntax, the units' shape, -DryRun, YAML, JSON

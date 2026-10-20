@@ -17,7 +17,7 @@
 #                   break-glass from the ISO
 #   -h, --help      this text
 #
-# env:    DRAM_USER (default: the sudo caller, else pj); tests/yubikey-t0.sh points
+# env:    DRAM_USER (default: the sudo caller, else pj); tests/yubikey-offline.sh points
 #         DRAM_PAMD, DRAM_VENDOR_PAMD, DRAM_ETC, DRAM_PAM_U2F_SO and DRAM_U2F_SELFTEST at a
 #         temp dir (sudo's env_reset never passes them through)
 # needs:  pam-u2f, libfido2, python3 (for u2f-selftest.py), keys/pam-u2f.txt; root

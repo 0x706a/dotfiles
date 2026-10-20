@@ -43,7 +43,7 @@ DIRS = [
      "The system layer (`/etc`, the ESP, the initramfs): `sudo bash system/<script>`; "
      "every writer has `--dry-run`."),
     ("install", "`install/`",
-     "The installer and the Mac's launchd job."),
+     "The Arch installer and the first-boot bootstrap."),
 ]
 SKIP = {"house-palette.sh", "__pycache__", "check.sh"}
 
@@ -104,7 +104,7 @@ WHEN = [
         ("a backup now", "`dram backup` (= `backup` alias)", "`borgmatic --verbosity 1`"),
         ("see or verify what is there", "`dram backup list`, `dram backup check`", "borgmatic list / check"),
         ("a file back", "`dram backup restore ~/path`", "from the latest archive into `/tmp/dram-restore/`; copy it back yourself"),
-        ("the third copy on the Mac", "`bin/pull-backups.sh`", "launchd daily **06:00** + at login (`install/mac-launchd.sh`); stages each host's repo under the Borg lock, rsyncs it into `~/backups/borg/on-<host>/`; `--check` prints the copies' age"),
+        ("the third copy on the Mac", "`bin/pull-backups.sh`", "launchd daily **06:00** + at login (`bin/mac-launchd.sh`); stages each host's repo under the Borg lock, rsyncs it into `~/backups/borg/on-<host>/`; `--check` prints the copies' age"),
         ("an offline copy on the eva drive", "`backup-eva` alias", "`system/backup-eva.sh`, by hand when the drive is plugged in"),
     ]),
     ("Health", "you want", "run", "and know", [
@@ -144,11 +144,11 @@ INVOKED = {
     "render-windows.sh": "by hand on the Mac (or Arch) after a change under `windows/`, `packages/winget/` or the rice (commit `windows/build/`); `bin/check.sh` §19 (`--check`); `install/windows/apply-windows.sh` (`--check`)",
     "pin-wsl-image.sh": "by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)",
     "pkgs.sh": "`dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)",
-    "pull-backups.sh": "launchd daily 06:00 (`install/mac-launchd.sh`); by hand",
+    "pull-backups.sh": "launchd daily 06:00 (`bin/mac-launchd.sh`); by hand",
     "release.sh": "by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)",
     "push-host.sh": "by hand on the Mac; `bin/release.sh` for every host with `dram.address`",
-    "push-windows.sh": "by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/push-windows.sh` (`bin/check.sh` §19)",
-    "win.sh": "by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/push-windows.sh` (`bin/check.sh` §19)",
+    "push-windows.sh": "by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/windows-push.sh` (`bin/check.sh` §19)",
+    "win.sh": "by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/windows-push.sh` (`bin/check.sh` §19)",
     "apply-ly.sh": "`system-dram.sh`, `harden.sh` step 6, `install/bootstrap.sh`; by hand",
     "apply-refind.sh": "`system-dram.sh` (a `dram apply` hook); by hand",
     "plymouth-setup.sh": "`system-dram.sh` (a `dram apply` hook); by hand",

@@ -2,7 +2,7 @@
 # LUKS2 helpers for system/tpm2-enroll.sh and system/fido2-enroll.sh (decisions/0011,
 # decisions/0019): the systemd tokens a volume holds, the rd.luks.options= they call for,
 # the kernel command line edit, and the TPM2 keyslot's `prefer` priority. Sourced, never
-# run. tests/yubikey-t0.sh points DRAM_LUKS_JSON at a saved header dump and DRAM_CMDLINE
+# run. tests/yubikey-offline.sh points DRAM_LUKS_JSON at a saved header dump and DRAM_CMDLINE
 # at a copy of /etc/kernel/cmdline.
 
 # luks_meta <dev>: the volume's LUKS2 metadata as JSON

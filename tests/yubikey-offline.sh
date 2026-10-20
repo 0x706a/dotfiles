@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: yubikey-t0.sh
+# usage: yubikey-offline.sh
 #
 # Test tier T0 for the YubiKeys (decisions/0019), any machine with bash, no key needed:
 # system/yubikey-setup.sh against throwaway copies of Arch's PAM files (the pam_u2f
@@ -229,7 +229,7 @@ HOME="$T/home" bash "$REPO/bin/yubikey.sh" use spare >/dev/null 2>&1
 expect_eq "yubikey use spare: the signing link" "$(readlink "$T/home/.ssh/id_ed25519_sk"):$(readlink "$T/home/.ssh/id_ed25519_sk.pub")" "id_ed25519_sk_rk_dram-spare:id_ed25519_sk_rk_dram-spare.pub"
 
 [ "$FAILS" -eq 0 ] || {
-  echo "yubikey-t0: $FAILS check(s) failed" >&2
+  echo "yubikey-offline: $FAILS check(s) failed" >&2
   exit 1
 }
-echo "yubikey-t0: all checks passed"
+echo "yubikey-offline: all checks passed"

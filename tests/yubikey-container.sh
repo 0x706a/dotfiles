@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: yubikey-t1.sh
+# usage: yubikey-container.sh
 #
 # Test tier T1 for the YubiKeys (decisions/0019), inside a throwaway amd64 Arch
 # container as root — it rewrites /etc/pam.d and refuses to run anywhere else. Real
@@ -10,7 +10,7 @@
 # install/lib/luks.sh on a file-backed LUKS2 header, and harden.sh's sshd drop-in
 # through `sshd -T`. From the Mac (tests/README.md, Colima profile t1):
 #   docker --context colima-t1 run --rm --platform linux/amd64 -v "$PWD:/repo:ro" \
-#     archlinux:latest bash /repo/tests/yubikey-t1.sh
+#     archlinux:latest bash /repo/tests/yubikey-container.sh
 #
 #   -h, --help    this text
 #
@@ -31,11 +31,11 @@ esac
 
 set -uo pipefail
 [ -f /.dockerenv ] || [ -f /run/.containerenv ] || {
-  echo "yubikey-t1: not inside a container — refusing (it rewrites /etc/pam.d)" >&2
+  echo "yubikey-container: not inside a container — refusing (it rewrites /etc/pam.d)" >&2
   exit 1
 }
 [ "$(id -u)" -eq 0 ] || {
-  echo "yubikey-t1: run as root inside the container" >&2
+  echo "yubikey-container: run as root inside the container" >&2
   exit 1
 }
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -143,7 +143,7 @@ grep -qi '^authorizedkeysfile .ssh/authorized_keys /etc/ssh/authorized_keys.d/%u
 grep -qi '^pubkeyauthoptions touch-required' <<<"$t" && ok "sshd -T: touch-required" || bad "sshd -T: touch-required"
 
 [ "$FAILS" -eq 0 ] || {
-  echo "yubikey-t1: $FAILS check(s) failed" >&2
+  echo "yubikey-container: $FAILS check(s) failed" >&2
   exit 1
 }
-echo "yubikey-t1: all checks passed"
+echo "yubikey-container: all checks passed"

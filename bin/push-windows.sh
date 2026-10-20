@@ -46,7 +46,7 @@
 #         install/lib/windows-host.sh and the committed render in windows/build/<host>/;
 #         Windows' OpenSSH on the PC; bin/push-host.sh for the clones' bundle
 # alone:  no: it stages from this repo's render and pins, for dram.ps1 on the PC
-# here:   by hand on the Mac after bin/render-windows.sh; tests/push-windows.sh runs it
+# here:   by hand on the Mac after bin/render-windows.sh; tests/windows-push.sh runs it
 #         against stand-ins (bin/check.sh §19)
 # env:    DRAM_WIN_SSH   extra ssh/scp options, before this script's own (for example -i KEY)
 #         NO_COLOR        plain output (colour is for a terminal only)

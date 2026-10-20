@@ -48,7 +48,7 @@ A file here reaches a PC only when a role stages it by path, and each build's `i
 | `upstream/` | the third-party theme sources the generator starts from | [Design](../../docs/design/README.md) |
 
 `tests/windows-vm.sh` installs the ISO with the answer file in a VM on cabin first; its replacement of the windowsPE block between the `dram:pe` markers is the only change it makes.
-`tests/push-windows.sh` checks `apply-windows.sh` and the push against a stand-in ssh, in `bin/check.sh` §19.
+`tests/windows-push.sh` checks `apply-windows.sh` and the push against a stand-in ssh, in `bin/check.sh` §19.
 `letterpress/` takes no hand-written file: `bin/gen-windows-look.py --check` fails on any file it didn't write, and a plain run deletes it.
 
 ## License

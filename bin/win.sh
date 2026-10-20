@@ -18,7 +18,7 @@
 #
 # needs:  ssh; windows/hosts/<host>.nix (or a WSL clone's host file) naming the address
 # alone:  yes: put user@address in TO and drop the host-file lookup
-# here:   by hand on the Mac; tests/push-windows.sh runs it against a stand-in ssh (bin/check.sh §19)
+# here:   by hand on the Mac; tests/windows-push.sh runs it against a stand-in ssh (bin/check.sh §19)
 # env:    DRAM_WIN_SSH   extra ssh options, before this script's own (for example -i KEY)
 # exit:   the command's exit code (255: ssh could not connect) · 2 bad usage, or no address
 # see:    docs/platforms/windows/dram-ps1.md, docs/operations/releases/pushes.md

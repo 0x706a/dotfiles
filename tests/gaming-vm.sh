@@ -2,7 +2,7 @@
 # usage: gaming-vm.sh [PKGDIR]
 #
 # Test tier T2 for Gaming Mode switching (decisions/0012), best-effort on the Mac: boots a
-# COPY of the disk tests/t2-vm.sh installed, installs ly, polkit, Hyprland, gamescope and
+# COPY of the disk tests/install-vm.sh installed, installs ly, polkit, Hyprland, gamescope and
 # the built [dram] packages (gamescope-session, gamescope-session-steam, dram-gaming-mode
 # from PKGDIR, default ~/vm-bench/gaming/pkgs, where the built packages are copied), then
 # drives a real switch:
@@ -46,7 +46,7 @@ die() {
   exit 1
 }
 log() { echo "gaming-vm: $(date +%T) $*"; }
-[ -f "$T2" ] || die "no T2 disk — run tests/t2-vm.sh first"
+[ -f "$T2" ] || die "no T2 disk — run tests/install-vm.sh first"
 for p in gamescope-session gamescope-session-steam dram-gaming-mode; do
   ls "$PKGDIR"/$p-[0-9r]*.pkg.tar.zst >/dev/null 2>&1 || die "no $p package in $PKGDIR (build pkgs/ first)"
 done

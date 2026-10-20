@@ -36,7 +36,7 @@ It records what it did in `/etc/dram/install-facts.env`, which bootstrap reads i
 | `bench` | cabin ([decision 0017](../../../decisions/0017-cabin-bench-layout.md)) | NVMe 1: ESP 4 GiB, system pool 512 GiB, data pool; NVMe 2: one work pool; no LUKS |
 | `laptop` | lantern | ESP 4 GiB, LUKS2 with btrfs on the rest, a swapfile the size of RAM for hibernation |
 | `admin` | a homelab admin box | ESP 2 GiB, LUKS2 with one btrfs pool |
-| `vm-test` | the VM install test (`tests/t2-vm.sh`) | ESP 1 GiB, a 12 GiB system pool and a data pool, serial console |
+| `vm-test` | the VM install test (`tests/install-vm.sh`) | ESP 1 GiB, a 12 GiB system pool and a data pool, serial console |
 
 The data pool (`/data/games`, `/data/emulation`, `/data/recordings`) and cabin's work pool (`/data/vm`, `/data/ml`, `/data/scratch`, containers) are separate filesystems, so a reinstall could keep them.
 The installer still wipes every disk it is given: copy what matters off first ([handbook chapter 5](../../records/handbook/05-backup-restore.md)).

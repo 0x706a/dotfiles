@@ -47,7 +47,7 @@ Windows is waived (FOSS rule) because not everything runs on Linux ([D148](log.m
 ## Consequences
 
 - `install/arch-install.sh` takes `--work-disk` (same safety: listed, Windows refused, the
-  serial typed); `install/presets/bench.env`; `tests/t2-vm.sh --bench` installs both disks.
+  serial typed); `install/presets/bench.env`; `tests/install-vm.sh --bench` installs both disks.
 - The data that must survive an Arch reinstall lives on the data and work pools; the test
   bench OSes keep their own data on their own partitions.
 
@@ -62,7 +62,7 @@ Decided: the bench starts on the open-source nouveau GPU driver ([D83](log.md#d8
 
 ## How it is checked
 
-`install/arch-install.sh` refuses a disk carrying NTFS, BitLocker or a Windows ESP and wants its serial typed; `tests/t2-vm.sh --bench` installs across two disks in QEMU, by hand.
+`install/arch-install.sh` refuses a disk carrying NTFS, BitLocker or a Windows ESP and wants its serial typed; `tests/install-vm.sh --bench` installs across two disks in QEMU, by hand.
 `dram doctor --boot` warns when Windows' boot files reappear on Arch's ESP or no NVRAM entry starts Windows' own ESP.
 
 ## History

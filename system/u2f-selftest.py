@@ -17,7 +17,7 @@ cannot answer there (root is locked: a sudo that cannot pass is a lockout). Root
 needs:  Python 3 (standard library), Linux-PAM, pam-u2f; root
 alone:  yes, with system/pam-u2f.conf beside it in system/ (or your own pam_u2f line)
 here:   system/yubikey-setup.sh runs it before it switches the second factor on;
-        tests/yubikey-t1.sh shows it failing fast without a key
+        tests/yubikey-container.sh shows it failing fast without a key
 exit:   0 a listed key answered · 1 it did not (no key here, no touch, a wrong
         credential) or not root · 2 bad usage
 see:    docs/security/identity/yubikeys.md, decisions/0019-yubikeys.md

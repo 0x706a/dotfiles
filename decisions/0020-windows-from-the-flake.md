@@ -99,12 +99,12 @@ gaming,creator,dev}.nix`, `windows/hosts/cabin-win.nix`, `windows/units/*.ps1` (
 `install/lib/windows-stage.sh` (manifest-driven, shared with `bin/push-windows.sh`),
 `install/windows/fonts.lock`, `install/windows/cursors.notice`, `apply-windows.sh` and
 `dram-windows/converge.ps1` on the build; `bin/check.sh` §19, `bin/check-register.py`,
-`tests/push-windows.sh`; `docs/platforms/windows/README.md`.
+`tests/windows-push.sh`; `docs/platforms/windows/README.md`.
 
 ## How it is checked
 
 `bin/check.sh` §19 runs `bin/render-windows.sh --check`: each committed build is current, every input its `inputs.json` lists hashed again.
-The same section runs `bin/gen-windows-look.py --check`, holds every Windows source and build file to ASCII, and runs `tests/push-windows.sh` against a stand-in ssh and scp.
+The same section runs `bin/gen-windows-look.py --check`, holds every Windows source and build file to ASCII, and runs `tests/windows-push.sh` against a stand-in ssh and scp.
 `nix flake check` compares each committed build with its render, and `bin/check-register.py` (§15) fails a WinGetPackage unit no list names.
 On the PC, `dram doctor` tests every document in its desired state.
 

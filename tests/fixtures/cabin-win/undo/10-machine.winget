@@ -2,7 +2,7 @@
 #
 # tests/fixtures/cabin-win/undo/10-machine.winget - a stand-in for windows/build/cabin-win's undo
 # document beside 10-machine.winget, in the renderer's shape (bin/render-windows.sh), for
-# tests/push-windows.sh: the registry value put back as Windows ships it.
+# tests/windows-push.sh: the registry value put back as Windows ships it.
 properties:
   configurationVersion: "0.2.0"
   resources:

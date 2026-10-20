@@ -38,6 +38,7 @@ A number of either kind is never reused, and a superseded decision stays, linked
 | [0025](0025-one-look-on-every-os.md) | One look on every OS, Windows themed from Arch's palettes | accepted 2026-10-12 | Design › Themes |
 | [0026](0026-clean-windows.md) | Clean Windows, a declared list of what it must not have | accepted 2026-10-12 | Platforms › Windows |
 | [0027](0027-case-display.md) | The case display runs my own code on both OSes | accepted 2026-10-12 | Design › Shell & bars |
+| [0028](0028-tidy-names.md) | A file is named for its subject, and every rename is listed here | accepted 2026-10-20 | Office of Records |
 
 ## Open decisions
 
@@ -104,3 +105,4 @@ Decided, and waiting on a named condition before anything is built.
 | Operations › Releases & pushes | none | [D2](log.md#d2), [D159](log.md#d159) |
 | Operations › Backups | [0014](0014-backups-paused-until-nas.md) | [D12](log.md#d12), [D47](log.md#d47), [D48](log.md#d48), [D49](log.md#d49), [D50](log.md#d50), [D176](log.md#d176) |
 | Operations › Quality | none | [D26](log.md#d26), [D160](log.md#d160), [D190](log.md#d190) |
+| Office of Records | [0028](0028-tidy-names.md) | [D209](log.md#d209) |

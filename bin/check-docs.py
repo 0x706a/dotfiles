@@ -10,8 +10,8 @@ Checks that the documentation holds together, with the standard library only.
   reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
-           exists; docs/history/ (frozen pages) and decisions/0007 (old paths
-           tabulated beside the new) are left out
+           exists; docs/history/ (frozen pages), decisions/0007 and decisions/0028
+           (old paths tabulated beside the new) are left out
   see      every repo path on a `see:` line of a script or module header exists (and
            its #anchor, when it has one)
   private  tracked text carries none of the words this clone keeps out of the tree:
@@ -47,8 +47,9 @@ SELF = "bin/check-docs.py"
 TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles", "hosts",
            "decisions", "pkgs", "secrets", "windows", "tests", "keys", "templates",
            ".github", "LICENSES")
-# Pages that describe another tree on purpose: frozen history, a rename table.
-LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"))
+# Pages that describe another tree on purpose: frozen history, the rename tables.
+LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"),
+              re.compile(r"^decisions/0028-"))
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",
               ".otf", ".woff", ".woff2", ".crt", ".der", ".cer", ".p7b", ".vsix", ".zip",
               ".gz", ".xz", ".zst", ".tar", ".pdf", ".mp4", ".webm", ".ogg", ".wav", ".bin"}

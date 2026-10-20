@@ -43,7 +43,7 @@ Its main problem: kernels on the ESP are not inside a root snapshot, so a rolled
 
 ## How it is checked
 
-- `tests/t2-vm.sh` installs into a QEMU VM and boots the result; `tests/t3-vm.sh` boots a copy with Secure Boot in Setup Mode and a software TPM, runs `system/secureboot-setup.sh`, and drills a rollback.
+- `tests/install-vm.sh` installs into a QEMU VM and boots the result; `tests/rollback-vm.sh` boots a copy with Secure Boot in Setup Mode and a software TPM, runs `system/secureboot-setup.sh`, and drills a rollback.
 - `system/secureboot-test.sh` proves, on the hardware, that the firmware refuses an unsigned image.
 - `dram doctor --boot` warns when Secure Boot is off, a kernel has no UKI on the ESP, or `sbctl verify` finds an unsigned file of mine.
 

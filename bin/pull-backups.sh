@@ -15,7 +15,7 @@
 # on-<host>/.pulled marker is younger than 20 h is skipped too (the launchd
 # job also runs at every login, RunAtLoad). At the end, a WARN line per host
 # whose copy is older than 2 days or has no marker yet. Scheduled by
-# install/mac-launchd.sh (daily 06:00 and at login, after the 03:00 host
+# bin/mac-launchd.sh (daily 06:00 and at login, after the 03:00 host
 # backups); run by hand any time. Log: ~/backups/borg/pull.log. Runs on the
 # Mac (bash 3.2, openrsync); the hosts need borg + rsync (packages/base.txt).
 #
@@ -27,7 +27,7 @@
 #         each host file's address and backupPeer
 # alone:  yes, after replacing the host lookup with a list of your own hosts
 # here:   paused with the backups until the NAS (decisions/0014): it pulls only hosts whose
-#         file names a backupPeer; install/mac-launchd.sh schedules it
+#         file names a backupPeer; bin/mac-launchd.sh schedules it
 # exit:   0 ok · 1 a staging or rsync step failed, or (--check) a copy is stale or missing · 2 bad usage
 # see:    docs/operations/backups/README.md
 

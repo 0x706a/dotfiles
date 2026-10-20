@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# usage: vm-auto.sh
+# usage: install-vm-auto.sh
 #
-# Runs INSIDE the Arch ISO under QEMU (tests/t2-vm.sh boots the ISO with
-# script=http://10.0.2.2:8000/vm-auto.sh). Fetches this repo as a tarball from
+# Runs INSIDE the Arch ISO under QEMU (tests/install-vm.sh serves it as vm-auto.sh and
+# boots the ISO with script=http://10.0.2.2:8000/vm-auto.sh). Fetches this repo as a tarball from
 # the Mac's http server, then runs install/arch-install.sh unattended with the
-# vm-test preset; every line goes to the serial console, which t2-vm.sh logs.
+# vm-test preset; every line goes to the serial console, which install-vm.sh logs.
 # The arch-install.sh options come from the kernel command line (dram.*).
 #
 #   -h, --help    this text
 #
 # exit: 0 installed (and powered off) · 1 a step failed · 2 bad usage
-# see: tests/t2-vm.sh
+# see: tests/install-vm.sh
 
 case "${1:-}" in
   "") ;;

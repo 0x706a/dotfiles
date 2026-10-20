@@ -96,4 +96,4 @@ How copying works: [Take a piece](../README.md#take-a-piece).
 
 | Module | Division | Where | Needs | Copy alone | License |
 |---|---|---|---|---|---|
-| [tests](../tests/README.md) | Quality | `tests/` | bash and python3 for T0; Colima with an amd64 Arch container for T1; QEMU, edk2's OVMF and swtpm for T2 and T3; tested on the Mac in 2026-10 | no: each test drives this repo's scripts; the VM harness of `t2-vm.sh` and `vm-auto.sh` is the part worth borrowing | MIT |
+| [tests](../tests/README.md) | Quality | `tests/` | bash and python3 for T0; Colima with an amd64 Arch container for T1; QEMU, edk2's OVMF and swtpm for T2 and T3; tested on the Mac in 2026-10 | no: each test drives this repo's scripts; the VM harness of `install-vm.sh` and `install-vm-auto.sh` is the part worth borrowing | MIT |

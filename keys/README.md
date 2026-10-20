@@ -35,7 +35,7 @@ It worked when `ssh` asks for a touch, and `sudo -v` asks for the password and t
 `system/harden.sh` rewrites `/etc/ssh/authorized_keys.d/<login>` from `ssh.pub` on every run, so a deleted line is gone at the next run.
 `system/yubikey-setup.sh` writes the host's map from `pam-u2f.txt`, and switches the second factor on only after a listed key answers a test touch at that machine.
 `modules/dev.nix` makes the YubiKey's SSH key git's signing key and puts both keys in `allowed_signers`.
-`bin/check.sh` §18 checks both formats, one label per key across `ssh.pub`, `pam-u2f.txt` and `.sops.yaml`, and runs `tests/yubikey-t0.sh`.
+`bin/check.sh` §18 checks both formats, one label per key across `ssh.pub`, `pam-u2f.txt` and `.sops.yaml`, and runs `tests/yubikey-offline.sh`.
 
 ## Files
 

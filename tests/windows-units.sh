@@ -15,7 +15,7 @@
 # its id. Every script a build's
 # manifest names with "dryRun": "-DryRun" declares [switch]$DryRun (dram.ps1's own rule, read
 # here on the Mac). Every windows/build/*/*.winget and undo/*.winget is YAML (ruby's psych, as
-# bin/winget-diff.rb reads them) and every windows/build/*/*.json and tests/fixtures/*.json is JSON.
+# bin/winget-diff.rb reads them) and every windows/build/*/*.json and tests/fixtures/*/*.json is JSON.
 # The debloat page's Package and Program tables name exactly debloat.ps1's $Appx and $Win32. Last,
 # PowerShell's own parser reads every .ps1, as dram receive does: pwsh when it is installed,
 # else tests/ps-parse.sh when docker answers on Colima - PowerShell 7 in a container, which
@@ -180,7 +180,8 @@ else
 fi
 jbad=0
 jn=0
-for j in windows/build/*/*.json tests/fixtures/*.json; do
+for j in windows/build/*/*.json tests/fixtures/*/*.json; do
+  [ -f "$j" ] || continue
   python3 -I -m json.tool "$j" >/dev/null 2>&1 || {
     bad "$j: not JSON"
     jbad=$((jbad + 1))

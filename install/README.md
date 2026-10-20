@@ -36,7 +36,7 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `arch-install.sh` | from the ISO: partitions, btrfs subvolumes, pacstrap from the pinned mirrors, the UKI and systemd-boot, the user, this repo, the host file, `/etc/dram/install-facts.env` |
 | `bootstrap.sh` | at the first login: detection, then phases 1 to 6: packages and `dram apply`, `[dram]`, Nix and Home Manager, the greeter, early KMS, hardening |
 | `presets/{desktop,bench,laptop,admin}.env` | the disk layouts: campfire and single-disk desktops, cabin, lantern, a homelab admin box |
-| `presets/vm-test.env` | the layout of the VM install test (`tests/t2-vm.sh`) |
+| `presets/vm-test.env` | the layout of the VM install test (`tests/install-vm.sh`) |
 | `lib/detect.sh` | CPU, GPU, laptop or desktop, WSL or metal, boot mode; sourced, not run |
 | `lib/roles.sh` | the only reader of a host's roles and lists; sourced by bootstrap, `dram`, `bin/check.sh` and the Mac's tools |
 | `lib/luks.sh` | the LUKS2 helpers the installer and the TPM2 and YubiKey enrolments share |
@@ -45,11 +45,10 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `get-iso.sh`, `iso.pin` | downloads the pinned ISO and checks its sha256 and Arch's release signature |
 | `mirrorlist` | the mirrors the installer and a new host use until reflector ranks them |
 | `nix-install.sha256` | the pinned Nix installer bootstrap checks before running it |
-| `mac-launchd.sh` | the Mac's daily backup pull ([macOS](../docs/platforms/macos/README.md)) |
 | `windows/` | installing and converging a Windows PC ([install/windows/README.md](windows/README.md)) |
 
 `bin/serve-repo.sh` on the Mac hands this repo to the ISO as a tar, since the ISO has no git.
-`tests/t2-vm.sh` runs the installer and bootstrap end to end in a VM on the Mac, and `tests/t3-vm.sh` drills a rollback.
+`tests/install-vm.sh` runs the installer and bootstrap end to end in a VM on the Mac, and `tests/rollback-vm.sh` drills a rollback.
 [Handbook chapter 1](../docs/records/handbook/01-install.md) is the walk-through.
 
 ## License

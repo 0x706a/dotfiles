@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# usage: push-windows.sh
+# usage: windows-push.sh
 #
 # Test tier T0 for bin/push-windows.sh, bin/win.sh, install/windows/apply-windows.sh,
 # install/lib/windows-stage.sh and install/lib/windows-host.sh (decisions/0020), any machine with bash,
 # git, python3, bsdtar and curl; no Windows, no network. A throwaway repo holds the sources the
 # fixture names, stand-in pins (fonts and cursors fetched from file://) and the render
-# tests/fixtures/cabin-win.manifest.json with its three documents and one undo document
-# (tests/fixtures/cabin-win/),
+# tests/fixtures/cabin-win/ (manifest.json, three documents and one undo document),
 # in the renderer's shape (bin/render-windows.sh): each files[] entry with its source, the
 # documents under build/; each sha256 is filled in from the sources and the stand-ins. It
 # pushes to a stand-in ssh and scp that log every command and play cmd.exe on a directory
@@ -172,7 +171,7 @@ chmod +x "$T/bin/ssh" "$T/bin/scp"
 
 # --- the throwaway repo -------------------------------------------------------------------------
 SB="$T/repo"
-FIX="$REPO/tests/fixtures/cabin-win.manifest.json"
+FIX="$REPO/tests/fixtures/cabin-win/manifest.json"
 mkdir -p "$SB/bin" "$SB/modules" "$SB/windows/build/cabin-win" "$SB/system/wsl"
 cp "$REPO/bin/push-windows.sh" "$REPO/bin/push-host.sh" "$REPO/bin/win.sh" "$SB/bin/"
 cp -R "$REPO/install" "$SB/"
@@ -203,13 +202,13 @@ printf 'garamond\n' >"$T/src/garamond.ttf"
 printf 'arrow\n' >"$T/src/default.cur"
 printf 'busy\n' >"$T/src/progress.ani"
 {
-  echo "# stand-in fonts.pin (tests/push-windows.sh)"
+  echo "# stand-in fonts.pin (tests/windows-push.sh)"
   echo "monaspace file://$T/src/monaspace.zip $(sha "$T/src/monaspace.zip") --exclude=*Wide* *MonaspaceXenon-*.otf"
   echo "nerd-symbols file://$T/src/symbols.ttf $(sha "$T/src/symbols.ttf") =SymbolsNerdFontMono-Regular.ttf"
   echo "eb-garamond file://$T/src/garamond.ttf $(sha "$T/src/garamond.ttf") =EBGaramond[wght].ttf"
 } >"$SB/install/windows/fonts.pin"
 {
-  echo "# stand-in cursors.pin (tests/push-windows.sh)"
+  echo "# stand-in cursors.pin (tests/windows-push.sh)"
   echo "Arrow file://$T/src/default.cur $(sha "$T/src/default.cur") =default.cur"
   echo "AppStarting file://$T/src/progress.ani $(sha "$T/src/progress.ani") =progress.ani"
 } >"$SB/install/windows/cursors.pin"
@@ -490,7 +489,7 @@ expect "apply-windows.sh: the converge, as a dry run" '[ "$(logged "converge.ps1
 expect "apply-windows.sh again: fonts and cursors unchanged, not copied" 'grep -q "fonts: unchanged" "$T/out" && grep -q "cursors: unchanged" "$T/out" && ! grep -q "^scp .*/fonts " "$T/log"'
 
 [ "$FAILS" -eq 0 ] || {
-  echo "push-windows: $FAILS check(s) failed" >&2
+  echo "windows-push: $FAILS check(s) failed" >&2
   exit 1
 }
-echo "push-windows: all checks passed"
+echo "windows-push: all checks passed"

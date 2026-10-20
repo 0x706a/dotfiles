@@ -218,7 +218,7 @@ copy of each host's data.
    outside this dram uses it.
 3. **The hosts.** For each, `decommission.sh --plan`, then `--execute` (with
    `--delete-age-key` when you will never read `secrets/pj.yaml` again).
-4. **The Mac's part.** `bash install/mac-launchd.sh --uninstall` if the pull job is still
+4. **The Mac's part.** `bash bin/mac-launchd.sh --uninstall` if the pull job is still
    loaded (`--status` exits 1 when it is not). Then, only once step 1 is done:
    `~/backups/dram/` (the `[dram]` package mirror), `~/backups/<host>/`, and the older
    copies in `~/backups/` (the Borg mirrors, the 2026-10 one-offs).
@@ -241,7 +241,7 @@ The Mac holds four roles. Each moves to another machine before the Mac goes.
 | The `[dram]` carrier | `bin/sync-dram-repo.sh`, `~/backups/dram/` | the same clone; the mirror refetches from the builder on the first run |
 | The copies you keep | `~/backups/<host>/` (chapter 5 §3) | copy them over, and keep the external-disk copy current |
 
-Then on the Mac: `bash install/mac-launchd.sh --uninstall` if the pull job is still
+Then on the Mac: `bash bin/mac-launchd.sh --uninstall` if the pull job is still
 loaded, delete `~/backups` once the new box holds every copy, and the clone. Nothing on the
 hosts changes except the `authorized_keys` lines.
 

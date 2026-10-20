@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# usage: t2-bootstrap.sh [--keep]
+# usage: bootstrap-vm.sh [--keep]
 #
 # Test tier T2b on the Mac: the first boot of a machine install/arch-install.sh made,
-# the way handbook 01 §6 runs it. Boots the T2 disk (made first with `tests/t2-vm.sh
+# the way handbook 01 §6 runs it. Boots the T2 disk (made first with `tests/install-vm.sh
 # --roles desktop --sys-gib 28`) through a throwaway qcow2 overlay, commits the host file
 # the installer wrote (a flake sees only tracked files), runs `install/bootstrap.sh --yes`
 # over ssh (phases 1-5 unasked; `dram apply --yes` skips the ask hooks; phase 6's
@@ -15,7 +15,7 @@
 #   -h, --help    this text
 #
 # exit: 0 bootstrap finished and every check passed · 1 a stage failed · 2 bad usage
-# see: docs/records/handbook/01-install.md, tests/t2-vm.sh
+# see: docs/records/handbook/01-install.md, tests/install-vm.sh
 
 KEEP=0
 case "${1:-}" in
@@ -41,7 +41,7 @@ die() {
   exit 1
 }
 log() { echo "t2b: $(date +%T) $*"; }
-[ -f "$BASE/disk.qcow2" ] && [ -f "$BASE/vars.fd" ] || die "no T2 disk — run tests/t2-vm.sh --roles desktop --sys-gib 28 first"
+[ -f "$BASE/disk.qcow2" ] && [ -f "$BASE/vars.fd" ] || die "no T2 disk — run tests/install-vm.sh --roles desktop --sys-gib 28 first"
 mkdir -p "$W"
 rm -f "$W/overlay.qcow2" "$W/boot.log"
 qemu-img create -q -f qcow2 -b "$BASE/disk.qcow2" -F qcow2 "$W/overlay.qcow2" || die "qemu-img overlay"

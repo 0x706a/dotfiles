@@ -45,7 +45,7 @@ archlinux.org itself is unreachable from the home LAN (an Arch-side block on the
 
 ## How it is checked
 
-`tests/t2-vm.sh` runs the install unattended in QEMU (by hand on the Mac; `--bench` installs across two disks), and `install/get-iso.sh` checks the pinned ISO's sha256 and Arch's release signature.
+`tests/install-vm.sh` runs the install unattended in QEMU (by hand on the Mac; `--bench` installs across two disks), and `install/get-iso.sh` checks the pinned ISO's sha256 and Arch's release signature.
 `bin/check.sh` §4 lints the scripts; nothing in `bin/check.sh` runs an install.
 
 ## History

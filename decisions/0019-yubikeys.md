@@ -43,8 +43,8 @@ Before deciding I read up on the packages, LUKS with FIDO2, PAM, and SSH, git an
 
 ## How it is checked
 
-- `bin/check.sh` §18 checks the formats of `keys/ssh.pub` and `keys/pam-u2f.txt`, one label per key across them and `.sops.yaml`, and runs `tests/yubikey-t0.sh`: the PAM edits, the map's rules, `--register-yubikey`, the LUKS options, and the refusals of `fido2-enroll.sh` and `dram yubikey`.
-- `tests/yubikey-t1.sh`, in an amd64 Arch container, proves the PAM outcomes with the real sudo and pam_u2f, the initramfs contents, the LUKS2 header helper and `sshd -T`.
+- `bin/check.sh` §18 checks the formats of `keys/ssh.pub` and `keys/pam-u2f.txt`, one label per key across them and `.sops.yaml`, and runs `tests/yubikey-offline.sh`: the PAM edits, the map's rules, `--register-yubikey`, the LUKS options, and the refusals of `fido2-enroll.sh` and `dram yubikey`.
+- `tests/yubikey-container.sh`, in an amd64 Arch container, proves the PAM outcomes with the real sudo and pam_u2f, the initramfs contents, the LUKS2 header helper and `sshd -T`.
 - `dram doctor` ("yubikeys") says on each host whether sshd takes the keys and whether the second factor is on.
 - The real keys are checked by hand at each host's first enrolment: [YubiKeys](../docs/security/identity/yubikeys.md#how-it-is-checked).
 

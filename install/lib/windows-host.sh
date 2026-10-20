@@ -11,7 +11,7 @@
 #
 # needs:  bash, sed; install/lib/roles.sh beside it (sourced here, for the WSL clones' files)
 # alone:  yes, with host files of the same shape (one `address = "..."` line, quoted)
-# here:   sourced by bin/push-windows.sh and bin/win.sh; tests/push-windows.sh covers it
+# here:   sourced by bin/push-windows.sh and bin/win.sh; tests/windows-push.sh covers it
 #         (bin/check.sh §19)
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan

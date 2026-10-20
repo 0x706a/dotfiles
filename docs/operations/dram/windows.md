@@ -106,6 +106,6 @@ To prove a new PC the same way, from the Mac, signed in at the PC with its OpenS
 
 ## Limits
 
-- `dram.ps1` has no PowerShell to run on the Mac: `tests/push-windows.sh` plays its receive with a stand-in.
+- `dram.ps1` has no PowerShell to run on the Mac: `tests/windows-push.sh` plays its receive with a stand-in.
 - Until the modules are vendored, each converge loads `PSDscResources` and `Microsoft.WinGet.DSC` from PSGallery ([decision 0020](../../../decisions/0020-windows-from-the-flake.md)).
 - cabin-win is the only Windows host `dram` runs on until thermos' reset: thermos' host file is rendered (2026-10-19) and pushed nowhere yet.

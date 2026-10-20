@@ -8,7 +8,7 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 
 | | |
 |---|---|
-| Code | `install/mac-launchd.sh`; the Mac runs most of `bin/`, a few `install/` and `system/` scripts, and the VM tests in `tests/` |
+| Code | `bin/mac-launchd.sh`; the Mac runs most of `bin/`, a few `install/` and `system/` scripts, and the VM tests in `tests/` |
 | Runs on | lodge |
 | Needs | macOS with its bash 3.2 and BSD tools, git, python3, Homebrew's QEMU for the VM tests, Docker with Colima for the Nix and amd64 containers |
 | Decided in | [decision 0001](../../../decisions/0001-approach.md) (the layer boundary), [decision 0015](../../../decisions/0015-containers-podman.md) (Colima on the Mac), [decision log](../../../decisions/log.md#d26) (Nix in a container) |
@@ -22,9 +22,9 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 | render Windows | `bin/render-windows.sh`, in the `nixos/nix` container ([renderer](../windows/renderer.md)) |
 | install a machine | `install/get-iso.sh`, `bin/serve-repo.sh` ([Install](../arch/install.md)) |
 | host records | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` |
-| backups | `bin/pull-backups.sh`, run daily by `install/mac-launchd.sh` while backups run ([Backups](../../operations/backups/README.md)) |
+| backups | `bin/pull-backups.sh`, run daily by `bin/mac-launchd.sh` while backups run ([Backups](../../operations/backups/README.md)) |
 | secrets | `system/secrets-bootstrap.sh --register` and its siblings |
-| VM tests | `tests/t2-vm.sh`, `tests/t3-vm.sh`, `tests/t2-bootstrap.sh`, `tests/gaming-vm.sh` in QEMU; `tests/yubikey-t1.sh` in an amd64 container |
+| VM tests | `tests/install-vm.sh`, `tests/rollback-vm.sh`, `tests/bootstrap-vm.sh`, `tests/gaming-vm.sh` in QEMU; `tests/yubikey-container.sh` in an amd64 container |
 | generators | `bin/gen-*.py`; `bin/gen-avatar.sh` in a container; `bin/winget-diff.rb` with Homebrew's Ruby |
 
 Everything the Mac runs works with macOS's bash 3.2 and BSD `stat`, `date` and `sed`, and with Apple's `openrsync`.
@@ -33,14 +33,14 @@ The Mac needs mains power for a VM test: on battery with the lid closed it sleep
 
 ## The pull job
 
-`install/mac-launchd.sh` installs the launchd job `dev.pj.pull-backups`, which runs `bin/pull-backups.sh` daily at 06:00 and once whenever the job loads, at every login.
+`bin/mac-launchd.sh` installs the launchd job `dev.pj.pull-backups`, which runs `bin/pull-backups.sh` daily at 06:00 and once whenever the job loads, at every login.
 launchd replays a missed calendar run only after sleep, never after a power-off, so a Mac that was off at 06:00 pulls at the next login; `pull-backups.sh` skips a host pulled less than 20 hours ago.
 Host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so the job has nothing to pull until then:
 
 ```sh
-bash install/mac-launchd.sh --status       # state, run count, last exit code; exit 1 when not loaded
-bash install/mac-launchd.sh                # install or refresh it, and pull once now
-bash install/mac-launchd.sh --uninstall    # boot it out; the copies under ~/backups/borg/ stay
+bash bin/mac-launchd.sh --status       # state, run count, last exit code; exit 1 when not loaded
+bash bin/mac-launchd.sh                # install or refresh it, and pull once now
+bash bin/mac-launchd.sh --uninstall    # boot it out; the copies under ~/backups/borg/ stay
 ```
 
 ## Renaming the Mac

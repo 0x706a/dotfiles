@@ -135,4 +135,4 @@ On a host after a push: `dram update --check`, then `dram update`.
 
 - `bin/push-host.sh --wsl` stages and stops: the clone takes the bundle at its next `dram update`.
 - `bin/sync-dram-repo.sh` goes through the Mac, so the Mac must be up after each publish.
-- `dram.ps1` cannot run on the Mac, so `tests/push-windows.sh` checks the Windows push against a stand-in ssh, scp and receive ([Quality](../quality/README.md)).
+- `dram.ps1` cannot run on the Mac, so `tests/windows-push.sh` checks the Windows push against a stand-in ssh, scp and receive ([Quality](../quality/README.md)).

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
 #
 # tests/fixtures/cabin-win/30-machine.winget - a stand-in for windows/build/cabin-win's, in the
-# renderer's shape (bin/render-windows.sh), for tests/push-windows.sh: winget packages, one
+# renderer's shape (bin/render-windows.sh), for tests/windows-push.sh: winget packages, one
 # pinned, and a Script unit whose file installs a winget id (packages.tsv must find it there).
 properties:
   configurationVersion: "0.2.0"

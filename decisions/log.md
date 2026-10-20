@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D208, one section each.
+Every numbered decision behind this repo, D1 to D209, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, and D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, and D209 the rule for names of 2026-10-20 and its record of renames.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1029,7 +1029,7 @@ Decided 2026-10-19 · Operations › dram CLI · `install/windows/dram-windows/d
 The render, `bin/push-windows.sh` and `dram.ps1` each refuse a release path into a directory the scripts keep state in (`cache`, `case-display`, `icons`, `repo`, `start-tidy`, `state`), so a release cannot overwrite that state.
 `build` stays open on the PC, since the render lists its own documents as `build/<name>`.
 
-Decided 2026-10-19 · Platforms › Windows · `windows/lower.nix`, `bin/push-windows.sh`, `install/windows/dram-windows/dram.ps1`, `tests/push-windows.sh`
+Decided 2026-10-19 · Platforms › Windows · `windows/lower.nix`, `bin/push-windows.sh`, `install/windows/dram-windows/dram.ps1`, `tests/windows-push.sh`
 
 ### D159
 
@@ -1406,3 +1406,10 @@ Helldivers 2 stays on cabin-win under a waiver, re-checked 2027-10-19: the game 
 Kernel shadow stacks stay in audit while it is installed ([D165](#d165)).
 
 Decided 2026-10-19 · Security › Software supply · `packages/register.tsv` (`manual:helldivers-2`), `packages/winget/gaming.txt`, `windows/packages.nix`
+
+### D209
+
+A test, tool or folder is named for its subject, not for its tier: the tests become `tests/windows-push.sh`, `install-vm.sh`, `install-vm-auto.sh`, `bootstrap-vm.sh`, `rollback-vm.sh`, `yubikey-offline.sh` and `yubikey-container.sh`, the push test's fixture moves into `tests/fixtures/cabin-win/`, and the Mac's launchd job moves to `bin/mac-launchd.sh`.
+[ADR 0028](0028-tidy-names.md) lists each rename with its old name.
+
+Decided 2026-10-20 · Office of Records · [ADR 0028](0028-tidy-names.md), `tests/README.md`, `bin/mac-launchd.sh`

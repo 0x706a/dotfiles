@@ -9,7 +9,7 @@ The pieces below stay in the repo for the day the NAS arrives, and the eva drive
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | borgmatic | backs up each host daily to a peer over ssh, encrypted | `modules/backup.nix` | yes, a Home Manager module: replace the peer, the paths and the passphrase source |
-| The Mac's pull | copies each host's Borg repository to the Mac under the Borg lock | `bin/pull-backups.sh`, scheduled by `install/mac-launchd.sh` | yes, with ssh and rsync on the Mac, borg and rsync on the hosts |
+| The Mac's pull | copies each host's Borg repository to the Mac under the Borg lock | `bin/pull-backups.sh`, scheduled by `bin/mac-launchd.sh` | yes, with ssh and rsync on the Mac, borg and rsync on the hosts |
 | The offline copy | an encrypted Borg archive of the irreplaceable set on the eva drive, and a plain mirror of this repo | `system/backup-eva.sh` | yes, after changing the drive's label and the source list |
 
 ## How the branches fit
@@ -60,7 +60,7 @@ A new repository starts with `borgmatic repo-create --encryption repokey-blake2`
 
 ## The Mac's pull
 
-`bin/pull-backups.sh` runs at 06:00 and at each login, from the launchd job `install/mac-launchd.sh` installs.
+`bin/pull-backups.sh` runs at 06:00 and at each login, from the launchd job `bin/mac-launchd.sh` installs.
 It pulls each host whose host file sets an address and a `backupPeer`, so while backups are paused it has nothing to pull.
 For each host it opens one multiplexed ssh connection and probes it.
 On the host, `borg --lock-wait 600 with-lock <repo> rsync -a --delete …` copies each repository to `~/backups/borg-stage/<name>/` while it holds the Borg lock, so no copy is taken mid-transaction.
@@ -121,14 +121,14 @@ borg check --verify-data ~/backups/borg/on-<peer>/<host>
 
 In the host file, set `backup.enable = true`, `backupPeer` and `backupPeerAddr`; `nix flake check` refuses the first without the other two.
 Then put the passphrase into `secrets/pj.yaml` with `system/secrets-bootstrap.sh --init-borg`, run `dram switch`, `borgmatic repo-create`, and `dram backup run`.
-Handbook [chapter 5](../../records/handbook/05-backup-restore.md) has the steps, and `bash install/mac-launchd.sh` installs the Mac's job again.
+Handbook [chapter 5](../../records/handbook/05-backup-restore.md) has the steps, and `bash bin/mac-launchd.sh` installs the Mac's job again.
 
 ## Retiring a host or the Mac
 
 Retiring a host is handbook [chapter 10](../../records/handbook/10-teardown.md).
 On the host, `system/decommission.sh` prints by default each artifact the host holds or is named by: its repository on the peer, the Mac's mirror, the pinned `authorized_keys` line, the sops recipient.
 On the Mac, `bin/forget-host.sh <host>` removes the host's files from the repo, which also takes it off the Mac's pull, and deletes the Mac's copy of its archives only with `--delete-backups`.
-`bash install/mac-launchd.sh --uninstall` removes the pull job, and `--status` shows it.
+`bash bin/mac-launchd.sh --uninstall` removes the pull job, and `--status` shows it.
 
 ## Operating it
 

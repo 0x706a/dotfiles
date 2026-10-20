@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# usage: t3-vm.sh
+# usage: rollback-vm.sh
 #
 # Test tiers T2-SB and T3 on the Mac (tests/README.md):
-# boots a COPY of the disk tests/t2-vm.sh installed, with the Secure Boot OVMF
+# boots a COPY of the disk tests/install-vm.sh installed, with the Secure Boot OVMF
 # in Setup Mode and a swtpm TPM 2.0, then over ssh: full upgrade, snapper +
 # sbctl, system/snapshots-setup.sh, system/secureboot-setup.sh --yes; reboot and
 # check Secure Boot is enforcing; install a package (pre/post snapshots + a
@@ -39,7 +39,7 @@ die() {
   exit 1
 }
 log() { echo "t3: $(date +%T) $*"; }
-[ -f "$T2" ] || die "no T2 disk — run tests/t2-vm.sh first"
+[ -f "$T2" ] || die "no T2 disk — run tests/install-vm.sh first"
 command -v swtpm >/dev/null || die "swtpm missing (brew install swtpm)"
 
 log "copy of the T2 disk, Secure Boot firmware in Setup Mode, swtpm"

@@ -65,7 +65,7 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | a backup now | `dram backup` (= `backup` alias) | `borgmatic --verbosity 1` |
 | see or verify what is there | `dram backup list`, `dram backup check` | borgmatic list / check |
 | a file back | `dram backup restore ~/path` | from the latest archive into `/tmp/dram-restore/`; copy it back yourself |
-| the third copy on the Mac | `bin/pull-backups.sh` | launchd daily **06:00** + at login (`install/mac-launchd.sh`); stages each host's repo under the Borg lock, rsyncs it into `~/backups/borg/on-<host>/`; `--check` prints the copies' age |
+| the third copy on the Mac | `bin/pull-backups.sh` | launchd daily **06:00** + at login (`bin/mac-launchd.sh`); stages each host's repo under the Borg lock, rsyncs it into `~/backups/borg/on-<host>/`; `--check` prints the copies' age |
 | an offline copy on the eva drive | `backup-eva` alias | `system/backup-eva.sh`, by hand when the drive is plugged in |
 
 ### Health
@@ -790,8 +790,8 @@ Checks that the documentation holds together, with the standard library only.
   reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
-           exists; docs/history/ (frozen pages) and decisions/0007 (old paths
-           tabulated beside the new) are left out
+           exists; docs/history/ (frozen pages), decisions/0007 and decisions/0028
+           (old paths tabulated beside the new) are left out
   see      every repo path on a `see:` line of a script or module header exists (and
            its #anchor, when it has one)
   private  tracked text carries none of the words this clone keeps out of the tree:
@@ -1578,6 +1578,36 @@ exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
 ```
 
+### `mac-launchd.sh`
+
+invoked by: by hand on the Mac, once
+
+```
+usage: mac-launchd.sh [--uninstall | --status]
+
+Installs (or refreshes) the Mac launchd job dev.pj.pull-backups that runs
+bin/pull-backups.sh daily at 06:00 and once whenever the job is loaded
+(RunAtLoad: at every login, and at this install itself, so running this
+script triggers one pull right away). launchd replays a missed
+StartCalendarInterval only after sleep, never after a power-off
+(launchd.plist(5)), so a Mac that was off at 06:00 pulls at the next login
+instead; pull-backups.sh skips a host pulled less than 20 h ago, so the
+extra runs cost one ssh probe. Writes
+~/Library/LaunchAgents/dev.pj.pull-backups.plist, boots the old job out and
+the new one in. Logs land in ~/backups/borg/launchd.{out,err}. Run by hand
+on the Mac. --uninstall boots the job out and removes the plist; the pulled
+copies under ~/backups/borg/ and the logs stay (docs/records/handbook/10-teardown.md).
+--status prints the job's state, run count and last exit code from
+`launchctl print` and changes nothing.
+
+  --uninstall   launchctl bootout + rm the plist
+  --status      state / runs / last exit code; exit 1 when the job is not loaded
+  -h, --help    this text
+
+exit: 0 ok · 1 launchctl failed or (--status) job not loaded · 2 bad usage
+see: docs/operations/backups/README.md, docs/platforms/macos/README.md
+```
+
 ### `pin-wsl-image.sh`
 
 invoked by: by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)
@@ -1667,7 +1697,7 @@ see: docs/toolchain/packaging/README.md
 
 ### `pull-backups.sh`
 
-invoked by: launchd daily 06:00 (`install/mac-launchd.sh`); by hand
+invoked by: launchd daily 06:00 (`bin/mac-launchd.sh`); by hand
 
 ```
 usage: pull-backups.sh [--check]
@@ -1686,7 +1716,7 @@ on-<host>/<peer-repo>/. A host that is off is skipped; a host whose
 on-<host>/.pulled marker is younger than 20 h is skipped too (the launchd
 job also runs at every login, RunAtLoad). At the end, a WARN line per host
 whose copy is older than 2 days or has no marker yet. Scheduled by
-install/mac-launchd.sh (daily 06:00 and at login, after the 03:00 host
+bin/mac-launchd.sh (daily 06:00 and at login, after the 03:00 host
 backups); run by hand any time. Log: ~/backups/borg/pull.log. Runs on the
 Mac (bash 3.2, openrsync); the hosts need borg + rsync (packages/base.txt).
 
@@ -1698,7 +1728,7 @@ needs:  ssh, rsync or openrsync; borg and rsync on the hosts; install/lib/roles.
         each host file's address and backupPeer
 alone:  yes, after replacing the host lookup with a list of your own hosts
 here:   paused with the backups until the NAS (decisions/0014): it pulls only hosts whose
-        file names a backupPeer; install/mac-launchd.sh schedules it
+        file names a backupPeer; bin/mac-launchd.sh schedules it
 exit:   0 ok · 1 a staging or rsync step failed, or (--check) a copy is stale or missing · 2 bad usage
 see:    docs/operations/backups/README.md
 ```
@@ -1748,7 +1778,7 @@ see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
 
 ### `push-windows.sh`
 
-invoked by: by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/push-windows.sh` (`bin/check.sh` §19)
+invoked by: by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/windows-push.sh` (`bin/check.sh` §19)
 
 ```
 usage: push-windows.sh <host> [--apply] [--phase <list>] [--doctor] [--dry-run] [--to USER@ADDR] [--force]
@@ -1798,7 +1828,7 @@ needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh,
         install/lib/windows-host.sh and the committed render in windows/build/<host>/;
         Windows' OpenSSH on the PC; bin/push-host.sh for the clones' bundle
 alone:  no: it stages from this repo's render and pins, for dram.ps1 on the PC
-here:   by hand on the Mac after bin/render-windows.sh; tests/push-windows.sh runs it
+here:   by hand on the Mac after bin/render-windows.sh; tests/windows-push.sh runs it
         against stand-ins (bin/check.sh §19)
 env:    DRAM_WIN_SSH   extra ssh/scp options, before this script's own (for example -i KEY)
         NO_COLOR        plain output (colour is for a terminal only)
@@ -1966,7 +1996,7 @@ see:    docs/operations/releases/pushes.md, docs/toolchain/packaging/README.md
 
 ### `win.sh`
 
-invoked by: by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/push-windows.sh` (`bin/check.sh` §19)
+invoked by: by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/windows-push.sh` (`bin/check.sh` §19)
 
 ```
 usage: win.sh <host> <cmd...>
@@ -1988,7 +2018,7 @@ output's CRs are stripped.
 
 needs:  ssh; windows/hosts/<host>.nix (or a WSL clone's host file) naming the address
 alone:  yes: put user@address in TO and drop the host-file lookup
-here:   by hand on the Mac; tests/push-windows.sh runs it against a stand-in ssh (bin/check.sh §19)
+here:   by hand on the Mac; tests/windows-push.sh runs it against a stand-in ssh (bin/check.sh §19)
 env:    DRAM_WIN_SSH   extra ssh options, before this script's own (for example -i KEY)
 exit:   the command's exit code (255: ssh could not connect) · 2 bad usage, or no address
 see:    docs/platforms/windows/dram-ps1.md, docs/operations/releases/pushes.md
@@ -2867,7 +2897,7 @@ cannot answer there (root is locked: a sudo that cannot pass is a lockout). Root
 needs:  Python 3 (standard library), Linux-PAM, pam-u2f; root
 alone:  yes, with system/pam-u2f.conf beside it in system/ (or your own pam_u2f line)
 here:   system/yubikey-setup.sh runs it before it switches the second factor on;
-        tests/yubikey-t1.sh shows it failing fast without a key
+        tests/yubikey-container.sh shows it failing fast without a key
 exit:   0 a listed key answered · 1 it did not (no key here, no touch, a wrong
         credential) or not root · 2 bad usage
 see:    docs/security/identity/yubikeys.md, decisions/0019-yubikeys.md
@@ -3009,7 +3039,7 @@ without a touch. A mistake here costs sudo, and root is locked. Root, unless --d
                   break-glass from the ISO
   -h, --help      this text
 
-env:    DRAM_USER (default: the sudo caller, else pj); tests/yubikey-t0.sh points
+env:    DRAM_USER (default: the sudo caller, else pj); tests/yubikey-offline.sh points
         DRAM_PAMD, DRAM_VENDOR_PAMD, DRAM_ETC, DRAM_PAM_U2F_SO and DRAM_U2F_SELFTEST at a
         temp dir (sudo's env_reset never passes them through)
 needs:  pam-u2f, libfido2, python3 (for u2f-selftest.py), keys/pam-u2f.txt; root
@@ -3025,7 +3055,7 @@ see:    docs/security/identity/yubikeys.md
 
 ## `install/`
 
-The installer and the Mac's launchd job.
+The Arch installer and the first-boot bootstrap.
 
 ### `arch-install.sh`
 
@@ -3119,36 +3149,6 @@ it to a USB stick yourself (dd / Disk Utility) after it says OK.
 
 exit: 0 verified · 1 download, checksum or signature failed · 2 bad usage
 see: decisions/0010-install-path.md
-```
-
-### `mac-launchd.sh`
-
-invoked by: by hand on the Mac, once
-
-```
-usage: mac-launchd.sh [--uninstall | --status]
-
-Installs (or refreshes) the Mac launchd job dev.pj.pull-backups that runs
-bin/pull-backups.sh daily at 06:00 and once whenever the job is loaded
-(RunAtLoad: at every login, and at this install itself, so running this
-script triggers one pull right away). launchd replays a missed
-StartCalendarInterval only after sleep, never after a power-off
-(launchd.plist(5)), so a Mac that was off at 06:00 pulls at the next login
-instead; pull-backups.sh skips a host pulled less than 20 h ago, so the
-extra runs cost one ssh probe. Writes
-~/Library/LaunchAgents/dev.pj.pull-backups.plist, boots the old job out and
-the new one in. Logs land in ~/backups/borg/launchd.{out,err}. Run by hand
-on the Mac. --uninstall boots the job out and removes the plist; the pulled
-copies under ~/backups/borg/ and the logs stay (docs/records/handbook/10-teardown.md).
---status prints the job's state, run count and last exit code from
-`launchctl print` and changes nothing.
-
-  --uninstall   launchctl bootout + rm the plist
-  --status      state / runs / last exit code; exit 1 when the job is not loaded
-  -h, --help    this text
-
-exit: 0 ok · 1 launchctl failed or (--status) job not loaded · 2 bad usage
-see: docs/operations/backups/README.md, docs/platforms/macos/README.md
 ```
 
 ## Aliases and shims

@@ -80,7 +80,7 @@ The terminal comes from the `ly@tty2` unit; there is no `tty` key.
 
 After each transaction the helper builds one signed UKI for each of the newest five "pre" snapshots, from that snapshot's own kernel and modules, and removes stale ones.
 A snapshot entry boots read-only with a throwaway overlay (`systemd.volatile=overlay`).
-`system/initcpio/dram-volatile` adds what the overlay needs to those images only: without it a snapshot entry hung at the end of the initramfs in the rollback test (`tests/t3-vm.sh`) on 2026-10-11.
+`system/initcpio/dram-volatile` adds what the overlay needs to those images only: without it a snapshot entry hung at the end of the initramfs in the rollback test (`tests/rollback-vm.sh`) on 2026-10-11.
 `dram rollback --system N` makes snapshot N the new root and keeps the broken one as `@.broken-<stamp>` until you delete it.
 The helper replaces snap-pac, which has had no release since 2021.
 
