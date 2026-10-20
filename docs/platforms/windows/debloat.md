@@ -9,7 +9,7 @@ The privacy settings sit beside them in the base role, as Microsoft's own polici
 
 | | |
 |---|---|
-| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
+| Code | `install/windows/dram-windows/debloat.ps1`, `install/windows/dram-windows/autostart.ps1`, `windows/roles/base.nix`, the units `windows/units/{edge-policies,explorer-quiet,privacy-user,sounds-off,windows-ai-off,windows-ai-fabric-manual,telemetry-tasks,maps-broker-off,windows-features-trim}.ps1`; the hardening units `windows/units/{sshd-keys-only,smart-app-control-off,firewall-lan,netbios-off,smb-server-off,defender-hardening,audit-policy,account-password-required}.ps1` and `services-off.ps1` in the host file |
 | Runs on | cabin-win; every Windows PC this repo renders |
 | Needs | Windows 11 Pro, winget, the Appx cmdlets, an administrator; tested on cabin-win 2026-10-12 |
 | Decided in | [decision log](../../../decisions/log.md#d59) (the lists), [decision log](../../../decisions/log.md#d134) (never WinUtil), [decision log](../../../decisions/log.md#d136) (no AutoHotkey) |
@@ -34,6 +34,26 @@ An NSIS uninstaller runs in place and silent, for at most two minutes: winget ha
 `DisableWpbtExecution`, in cabin-win's host file, stops Windows running anything a firmware table hands it, whatever the BIOS says; turn off "MSI Driver Utility Installer" in the BIOS too.
 The log is `debloat.log` beside the script; a dry run (the doctor's) writes nothing to it.
 The script exits 1 when something on its list is still there, so `dram apply` records it.
+
+The base role's unit `windows-features-trim` removes the optional parts of Windows no role uses.
+It runs `dism.exe` itself, since the DISM cmdlets don't load in the PowerShell 7 host of `winget configure`:
+
+| Kind | Name | Why it goes |
+|---|---|---|
+| capability | `Hello.Face.20134` | Windows Hello face needs an infrared camera, and cabin's Razer Kiyo has none |
+| capability | `App.StepsRecorder` | Steps Recorder, deprecated by Microsoft |
+| capability | `MathRecognizer` | the Math Input Panel, made for a pen |
+| capability | `Microsoft.Windows.PowerShell.ISE` | the PowerShell ISE, deprecated; VSCodium is the editor |
+| capability | `OneCoreUAP.OneSync` | the sync engine of the Mail, Calendar and People apps, which are gone |
+| capability | `Print.Management.Console` | the print server console; the one printer is Print to PDF |
+| feature | `WorkFolders-Client` | Work Folders, an enterprise file sync |
+| feature | `Printing-Foundation-InternetPrinting-Client` | printing over HTTP (IPP) |
+| feature | `SmbDirect` | SMB over RDMA, which no adapter here has |
+
+Virtual Machine Platform (WSL 2), Print to PDF, Media Playback, .NET 3.5 and Windows Sandbox stay.
+A capability is matched by its name before the version, so a newer version of one is caught too.
+Some removals finish at the next restart, which `dram status` shows as pending.
+A PC with an infrared camera that wants Windows Hello face takes the unit back in its host file: `windows.role.base.script.windows-features-trim = lib.mkForce null;`.
 
 ### What may start by itself
 

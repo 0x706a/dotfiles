@@ -562,6 +562,15 @@
         description = "the Downloaded Maps Manager (MapsBroker) Disabled and stopped: the Maps app it serves is gone";
         elevated = true;
       };
+      # --- the optional parts of Windows no role uses, removed through dism.exe (a restart
+      # finishes some); WSL's Virtual Machine Platform, Print to PDF, Media Playback, .NET 3.5
+      # and Windows Sandbox are not on the list. A PC with an infrared camera that wants Windows
+      # Hello face takes the unit back in its host file:
+      #   windows.role.base.script.windows-features-trim = lib.mkForce null; ---
+      windows-features-trim = {
+        description = "the capabilities Windows Hello face, Steps Recorder, Math Input Panel, PowerShell ISE, OneSync and Print Management removed, and the optional features Work Folders, Internet Printing and SMB Direct off (a restart finishes some)";
+        elevated = true;
+      };
       # --- sshd and Smart App Control, before anything else on the network: Windows' OpenSSH
       # takes keys only, as Arch's harden.sh makes sshd (the unit refuses to lock a PC out and
       # restarts sshd from a SYSTEM task once the converge is over), and Smart App Control is

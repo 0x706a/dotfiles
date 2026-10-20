@@ -929,6 +929,16 @@ properties:
         GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Get"
         TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Test"
         SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-ai-off.ps1'))) -Mode Set"
+    - resource: "PSDscResources/Script"
+      id: "windows-features-trim"
+      directives:
+        description: "the capabilities Windows Hello face, Steps Recorder, Math Input Panel, PowerShell ISE, OneSync and Print Management removed, and the optional features Work Folders, Internet Printing and SMB Direct off (a restart finishes some)"
+        allowPrerelease: true
+        securityContext: "elevated"
+      settings:
+        GetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-features-trim.ps1'))) -Mode Get"
+        TestScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-features-trim.ps1'))) -Mode Test"
+        SetScript: "& ([scriptblock]::Create([IO.File]::ReadAllText('C:\\ProgramData\\dram\\units\\windows-features-trim.ps1'))) -Mode Set"
     - resource: "PSDscResources/Registry"
       id: "winget-no-experimental"
       directives:
