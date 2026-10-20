@@ -140,13 +140,13 @@
     "windows/units/vscodium-open-remote-ssh.ps1": "32ade7b213e764f4cc0ff4a6fa46e2d7e5ca56afb55162d5fe417315615bc079",
     "windows/units/windows-ai-fabric-manual.ps1": "f0ea1c630d8fc22cc583f25d34385fab4063668886f975ea49f8d3dc43778911",
     "windows/units/windows-ai-off.ps1": "14576bbbc56bc1cd7d388b7f928c4654cad3a3529181d3b45d76508e271250ad",
-    "windows/units/windows-sandbox.ps1": "212afe42a41d2cfa285b28d5100be8e15a6916428d1dd2f678c25f322540159d",
+    "windows/units/windows-sandbox.ps1": "2ce24097e4c0db95236dc3bd7d6caa8f1d51a862cefd0b7e942b57b335c8b48e",
     "windows/units/windows-update-active-hours.ps1": "9c73b1479301b36a3ab0bb851a8a88c5894b7ec45d32c29858b3ebcf54a301ac",
     "windows/units/windows-update-feature-pin.ps1": "6e7160e892d202dcd801d25c3a7611ac17330564ac073e79fd4633f3cb2ad0a8",
     "windows/units/windows-update-no-restart-signed-in.ps1": "14d2242ea47252f61277f092121f5c995844ce2ee3967766a701851cebb3eec1",
     "windows/units/wsl-config.ps1": "9ca99f08f429c2de67454092710786d85c33b406cb8e363c360295b1ebf98a78",
     "windows/units/wsl-distro-present.ps1": "c6c15f96c23d774e06f3cbcf433374c8d2ae3657b3be51ff43b2eb3fafd2308f",
-    "windows/units/wsl-features.ps1": "aae8de9881448ccbfb5cd6a50d5ff70926381f9c43e77775d4a12741a0d75075",
+    "windows/units/wsl-features.ps1": "612a3e86cb88e5d21dd8dce17235c1165bec2bdec9ce50dea3f5e4d12a989bbe",
     "windows/units/wsl-receive-task.ps1": "0f45da3297ff806b75142416f3ba1ba10ccd6c05a2d105bfd72f41c8f12c3819",
     "windows/units/wsl-ssh-config.ps1": "21868d629c38a267e2b88ab0cc5dfcb920333c33d8af49adc918aa03ecd11ae7"
   }

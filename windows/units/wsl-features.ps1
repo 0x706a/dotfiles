@@ -7,10 +7,22 @@
 # or Set. Windows PowerShell 5.1 and 7.
 param([Parameter(Mandatory = $true)][ValidateSet('Get', 'Test', 'Set')][string]$Mode)
 
+$Dism = Join-Path $env:windir 'System32\dism.exe'
+
+# dism.exe, never the DISM cmdlets: in winget configure's PowerShell 7 host those throw "Class
+# not registered" (0x80040154). /English keeps the parse independent of the display language.
 function Get-FeatureState([string]$name) {
-  $f = Get-WindowsOptionalFeature -Online -FeatureName $name -ErrorAction SilentlyContinue
-  if ($null -eq $f) { return 'unknown' }
-  return [string]$f.State
+  $out = @(& $Dism /English /Online /Get-FeatureInfo "/FeatureName:$name" 2>$null)
+  if ($LASTEXITCODE -ne 0) { return 'Absent' }
+  foreach ($l in $out) { if ([string]$l -match '^\s*State\s*:\s*(.+?)\s*$') { return ($Matches[1] -replace '\s', '') } }
+  return 'Unknown'
+}
+
+# 0 is done, 3010 is done with a restart pending; anything else fails the unit
+function Invoke-Dism([string[]]$dismArgs) {
+  $null = & $Dism /English /Online @dismArgs /NoRestart 2>&1
+  $rc = $LASTEXITCODE
+  if ($rc -ne 0 -and $rc -ne 3010) { throw ('dism.exe {0} exited {1}' -f ($dismArgs -join ' '), $rc) }
 }
 
 function Get-DramUnit {
@@ -25,10 +37,10 @@ function Test-DramUnit {
 
 function Set-DramUnit {
   if ((Get-FeatureState 'VirtualMachinePlatform') -ne 'Enabled') {
-    Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All -NoRestart | Out-Null
+    Invoke-Dism @('/Enable-Feature', '/FeatureName:VirtualMachinePlatform', '/All')
   }
   if ((Get-FeatureState 'Microsoft-Windows-Subsystem-Linux') -eq 'Enabled') {
-    Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -NoRestart | Out-Null
+    Invoke-Dism @('/Disable-Feature', '/FeatureName:Microsoft-Windows-Subsystem-Linux')
   }
 }
 
