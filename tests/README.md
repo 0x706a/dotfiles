@@ -43,7 +43,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 ## How it is wired here
 
-- `bin/check.sh` runs the T0 tests: §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`.
+- `bin/check.sh` runs the T0 tests: §13 `dram-checkpoint.sh`, §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - [`fixtures/`](fixtures/README.md) holds a small render for `windows-push.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
 - [`schemas/dsc/`](schemas/README.md) holds DSC's configuration document schema and the resources' schemas that `windows-dsc3.sh` validates against, each file's source and sha256 in `schemas.pin`.
@@ -55,6 +55,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 | Test | Tier | Covers | Runs |
 |---|---|---|---|
+| `dram-checkpoint.sh` | T0 | `dram update`'s checkpoint search: counted from the switched build, so a run that failed after its checkout still passes through the checkpoint (`dotfiles/.local/bin/dram`) | `bin/check.sh` §13 |
 | `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgbuilds/dram-gaming-mode`, `system/ly-setup.sh`) | `bin/check.sh` §16 |
 | `rec-websocket.py` | T0 | `rec` against a mock obs-websocket server | `bin/check.sh` §17 |
 | `yubikey-offline.sh` | T0 | `system/yubikey-setup.sh` on copies of the PAM files, `secrets-bootstrap.sh --register-yubikey`, `bin/yubikey.sh`'s refusals | `bin/check.sh` §18 |

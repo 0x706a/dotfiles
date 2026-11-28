@@ -117,7 +117,9 @@ So a push makes a release available on a stable host, and the host's `dram updat
 
 A release whose annotation contains the word `checkpoint` (`bin/release.sh --checkpoint`) is a build every host passes through on its way to a later one.
 It mirrors the checkpoint builds of SteamOS's `steamos-atomupd`, for a change the next build depends on: a migration in `dram switch`, a renamed state file, a package that must be installed before the one after it.
-When the way from the checkout to the channel's target crosses a checkpoint, `dram update` applies the checkpoint instead and ends with `checkpoint vX reached, run dram update again`, exit 0.
+When the way from the switched build to the channel's target crosses a checkpoint, `dram update` applies the checkpoint instead and ends with `checkpoint vX reached, run dram update again`, exit 0.
+The way is counted from the build that `dram switch` last applied, not from the checkout: a run that checked out a checkpoint or a later tag and then failed before its switch (pacman refusing, a `sudo` with no terminal) passes through the checkpoint on the next run, even if the checkout has to step back to it.
+A host with no switched build on that way counts from the checkout.
 The second run continues to the target, and `dram update --check` says `via checkpoint vX first` when one lies on the way.
 
 ## The previous build

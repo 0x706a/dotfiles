@@ -162,9 +162,16 @@ dram_pending() { # "<target> <n>" + exit 0 when the channel target is not the ch
 # bin/release.sh writes the marker as its own paragraph ("checkpoint: every host must pass
 # through …"); match that line, not the word anywhere in the annotation
 tag_is_checkpoint() { g tag -l --format='%(contents)' "$1" 2>/dev/null | grep -ci '^checkpoint:' >/dev/null; }
-next_checkpoint() { # the first checkpoint tag strictly between HEAD and $1; exit 1 when none
+checkpoint_base() { # where a run passes from: the switched build's commit when it lies on the way to $1, else HEAD
+  # A run that fails after its checkout (pacman refusing, a sudo with no terminal) leaves HEAD
+  # past a checkpoint that was never switched; counting from HEAD would skip it on the next run.
+  local s
+  s="$(release_get COMMIT)"
+  if [ -n "$s" ] && g merge-base --is-ancestor "$s" "$1" 2>/dev/null; then echo "$s"; else head_sha; fi
+}
+next_checkpoint() { # the first checkpoint tag strictly between the switched build (checkpoint_base) and $1; exit 1 when none
   local t ts cur target
-  cur="$(head_sha)" target="$(g rev-parse "$1^{commit}" 2>/dev/null)"
+  target="$(g rev-parse "$1^{commit}" 2>/dev/null)" cur="$(checkpoint_base "$target")"
   for t in $(g tag -l 'v*' --sort=v:refname); do
     ts="$(g rev-parse "$t^{commit}")"
     [ "$ts" = "$cur" ] || [ "$ts" = "$target" ] && continue
@@ -598,7 +605,8 @@ usage: dram update [--check] [--full] [--clean] [--no-switch]
 Before anything changes the running build is recorded under
 ~/.local/state/dram/builds/ (dram rollback goes back to it), then the checkout
 moves to the channel target (dram channel): the latest v* tag on stable, master
-on main. A release tagged "checkpoint" on the way is applied first; run
+on main. A release tagged "checkpoint" on the way from the switched build is
+applied first, even when an earlier failed run left the checkout past it; run
 dram update again after it. In a WSL clone a newer bundle staged in
 C:\ProgramData\dram (bin/push-host.sh --wsl) is received first (dram receive),
 and "reboot" means restarting the distro after /etc/wsl.conf changed.
@@ -722,6 +730,7 @@ cmd_update() {
     elif [ -n "$(release_get COMMIT)" ] && [ "$(release_get COMMIT)" != "$(head_sha)" ]; then
       # a push from the Mac moved the checkout; the switched build is older
       echo "dram: $(head_name) is checked out but not switched (build $(release_get BUILD_ID) runs) — dram update"
+      if cp="$(next_checkpoint "$target")"; then echo "    via checkpoint $cp first (dram update twice)"; fi
       pending=1
     else
       echo "dram: up to date ($(head_name))"
@@ -768,10 +777,16 @@ cmd_update() {
   local target="" CHECKPOINT=""
   say "Channel $(channel)"
   target="$(channel_target)"
+  # counted from the switched build, so a checkpoint an earlier failed run checked out
+  # (or moved past) is still applied; the checkout may step back to it
+  if [ -n "$target" ] && CHECKPOINT="$(next_checkpoint "$target")"; then
+    warn "checkpoint $CHECKPOINT lies between the switched build and $target — applying it first"
+    target="$CHECKPOINT"
+  fi
   if [ -z "$target" ]; then
     warn "nothing to follow yet on this host (no $([ "$(channel)" = stable ] && echo 'v* tag' || echo 'master branch')) — the checkout stays at $(head_name)"
-  elif ! dram_pending >/dev/null; then
-    ok "the checkout is the channel target ($target = $(head_name))"
+  elif [ "$(g rev-parse "$target^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
+    ok "the checkout is the $([ -n "$CHECKPOINT" ] && echo checkpoint || echo 'channel target') ($target = $(head_name))"
     # same commit, wrong attachment: a stable host attached to master would
     # follow the next plain push; a main host detached would not follow any
     if [ "$target" = master ] && ! g symbolic-ref -q HEAD >/dev/null; then
@@ -780,10 +795,6 @@ cmd_update() {
       run git -C "$REPO" checkout -q --detach "$target" && ok "detached at $target (a push from the Mac waits for dram update)"
     fi
   else
-    if CHECKPOINT="$(next_checkpoint "$target")"; then
-      warn "checkpoint $CHECKPOINT lies between $(head_name) and $target — applying it first"
-      target="$CHECKPOINT"
-    fi
     echo "    $(head_name) -> $target ($(g rev-list --count "HEAD...$target") commits)"
     checkout_target "$target"
     ok "checkout at $(head_name)"
