@@ -4,17 +4,17 @@
 pkgname=hyprland-plugin-hyprtasking
 # pkgver tracks the Hyprland ABI it is built for (same convention as the AUR hyprland-plugins);
 # the plugin's own revision is _commit below (hyprtasking has no release tags).
-pkgver=0.56.2
+pkgver=0.57.2
 pkgrel=1
 pkgdesc='A Hyprland plugin that adds a workspace overview (grid of every workspace, drag windows between them)'
 arch=('x86_64')
 url='https://github.com/raybbian/hyprtasking'
 license=('BSD-3-Clause')
 # exact match: a plugin is ABI-bound to the Hyprland build it was compiled against
-depends=('hyprland=0.56.2')
+depends=('hyprland=0.57.2')
 makedepends=('git' 'meson' 'hyprland')
 options=('!lto')
-_commit=4d3c39511c3f38966abf1ec4393f5a7220ffb1a3 # 2026-08-30 "Merge pull request #129 … pr-blur-cache"
+_commit=04d2365d37f032af537b8d5c55efbfe15f01adc7 # 2026-11-10 "Merge pull request #140 … hyprland-0.57"
 source=("hyprtasking::git+https://github.com/raybbian/hyprtasking#commit=$_commit")
 sha256sums=('SKIP') # git checkout pinned by commit above
 

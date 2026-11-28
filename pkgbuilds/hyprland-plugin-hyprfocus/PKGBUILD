@@ -3,16 +3,16 @@
 # loaded here; review in REVIEW.md. Rebuild + bump `depends` whenever the hyprland package changes (docs/toolchain/packaging/README.md §9).
 # Maintainer: x70b1
 pkgname=hyprland-plugin-hyprfocus
-pkgver=0.56.2
-pkgrel=3.1
+pkgver=0.57.2
+pkgrel=1.1
 pkgdesc='A Hyprland plugin that adds a flashfocus'
 arch=('x86_64')
 url='https://github.com/hyprwm/hyprland-plugins'
 license=('BSD')
 # exact match: a plugin is ABI-bound to the Hyprland build it was compiled against
-depends=('hyprland=0.56.2')
+depends=('hyprland=0.57.2')
 makedepends=('git' 'hyprland')
-_commit=7644cecdb947060682891a0db2a0cdc5c0b9e704 # 2026-07-15 "borders/bars/focus: chase hyprland (#687)"
+_commit=d2427d4d15b36df40468f5a58bbd67cdba19835d # 2026-10-20, the commit the AUR hyprland-plugins 0.57.2-1.1 pins
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=$_commit")
 sha256sums=('SKIP') # git checkout pinned by commit above
 
