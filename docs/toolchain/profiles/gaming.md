@@ -14,8 +14,8 @@ Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in t
 
 ## Packages
 
-`packages/roles/gaming.txt` installs `steam`, `gamemode` and `lib32-gamemode`, `mangohud` and `lib32-mangohud`, `gamescope`, `ntsync-autoload`, Wine with winetricks, Mono and Gecko, and PrismLauncher.
-From `[dram]` it adds `gamescope-session`, `gamescope-session-steam`, `dram-gaming-mode`, `xpadneo-dkms`, `game-devices-udev` and `jagex-launcher`; a `[dram]` name in a role list installs with that role only.
+`packages/roles/gaming.txt` installs `steam`, `gamemode` and `lib32-gamemode`, `mangohud` and `lib32-mangohud`, `gamescope`, `ntsync-autoload`, Wine with winetricks, Mono and Gecko, PrismLauncher, and Lutris.
+From `[dram]` it adds `gamescope-session`, `gamescope-session-steam`, `dram-gaming-mode`, `xpadneo-dkms`, `game-devices-udev`, `jagex-launcher` and `wowup-bin`; a `[dram]` name in a role list installs with that role only.
 `dotfiles/.config/gamemode.ini`, linked by `modules/gpu.nix` on an NVIDIA host, asks tuned-ppd for the performance profile and turns split-lock mitigation off for the game, because Source-engine titles trap on it.
 It leaves the screensaver alone: `hyprland.lua` already has a fullscreen `idle_inhibit` rule.
 
@@ -170,6 +170,17 @@ Recorded on 2026-10-06, so the setup survives a reinstall.
 
 Flathub has no Jagex Launcher (checked 2026-10-06).
 `com.jagex.RuneScape` there is the RS3 client, unverified and X11-only, and the "Jagex Launcher" Flatpak projects wrap the Windows launcher in Wine outside Flathub.
+
+## World of Warcraft and Hearthstone
+
+Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../decisions/log.md#d217)); cabin-win has the same games through its own Battle.net and WowUp.
+
+| Piece | Where | Detail |
+|---|---|---|
+| Launcher | Battle.net (waived, D216) through `lutris` from extra | Lutris, then search "Battle.net" and install it: the installer makes the prefix, downloads its runner (GE-Proton through umu), DXVK and VKD3D, and runs Blizzard's setup; log in, then install World of Warcraft and Hearthstone from Battle.net |
+| Prefix | `~/games/battlenet` (= `/data/games/battlenet`, the games subvolume) | Lutris's default installation folder is `~/games`, seeded once in `~/.config/lutris/system.yml` by `modules/gaming.nix`; Battle.net's own default, `C:\Program Files (x86)`, stays inside the prefix |
+| Add-ons | `wowup-bin` 2.25.5 from `[dram]` (`pkgbuilds/wowup-bin/`, the official AppImage, pinned by its release digest) | add the folder `~/games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_` in WowUp; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry off in its settings, as on cabin-win |
+| Updates | Battle.net and the games update themselves inside the prefix; Lutris and WowUp's shell come with `dram update`; WowUp's interface loads newer signed bundles itself | a Battle.net update that breaks under Wine is fixed by a newer runner: Lutris, Battle.net, Configure, Runner options |
 
 ## On Windows
 

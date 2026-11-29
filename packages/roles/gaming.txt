@@ -34,3 +34,7 @@ wine
 winetricks
 wine-mono
 wine-gecko
+# World of Warcraft and Hearthstone: Battle.net (waived, D216) through Lutris's Battle.net installer,
+# its prefix under ~/games; WoW add-ons through WowUp ([dram], the official AppImage, D217)
+lutris
+wowup-bin

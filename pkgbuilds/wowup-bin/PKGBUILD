@@ -1,0 +1,40 @@
+# shellcheck disable=SC2034,SC2154,SC2164
+# [dram] own recipe on rpcs3-bin's pattern (the AUR's wowup-bin, see UPSTREAM, is three releases
+# behind and fetches its icon from master): WowUp's official Linux AppImage, pinned by the
+# digest GitHub publishes for the release asset, installed as-is; nothing from it runs during
+# the build. Review in REVIEW.md.
+
+pkgname=wowup-bin
+_pkgname=wowup
+_tag=v2.25.5
+_commit=ad9002d1a8cc03839f84575fdefe96e8c2b9db89 # the v2.25.5 tag, 2026-11-10
+pkgver=2.25.5
+pkgrel=1
+pkgdesc='World of Warcraft add-on manager (official Linux AppImage, pinned release)'
+arch=('x86_64')
+url='https://wowup.io/'
+license=('GPL-3.0-only')
+provides=("$_pkgname")
+conflicts=("$_pkgname" 'wowup-cf' 'wowup-cf-bin')
+options=('!strip' '!debug')
+depends=('fuse2' 'hicolor-icon-theme')
+# the sha256 equals the asset digest GitHub publishes for the release; the icon and the license
+# are the repository's files at the tag's commit
+source=("WowUp-$pkgver.AppImage::https://github.com/WowUp/WowUp/releases/download/$_tag/WowUp-$pkgver.AppImage"
+  "wowup.png::https://raw.githubusercontent.com/WowUp/WowUp/$_commit/wowup-electron/assets/wowup_logo_512np.png"
+  "LICENSE::https://raw.githubusercontent.com/WowUp/WowUp/$_commit/LICENSE"
+  'wowup.desktop' 'wowup')
+noextract=("WowUp-$pkgver.AppImage")
+sha256sums=('69ad22645c6d3b58b9a22f0a4fdebb085c701c4a09d953088655aac2ebe2f9d7'
+            'ced8a385271a2ecabd10c8741fae64336caf99a67c9e648686080322c3e0d16c'
+            '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+            'c5b5323597e4fd1b3881010465e2dbb026903b4e45bc88befdfb1a757d5c08ea'
+            '4147de84ef4056d32b94dbeecb17ffcfa58e36e7ada146cccd0748839666ea0d')
+
+package() {
+  install -Dm755 "WowUp-$pkgver.AppImage" "$pkgdir/opt/$_pkgname/wowup.AppImage"
+  install -Dm755 wowup "$pkgdir/usr/bin/wowup"
+  install -Dm644 wowup.desktop "$pkgdir/usr/share/applications/wowup.desktop"
+  install -Dm644 wowup.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/wowup.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

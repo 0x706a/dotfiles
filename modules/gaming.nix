@@ -56,5 +56,16 @@ in
       run mkdir -p "$HOME/.local/share/Steam"
       run bash -c 'n=$(nproc 2>/dev/null || echo 4); printf "unShaderBackgroundProcessingThreads %s\nunShaderHighPriorityProcessingThreads %s\n" $(( n > 1 ? n / 2 : 1 )) "$n" > "$HOME/.local/share/Steam/steam_dev.cfg"'
     '';
+    # Lutris (Battle.net for World of Warcraft and Hearthstone, D216) installs into ~/Games
+    # unless told otherwise, a capitalised home folder dram doctor flags. Its "Default
+    # installation folder" is game_path under system: in system.yml, a file Lutris rewrites
+    # when its preferences change, so it is seeded once, never linked: the prefixes land in
+    # ~/games, the data pool's games subvolume. An existing file is left alone.
+    home.activation.dramLutrisGamePath = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ ! -e "$HOME/.config/lutris/system.yml" ]; then
+        run mkdir -p "$HOME/.config/lutris"
+        run bash -c 'printf "system:\n  game_path: %s\n" "$HOME/games" > "$HOME/.config/lutris/system.yml"'
+      fi
+    '';
   };
 }

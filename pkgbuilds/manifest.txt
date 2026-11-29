@@ -18,6 +18,7 @@ rpcs3-bin=0.0.43.20284-1
 uefitool-ng=A75-1
 vita3k-bin=r4168.46602447c-2
 vscodium-bin=1.135.06055-1
+wowup-bin=2.25.5-1
 xdvdfs=0.8.3-1
 xenia-canary-bin=r103257c-1
 xpadneo-dkms=0.10.4-1

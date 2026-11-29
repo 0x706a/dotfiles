@@ -1,0 +1,6 @@
+wowup-bin — how to re-pin
+  1. Pick a release from https://github.com/WowUp/WowUp/releases (not a prerelease, and not
+     WowUp-CF, whose releases carry Overwolf's ad kit: D150); set _tag, _commit to the tag's
+     commit (gh api repos/WowUp/WowUp/git/ref/tags/<tag>) and pkgver to the version.
+  2. The first sha256 is the asset digest GitHub shows (gh api …/releases/tags/<tag>); updpkgsums
+     must agree. The icon and LICENSE follow _commit; re-check their sums with updpkgsums.

@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+# [dram] wowup-bin launcher: the pinned upstream AppImage, mounted through FUSE at start
+exec /opt/wowup/wowup.AppImage "$@"

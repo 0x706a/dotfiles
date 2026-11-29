@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WowUp
+GenericName=World of Warcraft Add-on Manager
+Comment=Install and update World of Warcraft add-ons
+Exec=wowup %U
+Icon=wowup
+Terminal=false
+Categories=Game;Utility;
+Keywords=WoW;Warcraft;addons;

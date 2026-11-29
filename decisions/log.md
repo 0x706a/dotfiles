@@ -1464,3 +1464,22 @@ Windows stages the page as `wallpaper.png`, a new path, so both units set it aga
 Zebar's bar shows the same name: it takes the computer name in lower case without `-win`, since one masthead serves every PC.
 
 Decided 2026-10-20 · Design › Shell & bars · `system/boot-screens/host-marks/README.md`, `system/boot-screens/gen-boot-assets.py`, `windows/options.nix`, `docs/design/shell-and-bars/boot-screens.md`
+
+### D216
+
+Battle.net's waiver ([D98](#d98)) extends to cabin's Arch with the same re-check date, 2027-10-12, so World of Warcraft and Hearthstone run there as well as on cabin-win.
+On Arch it runs through Lutris (GPL-3.0-or-later; lead Mathieu Comandon, Los Angeles; Arch's extra; Community 4 of 4), whose Battle.net installer makes a Wine prefix with its own runner, GE-Proton through umu, and DXVK and VKD3D, each fetched from GitHub at first use.
+Lutris was on cabin before and left on 2026-10-06; it comes back with the gaming role, not on every host.
+Its default installation folder is `~/games`, the data pool's games subvolume, seeded once in `~/.config/lutris/system.yml` by `modules/gaming.nix`, so no prefix lands in a `~/Games` that `dram doctor` flags.
+Steam with Proton, which needs no new package, was the other way; it was not taken, because adding the installer as a non-Steam game, forcing Proton and re-pointing the shortcut after the install are all done by hand.
+
+Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`manual:battle.net`, `lutris`), `packages/roles/gaming.txt`, `modules/gaming.nix`, `docs/toolchain/profiles/gaming.md`
+
+### D217
+
+World of Warcraft add-ons come through WowUp on cabin's Arch too, as `wowup-bin` from `[dram]`: the official Linux AppImage of the plain build, pinned by the digest GitHub publishes for the release, never WowUp-CF ([D150](#d150)).
+WowUp has no Arch or verified Flathub package, and the AUR's `wowup-bin` was three releases behind, so the recipe follows `rpcs3-bin`'s: the AppImage installed as it is, nothing from it run during the build.
+Since 2.25 WowUp is a shell that loads newer app bundles from `WowUp/wowup-bundles` on its own, each signed with an ed25519 key built into the shell, with no setting to stop it; the pin therefore covers the shell and the first bundle, not the interface that runs, on cabin-win as here.
+The add-on folder it manages is `~/games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_`, inside the prefix [D216](#d216) makes.
+
+Decided 2026-11-28 · Security › Software supply · `pkgbuilds/wowup-bin/REVIEW.md`, `packages/register.tsv` (`wowup-bin`), `packages/roles/gaming.txt`
