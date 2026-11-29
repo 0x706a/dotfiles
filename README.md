@@ -1,7 +1,7 @@
 # dotfiles
 
 Configuration for my computers.
-cabin is a desktop that runs Arch Linux and three test systems, lantern is an Arch laptop, and lodge the Mac where I edit and release.
+cabin is an Arch Linux desktop, lantern an Arch laptop, and lodge the Mac where I edit and release.
 One Nix flake describes the Arch hosts: Home Manager owns `~/.config` and my command-line tools, and the rest of an Arch host is package lists and idempotent scripts that `dram apply` converges.
 Packages come from per-role lists and a signed pacman repo I build on cabin.
 The look is Letterpress: a printed page with one accent color and words in place of icons.
@@ -70,7 +70,7 @@ At the top level, [`flake.nix`](flake.nix) builds the Arch hosts' Home Manager c
 
 | Name | Hardware | Runs | Job |
 |---|---|---|---|
-| cabin | desktop, Ryzen 9 5950X, RTX 3080 Ti | Arch Linux; Debian, Fedora and NixOS on a test disk | every role but the opt-in ml-cuda; builds and signs the `[dram]` repo |
+| cabin | desktop, Ryzen 9 5950X, RTX 3080 Ti | Arch Linux, on all four disks | every role but the opt-in ml-cuda; builds and signs the `[dram]` repo |
 | lantern | laptop, Intel Tiger Lake | Arch Linux, its disk encrypted | the travel Arch machine |
 | thermos | Lenovo L14 | Windows 11, not managed here since 2026-11-28 (tag `windows-final`) | the travel Windows machine |
 | lodge | MacBook Pro | macOS | where I edit, check and release this repo |

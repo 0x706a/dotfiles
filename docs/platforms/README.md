@@ -22,7 +22,7 @@ A machine this repo manages has a host file, and its login is that file's `dram.
 
 | Name | Machine | OS | Login | Job | State (2026-11-28) |
 |---|---|---|---|---|---|
-| cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on all four disks: the NVMe pair for the system, data and work pools, the 2 TB SSD for backups, the 1 TB SSD for bulk storage ([Disks](arch/disks.md)) | pj | every role but the opt-in ml-cuda; builds the `[dram]` package repo; backs itself up nightly | Arch reinstalled from a blank disk on 2026-10-11; Windows converged from the flake on 2026-10-12 |
+| cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on all four disks: the NVMe pair for the system, data and work pools, the 2 TB SSD for backups, the 1 TB SSD for bulk storage ([Disks](arch/disks.md)) | pj | every role but the opt-in ml-cuda; builds the `[dram]` package repo; backs itself up nightly | Arch reinstalled from a blank disk on 2026-10-11; the SATA SSDs, Windows' disk among them, joined Arch on 2026-11-28 |
 | lantern | travel laptop, Intel TigerLake (it was called panasonic) | Arch (LUKS2 + TPM2) | ranger | desktop, gaming, dump-kit, re-lab, sysadmin, dev, office, telephony | waiting for its reinstall; `inventory/lantern/` still holds the old install's records |
 | thermos | Lenovo ThinkPad L14 Gen 1 AMD, travel | Windows 11 | pj | the travel Windows PC | not managed here since 2026-11-28 (tag `windows-final`) |
 | lodge | MacBook Pro | macOS | pj | edits, checks and releases this repo; runs the VM tests | Homebrew declared (`packages/brew/Brewfile`) since 2026-11-28; its user layer `pj@lodge` waits for Nix after macOS 27 |
