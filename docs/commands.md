@@ -962,7 +962,12 @@ user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
 modules/*.nix). A row named manual:<name> is what no list declares: a launcher a
 script installs, a game through Steam, an editor extension, or what must never
 be installed by any route. Its verdict and its waiver date count like any other
-row's, and it needs no list to declare it.
+row's, and it needs no list to declare it. The Mac's Homebrew list,
+packages/brew/Brewfile, is read as brew:<formula> and cask:<cask>, and it declares
+the two names it stands on, macos and homebrew; a Mac name fails on a missing row,
+a fail verdict, a twin ("= <name> (Arch)") that disagrees with its Arch row, and a
+Brewfile line that is not one brew "<name>" or cask "<name>" from Homebrew's own
+repositories (no tap, no options).
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -1612,6 +1617,34 @@ alone:  yes: it writes inventory/<name>/ under the repo it sits in
 here:   by hand on the Mac; bin/check.sh §2 and §3 read what it writes
 exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
+```
+
+### `mac-brew.sh`
+
+invoked by: by hand
+
+```
+usage: mac-brew.sh [--apply]
+
+Shows how the Mac's Homebrew differs from packages/brew/Brewfile, the list of what lodge
+needs with or without Nix: each formula and cask the list declares that is not installed,
+and each formula or cask installed on request that the list does not declare. The second
+kind is mine to keep, to add to the list with its register row, or to uninstall by hand;
+this script never removes anything. With --apply it then runs
+`brew bundle install --no-upgrade` on the list, which installs what is missing and upgrades
+nothing. Homebrew runs with HOMEBREW_NO_ANALYTICS=1 here. Runs on the Mac only.
+
+  --apply       install what the list declares and the Mac lacks (brew bundle)
+  -h, --help    this text
+
+needs:  macOS, Homebrew 7 (brew bundle is built in); bash 3.2 and the BSD tools
+alone:  yes: point BREWFILE at a Brewfile of your own that holds brew "<name>" and
+        cask "<name>" lines only
+here:   by hand on the Mac (docs/platforms/macos/README.md, "Rebuild the Mac");
+        bin/check-register.py holds each line of the list to a register row
+exit:   0 every declared name is installed (after --apply: brew bundle succeeded) ·
+        1 a declared name is missing, brew failed, or this is not a Mac · 2 bad usage
+see:    docs/platforms/macos/README.md, packages/brew/README.md
 ```
 
 ### `mac-launchd.sh`

@@ -1,0 +1,22 @@
+# The Mac's Homebrew list (packages/brew/README.md): what lodge needs with or without Nix.
+# The tools of the repo's Mac jobs (docs/platforms/macos/README.md) and kitty, the terminal
+# app; the command-line tools, kitty's settings and the fonts come from Home Manager.
+# One `brew "<formula>"` or `cask "<cask>"` per line from Homebrew's own repositories, no
+# tap and no options, comments on lines of their own: bin/check-register.py reads each line
+# as brew:<name> or cask:<name>, and each has a row in packages/register.tsv.
+# bin/mac-brew.sh shows how the Mac differs from this list; with --apply it installs it.
+
+# --- the repo's jobs: check, release, render, the VM and container tests -------------
+brew "git"
+brew "python@3.14"
+brew "shellcheck"
+brew "shfmt"
+brew "gh"
+brew "qemu"
+brew "swtpm"
+brew "colima"
+brew "docker"
+brew "docker-credential-helper"
+
+# --- the terminal app, the vendor's signed build, as pacman's kitty on the hosts -----
+cask "kitty"

@@ -8,10 +8,10 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 
 | | |
 |---|---|
-| Code | `bin/mac-launchd.sh`; the Mac runs most of `bin/`, a few `install/` and `system/` scripts, and the VM tests in `tests/` |
+| Code | `bin/mac-launchd.sh`, `bin/mac-brew.sh`, `packages/brew/Brewfile`; the Mac runs most of `bin/`, a few `install/` and `system/` scripts, and the VM tests in `tests/` |
 | Runs on | lodge |
-| Needs | macOS with its bash 3.2 and BSD tools, git, python3, Homebrew's QEMU for the VM tests, Docker with Colima for the Nix and amd64 containers |
-| Decided in | [decision 0001](../../../decisions/0001-approach.md) (the layer boundary), [decision 0015](../../../decisions/0015-containers-podman.md) (Colima on the Mac), [decision log](../../../decisions/log.md#d26) (Nix in a container) |
+| Needs | macOS 26 with its bash 3.2 and BSD tools; Homebrew with the list in `packages/brew/Brewfile`: git, Python, shellcheck, shfmt and gh, QEMU and swtpm for the VM tests, Colima and the docker CLI for the Nix and amd64 containers, kitty |
+| Decided in | [decision 0001](../../../decisions/0001-approach.md) (the layer boundary), [decision 0015](../../../decisions/0015-containers-podman.md) (Colima on the Mac), [decision log](../../../decisions/log.md#d26) (Nix in a container), the register's `macos` waiver ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)) |
 
 ## What runs on the Mac
 
@@ -27,6 +27,7 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 | generators | `bin/gen-*.py`; `bin/gen-avatar.sh` in a container |
 
 Everything the Mac runs works with macOS's bash 3.2 and BSD `stat`, `date` and `sed`, and with Apple's `openrsync`.
+Homebrew brings what macOS lacks, from the list in `packages/brew/Brewfile` ([brew](../../../packages/brew/README.md)); `bin/mac-brew.sh` shows how the Mac differs from it.
 Colima shares only `$HOME` with its VM, so the scripts feed a container its files on stdin instead of mounting the scratch directory.
 The Mac needs mains power for a VM test: on battery with the lid closed it sleeps and freezes the VM.
 
@@ -51,6 +52,37 @@ sudo scutil --set ComputerName lodge
 sudo scutil --set LocalHostName lodge
 sudo scutil --set HostName lodge
 ```
+
+## The software rules on the Mac
+
+The Mac is held to [decision 0013](../../../decisions/0013-software-rules-and-waivers.md) like the hosts, for what this repo installs on it: each line of `packages/brew/Brewfile` has a register row, `brew:<formula>` or `cask:<cask>`.
+macOS itself is closed and carries a FOSS waiver for lodge alone, the register's `macos` row, re-checked 2027-11-28.
+No FOSS OS runs on the M4 Pro: Asahi Linux has no installer and no GPU driver for the M4 as of 2026-11.
+Docker Desktop and Microsoft's VS Code left the Mac on 2026-11-28, and their casks are `fail` rows, as on the hosts ([decision 0015](../../../decisions/0015-containers-podman.md), [D4](../../../decisions/log.md#d4)).
+What I install by hand for anything else stays outside the list, and `bin/mac-brew.sh` names it.
+
+## Rebuild the Mac
+
+A new or wiped Mac becomes lodge in this order; each step can run twice.
+
+1. Name it lodge with the three `scutil` lines of [Renaming the Mac](#renaming-the-mac).
+2. Install Homebrew from brew.sh, whose installer also brings Apple's Command Line Tools, then turn its analytics off for good with `brew analytics off`.
+3. Clone the repo from a host, whose clone is complete: `git clone pj@cabin:git/dotfiles ~/git/dotfiles`.
+   The way into the hosts needs the Mac's key first, step 6.
+4. Install the list: `bash bin/mac-brew.sh --apply`, then `bash bin/mac-brew.sh`, which exits 0 once nothing is missing.
+5. Make the two Colima profiles the scripts use, then stop the second:
+
+   ```sh
+   colima start --cpu 2 --memory 4 --disk 60 --arch aarch64 --vm-type vz --mount-type virtiofs
+   colima start t1 --cpu 4 --memory 8 --disk 60 --arch aarch64 --vm-type vz --vz-rosetta --mount-type virtiofs
+   colima stop t1
+   ```
+
+   `default` runs the `nixos/nix` containers natively, and `t1` runs the amd64 containers of the T1 tests through Rosetta.
+   `~/.docker/config.json` keeps `"credsStore": "osxkeychain"`, which `docker-credential-helper` answers.
+6. Make the Mac's key, `ssh-keygen -t ed25519`, and append `~/.ssh/id_ed25519.pub` to `~/.ssh/authorized_keys` on each host at the host's own keyboard.
+7. Load the pull job: `bash bin/mac-launchd.sh` ([The pull job](#the-pull-job)).
+8. Run `bash bin/check.sh`; it passes on a rebuilt Mac as it does on the old one.
 
 ## The YubiKeys on the Mac
 
@@ -85,4 +117,4 @@ The Mac holds the repo and the release tools, the way into the hosts, the `[dram
 
 ## Status
 
-As of 2026-10-13: lodge is managed by hand, and its YubiKey setup is paused.
+As of 2026-11-28: lodge's Homebrew is declared in `packages/brew/Brewfile`, the rest of it is managed by hand, and its YubiKey setup is paused.

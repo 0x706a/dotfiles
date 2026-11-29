@@ -4,6 +4,7 @@
 # how to add one, and lists the waivers and the Origin rulings.
 # Names: the pacman lists, the [dram] install set, Flatpak app IDs, Nix home.packages and
 # programs, and manual:<name> for what no list declares (the by-hand section below).
+# The Mac's packages/brew/Brewfile adds brew:<formula> and cask:<cask>.
 # Four TAB-separated columns: name, verdict, until (a waiver's re-check date, else -), note.
 # A note gives the evidence: the license; who leads the project and where, as published; how
 # many of the four Community criteria it meets (in Arch's repos or verified on Flathub; two or
@@ -449,6 +450,26 @@ manual:battle.net	waiver	2027-10-12	waiver signed 2026-10-12 (D98) for cabin-win
 manual:helldivers-2	waiver	2027-10-19	waiver signed 2026-10-19 (D208), its grounds replaced 2026-11-28 (D220): FOSS: a closed game; Origin passes (Arrowhead Game Studios, Sweden; published by Sony Interactive Entertainment); since patch 7.2.0 (2026-10-20) its anti-cheat is Easy Anti-Cheat with Proton support on, not nProtect GameGuard; on cabin's Arch Steam installs it and runs it on Proton, where Easy Anti-Cheat is a Linux library in the game's own process and no kernel driver loads; ruled again if it moves to Easy Anti-Cheat Linux v2 (a root systemd service and eBPF)
 manual:hytale	waiver	2027-10-12	waiver signed 2026-10-12 (D99) for cabin-win as winget:HypixelStudios.Hytale, extended to cabin's Arch 2026-11-28 (D219) with the same date, and carried by this row since Windows left cabin that day (D225): FOSS: proprietary launcher; Origin passes (Hypixel Studios, Canada, its own again since 2025-11-17); dotfiles/.local/bin/hytale installs Hypixel's Flatpak bundle com.hypixel.HytaleLauncher, not on Flathub, pinned by version and sha256, into the system installation; its runtime, Flathub's org.gnome.Platform 49 (GNOME Foundation, US), passes
 manual:open-remote-ssh	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; jeanp413 publishes no location; from Open VSX; VSCodium's editing on another host over SSH; the dev role installs it through modules/dev.nix (codiumRemoteSsh)
+
+# --- the Mac: packages/brew/Brewfile (brew:<formula>, cask:<cask>) and what it stands on ----
+# A note that starts "= <name> (Arch)" twins that Arch row: the same verdict and until, kept
+# so by bin/check-register.py. The Brewfile also declares macos and homebrew; lodge's Home
+# Manager packages are Nix names, in the section above.
+macos	waiver	2027-11-28	waiver signed 2026-11-28 (docs/platforms/macos/README.md): FOSS: Apple's closed OS (Apple Inc., Cupertino, US; Origin passes); lodge alone, the MacBook Pro (Apple M4 Pro) where I edit, check and release; no FOSS OS runs on it: Asahi Linux has no installer and no GPU driver for the M4 (asahilinux.org, 2026-11); re-check whether Asahi reaches the M4, or whether a FOSS machine can take the Mac's jobs
+homebrew	pass	-	BSD-2-Clause; the Homebrew project, under a written governance with an elected Project Leader, Mike McQuaid (Edinburgh, Scotland); 7.0.17 2026-11-27; Community 3 of 4 (a steward organization, releases, an answered tracker); its analytics are on by default: bin/mac-brew.sh runs it with HOMEBREW_NO_ANALYTICS=1, and `brew analytics off` turns them off for good
+brew:colima	pass	-	MIT; Abiola Ibrahim, abiosoft (Nigeria), with lima (lima-vm, a CNCF project) as its VM layer; v0.10.3 2026-06-04; homebrew/core; Community 2 of 4 (a release in the last 12 months, an answered tracker; one lead); the Mac's container VM (decisions/0015)
+brew:docker	pass	-	= docker (Arch): the CLI alone, from homebrew/core, talking to Colima; Docker Desktop left lodge 2026-11-28 (decisions/0015)
+brew:docker-credential-helper	pass	-	MIT; docker/docker-credential-helpers (Docker Inc., US; leads thaJeztah in the Netherlands, crazy-max in France); v0.9.13 2026-11-10; homebrew/core; Community 3 of 4; docker's osxkeychain helper on the Mac
+brew:gh	pass	-	= github-cli (Arch): homebrew/core; the GitHub side of a push, its CI runs
+brew:git	pass	-	= git (Arch): Homebrew's build of the same source; Apple's /usr/bin/git lags it
+brew:python@3.14	pass	-	= python (Arch): homebrew/core; the python3 of bin/check.sh and the generators
+brew:qemu	pass	-	= qemu-base (Arch): homebrew/core, with the edk2 firmware the VM tests boot (tests/install-vm.sh)
+brew:shellcheck	pass-flag	-	= shellcheck (Arch): homebrew/core; bin/check.sh §4
+brew:shfmt	pass	-	= shfmt (Arch): homebrew/core; bin/check.sh §4
+brew:swtpm	pass	-	= swtpm (Arch): homebrew/core; the software TPM of tests/rollback-vm.sh
+cask:kitty	pass	-	= kitty (Arch): Kovid Goyal's signed and notarized kitty.app from the project's own GitHub release, which homebrew/cask pins by sha256
+cask:docker-desktop	fail	-	swapped out for Colima (decisions/0015, decisions/0013): FOSS: proprietary; removed from lodge 2026-11-28; re-adding needs a new decision
+cask:visual-studio-code	fail	-	swapped out for VSCodium (D4): FOSS: Microsoft's build is proprietary; removed from lodge 2026-11-28; re-adding needs a new decision
 
 # --- forbidden: never install (verdict fail) ------------------------------
 affine-bin	fail	-	Origin: its top committer lists Guangzhou; the operating company is in Hangzhou, funded by Chinese venture firms

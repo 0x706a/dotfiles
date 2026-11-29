@@ -48,7 +48,8 @@
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
 #      no forbidden name (bin/check-register.py, decisions/0013); a waiver due within 30
 #      days, swap and pending warn, and swap/pending fail under CHECK_ROLLOUT=1 (set it
-#      before rebuilding a machine); a manual:<name> row is what no list declares; the
+#      before rebuilding a machine); a manual:<name> row is what no list declares; the Mac's
+#      packages/brew/Brewfile too, one brew or cask line each; the
 #      waiver dates against a register of the test's own (tests/register-waivers.sh, T0)
 #  16. Gaming Mode switching (tests/gaming-switch.sh); hypr/*.lua parse
 #  17. recording: rec against a mock obs-websocket; dotfiles/obs/ holds no keys

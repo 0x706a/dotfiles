@@ -2,7 +2,7 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [Roles](../docs/platforms/arch/roles.md)
 
-Every package list in the repo: what each Arch host installs, one name per line.
+Every package list in the repo: what each Arch host installs, and the Mac's Homebrew list, one name per line.
 A host's lists follow from its roles and its detected hardware; `install/lib/roles.sh` is the only reader that decides which.
 
 | | |
@@ -37,6 +37,7 @@ A host's lists follow from its roles and its detected hardware; `install/lib/rol
 | `flatpak/<role>.txt` | `system/flatpak-setup.sh` | the host's roles | [flatpak/README.md](flatpak/README.md) |
 | [`uv/re-lab.txt`](uv/README.md), `ghidra-extensions.tsv` | `re-lab-tools`, per user | the re-lab role | [Toolchain](../docs/toolchain/README.md) |
 | `register.tsv` | `bin/check-register.py`, `dram apply` | a verdict for every name in every list | [Register](../docs/security/software-supply/register.md) |
+| `brew/Brewfile` | `bin/mac-brew.sh` and `brew bundle` on the Mac, `bin/check-register.py` | lodge, the Mac | [brew/README.md](brew/README.md) |
 
 `bin/check.sh` §3 lints the Arch lists: no inline comments, no duplicates, no AUR name in a repo list.
 It warns when a declared name is installed on no host, or when a host's explicit package is in no list it reads, using the host's last harvest in `inventory/<host>/packages/`.

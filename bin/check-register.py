@@ -11,7 +11,12 @@ user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
 modules/*.nix). A row named manual:<name> is what no list declares: a launcher a
 script installs, a game through Steam, an editor extension, or what must never
 be installed by any route. Its verdict and its waiver date count like any other
-row's, and it needs no list to declare it.
+row's, and it needs no list to declare it. The Mac's Homebrew list,
+packages/brew/Brewfile, is read as brew:<formula> and cask:<cask>, and it declares
+the two names it stands on, macos and homebrew; a Mac name fails on a missing row,
+a fail verdict, a twin ("= <name> (Arch)") that disagrees with its Arch row, and a
+Brewfile line that is not one brew "<name>" or cask "<name>" from Homebrew's own
+repositories (no tap, no options).
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -60,6 +65,13 @@ NIX_WORDS = {"with", "pkgs", "lib", "optionals", "elem", "config", "dram", "role
 # what no list declares: a lowercase name after the prefix (manual:battle.net)
 MANUAL = "manual:"
 MANUAL_NAME = re.compile(r"[a-z0-9][a-z0-9.+-]*")
+# the Mac (docs/platforms/macos/README.md): one Homebrew formula or cask per Brewfile line,
+# plus what the list stands on, the OS and the package manager that reads it
+BREWFILE = os.path.join("packages", "brew", "Brewfile")
+BREW_LINE = re.compile(r'(brew|cask) "([a-z0-9][a-z0-9@._+-]*)"')
+MAC_PREFIXES = ("brew:", "cask:")
+MAC_PLATFORM = ("macos", "homebrew")
+TWIN = re.compile(r"= (\S+) \(Arch\)")
 
 
 def usage(code):
@@ -152,6 +164,73 @@ def is_manual(name):
     return name.startswith(MANUAL)
 
 
+def is_mac(name):
+    return name.startswith(MAC_PREFIXES) or name in MAC_PLATFORM
+
+
+def brew_names(out, fails):
+    # packages/brew/Brewfile, which `brew bundle` reads as Ruby: held here to one entry per
+    # line, `brew "<formula>"` or `cask "<cask>"`, comments on lines of their own
+    path = os.path.join(ROOT, BREWFILE)
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            m = BREW_LINE.fullmatch(s)
+            if not m:
+                fails.append('%s:%d: %r is not one brew "<formula>" or cask "<cask>" from Homebrew\'s own '
+                             "repositories (no tap, no options; own-line comments only)" % (BREWFILE, n, s))
+                continue
+            name = "%s:%s" % m.groups()
+            if name in out:
+                fails.append("%s:%d: %s is listed twice" % (BREWFILE, n, name))
+            else:
+                out[name] = BREWFILE
+    for name in MAC_PLATFORM:
+        out[name] = "%s (what it runs on)" % BREWFILE
+
+
+def check_mac(rows, mnames, fails, warns):
+    # the Mac's half: a row per name, the verdict rules, and twins that keep their Arch row's
+    # verdict and date; returns the names by verdict and the number of twin rows
+    missing = sorted(n for n in mnames if n not in rows)
+    if missing:
+        fails.append("%d Mac name(s) without a register row: %s" % (len(missing), " ".join(
+            "%s (%s)" % (n, mnames[n]) for n in missing)))
+    by = {v: [] for v in VERDICTS}
+    for name in sorted(mnames):
+        verdict = rows.get(name, (None,))[0]
+        if verdict in by:
+            by[verdict].append(name)
+    if by["fail"]:
+        fails.append("listed for the Mac but forbidden (verdict fail): %s" % " ".join(
+            "%s (%s)" % (n, mnames[n]) for n in by["fail"]))
+    for verdict, what in (("swap", "decided to go"),
+                          ("pending", "awaiting a ruling (docs/security/software-supply/register.md)")):
+        if by[verdict]:
+            warns.append("%d Mac name(s) %s: %s" % (len(by[verdict]), what, " ".join(by[verdict])))
+    twins = 0
+    for name, (verdict, until, note, n) in sorted(rows.items()):
+        m = TWIN.match(note) if is_mac(name) else None
+        if not m:
+            continue
+        twins += 1
+        arch = rows.get(m.group(1))
+        if arch is None or is_mac(m.group(1)) or is_manual(m.group(1)):
+            fails.append("register.tsv:%d: %s twins %s, which has no Arch row" % (n, name, m.group(1)))
+        elif (verdict, until) != arch[:2]:
+            fails.append("register.tsv:%d: %s is %s %s, but its Arch twin %s is %s %s (line %d): a twin keeps "
+                         "the Arch verdict and date" % (n, name, verdict, until, m.group(1), arch[0], arch[1], arch[3]))
+    unused = sorted(n for n, r in rows.items() if is_mac(n) and n not in mnames and r[0] != "fail")
+    if unused:
+        warns.append("%d Mac register row(s) name nothing in %s (drop them, or mark fail to forbid): %s" % (
+            len(unused), BREWFILE, " ".join(unused)))
+    return by, twins
+
+
 def read_register(fails):
     rows = {}
     with open(REGISTER, encoding="utf-8") as f:
@@ -164,9 +243,10 @@ def read_register(fails):
                 fails.append("register.tsv:%d: want 4 tab-separated columns (name, verdict, until, note), got %d" % (n, len(cols)))
                 continue
             name, verdict, until, note = (c.strip() for c in cols)
-            if ":" in name and not (is_manual(name) and MANUAL_NAME.fullmatch(name[len(MANUAL):])):
+            if ":" in name and not (is_manual(name) and MANUAL_NAME.fullmatch(name[len(MANUAL):])) \
+                    and not name.startswith(MAC_PREFIXES):
                 fails.append("register.tsv:%d: %s: a name with a prefix is manual:<lowercase-name>, what "
-                             "no list declares" % (n, name))
+                             "no list declares, or the Mac's brew:<formula> or cask:<cask>" % (n, name))
             if name in rows:
                 fails.append("register.tsv:%d: duplicate row for %s" % (n, name))
             if verdict not in VERDICTS:
@@ -215,8 +295,13 @@ def main():
         sys.exit(1)
     rows = read_register(fails)
     names = declared()
+    mfails, mwarns = [], []  # the Mac's (packages/brew/Brewfile)
+    mnames = {}
+    brew_names(mnames, mfails)
     if listing:
         for name, src in sorted(names.items()):
+            print("%-34s %-10s %s" % (name, rows.get(name, ("-",))[0], src))
+        for name, src in sorted(mnames.items()):
             print("%-34s %-10s %s" % (name, rows.get(name, ("-",))[0], src))
         for name in sorted(n for n in rows if is_manual(n)):
             print("%-34s %-10s %s" % (name, rows[name][0], "by hand (no list declares it)"))
@@ -230,7 +315,7 @@ def main():
         verdict = rows.get(name, (None,))[0]
         if verdict in by:
             by[verdict].append(name)
-    soon = []  # (date, name) of the waivers due within DUE_DAYS
+    soon, msoon = [], []  # (date, name) of the waivers due within DUE_DAYS
     for name, (verdict, until, note, n) in sorted(rows.items()):
         if verdict == "waiver":
             try:
@@ -239,11 +324,13 @@ def main():
                 fails.append("register.tsv:%d: waiver %s needs a re-check date YYYY-MM-DD in the until column" % (n, name))
                 continue
             if due < today:
-                fails.append("waiver for %s expired %s — re-check it (decisions/0013) and move the date or the package" % (name, until))
+                (mfails if is_mac(name) else fails).append("waiver for %s expired %s — re-check it (decisions/0013) and move the date or the package" % (name, until))
             elif (due - today).days <= DUE_DAYS:
-                soon.append((due, name))
+                (msoon if is_mac(name) else soon).append((due, name))
     if soon:
         warns.append(due_soon(soon, today))
+    if msoon:
+        mwarns.append("Mac: " + due_soon(msoon, today))
     if by["fail"]:
         fails.append("declared but forbidden (verdict fail): %s" % " ".join(
             "%s (%s)" % (n, names[n]) for n in by["fail"]))
@@ -252,21 +339,28 @@ def main():
         if by[verdict]:
             msg = "%d declared name(s) %s: %s" % (len(by[verdict]), what, " ".join(by[verdict]))
             (fails if rollout else warns).append(msg)
-    unused = sorted(n for n, r in rows.items() if n not in names and r[0] != "fail" and not is_manual(n))
+    unused = sorted(n for n, r in rows.items() if n not in names and r[0] != "fail" and not is_manual(n)
+                    and not is_mac(n))
     if unused:
         warns.append("%d register row(s) name nothing declared (drop them, or mark fail to forbid): %s" % (
             len(unused), " ".join(unused)))
-    for m in fails:
+    mby, mtwins = check_mac(rows, mnames, mfails, mwarns)
+    for m in fails + mfails:
         print("FAIL " + m)
-    for m in warns:
+    for m in warns + mwarns:
         print("WARN " + m)
     if not fails:
         counts = ", ".join("%d %s" % (len(by[v]), v) for v in VERDICTS if by[v])
         manual = sorted(n for n in rows if is_manual(n))
         print("OK %d declared names all have a verdict (%s); %d waiver(s) in date; %d manual: row(s), %d of "
-              "them fail" % (len(names), counts, sum(1 for r in rows.values() if r[0] == "waiver"), len(manual),
+              "them fail" % (len(names), counts, sum(1 for n, r in rows.items() if r[0] == "waiver" and not is_mac(n)), len(manual),
                              sum(1 for n in manual if rows[n][0] == "fail")))
-    sys.exit(1 if fails else 0)
+    if mnames and not mfails:
+        counts = ", ".join("%d %s" % (len(mby[v]), v) for v in VERDICTS if mby[v])
+        print("OK %d Mac names (%s) all have a verdict (%s); %d waiver(s) in date; %d twin row(s) agree "
+              "with Arch" % (len(mnames), BREWFILE, counts,
+                             sum(1 for n, r in rows.items() if r[0] == "waiver" and is_mac(n)), mtwins))
+    sys.exit(1 if fails or mfails else 0)
 
 
 if __name__ == "__main__":

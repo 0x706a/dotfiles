@@ -42,12 +42,13 @@ Four TAB-separated columns: the name, the verdict, the re-check date of a waiver
 A note gives the license, who leads the project and where (as published), how many of the four Community criteria it meets, and any ruling with its date and decision ID.
 A name with the prefix `manual:` is what no list declares: a launcher a script installs (`manual:battle.net`, `manual:hytale`), a game Steam installs (`manual:helldivers-2`), an editor extension (`manual:open-remote-ssh`), or what must never be installed by any route (`manual:curseforge`).
 Its verdict and its waiver date count like any other row's, and no list needs to declare it.
+The Mac's names carry one too, `brew:<formula>` or `cask:<cask>`, each from a line of `packages/brew/Brewfile`, and a note that starts `= <name> (Arch)` makes one the twin of that Arch row, held to the same verdict and date.
 Any other prefix fails: the Windows names, `winget:<id>` and `msstore:<id>`, left with Windows on 2026-11-28 ([D225](../../../decisions/log.md#d225)).
 
 ## Add a package
 
 1. Score it against the three rules with documented facts; the note says what you found.
-2. Add the manifest line and the register row in the same commit: `packages/<list>.txt`, `packages/roles/<role>.txt`, `packages/flatpak/<role>.txt`, or a `home.packages` line in `modules/`; a `manual:<name>` row for what a script or a store installs.
+2. Add the manifest line and the register row in the same commit: `packages/<list>.txt`, `packages/roles/<role>.txt`, `packages/flatpak/<role>.txt`, `packages/brew/Brewfile`, or a `home.packages` line in `modules/`; a `manual:<name>` row for what a script or a store installs.
 3. An unclear Origin goes in as `pending` until I rule it.
 4. Run `bash bin/check.sh`; §15 must say every declared name has a verdict.
 
@@ -57,7 +58,7 @@ A name the register lists that nothing declares is a warning: drop the row, or m
 
 The register is the waiver register: each waived name has a row with its re-check date, and the checker fails an expired one.
 From 30 days before a date, every `bin/check.sh` warns with the waivers that fall due, listed by date, so a re-check is done before the day after the date, when the waiver would fail every check and with it every release.
-On 2026-11-28 the register carries 16 waivers.
+On 2026-11-28 the register carries 17 waivers, one of them the Mac's, for macOS itself, warned and failed on a line of its own (`Mac:`).
 
 | Waived | Rule failed | Scope | Signed | Re-check |
 |---|---|---|---|---|
@@ -67,6 +68,7 @@ On 2026-11-28 the register carries 16 waivers.
 | Battle.net on Arch, through umu-launcher | FOSS | cabin | 2026-11-28 ([D216](../../../decisions/log.md#d216), [D218](../../../decisions/log.md#d218)) | 2027-10-12 |
 | Hytale's launcher on Arch, Hypixel's Flatpak bundle pinned by sha256 (`manual:hytale`) | FOSS | cabin | 2026-11-28 ([D219](../../../decisions/log.md#d219), [D225](../../../decisions/log.md#d225)) | 2027-10-12 |
 | Helldivers 2 on Arch, through Steam and Proton, its Easy Anti-Cheat with no kernel driver | FOSS | cabin | 2026-11-28 ([D220](../../../decisions/log.md#d220)) | 2027-10-19 |
+| macOS: no FOSS OS runs on the M4 Pro ([macOS](../../platforms/macos/README.md#the-software-rules-on-the-mac)) | FOSS | lodge | 2026-11-28 | 2027-11-28 |
 
 Two waivers have no row, because no list installs them as a package:
 
@@ -119,9 +121,11 @@ Its `manual:` rows for what can reach an Arch host stayed: CurseForge's client, 
 3. Run `python3 bin/check-register.py --list`: every declared name with its source and verdict, `-` where a row is missing.
 4. Add a row per name until `python3 bin/check-register.py` exits 0.
 
+The Mac's half reads `packages/brew/Brewfile`, and without it reports nothing.
+
 ## How it is checked
 
-`bin/check.sh` §15 runs `bin/check-register.py` and fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver without a date or past it, a declared name marked `fail`, and a row name with a prefix other than `manual:`.
+`bin/check.sh` §15 runs `bin/check-register.py` and fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver without a date or past it, a declared name marked `fail`, a Mac twin that disagrees with its Arch row, a Brewfile line that is not one `brew` or `cask` entry, and a row name with a prefix other than `manual:`, `brew:` or `cask:`.
 It warns on each waiver whose date is 30 days away or less; `python3 bin/check-register.py --today <YYYY-MM-DD>` shows what falls due or lapses by a given day, and `tests/register-waivers.sh` proves the 30 days and the day after against a register of its own.
 `CHECK_ROLLOUT=1 bash bin/check.sh`, run before a machine is rebuilt, turns the `swap` and `pending` warnings into failures.
 The monthly review re-checks every `pass-flag` row and every waiver whose date comes due.
