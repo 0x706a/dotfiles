@@ -2,7 +2,7 @@
 
 [Design](../../../docs/design/README.md) › [Themes](../../../docs/design/README.md#themes) › Palettes
 
-Seventeen color themes, one directory each, which the desktop's apps read through one symlink.
+Twenty-three color themes, one directory each, which the desktop's apps read through one symlink.
 Each theme is a paper color, a body ink and one accent ink, written out in the format each app wants: CSS for Waybar and GTK, a block for `kitty.conf`, a Lua table for Hyprland.
 The bar shows each theme under a drink name, and the [gallery](../../../docs/design/README.md) pictures all of them.
 The directory name is the stable id that scripts and the `current` symlink use.

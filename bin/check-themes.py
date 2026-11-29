@@ -92,17 +92,6 @@ CONTRAST = (
 # (theme id, "file fg/bg") below the floor on 2026-11-29, when rule 9 was added, after the
 # palette retune of that day: they warn instead of failing. Drop an entry once its theme passes.
 CONTRAST_WAIVERS = {
-    ("aqua", "kitty.conf selection_foreground/selection_background"),
-    ("cassette", "kitty.conf selection_foreground/selection_background"),
-    ("catppuccin-latte", "kitty.conf selection_foreground/selection_background"),
-    ("everforest", "kitty.conf selection_foreground/selection_background"),
-    ("gruvbox-dark", "kitty.conf selection_foreground/selection_background"),
-    ("mountains", "kitty.conf selection_foreground/selection_background"),
-    ("soft-color", "kitty.conf selection_foreground/selection_background"),
-    ("washi", "kitty.conf selection_foreground/selection_background"),
-    ("catppuccin-latte", "fzf.opts fg/selected-bg"),
-    ("rose-pine", "fzf.opts fg/selected-bg"),
-    ("solarized-paper", "fzf.opts fg/selected-bg"),
     ("solarized-paper", "waybar.css accent/base"),
 }
 FAILS = []
