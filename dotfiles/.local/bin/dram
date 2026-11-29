@@ -1412,8 +1412,8 @@ doctor_supply() {
   if [ -f /etc/ssh/sshd_config ]; then
     local sshcfg
     sshcfg="$(cat /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2>/dev/null)"
-    if echo "$sshcfg" | grep -qiE '^[[:space:]]*PasswordAuthentication[[:space:]]+no'; then dok "sshd: PasswordAuthentication no"; else dwarn "sshd: password authentication is not explicitly off" "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf && sudo systemctl reload sshd  (docs/security/network/hardening.md)"; fi
-    echo "$sshcfg" | grep -qiE '^[[:space:]]*PermitRootLogin[[:space:]]+yes' && dwarn "sshd: PermitRootLogin yes" "set PermitRootLogin no in /etc/ssh/sshd_config.d/10-keys-only.conf"
+    if grep -qiE '^[[:space:]]*PasswordAuthentication[[:space:]]+no' <<<"$sshcfg"; then dok "sshd: PasswordAuthentication no"; else dwarn "sshd: password authentication is not explicitly off" "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf && sudo systemctl reload sshd  (docs/security/network/hardening.md)"; fi
+    grep -qiE '^[[:space:]]*PermitRootLogin[[:space:]]+yes' <<<"$sshcfg" && dwarn "sshd: PermitRootLogin yes" "set PermitRootLogin no in /etc/ssh/sshd_config.d/10-keys-only.conf"
   else dskip "no sshd on this host"; fi
   if [ "$(platform)" = wsl ]; then
     dskip "WSL: no firewall of its own — Windows' firewall and the Hyper-V firewall filter the clone, and its sshd listens on 127.0.0.1 only"
@@ -1465,8 +1465,9 @@ cmd_doctor() {
   # (ukify --sign-initrd-pcrs + PCRPKey); mkinitcpio's UKIs have none, so these units fail
   # at every boot with ENOENT (upstream github.com/systemd/systemd/issues/43848, fix PRs
   # open). Nothing here binds to NvPCRs (lantern's disk is PCR 7): information, not a warning.
-  # grep -c >/dev/null, never `cmd | grep -q`, in this file: under pipefail grep -q exits at the
-  # first match, the producer dies of SIGPIPE and the test reads false (dkms, journalctl: cabin)
+  # grep -c >/dev/null or a here-string, never `cmd | grep -q`, in this file: under pipefail
+  # grep -q exits at the first match, the producer dies of SIGPIPE and the test reads false
+  # (dkms, journalctl: cabin)
   if [ "$(journalctl -b -q --no-pager -o cat 2>/dev/null | grep -cE "$nvpcr_sig")" -gt 0 ]; then
     nvpcr="$(grep -E '^(systemd-tpm2-setup-early|systemd-pcrproduct|systemd-pcrlogin@[^ ]*)\.service$' <<<"$failed" || true)"
     [ -n "$nvpcr" ] && failed="$(grep -vxF -f <(printf '%s\n' "$nvpcr") <<<"$failed" || true)"
@@ -1541,7 +1542,7 @@ cmd_doctor() {
       out="$(efibootmgr 2>/dev/null)"
       local first
       first="$(echo "$out" | awk '/^BootOrder:/{split($2,a,","); print a[1]}')"
-      if echo "$out" | grep -qi "^Boot${first}\*.*refind"; then dok "efibootmgr: rEFInd boots first (Boot$first)"; else dwarn "efibootmgr: first boot entry is not rEFInd ($(echo "$out" | grep "^Boot${first}" | cut -c1-60))" "sudo efibootmgr -o <refind>,...  (see docs/platforms/arch/boot-chain.md)"; fi
+      if grep -qi "^Boot${first}\*.*refind" <<<"$out"; then dok "efibootmgr: rEFInd boots first (Boot$first)"; else dwarn "efibootmgr: first boot entry is not rEFInd ($(echo "$out" | grep "^Boot${first}" | cut -c1-60))" "sudo efibootmgr -o <refind>,...  (see docs/platforms/arch/boot-chain.md)"; fi
     else dwarn "efibootmgr not installed" "sudo pacman -S efibootmgr"; fi
     [ -f /boot/EFI/refind/refind_x64.efi ] && dok "/boot/EFI/refind/refind_x64.efi present" || dwarn "/boot/EFI/refind/refind_x64.efi missing" "sudo refind-install"
     [ -f /boot/EFI/BOOT/BOOTX64.EFI ] && dok "/boot/EFI/BOOT/BOOTX64.EFI fallback present" || dwarn "no /boot/EFI/BOOT/BOOTX64.EFI fallback loader" "sudo refind-install --usedefault /dev/<esp>  or copy refind_x64.efi there"
@@ -1628,7 +1629,7 @@ cmd_doctor() {
       dok "facts.lua: gpu = none (no driver env$([ "$(platform)" = wsl ] && echo '; the GPU belongs to Windows'))"
     elif [ -z "$dv" ]; then
       dinfo "lspci shows no display controller; facts.lua gpu '$fv' not checked"
-    elif echo ",$dv," | grep -q ",$fv,"; then
+    elif [[ ",$dv," == *",$fv,"* ]]; then
       dok "facts.lua: gpu = $fv (lspci agrees)"
     else
       dwarn "facts.lua says gpu '$fv' but lspci shows '$dv'" "dram.gpu in modules/hosts/$HOST.nix (and packages/gpu-<vendor>.txt); dram switch"
@@ -2409,8 +2410,22 @@ env: DRAM_CPU=amd|intel DRAM_GPUS="nvidia intel" DRAM_FORM=laptop|desktop|wsl ov
 U
 }
 
-# tsv_rows <file>: the non-comment, non-empty lines of a repo TSV
-tsv_rows() { grep -vE '^[[:space:]]*(#|$)' "$REPO/$1" 2>/dev/null; }
+# tsv_rows <file>: the non-comment, non-empty lines of a repo TSV. A missing or unreadable
+# table dies: read as no rows, it would hide every unit, file or hook it declares. Its
+# readers take the rows into a variable first, where its status reaches them (a <(...)
+# would swallow it).
+tsv_rows() {
+  local rc
+  [ -f "$REPO/$1" ] || die "$1 is missing from $REPO (git -C $REPO status): without it every row it declares would go unnoticed"
+  grep -vE '^[[:space:]]*(#|$)' "$REPO/$1"
+  rc=$?
+  [ "$rc" -le 1 ] || die "cannot read $REPO/$1"
+}
+
+# dram_every_host: the [dram] every-host set, one name per line (bin/pkgs.sh list --install:
+# pkgbuilds/manifest.txt minus BUILD-ONLY minus the names a packages list claims); exit 1,
+# with pkgs.sh's own message, when it cannot be read
+dram_every_host() { bash "$REPO/bin/pkgs.sh" list --install; }
 
 # apply_roles: base + the platform's pseudo-role (metal or wsl) + this host's roles, one per line
 apply_roles() {
@@ -2435,9 +2450,11 @@ role_match() {
   return 0
 }
 
-# apply_declared: every package name this host should have, sorted, one per line
+# apply_declared: every package name this host should have, sorted, one per line; dies when
+# the [dram] every-host set cannot be read (left out, --prune would offer to remove it)
 apply_declared() {
-  local cpu form gpus f wsl=0
+  local cpu form gpus f wsl=0 everyhost
+  everyhost="$(dram_every_host)" || die "bin/pkgs.sh list --install failed (above): without the [dram] every-host set there is no plan"
   cpu="${DRAM_CPU:-$(detect_cpu)}"
   form="${DRAM_FORM:-$(detect_form_factor)}"
   gpus="${DRAM_GPUS-$(detect_gpus)}"
@@ -2453,9 +2470,9 @@ apply_declared() {
     done
     # the builder role is dram-builder-setup.sh's at install time, but it is declared
     role_files "$REPO" "$HOST" | grep '/builder\.txt$' | xargs -r grep -hvE '^[[:space:]]*(#|$)'
-    # every host gets the [dram] every-host set (pkgbuilds/manifest.txt minus BUILD-ONLY minus
-    # the names a packages list claims: those came in above, with their role)
-    bash "$REPO/bin/pkgs.sh" list --install 2>/dev/null
+    # every host gets the [dram] every-host set (the names a packages list claims came in
+    # above, with their role)
+    [ -z "$everyhost" ] || printf '%s\n' "$everyhost"
   } | awk '{print $1}' | sort -u | {
     # pre-Turing NVIDIA: install/bootstrap.sh swaps in nvidia-dkms the same way
     if [[ " $gpus " == *" nvidia "* ]] && [ -z "${DRAM_GPUS:-}" ] && [ "$(detect_nvidia_open_ok)" != yes ]; then
@@ -2495,24 +2512,28 @@ apply_register() {
 
 # apply_units_todo: declared units (by role) that are not enabled
 apply_units_todo() {
-  local roles unit role
+  local roles unit role rows
+  rows="$(tsv_rows system/units.tsv)" || return 1
   roles="$(apply_roles)"
   while IFS=$'\t' read -r unit role _; do
+    [ -n "$unit" ] || continue
     # "!role": every host WITHOUT that role; "metal,!desktop": headless metal hosts (networkd)
     role_match "$role" "$roles" || continue
     systemctl is-enabled --quiet "$unit" 2>/dev/null || echo "$unit"
-  done < <(tsv_rows system/units.tsv)
+  done <<<"$rows"
 }
 
 # apply_files_drift: "target<TAB>hook" for tracked /etc files that differ from their source
 apply_files_drift() {
-  local roles src dst role hook
+  local roles src dst role hook rows
+  rows="$(tsv_rows system/files.tsv)" || return 1
   roles="$(apply_roles)"
   while IFS=$'\t' read -r src dst role hook; do
+    [ -n "$src" ] || continue
     role_match "$role" "$roles" || continue
     [ "$role" = creator ] && ! pacman -Q v4l2loopback-dkms >/dev/null 2>&1 && continue
     cmp -s "$REPO/$src" "$dst" 2>/dev/null || printf '%s\t%s\n' "$dst" "$hook"
-  done < <(tsv_rows system/files.tsv)
+  done <<<"$rows"
 }
 
 # apply_partial_upgrade: exit 0 (and say why) when the sync dbs are newer than the
@@ -2541,7 +2562,8 @@ apply_load_libs() {
 
 # apply_hooks <pre|post> <dry> <yes> -> exit 1 when a hook that ran failed
 apply_hooks() {
-  local phase="$1" dry="$2" yes="$3" role script mode when note rc=0 roles
+  local phase="$1" dry="$2" yes="$3" role script mode when note rc=0 roles rows
+  rows="$(tsv_rows system/apply-hooks.tsv)" || exit 1 # tsv_rows said why
   roles="$(apply_roles)"
   # the rows come in on fd 3: stdin stays the terminal, so `ask` can ask and a hook
   # (secureboot-setup.sh's typed confirmation) reads the keyboard, not the next row
@@ -2567,7 +2589,7 @@ apply_hooks() {
       warn "$script reported problems"
       rc=1
     }
-  done 3< <(tsv_rows system/apply-hooks.tsv)
+  done 3<<<"$rows"
   return "$rc"
 }
 
@@ -2603,16 +2625,22 @@ cmd_apply() {
   apply_load_libs
   platform_init
   platform_guard
-  local declared missing undeclared protected prunable reg units files why rc=0
+  local declared missing undeclared protected prunable reg units files why rc=0 everyhost
   say "Plan for $HOST — roles: $(roles_of "$REPO/modules/hosts/$HOST.nix" | paste -sd' ') (base implicit; platform $(platform))"
-  declared="$(apply_declared)"
+  # left empty, the [dram] every-host set would make every [dram] package undeclared
+  if [ "$prune" -eq 1 ]; then
+    everyhost="$(dram_every_host)" || die "bin/pkgs.sh list --install failed (above) — nothing was changed"
+    [ -n "$everyhost" ] || die "--prune refused: the [dram] every-host set (bin/pkgs.sh list --install) is empty, so every [dram] package would count as undeclared and be removed; check pkgbuilds/manifest.txt — nothing was changed"
+  fi
+  # each reader below died with its reason when it could not read its input
+  declared="$(apply_declared)" || exit 1
   missing="$(apply_missing "$declared")"
   undeclared="$(apply_undeclared "$declared")"
   protected="$(printf '%s\n' "$undeclared" | apply_protected || true)"
   prunable="$(printf '%s\n' "$undeclared" | grep -vxF -f <(printf '%s\n' "$protected") | grep -v '^$' || true)"
   reg="$(apply_register "$declared")"
-  units="$(apply_units_todo)"
-  files="$(apply_files_drift)"
+  units="$(apply_units_todo)" || exit 1
+  files="$(apply_files_drift)" || exit 1
   ok "$(printf '%s\n' "$declared" | grep -c .) declared package names"
 
   # the register: a forbidden name stops everything; swap/pending are reported
@@ -2738,13 +2766,16 @@ doctor_declared() {
   fi
   apply_load_libs
   local declared missing undeclared prunable reg units files dst hook
-  declared="$(apply_declared)"
+  if ! declared="$(apply_declared)"; then
+    dwarn "the declared package set cannot be read (above), so drift is not checked" "bash $REPO/bin/pkgs.sh list --install; git -C $REPO status"
+    return 0
+  fi
   missing="$(apply_missing "$declared")"
   undeclared="$(apply_undeclared "$declared")"
   prunable="$(printf '%s\n' "$undeclared" | grep -vxF -f <(printf '%s\n' "$undeclared" | apply_protected || true) | grep -v '^$' || true)"
   reg="$(apply_register "$declared")"
-  units="$(apply_units_todo)"
-  files="$(apply_files_drift)"
+  units="$(apply_units_todo)" || dwarn "system/units.tsv cannot be read (above)" "git -C $REPO status"
+  files="$(apply_files_drift)" || dwarn "system/files.tsv cannot be read (above)" "git -C $REPO status"
   if [ -n "$missing" ]; then
     dwarn "$(grep -c . <<<"$missing") declared package(s) not installed" "dram apply"
     dlist "$missing"

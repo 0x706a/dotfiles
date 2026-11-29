@@ -540,20 +540,23 @@ cmd_log() {
 claimed_names() { # [dram] names that a packages list (base, hardware, role, host) declares
   cat "$REPO"/packages/*.txt "$REPO"/packages/roles/*.txt 2>/dev/null | grep -vE '^[[:space:]]*(#|$)' | awk '{print $1}'
 }
+# without_names <reader>: stdin minus the names <reader> prints; an empty result is a
+# result (grep's exit 1), an unreadable input is not
+without_names() {
+  local rc
+  grep -vxF -f <(
+    "$1"
+    echo __none__
+  )
+  rc=$?
+  [ "$rc" -le 1 ]
+}
 cmd_list() {
+  # dram apply builds its plan on --install, and --prune would remove what it leaves out
+  [ -r "$PKGS/manifest.txt" ] || die "no $PKGS/manifest.txt: the [dram] names are unknown"
   case "${1:-}" in
-    --repo)
-      manifest_names | grep -vxF -f <(
-        build_only_names
-        echo __none__
-      )
-      ;;
-    --install)
-      cmd_list --repo | grep -vxF -f <(
-        claimed_names
-        echo __none__
-      )
-      ;;
+    --repo) manifest_names | without_names build_only_names ;;
+    --install) cmd_list --repo | without_names claimed_names ;;
     *) manifest_names ;;
   esac
 }

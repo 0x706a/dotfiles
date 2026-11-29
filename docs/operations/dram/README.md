@@ -236,6 +236,7 @@ A row in the tables may name a pseudo-role: `base` (every host), `metal` (every 
 It refuses when the sync databases are newer than the last full upgrade, which would make its install a partial upgrade, and when a configured repository has no sync database yet.
 Run `dram update` first, then `dram apply`.
 `--prune` keeps base, kernels and headers, firmware, microcode, bootloaders, sbctl, mkinitcpio, systemd, sudo, pacman, glibc, mesa, the NVIDIA driver, dkms, nix, git and openssh.
+The plan stops, before anything changes, when `bin/pkgs.sh list --install` fails or one of `system/units.tsv`, `system/files.tsv` and `system/apply-hooks.tsv` is missing, and `--prune` refuses when the `[dram]` every-host set comes back empty: left out, those packages would count as undeclared.
 `--yes` answers the `auto` hooks; the `ask` hooks (`harden.sh`, `boot-screens-setup.sh`, `dram-builder-setup.sh`) still wait for a person at the terminal.
 The last run is recorded in `~/.local/state/dram/apply-last`, and `dram doctor` shows the same drift in its declared-state section.
 
