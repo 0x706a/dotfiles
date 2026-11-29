@@ -3,12 +3,12 @@
 [Operations](../README.md) › Quality
 
 What checks the repo before anything reaches a host.
-`bin/check.sh` runs on the Mac, on each host through `dram check`, and in CI once the repo has a remote.
+`bin/check.sh` runs on the Mac, on each host through `dram check`, and in CI on each push to GitHub.
 `bin/release.sh` cuts no release unless it passes.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
-| Repo checks | 22 sections of invariants, without Nix, on the Mac's bash 3.2 or a host | `bin/check.sh` and its helpers | no: each section knows this repo's layout ([check.sh](check-sh.md)) |
+| Repo checks | the invariants, without Nix, on the Mac's bash 3.2 or a host, in numbered sections that the script's header lists | `bin/check.sh` and its helpers | no: each section knows this repo's layout |
 | Tests | the tiers T0 to T4: static checks, real packages in a container, installs in a VM, a rollback drill, hardware smoke; an upgrade rehearsed on a replica of a host | `tests/` | the harness, in parts ([tests](../../../tests/README.md)) |
 | The register checker | each installed name has a verdict against the FOSS, Origin and Community rules | `bin/check-register.py`, `bin/check-pkgnames.py` | yes, with a register of your own |
 | The generators' checks | each generated file matches what its generator writes | `--check` modes, listed below | with each generator |
@@ -18,7 +18,9 @@ What checks the repo before anything reaches a host.
 ## How the branches fit
 
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
-`bin/check.sh` runs the T0 tests itself, in sections 13, 15 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
+`bin/check.sh` runs the T0 tests itself, each in the section of what it tests, and the checkers and the generators' `--check` modes in theirs.
+The header of `bin/check.sh` lists every section, and its switches: `CHECK_STRICT`, `CHECK_DOCS`, `CHECK_PKGDB` and `CHECK_ROLLOUT`.
+Its §6 reads Markdown pages and the `see:` lines of script headers; a path in any other comment or in a string is not checked.
 The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU, under KVM on cabin or under TCG on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
 The canary sees Arch move past a pin; the upgrade rehearsal on cabin (`tests/upgrade-rehearsal.sh`) runs the upgrade itself on a replica of a host's record, with the real `[dram]` packages, and boots the result.
 On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/release.sh` starts it itself.
