@@ -63,6 +63,7 @@ Run the `dram` lines at a terminal on the host's own screen (`SUPER+Q`) when the
 | push without a release | `bin/push-host.sh <user>@<address>` | [Pushes](releases/pushes.md) |
 | carry the `[dram]` repo to the hosts | `bash bin/sync-dram-repo.sh`, after each `dram pkgs publish` on cabin | [Pushes](releases/pushes.md#the-dram-repo) |
 | follow releases, or each push | `dram channel stable` or `dram channel main` on the host | [Releases](releases/README.md#channels) |
+| test an install or a rollback in a VM | `tests/install-vm.sh`, `tests/rollback-vm.sh`: under KVM on cabin, under TCG on the Mac | [tests](../../tests/README.md) |
 
 ### Change what a host has
 
