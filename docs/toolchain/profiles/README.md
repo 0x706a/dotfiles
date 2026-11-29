@@ -14,7 +14,7 @@ A Windows PC takes the same role names, and a WSL clone takes the terminal half.
 | Creator | making videos | `creator`, with `recording` on the recorder | cabin, campfire | cabin-win | [Creator](creator.md) |
 | Gaming | play | `gaming` | cabin, lantern | cabin-win | [Gaming](gaming.md) |
 | Emulation | play | `emulation`, `dump-kit` | cabin; `dump-kit` on lantern too | none | [Emulation](emulation.md) |
-| Chat | play | `chat` | none yet | cabin-win, thermos | below |
+| Chat | play | `chat` | cabin | cabin-win, thermos | below |
 
 The [Development](../development/README.md) roles (`dev`, `sysadmin`, `docker`, `ml`) and the `desktop` role sit under every profile; the [Toolchain](../README.md) page has the desktop's app set.
 `packages/roles/README.md` lists every role with its lists in each source.
@@ -35,15 +35,16 @@ Voice and IRC on each declarative build, the apps only, with no servers yet ([D4
 
 | App | What | Where |
 |---|---|---|
-| Mumble 1.5 | voice, BSD-3-Clause | Windows (`packages/winget/chat.txt`) |
-| Halloy | IRC with a window | Windows |
-| WeeChat | IRC in a terminal | planned with Arch's chat role, so the WSL clones get it too |
+| Mumble 1.5 | voice, BSD-3-Clause | Arch from extra (`packages/roles/chat.txt`); Windows (`packages/winget/chat.txt`) |
+| Halloy | IRC with a window | Arch from extra; Windows |
+| WeeChat | IRC in a terminal | none: Arch's chat role left it out on 2026-11-28 |
 | TeamSpeak 3 | voice, under a waiver until 2027-10-12 ([D46](../../../decisions/log.md#d46)) | Windows |
 | Vesktop | Discord | Windows from winget; Arch from Flathub ([Flatpak](../packaging/flatpak.md)) |
 
 HexChat, irssi and Quassel fail the Community rule, and Srain fails Origin.
 Mumble's settings hold the client certificate, so they stay out of the repo.
-Arch has no chat role yet: the plan is *packages/roles/chat.txt* with mumble, halloy, teamspeak3 and weechat, on cabin and lantern.
+Arch's chat role, on cabin since 2026-11-28, is Mumble and Halloy; TeamSpeak 3 and WeeChat are not in it.
+Mumble on Arch reads themes from `~/.local/share/Mumble/Mumble/Themes/` as Windows does from `%APPDATA%`, so the Letterpress theme would load there, but it keeps its own look until it follows the theme switcher.
 
 ## Operating it
 
@@ -52,4 +53,4 @@ The first run of each role: [handbook chapter 2](../../records/handbook/02-first
 
 ## Status
 
-As of 2026-10-13 each profile in the table runs on the hosts it lists, except chat on Arch and the recorder, which is not built.
+As of 2026-11-28 each profile in the table runs on the hosts it lists, except the recorder, which is not built; chat reaches cabin's Arch with its next `dram apply`.

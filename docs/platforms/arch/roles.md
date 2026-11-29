@@ -54,6 +54,7 @@ The `builder` role is the exception to "a role is a list": `system/dram-builder-
 | sysadmin | the homelab and network kit | cabin, lantern, campfire, cabin-wsl, thermos-wsl |
 | college | Computer Engineering coursework | cabin, lantern, cabin-wsl, thermos-wsl |
 | office | tasks, notes, money, documents | cabin, lantern, cabin-wsl, thermos-wsl |
+| chat | voice and IRC: Mumble and Halloy, the apps only | cabin |
 | telephony | the Yate lab | cabin, lantern |
 | builder | the `[dram]` package builder | cabin |
 

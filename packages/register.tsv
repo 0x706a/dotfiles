@@ -135,6 +135,7 @@ gtkwave	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-2
 gvfs	pass	-	LGPL-2.0; GNOME Foundation (US); Community 4 of 4
 gvfs-mtp	pass	-	LGPL-2.0; GNOME Foundation (US); Community 4 of 4
 gvfs-smb	pass	-	LGPL-2.0; GNOME Foundation (US); Community 4 of 4
+halloy	pass	-	GPL-3.0-or-later; the squidowl org: the year's top committer, Andrew Baldwin (andymandias), publishes no location, the next four are in Denmark (Casper Rogild Storm), Genoa (Luca Stefani), Vancouver and Seattle; extra; 2026.10 2026-11-04; Community 4 of 4; its closure (27 names) holds no fail row; the chat role (D45)
 hledger	pass	-	GPL-3.0-or-later; Simon Michael (Hawaii, US); extra; 1.52.4 2026-09; 199 contributors
 hledger-ui	pass	-	hledger (as hledger)
 hledger-web	pass	-	hledger (as hledger)
@@ -234,6 +235,7 @@ mission-center	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag
 mkcert	pass	-	BSD; Filippo Valsorda (Rome, Italy); Community 2 of 4 (one maintainer, last release 2022-04)
 mpv	pass	-	GPL-2.0-or-later AND LGPL-2.1-or-later; mpv-player (leads in Poland and Italy); Community 4 of 4
 mtr	pass	-	GPL-2.0; traviscross/mtr (Delft, Netherlands; UK); Community 3 of 4
+mumble	pass	-	BSD-3-Clause (The Mumble Developers); the mumble-voip org: of the year's 635 commits Robert Adam (Krzmbrzl, 241) and Hartmnt (140) publish no location, Davide Beatrici (70) lists Italy; extra (Qt 5); 1.5.939 2026-10-11; Community 4 of 4; its closure (206 names with every provider) holds no fail row; the chat role (D45)
 nano	pass	-	GPL-3.0-or-later; the GNU project; Community 3 of 4
 nccl	pass	-	NVIDIA (US); BSD-3-Clause
 neovim	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; Apache-2.0 and the Vim license; a community project, top committer zeertzjq publishes no location (justinmk in Berlin); extra; Community 4 of 4

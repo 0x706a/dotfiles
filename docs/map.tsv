@@ -297,6 +297,7 @@ packages/roles/emulation.txt	toolchain	profiles	emulation	docs/toolchain/profile
 packages/roles/dump-kit.txt	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 packages/flatpak/emulation.txt	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 system/emulation-setup.sh	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
+packages/roles/chat.txt	toolchain	profiles	chat	docs/toolchain/profiles/README.md
 packages/winget/chat.txt	toolchain	profiles	chat	docs/toolchain/profiles/README.md
 
 # --- Security ---------------------------------------------------------------------------

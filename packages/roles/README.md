@@ -57,7 +57,7 @@ Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-p
 | Role | For | pacman | Flatpak | winget | Hosts | Page |
 |---|---|---|---|---|---|---|
 | `builder` | the `[dram]` builder | `builder.txt` | | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
-| `chat` | voice and IRC | planned | | `chat.txt` | cabin-win, thermos | [Profiles](../../docs/toolchain/profiles/README.md) |
+| `chat` | voice and IRC | `chat.txt` | | `chat.txt` | cabin, cabin-win, thermos | [Profiles](../../docs/toolchain/profiles/README.md) |
 | `college` | coursework | `college.txt` | | `college.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [College](../../docs/toolchain/profiles/college.md) |
 | `creator` | OBS and the virtual camera | `creator.txt` | | `creator.txt` | cabin, campfire, cabin-win | [Creator](../../docs/toolchain/profiles/creator.md) |
 | `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire, cabin-win, thermos | [Toolchain](../../docs/toolchain/README.md) |

@@ -1,0 +1,10 @@
+# role: chat — voice and IRC, the apps only, no servers yet (decisions/log.md#d45;
+# docs/toolchain/profiles/README.md). Discord is Vesktop, the desktop role's Flatpak.
+# Read by install/lib/roles.sh for every host whose modules/hosts/<name>.nix lists
+# "chat" in `roles` (decisions/0009-roles-and-host-shape.md). One name per line,
+# own-line comments only; a name may appear in ONE packages list (bin/check.sh §3).
+
+# voice (extra; Qt 5)
+mumble
+# IRC with a window (extra)
+halloy

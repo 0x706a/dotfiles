@@ -78,7 +78,7 @@ beside `base` and the roles. Every metal host's package set is unchanged by the 
 A Windows PC takes Arch's role names, with base implicit ([D52](log.md#d52)): a role there is winget IDs plus settings, in `packages/winget/<role>.txt` and `windows/roles/<role>.nix` ([0020](0020-windows-from-the-flake.md)).
 The dual-boot and laptop settings are the host's shape, not a role.
 The profiles I name (work, finance, coding, gaming, homelab) map to these roles ([D53](log.md#d53)).
-A new role, chat, carries Mumble, IRC and TeamSpeak on every declarative build, the apps only ([D45](log.md#d45)): its Windows list exists, and the Arch list is still to come.
+A new role, chat, carries Mumble, IRC and TeamSpeak on every declarative build, the apps only ([D45](log.md#d45)): its Windows list came first, and Arch's list, Mumble and Halloy from extra, followed on 2026-11-28.
 The WSL clones take the terminal half of office and college beside dev and sysadmin ([D141](log.md#d141)).
 
 ## How it is checked
@@ -90,3 +90,4 @@ The WSL clones take the terminal half of office and college beside dev and sysad
 
 - 2026-10-10: accepted and built: `install/lib/roles.sh`, the role lists, `dram.roles`; the flake evaluated for cabin, panasonic and a headless test host in a `nixos/nix` container.
 - 2026-10-12: amended: the form `metal` or `wsl` ([0021](0021-wsl-clone.md)); Windows takes the same role names ([D52](log.md#d52), [D53](log.md#d53)); the chat role ([D45](log.md#d45)); the clones' office and college ([D141](log.md#d141)).
+- 2026-11-28: Arch's chat list, `packages/roles/chat.txt`, with Mumble and Halloy; cabin takes the role.

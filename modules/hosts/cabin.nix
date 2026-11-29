@@ -20,7 +20,7 @@
   dram = {
     hostName = "cabin";
     user = "pj";
-    roles = [ "desktop" "gaming" "emulation" "dump-kit" "creator" "recording" "re-lab" "sysadmin" "dev" "docker" "ml" "college" "office" "telephony" "builder" ];   # one line: install/lib/roles.sh reads it with grep (decisions/0009)
+    roles = [ "desktop" "gaming" "emulation" "dump-kit" "creator" "recording" "re-lab" "sysadmin" "dev" "docker" "ml" "college" "office" "chat" "telephony" "builder" ];   # one line: install/lib/roles.sh reads it with grep (decisions/0009)
     address = "cabin";   # the Mac's ssh name for it (the LAN's DNS or ~/.ssh/config): bin/release.sh, bin/push-host.sh pj@cabin
     # sops-nix off until this install's age key is in .sops.yaml (docs/security/identity/secrets.md)
     secrets.enable = false;
