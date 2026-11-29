@@ -87,8 +87,10 @@ NIXF=(--extra-experimental-features 'nix-command flakes')
 say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 ok() { printf '\033[1;32m[ok]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
+DIE_MSG="" # the last die's message, for the record of a dram update that stopped
 die() {
   printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
+  DIE_MSG="$*"
   exit 1
 }
 run() {
@@ -626,9 +628,12 @@ master on main) only after pacman -Syu went through, then the switch. A refused
 upgrade leaves the checkout, the build record and the switched build as they
 were. The running build is recorded before pacman runs and filed under
 ~/.local/state/dram/builds/ (dram rollback goes back to it) once the upgrade has
-gone through. A release tagged "checkpoint" on the way from the switched build is
-applied first, even when an earlier failed run left the checkout past it; run
-dram update again after it. In a WSL clone a newer bundle staged in
+gone through. A run that stops, at any step (a failed switch too), leaves
+~/.local/state/dram/last-update-failed until one goes through; dram doctor, the
+bar's badge and the welcome toast show it. A release tagged "checkpoint" on the
+way from the switched build is applied first, even when an earlier failed run
+left the checkout past it; run dram update again after it. In a WSL clone a
+newer bundle staged in
 C:\ProgramData\dram (bin/push-host.sh --wsl) is received first (dram receive),
 and "reboot" means restarting the distro after /etc/wsl.conf changed.
 EOF
@@ -645,7 +650,72 @@ sudo_keepalive() {
     done
   ) &
   KEEPALIVE_PID=$!
-  trap 'kill "$KEEPALIVE_PID" 2>/dev/null' EXIT
+  trap on_exit EXIT
+}
+
+# A dram update that does not finish leaves $STATE/last-update-failed: when, the step it
+# stopped at (UPDATE_STEP), pacman's first error line or dram's own message, and the
+# dependency pacman could not satisfy, when that was why. The next run that goes through
+# deletes it; dram doctor, the bar's updates badge and the welcome toast show it until
+# then. A run that goes through writes $STATE/last-update (epoch seconds).
+UPDATE_FAILED="$STATE/last-update-failed"
+KEEPALIVE_PID="" UPDATE_STEP="" UPDATE_ERROR="" UPDATE_DETAIL=""
+record_update_failure() {
+  mkdir -p "$STATE" 2>/dev/null
+  printf 'when=%s\nstep=%s\nerror=%s\ndetail=%s\n' "$(date -Iseconds)" "$UPDATE_STEP" \
+    "${UPDATE_ERROR:-${DIE_MSG:-it stopped before the end (interrupted?)}}" "$UPDATE_DETAIL" >"$UPDATE_FAILED" \
+    || warn "could not write $UPDATE_FAILED"
+}
+on_exit() { # the EXIT trap: the sudo keepalive stops; a dram update that did not finish leaves its record
+  [ -z "$KEEPALIVE_PID" ] || kill "$KEEPALIVE_PID" 2>/dev/null
+  if [ -n "$UPDATE_STEP" ]; then
+    record_update_failure
+    rm -rf "$BUILD_STAGE" # a record that was never filed
+    badge_refresh
+    warn "dram update stopped at its $UPDATE_STEP step: recorded in $UPDATE_FAILED (dram doctor shows it)" >&2
+  fi
+  return 0
+}
+
+# run_capturing <file> <cmd...>: run (as run does), its stderr also copied into <file>.
+# stdout stays the terminal (pacman's progress bars and colours), stderr reaches it through
+# tee, which ignores INT and HUP so a Ctrl-C reaches pacman and never cuts its stderr off.
+run_capturing() {
+  local f="$1" rc
+  shift
+  printf '\033[2m$ %s\033[0m\n' "$*"
+  {
+    "$@" 2>&1 1>&3 3>&- | (
+      trap '' INT HUP
+      exec tee "$f" >&2
+    )
+    rc=${PIPESTATUS[0]}
+  } 3>&1
+  return "$rc"
+}
+
+# upgrade_blocker: why pacman -Syu cannot resolve against the sync databases: pacman's
+# error and ":: " lines; exit 0 when it resolves. pacman -Sup needs no root and takes no
+# lock (--print), and leaves out the conflict check, so what it finds is a dependency it
+# cannot satisfy, such as a package pinned to a version Arch has left behind.
+upgrade_blocker() {
+  local out rc
+  out="$(pacman -Sup --print-format '%n' --color never --logfile /dev/null 2>&1)"
+  rc=$?
+  [ "$rc" -eq 0 ] && return 0
+  grep -E '^(error|::)' <<<"$out" || head -3 <<<"$out"
+  return 1
+}
+
+# note_pacman_failure <stderr file>: UPDATE_ERROR is pacman's first error line, UPDATE_DETAIL
+# the dependency it could not satisfy (upgrade_blocker against the databases it just synced)
+note_pacman_failure() {
+  local esc
+  esc="$(printf '\033')"
+  UPDATE_ERROR="$(sed "s/$esc\[[0-9;]*m//g" "$1" 2>/dev/null | grep -m1 '^error:' | sed 's/^error: //')"
+  [ -n "$UPDATE_ERROR" ] || UPDATE_ERROR="pacman -Syu stopped without an error line (declined, or interrupted)"
+  UPDATE_DETAIL="$(upgrade_blocker | grep -m1 '^::' | sed 's/^:: //')"
+  return 0
 }
 
 pkgver() { pacman -Q "$1" 2>/dev/null | awk '{print $2}'; }
@@ -772,6 +842,9 @@ cmd_update() {
     return "$rc"
   fi
 
+  # from here on a run that stops leaves $UPDATE_FAILED (on_exit)
+  UPDATE_STEP=start
+  trap on_exit EXIT
   [ -e /var/lib/pacman/db.lck ] && die "/var/lib/pacman/db.lck exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
   platform_guard
 
@@ -782,6 +855,7 @@ cmd_update() {
   # and one on a branch (main) is reset to the pushed tip, as bin/push-host.sh resets a
   # metal host on main when it pushes; the update's own checkout waits for pacman.
   if [ "$(platform)" = wsl ]; then
+    UPDATE_STEP=receive
     if staged_newer; then
       cmd_receive || die "the staged bundle was not received (above); nothing else was run"
     else
@@ -802,7 +876,8 @@ cmd_update() {
   # jumped over); the refusal over uncommitted edits, so it comes before pacman; and
   # the running build's record (identity, pacman -Q, HM generation), filed under
   # builds/ once the upgrade has gone through.
-  local target="" CHECKPOINT="" rec
+  local target="" CHECKPOINT="" rec errf switch_failed=0
+  UPDATE_STEP=plan
   say "Channel $(channel)"
   target="$(channel_target)"
   # counted from the switched build, so a checkpoint an earlier failed run checked out
@@ -823,6 +898,7 @@ cmd_update() {
   snapshot_build "$BUILD_STAGE" || die "could not record the running build in $BUILD_STAGE (pacman -Q, or a write to $STATE failed) — nothing was changed"
   ok "taken: $(release_get VERSION_ID "$BUILD_STAGE/release"), generation $(cut -d' ' -f1 "$BUILD_STAGE/hm-generation"); filed under builds/ once the upgrade has gone through"
 
+  UPDATE_STEP=sudo
   sudo_keepalive
 
   local hypr_before nv_before
@@ -833,6 +909,7 @@ cmd_update() {
   # A stale keyring is THE cause of "signature is unknown trust" mid-upgrade.
   # `pacman -Qu pkg` compares the local version with the sync DB; -Sy for a
   # single package is only ever done for archlinux-keyring, never otherwise.
+  UPDATE_STEP=keyring
   say "Keyring"
   if pacman -Qu archlinux-keyring >/dev/null 2>&1; then
     run sudo pacman -Sy --needed --noconfirm archlinux-keyring && ok "archlinux-keyring refreshed first"
@@ -846,6 +923,7 @@ cmd_update() {
   # --- 2) cache trim BEFORE downloading ------------------------------------
   # Keep 2 versions of everything: the cache is the offline downgrade path
   # (`pacman -U /var/cache/pacman/pkg/<old>`), so it is trimmed, never wiped.
+  UPDATE_STEP=cache
   say "Package cache (keep the last 2 versions of each package)"
   if have paccache; then run sudo paccache -rk2; else warn "paccache missing — sudo pacman -S pacman-contrib"; fi
 
@@ -853,11 +931,16 @@ cmd_update() {
   # [dram] is an ordinary signed sync repo, so pacman upgrades it with the rest;
   # paru left the hosts 2026-10-10 (decisions/0013: Community): anything from the
   # AUR is vendored into pkgbuilds/ and built on the builder.
+  UPDATE_STEP=pacman
   say "Upgrading system software (official repos + [dram]) via pacman -Syu"
-  if ! run sudo pacman -Syu; then
-    rm -rf "$BUILD_STAGE"
-    die "pacman -Syu failed — the checkout, the build record and the switched build are unchanged, and nothing below was run; dram update --check says what is pending (docs/operations/releases/README.md)"
+  errf="$(mktemp "${TMPDIR:-/tmp}/dram-update.XXXXXX")" || errf=/dev/null
+  if ! run_capturing "$errf" sudo pacman -Syu; then
+    note_pacman_failure "$errf"
+    rm -f "$errf"
+    [ -z "$UPDATE_DETAIL" ] || echo "    pacman cannot resolve the upgrade: $UPDATE_DETAIL"
+    die "pacman -Syu failed — the checkout, the build record and the switched build are unchanged, and nothing below was run; dram update --check says what blocks it (docs/operations/releases/README.md)"
   fi
+  [ "$errf" = /dev/null ] || rm -f "$errf"
   ok "system software up to date"
   if rec="$(file_build "$BUILD_STAGE")"; then
     ok "builds/$rec ($(release_get VERSION_ID "$BUILDS/$rec/release"), generation $(cut -d' ' -f1 "$BUILDS/$rec/hm-generation"))"
@@ -867,12 +950,14 @@ cmd_update() {
   badge_refresh # waybar custom/updates
 
   # --- 4b) Flatpak apps (Vesktop, LocalSend — docs/toolchain/packaging/flatpak.md) ---------------
+  UPDATE_STEP=flatpak
   if have flatpak; then
     say "Flatpak apps (flatpak update)"
     run sudo flatpak update -y --noninteractive || warn "flatpak update failed — run it by hand"
   fi
 
   # --- 4) pacnew / pacsave ---------------------------------------------------
+  UPDATE_STEP=pacnew
   say "Config files pacman could not merge (*.pacnew / *.pacsave)"
   if have pacdiff; then
     local pn
@@ -888,6 +973,7 @@ cmd_update() {
   fi
 
   # --- 5) orphans (asked, never silent) --------------------------------------
+  UPDATE_STEP=orphans
   say "Orphaned packages (installed as deps, needed by nothing)"
   local -a ORPHANS
   mapfile -t ORPHANS < <(pacman -Qqdt 2>/dev/null)
@@ -910,6 +996,7 @@ cmd_update() {
   fi
 
   # --- 7a) the slot switch: the checkout moves to the target planned in 0) -------
+  UPDATE_STEP=checkout
   if [ -n "$target" ]; then
     say "Checkout"
     if [ "$(g rev-parse "$target^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
@@ -931,6 +1018,7 @@ cmd_update() {
   # --full bumps the pinned inputs first. Safe: the rebuild is atomic (a failed
   # build leaves the current generation active), and a breaking newer nixpkgs
   # gets flake.lock restored to the last-good pins.
+  UPDATE_STEP=switch
   if [ "$NO_SWITCH" -eq 0 ]; then
     if [ "$FULL" -eq 1 ]; then
       say "Updating pinned nix inputs (nix flake update)"
@@ -942,6 +1030,7 @@ cmd_update() {
       [ "$FULL" -eq 1 ] && echo "    flake.lock was bumped — commit it when happy: git -C $REPO commit -m 'flake: bump inputs' flake.lock"
     else
       warn "dram rebuild FAILED — the PREVIOUS generation is still active, nothing broke"
+      switch_failed=1
       if [ "$FULL" -eq 1 ]; then
         warn "the newer nix inputs likely caused it — restoring flake.lock to the last-good pins"
         (cd "$REPO" && run git checkout -- flake.lock) && ok "flake.lock restored"
@@ -950,13 +1039,23 @@ cmd_update() {
   fi
 
   # --- 8) optional cleanup --------------------------------------------------
+  UPDATE_STEP=cleanup
   if [ "$CLEAN" -eq 1 ]; then
     say "Cleanup: old Home Manager generations + nix store (conservative, 7 days)"
     if have home-manager; then run home-manager expire-generations "-7 days" && ok "HM generations older than 7 days expired"; fi
     if have nix-collect-garbage; then run nix-collect-garbage --delete-older-than 7d && ok "nix store garbage-collected"; fi
   fi
 
-  date +%s >"$STATE/last-update"
+  # the run went through, or stopped only at its switch: the record says which
+  if [ "$switch_failed" -eq 1 ]; then
+    UPDATE_STEP=switch UPDATE_ERROR="dram switch failed: the checkout moved, the previous generation is still active"
+    record_update_failure
+  else
+    rm -f "$UPDATE_FAILED"
+    date +%s >"$STATE/last-update"
+  fi
+  UPDATE_STEP=""
+  badge_refresh
   local why
   if [ "$(platform)" = wsl ]; then
     say "Restart the distro?"
@@ -976,6 +1075,10 @@ cmd_update() {
     fi
   fi
   cmd_doctor --brief || true
+  if [ "$switch_failed" -eq 1 ]; then
+    warn "dram update did not finish: the switch failed (above) — dram switch shows why; then dram update"
+    return 1
+  fi
   if [ -n "$CHECKPOINT" ]; then
     say "checkpoint $CHECKPOINT reached, run dram update again"
     echo "    the channel target is $(channel_target); this build had to be passed through on the way there"
@@ -1018,6 +1121,33 @@ doctor_finish() {
   fi
   [ "$D_BRIEF" -eq 1 ] && ok "doctor: all clear"
   return 0
+}
+
+# --- the last dram update: one that stopped, or none for ten days -------------------
+UPDATE_STALE_DAYS=10
+update_fix() { # update_fix <step>: what to do about a dram update that stopped at <step>
+  case "$1" in
+    pacman) echo "dram update --check says what blocks the upgrade; a [dram] package built for a version Arch has left (the Hyprland plugins) is rebuilt and published first (docs/toolchain/packaging/README.md §9); then dram update" ;;
+    plan | checkout) echo "git -C $REPO status: commit, stash or discard the edits to tracked files; then dram update" ;;
+    switch) echo "dram switch shows why the switch fails; fix that, then dram update" ;;
+    sudo) echo "dram update at a terminal: sudo asks for the password once" ;;
+    receive) echo "stage the bundle again from the Mac (bin/push-host.sh --wsl), then dram update" ;;
+    *) echo "dram update; its output says what stopped it" ;;
+  esac
+}
+doctor_updates() {
+  local f="$UPDATE_FAILED" step last n
+  if [ -f "$f" ]; then
+    step="$(sed -n 's/^step=//p' "$f")"
+    n="$(sed -n 's/^detail=//p' "$f")"
+    dwarn "dram update stopped at its ${step:-?} step ($(sed -n 's/^when=//p' "$f")): $(sed -n 's/^error=//p' "$f")${n:+ — $n}" "$(update_fix "$step")"
+  fi
+  last="$(cat "$STATE/last-update" 2>/dev/null)"
+  if [[ ! "$last" =~ ^[0-9]+$ ]]; then
+    dwarn "no dram update has gone through on this host ($STATE/last-update)" "dram update  (dram update --check first)"
+  elif n="$(age_days "$last")" && [ "$n" -gt "$UPDATE_STALE_DAYS" ]; then
+    dwarn "the last dram update that went through was $n days ago" "dram update  (dram update --check says what is pending, or what blocks it)"
+  else dok "the last dram update went through $n day(s) ago"; fi
 }
 
 # --- supply: provenance + integrity (docs/security/software-supply/integrity.md) ------------------------
@@ -1355,6 +1485,7 @@ cmd_doctor() {
   fi
 
   sec "dram"
+  doctor_updates
   if [ -f "$REPO/flake.lock" ]; then
     n="$(age_days "$(stat -c %Y "$REPO/flake.lock")")"
     if [ "$n" -gt 60 ]; then dwarn "flake.lock is $n days old" "dram update --full"; else dok "flake.lock is $n days old"; fi

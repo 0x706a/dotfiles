@@ -9,8 +9,11 @@
 # (paru -Qua left 2026-10-10 with paru; the cache keeps its empty "aur" section.) A pending dram
 # build (dram channel --target: the channel's newest tag or master is not the
 # checkout) counts as one more and names its target in the tooltip; it is
-# local git, read every time. `dram update` / `dram channel` delete the cache
-# and send SIGRTMIN+8 to refresh.
+# local git, read every time. A dram update that stopped (dram leaves
+# ~/.local/state/dram/last-update-failed until a run goes through) turns the
+# badge into "сбой обновления", class "failed" (@red in style.css), shown even
+# when nothing is pending, with the step and pacman's reason in the tooltip.
+# `dram update` / `dram channel` delete the cache and send SIGRTMIN+8 to refresh.
 #
 #   --force       recompute now, ignoring the cache
 #   -h, --help    this text
@@ -64,6 +67,18 @@ if command -v dram >/dev/null 2>&1; then
 fi
 total=$((nr + na + ndram))
 
+# a dram update that stopped: read every time, never cached
+failed="${XDG_STATE_HOME:-$HOME/.local/state}/dram/last-update-failed"
+fail_line=""
+if [ -f "$failed" ]; then
+  fail_line="dram update stopped at its $(sed -n 's/^step=//p' "$failed") step ($(sed -n 's/^when=//p' "$failed")): $(sed -n 's/^error=//p' "$failed")"
+  detail="$(sed -n 's/^detail=//p' "$failed")"
+  [ -n "$detail" ] && fail_line="$fail_line
+$detail"
+  fail_line="$fail_line
+dram doctor names the fix"
+fi
+
 # Russian plural of "пакет" for the badge text: 1 пакет, 2–4 пакета, 5+ пакетов
 # (11–14 are always пакетов). The bar is the dram's one Russian-language surface.
 plural() {
@@ -77,7 +92,12 @@ plural() {
   fi
 }
 
-if [ "$total" -eq 0 ]; then
+if [ -n "$fail_line" ]; then
+  tip="$(printf '%s\n%s repo + %s AUR%s pending — click to run dram update\n%s%s' "$fail_line" "$nr" "$na" \
+    "$([ "$ndram" -eq 1 ] && echo ' + the dram')" "${dram_line:+$dram_line
+}" "$(printf '%s\n%s\n' "$repo" "$aur" | sed '/^$/d' | head -12)")"
+  out="$(python3 -c 'import json,sys; print(json.dumps({"text": sys.argv[1], "tooltip": sys.argv[2], "class": "failed"}))' "сбой обновления" "$tip")"
+elif [ "$total" -eq 0 ]; then
   out='{"text":"","tooltip":"up to date","class":"none"}'
 else
   # first 12 lines of the list in the tooltip, JSON-escaped by python

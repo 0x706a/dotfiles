@@ -218,6 +218,15 @@ build, over the packages they were made for.
 13. **Doctor.** `dram doctor --brief`: only warnings, each with its fix.
 14. `==> Done.`
 
+A run that stops, at any step, leaves `~/.local/state/dram/last-update-failed`
+(when, the step, pacman's first error line or `dram`'s message, and the
+dependency pacman could not satisfy) and ends `[!] dram update stopped at its
+<step> step: recorded in …`. `dram doctor` warns with the fix for that step, the
+bar's badge reads "сбой обновления" in red and the welcome toast adds `dram
+update failed — dram doctor`, until a run goes through. A failed switch (step 11)
+counts too: the run goes on to 12 and 13, then exits 1. `dram doctor` also warns
+when no run has gone through for 10 days.
+
 Flags (`dram update --help`): `--clean` adds generation expiry and garbage
 collection after the switch (chapter 3; a build whose generation has expired
 cannot be rolled back to), `--full` runs `nix flake update` first and restores

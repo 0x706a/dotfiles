@@ -156,9 +156,13 @@ A package that did not exist then gets a `pacman -Rns` line.
 
 | Where | What it shows |
 |---|---|
-| the welcome toast (`welcome.sh`) | `dram vX available (stable)` when the channel's target is not the checkout, and `update applied — reboot to finish` while `~/.local/state/dram/reboot-required` is newer than this boot |
-| the bar badge (`waybar-updates.sh`, `custom/updates`) | a pending build counts as one more pending item; the tooltip names the target tag and the channel; a click runs `dram update` |
-| `dram doctor`, dram section | the running version, build, channel and generation, and a warning with its fix when the checkout is not the switched build or the host is behind its channel |
+| the welcome toast (`welcome.sh`) | `dram vX available (stable)` when the channel's target is not the checkout, `update applied — reboot to finish` while `~/.local/state/dram/reboot-required` is newer than this boot, and `dram update failed — dram doctor` after a run that stopped |
+| the bar badge (`waybar-updates.sh`, `custom/updates`) | a pending build counts as one more pending item; the tooltip names the target tag and the channel; after a run that stopped it reads "сбой обновления" in red, with the step and pacman's reason in the tooltip; a click runs `dram update` |
+| `dram doctor`, dram section | the running version, build, channel and generation, and a warning with its fix when the last `dram update` stopped, when none has gone through for 10 days, when the checkout is not the switched build, or when the host is behind its channel |
+
+A run of `dram update` that stops, at any step, leaves `~/.local/state/dram/last-update-failed`: when, the step, pacman's first error line or `dram`'s own message, and the dependency pacman could not satisfy when that was the reason.
+The next run that goes through deletes it and writes `~/.local/state/dram/last-update`.
+A failed switch counts too: the run carries on to its reboot check and doctor, then exits 1.
 
 The badge caches package counts for 30 minutes, so it can disagree with the toast's live count for that long.
 The build part of the badge is read from local git each time.

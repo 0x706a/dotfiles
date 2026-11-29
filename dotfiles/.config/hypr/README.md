@@ -248,7 +248,7 @@ Seven scripts in `dotfiles/.local/bin/` belong to the session, and each answers 
 | `lid.sh` | the lid switch, on a laptop | turns the first `eDP` panel off when the lid closes, and on at its preferred mode and scale 1.5 when it opens | `hyprctl` |
 | `screenshot.sh` | Print, SUPER+Print, SUPER+SHIFT+Print, SUPER+CTRL+Print | a region or the active window opens in satty; the focused monitor or the whole desktop goes to a file and the clipboard | grim 1.5.0, slurp 1.5.0, jq 1.8.2, `wl-copy`; satty 0.22.0 optional |
 | `ocr-copy.sh` | SUPER+SHIFT+X | reads a region's text into the clipboard with tesseract and shows its first 120 characters | grim, slurp, tesseract 5.5.3 with `tesseract-data-eng`, `wl-copy` |
-| `welcome.sh` | autostart | one toast: the date, the battery, the boot time, pending updates, a newer `dram` release, a reboot an update asked for | a notification daemon; `checkupdates` and `dram` optional |
+| `welcome.sh` | autostart | one toast: the date, the battery, the boot time, pending updates, a newer `dram` release, a reboot an update asked for, a `dram update` that stopped | a notification daemon; `checkupdates` and `dram` optional |
 | `keybind-cheatsheet.sh` | SUPER+/ | the key list in rofi, or the keybinds page with `--markdown` | Python 3, rofi |
 
 Screenshots are named `screenshot-YYYYMMDD-HHMMSS.png` in `~/pictures/screenshots/`, the pattern of satty's own `output-filename`, so annotated and plain shots sort together.

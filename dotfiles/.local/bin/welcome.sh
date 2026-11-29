@@ -8,7 +8,9 @@
 # count when checkupdates answers within 2 s, "dram vX available (stable)"
 # when the channel target is not the checkout (dram channel --target), and
 # "update applied — reboot to finish" while ~/.local/state/dram/reboot-required
-# is newer than this boot. Comment its line out in hyprland.lua to disable it.
+# is newer than this boot, and "dram update failed — dram doctor" while
+# ~/.local/state/dram/last-update-failed says the last run stopped. Comment its
+# line out in hyprland.lua to disable it.
 #
 #   -h, --help    this text
 #
@@ -82,5 +84,9 @@ if [[ -f "$rr" ]]; then
   [[ "$(stat -c %Y "$rr" 2>/dev/null || echo 0)" -gt "$boot" ]] \
     && body="${body}${sep}update applied — reboot to finish"
 fi
+
+# a dram update that stopped leaves last-update-failed until a run goes through
+[[ -f "${XDG_STATE_HOME:-$HOME/.local/state}/dram/last-update-failed" ]] \
+  && body="${body}${sep}dram update failed — dram doctor"
 
 notify-send -a system -u normal "Welcome back, PJ" "$body"

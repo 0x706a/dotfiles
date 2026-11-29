@@ -134,7 +134,7 @@ dram doctor --supply # only the supply section
 | systemd | failed system and user units; the error lines of this boot, after known noise is filtered |
 | pacman | unmerged `.pacnew` files, orphans, `checkrebuild`, `arch-audit -u`, pending updates, a reboot needed, a dkms module per kernel, `pacman.conf` options, the maintenance timers and hooks |
 | boot (`--boot`) | `efibootmgr` boots rEFInd first; rEFInd and the fallback loader are on the ESP; a fallback initramfs per kernel; free space on `/boot` |
-| dram | `flake.lock` older than 60 days; the repo dirty, ahead or behind; the running version, build, channel and generation; the checkout is the switched build and not behind its channel; `modules/` or the flake changed after the last switch; `~/.config/themes/current` resolves; leftover `*.bak-*` files |
+| dram | the last `dram update` stopped, or none went through for 10 days; `flake.lock` older than 60 days; the repo dirty, ahead or behind; the running version, build, channel and generation; the checkout is the switched build and not behind its channel; `modules/` or the flake changed after the last switch; `~/.config/themes/current` resolves; leftover `*.bak-*` files |
 | backup | `borgmatic.timer`, its last journal line, the peer reachable, the newest archive at most two days old, `passphrase` and `id_ed25519` at mode 0600; while backups are paused it says so as information |
 | secrets | with `dram.secrets.enable`: the last `sops-nix.service` run, the decrypted secret at mode 0400, the age key at 0600 |
 | login | `pam_gnome_keyring` in `/etc/pam.d/ly` |

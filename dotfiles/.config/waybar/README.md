@@ -99,7 +99,7 @@ GTK3 CSS has no reliable `font-feature-settings`, and Pango 1.58 has no `font_va
 | `group/tools` | `сеть` or `нет сети`, `бт 1` while a device is connected, `сон` or `не спать`, `макс` or `эко`, `usb` while removable media is mounted | the network picker, blueman, Thunar |
 | `pulseaudio` | `звук 35 %`, or `тихо` when muted | click: pavucontrol; right-click: mute |
 | `battery` | `бат 85 %`, with ↑ and `@green` while charging, `@yellow` from 30 %, `@red` and blinking from 15 % | none |
-| `custom/updates` | "12 пакетов", with the Russian plural from `waybar-updates.sh`; hidden at zero | click: `dram update` in kitty |
+| `custom/updates` | "12 пакетов", with the Russian plural from `waybar-updates.sh`; hidden at zero; "сбой обновления" in `@red` after a `dram update` that stopped, until one goes through | click: `dram update` in kitty |
 | `backlight` | `ярк 40 %`, on the laptop bar only | scroll: brightness |
 
 The power profile's resting state, balanced, shows nothing, and its box collapses through the `.balanced` class.

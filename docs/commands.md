@@ -796,8 +796,11 @@ network, so its list is cached for 30 minutes (~/.cache/dram/updates.pkgs).
 (paru -Qua left 2026-10-10 with paru; the cache keeps its empty "aur" section.) A pending dram
 build (dram channel --target: the channel's newest tag or master is not the
 checkout) counts as one more and names its target in the tooltip; it is
-local git, read every time. `dram update` / `dram channel` delete the cache
-and send SIGRTMIN+8 to refresh.
+local git, read every time. A dram update that stopped (dram leaves
+~/.local/state/dram/last-update-failed until a run goes through) turns the
+badge into "сбой обновления", class "failed" (@red in style.css), shown even
+when nothing is pending, with the step and pacman's reason in the tooltip.
+`dram update` / `dram channel` delete the cache and send SIGRTMIN+8 to refresh.
 
   --force       recompute now, ignoring the cache
   -h, --help    this text
@@ -820,7 +823,9 @@ battery percentage if there is one, "up since HH:MM", the pending update
 count when checkupdates answers within 2 s, "dram vX available (stable)"
 when the channel target is not the checkout (dram channel --target), and
 "update applied — reboot to finish" while ~/.local/state/dram/reboot-required
-is newer than this boot. Comment its line out in hyprland.lua to disable it.
+is newer than this boot, and "dram update failed — dram doctor" while
+~/.local/state/dram/last-update-failed says the last run stopped. Comment its
+line out in hyprland.lua to disable it.
 
   -h, --help    this text
 

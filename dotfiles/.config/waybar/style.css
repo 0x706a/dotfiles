@@ -252,6 +252,8 @@ window#waybar.laptop #custom-date { font-size: 15px; padding-left: 6px; }
 #pulseaudio.muted      { color: @red; }
 #network.disconnected  { color: @red; }
 #idle_inhibitor.activated { color: @yellow; }
+/* a dram update that stopped (waybar-updates.sh): "сбой обновления" until a run goes through */
+#custom-updates.failed { color: @red; }
 
 /* balanced shows no word: collapse the box so the tools run has no hole */
 #power-profiles-daemon.balanced { margin: 0; padding: 0; min-width: 0; }
