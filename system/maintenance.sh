@@ -109,7 +109,7 @@ fi
 say "Pacman hooks"
 install_file "$REPO/system/pacman-hooks/50-pkglist.hook" /etc/pacman.d/hooks/50-pkglist.hook
 # Upstream proton-pass ships chrome-sandbox setuid root; unprivileged user
-# namespaces make that unnecessary (docs/security/software-supply/README.md), and
+# namespaces make that unnecessary (docs/platforms/arch/system-hooks.md), and
 # pkgbuilds/proton-pass-bin already strips the bit in package(). The hook is belt
 # and braces: it re-strips after every install/upgrade of the package in case
 # a build ever ships it set, and the chmod below does it once now if the

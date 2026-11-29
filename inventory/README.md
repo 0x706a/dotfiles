@@ -34,7 +34,7 @@ To keep records of your own machines, copy `bin/harvest.sh` and the `install/lib
 | `versions.lock` in `packages/` | harvest | every installed package and its version |
 | `enabled-system.txt`, `enabled-user.txt`, `default-target.txt` in `systemd/` | harvest | the enabled units and the default target |
 | `etc/` | harvest | copies of the edited `/etc` files: `fstab`, `mkinitcpio.conf`, `pacman.conf`, `locale.gen`, `locale.conf`, `vconsole.conf`, `hostname` and `default-grub` on a GRUB host; `pacman-hooks.txt` names the pacman hooks in use, without their contents |
-| `secureboot-baseline-<date>.txt` | hand | cabin's Secure Boot variables as accepted on that date ([Boot trust](../docs/security/boot-trust/README.md)) |
+| `secureboot-baseline-<date>.txt` | hand | cabin's Secure Boot variables as accepted on that date ([Boot trust](../docs/security/README.md#boot-trust)) |
 
 `bin/harvest.sh` over ssh from the Mac and `dram harvest` on the host write the same files.
 The one line that depends on where it runs is `session:` in `hardware.txt`: `tty` over ssh, `wayland` from a terminal on the desktop.

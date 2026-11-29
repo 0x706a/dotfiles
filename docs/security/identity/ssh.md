@@ -1,6 +1,6 @@
 # SSH
 
-[Security](../README.md) › [Identity](README.md) › SSH
+[Security](../README.md) › [Identity](../README.md#identity) › SSH
 
 sshd on every Arch host takes keys only, and a YubiKey's key needs a touch for every login.
 The YubiKeys' public keys reach every host through a second, root-owned keys file that `system/harden.sh` rewrites from `keys/ssh.pub`.

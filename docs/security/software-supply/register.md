@@ -1,6 +1,6 @@
 # The software register
 
-[Security](../README.md) › [Software supply](README.md) › Register
+[Security](../README.md) › [Software supply](../README.md#software-supply) › Register
 
 `packages/register.tsv` holds one verdict per name this repo installs, against three rules: free software, no control from Russia or China, and a living community.
 `bin/check-register.py` fails the repo when an installed name has no verdict, when a waiver is past its date, or when a forbidden name is declared, and it warns from 30 days before a waiver's date.

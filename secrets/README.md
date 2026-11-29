@@ -1,6 +1,6 @@
 # secrets
 
-[Security](../docs/security/README.md) › [Identity](../docs/security/identity/README.md) › [Secrets](../docs/security/identity/secrets.md)
+[Security](../docs/security/README.md) › [Identity](../docs/security/README.md#identity) › [Secrets](../docs/security/identity/secrets.md)
 
 sops-encrypted YAML that sops-nix decrypts into tmpfs at login, on a host that sets `dram.secrets.enable = true`.
 Only ciphertext is tracked: it opens with an age key that never leaves a host or a YubiKey, so this directory can be public.

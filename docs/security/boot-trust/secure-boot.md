@@ -1,6 +1,6 @@
 # Secure Boot
 
-[Security](../README.md) › [Boot trust](README.md) › Secure Boot
+[Security](../README.md) › [Boot trust](../README.md#boot-trust) › Secure Boot
 
 Each Arch host enforces Secure Boot with keys I made, and keeps Microsoft's keys and the board maker's beside them.
 Never enroll mine alone: cabin has no integrated GPU, its RTX 3080 Ti's option ROM is signed by Microsoft's UEFI CA, and without Microsoft's keys the screen stays black at POST.

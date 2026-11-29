@@ -36,7 +36,7 @@
 # `extensions.autoUpdate = false` (settings.json.default) the editor never
 # pulls a newer extension on its own; this file is the only place versions
 # change. Bump them by hand, re-run, commit. Versions come from the
-# Marketplace API (docs/security/software-supply/README.md, Phase 1).
+# Marketplace API (docs/security/software-supply/pins.md).
 
 set -euo pipefail
 

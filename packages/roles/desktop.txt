@@ -142,14 +142,14 @@ xdg-desktop-portal-gtk
 # waybar-fullscreen.sh (nc -U, then python3, are the fallbacks)
 socat
 # NetworkManager runs Wi-Fi and wired networks on desktops and laptops (system/network-setup.sh
-# hands over from the installer's systemd-networkd + iwd; docs/security/network/README.md). nmtui (part of it)
+# hands over from the installer's systemd-networkd + iwd; docs/security/network/networkmanager.md). nmtui (part of it)
 # is the bar's network click; nm-connection-editor the right-click (VPNs, 802.1X/eduroam).
 # Replaced wifi-menu.sh + impala 2026-10-11 (packages instead of home-made pop-ups)
 networkmanager
 nm-connection-editor
 # the calculator (SUPER+equal): rofi's calc mode on libqalculate; replaced calc-menu.sh
 rofi-calc
-# --- YubiKeys (decisions/0019, docs/security/identity/README.md) ----------------
+# --- YubiKeys (decisions/0019, docs/security/identity/yubikeys.md) -----------
 # pam-u2f: the touch after the password in sudo, polkit-1 and login (ly, hyprlock, the
 # console), written by system/yubikey-setup.sh. libfido2 is in base.txt
 pam-u2f

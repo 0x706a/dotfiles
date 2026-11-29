@@ -1,6 +1,6 @@
 # VPN
 
-[Security](../README.md) › [Network](README.md) › VPN
+[Security](../README.md) › [Network](../README.md#network) › VPN
 
 Each host reaches home through WireGuard to the UniFi gateway.
 The gateway is the server, and a host is a plain `wireguard-tools` client.
@@ -42,4 +42,4 @@ With the tunnel up, `kubectl` and `talosctl` work as they do at home, because Ho
 
 `bin/harvest.sh` does not collect `/etc/wireguard`, so the key stays on the host.
 The firewall's reload leaves wg-quick's own table alone ([Firewall](firewall.md)).
-Arch's news page refuses the home WAN address, and the tunnel leaves through that same address, so the VPN does not help there ([Network](README.md#archlinuxorg-from-the-home-lan)).
+Arch's news page refuses the home WAN address, and the tunnel leaves through that same address, so the VPN does not help there ([archlinux.org from the home LAN](../README.md#archlinuxorg-from-the-home-lan)).

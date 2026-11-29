@@ -1,6 +1,6 @@
 # 0019: Two YubiKeys for SSH, the second factor, secrets and lantern's disk
 
-[Security › Identity](../docs/security/identity/README.md) · accepted 2026-10-11
+[Security › Identity](../docs/security/README.md#identity) · accepted 2026-10-11
 
 Both of my YubiKeys are enrolled for every job, so losing one is a revocation and not a lockout; the cost is a touch at every sudo, login, SSH connection and signed commit, and admin at the machine instead of over SSH.
 

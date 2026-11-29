@@ -40,9 +40,9 @@ A single script carries its facts in its header; this page indexes them and desc
 | `disks-setup.sh`, `sata-disk.sh` | mounts cabin's SATA SSDs by label from fstab, and lays one out again | [Disks](../docs/platforms/arch/disks.md) |
 | [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, each PC's name in `host-marks/`, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
 | `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
-| `harden.sh`, `nftables.conf`, `network-setup.sh`, [`networkmanager/`](networkmanager/README.md) | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
-| `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/boot-trust/README.md) |
-| `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/identity/README.md) |
+| `harden.sh`, `nftables.conf`, `network-setup.sh`, [`networkmanager/`](networkmanager/README.md) | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/README.md#network) |
+| `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/README.md#boot-trust) |
+| `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/README.md#identity) |
 | `pacman-dram-repo.sh`, `dram-builder-setup.sh`, `flatpak-setup.sh` | the `[dram]` repo, its builder, Flatpak | [Packaging](../docs/toolchain/packaging/README.md) |
 | `gaming-setup.sh`, `emulation-setup.sh`, `creator-setup.sh`, `recording-setup.sh`, `re-lab-setup.sh`, `printing-setup.sh`, `virt-setup.sh`, [`udev/`](udev/README.md), `v4l2loopback.conf`, `v4l2loopback-load.conf` | the work and play roles' setup | [Profiles](../docs/toolchain/profiles/README.md) |
 | [`btrbk/`](btrbk/README.md) | cabin's nightly btrbk backups to its backup disk: the configuration and `btrbk.service`'s drop-in | [Backups](../docs/operations/backups/README.md) |

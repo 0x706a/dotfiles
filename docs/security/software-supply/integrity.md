@@ -1,6 +1,6 @@
 # Integrity
 
-[Security](../README.md) › [Software supply](README.md) › Integrity
+[Security](../README.md) › [Software supply](../README.md#software-supply) › Integrity
 
 Two tools check what landed on a host, on two rhythms.
 `dram doctor --supply` asks whether what is on disk is what the packages shipped, and whether every foreign package is accounted for and pinned.

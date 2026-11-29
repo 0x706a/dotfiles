@@ -1,6 +1,6 @@
 # 0024: Secure Boot custody on cabin and the order of Windows' hardening
 
-[Security › Boot trust](../docs/security/boot-trust/README.md) · proposed 2026-10-12 · amended 2026-11-28
+[Security › Boot trust](../docs/security/README.md#boot-trust) · proposed 2026-10-12 · amended 2026-11-28
 
 Arch alone would change cabin's Secure Boot keys and revocations, and Windows' own hardening would come last, each step tested against Riot Vanguard; the cost is a game test after every step and a rollback ladder to keep ready.
 

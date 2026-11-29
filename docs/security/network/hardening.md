@@ -1,6 +1,6 @@
 # Host hardening
 
-[Security](../README.md) › [Network](README.md) › Host hardening
+[Security](../README.md) › [Network](../README.md#network) › Host hardening
 
 `system/harden.sh` hardens an Arch host in one idempotent run: the firewall, keys-only sshd, kernel limits, DNS over TLS, a lockout that recovers by itself, sudo, and the greeter.
 It is an `ask` hook of `dram apply` on every host on its own hardware, because a mistake there costs remote access.
@@ -69,4 +69,4 @@ It refuses to make sshd keys-only while neither the login's `~/.ssh/authorized_k
 | automatic upgrades | not on Arch: `dram update` on my schedule, after a look at what is pending |
 
 Disk encryption for the laptop and Secure Boot were on this page's list on 2026-10-05.
-The installer of 2026-10-11 does both: [Boot trust](../boot-trust/README.md).
+The installer of 2026-10-11 does both: [Boot trust](../README.md#boot-trust).

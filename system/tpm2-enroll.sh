@@ -26,7 +26,7 @@
 # here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
 #         secureboot-setup.sh and before fido2-enroll.sh
 # exit:   0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
-# see:    docs/security/boot-trust/README.md, docs/security/identity/yubikeys.md,
+# see:    docs/security/README.md#boot-trust, docs/security/identity/yubikeys.md,
 #         decisions/0011-disk-boot-secure-boot-snapshots.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan

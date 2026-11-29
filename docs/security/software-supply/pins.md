@@ -1,6 +1,6 @@
 # Pins
 
-[Security](../README.md) › [Software supply](README.md) › Pins
+[Security](../README.md) › [Software supply](../README.md#software-supply) › Pins
 
 Every download this repo makes by itself is pinned: by a sha256, a commit, a signing key's fingerprint, or a version that a check holds it to.
 A pin turns an upstream change into a diff in a commit I read, instead of a silent drift.

@@ -1,6 +1,6 @@
 # .ssh
 
-[Security](../../docs/security/README.md) › [Identity](../../docs/security/identity/README.md) › [SSH](../../docs/security/identity/ssh.md)
+[Security](../../docs/security/README.md) › [Identity](../../docs/security/README.md#identity) › [SSH](../../docs/security/identity/ssh.md)
 
 An SSH client config with safe defaults: the YubiKey first, keys named explicitly, multiplexed connections, no agent forwarding.
 Private host definitions stay out of git in `config.d/`, which the config includes first.

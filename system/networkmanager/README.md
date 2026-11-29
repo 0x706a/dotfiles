@@ -1,6 +1,6 @@
 # networkmanager
 
-[Security](../../docs/security/README.md) › [Network](../../docs/security/network/README.md) › [NetworkManager](../../docs/security/network/networkmanager.md)
+[Security](../../docs/security/README.md) › [Network](../../docs/security/README.md#network) › [NetworkManager](../../docs/security/network/networkmanager.md)
 
 NetworkManager's drop-in for the desktop and laptop hosts, installed into `/etc/NetworkManager/conf.d/`.
 

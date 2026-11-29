@@ -1,6 +1,6 @@
 # 0011: btrfs with bootable snapshots, signed UKIs, and Secure Boot with my keys and Microsoft's
 
-[Security › Boot trust](../docs/security/boot-trust/README.md) · accepted 2026-10-11 · amended 2026-10-12 · amended 2026-11-28
+[Security › Boot trust](../docs/security/README.md#boot-trust) · accepted 2026-10-11 · amended 2026-10-12 · amended 2026-11-28
 
 Every Arch host gets btrfs with snapshots it can boot, signed UKIs, and Secure Boot with my own keys beside Microsoft's, and only the laptop is encrypted; the cost is new code on the boot path and keys that have to be kept.
 

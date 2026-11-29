@@ -1663,7 +1663,7 @@ doctor_yubikey() {
   return 0
 }
 
-# --- network: who manages it (docs/security/network/README.md) -------------------------------------
+# --- network: who manages it (docs/security/network/networkmanager.md) -----------------------------
 # Desktops and laptops: NetworkManager (system/network-setup.sh); headless hosts:
 # systemd-networkd (+ iwd for Wi-Fi). Two managers on one interface fight over it.
 doctor_network() {

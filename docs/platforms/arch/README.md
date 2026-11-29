@@ -18,7 +18,7 @@ These pages install it from a blank disk, decides which packages each host gets,
 `install/arch-install.sh` writes the disk layout, a UKI booted by systemd-boot, the user and the host file with its roles.
 At first boot `install/bootstrap.sh` runs `dram apply`, which reads the roles through `install/lib/roles.sh`, installs each list the host takes, then runs the role hooks of `system/apply-hooks.tsv` from top to bottom.
 Two of those hooks build the boot chain: `system/snapshots-setup.sh` turns on snapshots and their boot entries, and `system/boot-screens-setup.sh` puts rEFInd, the splash and the greeter in place once Secure Boot is set up.
-The Secure Boot, TPM2 and YubiKey hooks between them belong to [Boot trust](../../security/boot-trust/README.md) and [Identity](../../security/identity/README.md).
+The Secure Boot, TPM2 and YubiKey hooks between them belong to [Boot trust](../../security/README.md#boot-trust) and [Identity](../../security/README.md#identity).
 
 ## The layer boundary
 

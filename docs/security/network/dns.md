@@ -1,6 +1,6 @@
 # DNS
 
-[Security](../README.md) › [Network](README.md) › DNS
+[Security](../README.md) › [Network](../README.md#network) › DNS
 
 Every host asks Quad9 for names, encrypted where the server offers it: over TLS.
 Both fall back to plain DNS when encryption fails, so a hotel or captive network still resolves.

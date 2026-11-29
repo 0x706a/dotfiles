@@ -32,7 +32,7 @@ It collects the names this repo installs from the pacman lists, the `[dram]` ins
 It fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver past its date, and a declared name whose verdict is `fail`.
 A waiver warns from 30 days before its date, listed with the date, so the day after it does not stop a release unannounced.
 Names still marked `swap` or `pending` warn, and fail with `--rollout`, which `CHECK_ROLLOUT=1` passes from `bin/check.sh`; set it before rebuilding a machine.
-The rules, the verdicts and the rulings themselves belong to [Software supply](../../security/software-supply/README.md).
+The rules, the verdicts and the rulings themselves belong to [Software supply](../../security/README.md#software-supply).
 
 `bin/check-pkgnames.py` checks that each name in the pacman lists resolves in core, extra, multilib or `[dram]`.
 It downloads the sync databases from a mirror, so it runs only with `CHECK_PKGDB=1`.

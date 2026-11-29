@@ -1,6 +1,6 @@
 # NetworkManager
 
-[Security](../README.md) › [Network](README.md) › NetworkManager
+[Security](../README.md) › [Network](../README.md#network) › NetworkManager
 
 Machines I sit at run NetworkManager for Wi-Fi and wired networks; headless hosts keep systemd-networkd and iwd.
 DNS stays systemd-resolved's everywhere, and NetworkManager hands it the servers it learns.

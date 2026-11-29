@@ -72,7 +72,7 @@ ARCHIVED = (
     )),
     # the generated pages and the org chart, which left master after the release v2026.11.2
     ("v2026.11.2", (
-        "docs/catalogue.md", "docs/map.tsv",
+        "docs/catalogue.md", "docs/map.tsv", "docs/security/software-supply/README.md",
     )),
 )
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",

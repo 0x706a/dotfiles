@@ -7,8 +7,8 @@ one without leaving a stray behind. The test at the end is mechanical:
 `dram doctor --supply` all `[ok]` and `pacman -Qm` empty.
 
 Reference: `docs/toolchain/packaging/README.md` (the `[dram]` runbook end to end),
-`pkgbuilds/README.md` (the policy), `docs/security/software-supply/README.md` (the threat review and
-the status), `docs/security/software-supply/integrity.md` (what every `dram doctor --supply` line
+`pkgbuilds/README.md` (the policy), `docs/security/README.md` (the supply channels and
+what each leaves open), `docs/security/software-supply/integrity.md` (what every `dram doctor --supply` line
 means), `docs/toolchain/packaging/flatpak.md`, `docs/toolchain/README.md` (one app per job and where each
 comes from), `decisions/0003-gui-apps-from-pacman-over-nixpkgs.md`,
 `decisions/0005-own-package-repo.md`, `dram pkgs --help`.
@@ -346,8 +346,8 @@ any key but the pinned one.
 What the signature proves is exactly "built on cabin from this PKGBUILD at
 this commit", and `pkgbuilds/BUILDLOG` records the hash of every build; what it does
 not prove is that upstream is honest, which is why `dram pkgs update` puts
-the upstream diff on screen before anything is merged. The review that led here, the ranked threat table and what
-is still open are in `docs/security/software-supply/README.md`.
+the upstream diff on screen before anything is merged. What each channel guards and leaves
+open is in `docs/security/README.md` (Software supply), and what is still to do in `docs/open.md`.
 
 The repo was called `[rice]` until 2026-10-06, and the old hosts carried a one-off
 cleanup list on 2026-10-07; both are history (git log) since the 2026-10 reinstall.

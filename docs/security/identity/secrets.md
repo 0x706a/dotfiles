@@ -1,6 +1,6 @@
 # Secrets
 
-[Security](../README.md) › [Identity](README.md) › Secrets
+[Security](../README.md) › [Identity](../README.md#identity) › Secrets
 
 Secrets the flake feeds to a program live in `secrets/pj.yaml` as sops ciphertext, and sops-nix decrypts them into tmpfs at login.
 `modules/secrets.nix` is imported on every host and does nothing until that host sets `dram.secrets.enable = true`, so a new machine can `dram switch` before it has a key.

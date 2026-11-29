@@ -30,8 +30,8 @@ The first run of each is a step in [handbook chapter 2](../records/handbook/02-f
 | Keyboard browser | qutebrowser | `extra` | `dotfiles/.config/qutebrowser/config.py` |
 | Headless renders | Chromium | `extra` | `dotfiles/.config/chromium-flags.conf` |
 | Settings | pavucontrol, blueman, `dram theme` | `extra`, and this repo | GTK belongs to `dram-theme`; Qt follows GTK through `QT_QPA_PLATFORMTHEME=gtk3` |
-| Network | NetworkManager, `nmtui`, `nm-connection-editor` | `extra` | `system/networkmanager/dram.conf` ([Security](../security/network/README.md)) |
-| Security keys | two YubiKeys | `extra` | `keys/`, `system/yubikey-setup.sh` ([Security](../security/identity/README.md)) |
+| Network | NetworkManager, `nmtui`, `nm-connection-editor` | `extra` | `system/networkmanager/dram.conf` ([Security](../security/README.md#network)) |
+| Security keys | two YubiKeys | `extra` | `keys/`, `system/yubikey-setup.sh` ([Security](../security/README.md#identity)) |
 | Fonts | Fraunces, Literata, Monaspace, EB Garamond | `extra` and nixpkgs | `modules/desktop.nix` ([Typography](../design/typography/README.md)) |
 
 Each role adds its own tools on top: the [Development](development/README.md) page and each [profile](profiles/README.md) list them.

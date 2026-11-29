@@ -1,6 +1,6 @@
 # 0013: Every package passes three rules or carries a waiver
 
-[Security › Software supply](../docs/security/software-supply/README.md) · accepted 2026-10-10 · amended 2026-11-28
+[Security › Software supply](../docs/security/README.md#software-supply) · accepted 2026-10-10 · amended 2026-11-28
 
 Every installed name passes the FOSS, Origin and Community rules or has a dated waiver; the cost is a review each month and a few tools swapped out.
 

@@ -208,7 +208,7 @@ do_plan() {
   cmd "ssh-keygen -R ${ADDR:-<ip>}     # this Mac's known_hosts"
 
   item "UniFi + GitHub" "by hand"
-  note "UniFi: Settings -> VPN -> VPN Server -> WireGuard: delete client '$HOST'; release the DHCP reservation for ${ADDR:-its address} (docs/security/network/README.md)."
+  note "UniFi: Settings -> VPN -> VPN Server -> WireGuard: delete client '$HOST'; release the DHCP reservation for ${ADDR:-its address} (docs/security/network/vpn.md)."
   note "GitHub -> Settings -> SSH and GPG keys: remove the authentication key AND the signing key '$HOST_USER@$HOST' (decommission.sh --plan prints the fingerprint)."
 
   item "commit" "by hand"

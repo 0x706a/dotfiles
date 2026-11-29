@@ -1,6 +1,6 @@
 # YubiKeys
 
-[Security](../README.md) › [Identity](README.md) › YubiKeys
+[Security](../README.md) › [Identity](../README.md#identity) › YubiKeys
 
 I have two YubiKeys: the primary on my keyring and a spare kept somewhere else.
 Both are enrolled for every job, so either one works everywhere.
@@ -99,7 +99,7 @@ The boot then asks:
 Keys stay unplugged at boot because the first prompt tries the one PIN against every token ([D42](../../../decisions/log.md#d42)).
 A TPM-PIN typo with a key plugged in spends one of that key's FIDO2 PIN tries, and only a right FIDO2 PIN refills them.
 The `prefer` priority makes the boot ask the TPM first.
-The TPM half of this disk: [Boot trust](../boot-trust/README.md).
+The TPM half of this disk: [Boot trust](../README.md#boot-trust).
 
 ## A key is lost
 

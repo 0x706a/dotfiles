@@ -78,10 +78,10 @@ These tables say which command to reach for and what to know before running it.
 |---|---|---|
 | back up or restore a file | on cabin, `sudo btrbk list backups` and a copy out of `/backup/cabin`; elsewhere the snapshots and a copy by hand until the NAS | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
 | make the offline copy on eva | the `backup-eva` alias, with the drive plugged in | [Backups](backups/README.md) |
-| keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/identity/README.md), handbook [8](../records/handbook/08-secrets.md) |
-| reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/network/README.md) |
+| keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/README.md#identity), handbook [8](../records/handbook/08-secrets.md) |
+| reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/README.md#network) |
 | check a host's health | `dram doctor` reads and changes nothing, and each warning names its fix; `--brief` shows only the warnings, `--boot` adds the boot chain | [dram CLI](dram/README.md#dram-doctor) |
-| check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/software-supply/README.md) |
+| check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/README.md#software-supply) |
 
 ### Machines
 

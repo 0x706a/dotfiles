@@ -1,6 +1,6 @@
 # Firewall
 
-[Security](../README.md) › [Network](README.md) › Firewall
+[Security](../README.md) › [Network](../README.md#network) › Firewall
 
 Each Arch host on its own hardware drops every inbound connection except SSH and LocalSend from the home LAN, ICMP, and what a role opens in a file of its own.
 The ruleset is `system/nftables.conf`, written in the repo and installed whole by `system/harden.sh`, so a reinstall reproduces it exactly.

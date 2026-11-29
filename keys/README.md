@@ -1,6 +1,6 @@
 # keys
 
-[Security](../docs/security/README.md) › [Identity](../docs/security/identity/README.md) › [YubiKeys](../docs/security/identity/yubikeys.md)
+[Security](../docs/security/README.md) › [Identity](../docs/security/README.md#identity) › [YubiKeys](../docs/security/identity/yubikeys.md)
 
 The public keys the hosts trust: my two YubiKeys' SSH keys and pam-u2f credentials, and the `[dram]` repo's signing key.
 Every host reads the YubiKeys' halves to let a key log in over SSH and to ask for a touch after the password at sudo, polkit, the greeter and the lock screen.

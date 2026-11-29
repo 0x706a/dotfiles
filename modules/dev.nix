@@ -27,7 +27,7 @@ in
   # ---- git / dev ------------------------------------------------------------
   # Commits are SSH-signed. Once keys/ssh.pub lists a YubiKey, the signing key is the
   # one on the YubiKey (a touch per commit) through the handle `dram yubikey ssh`
-  # links as ~/.ssh/id_ed25519_sk on each host (docs/security/identity/README.md); until then it is
+  # links as ~/.ssh/id_ed25519_sk on each host (docs/security/identity/yubikeys.md); until then it is
   # the host's own ed25519 key (`ssh-keygen -t ed25519 -C "<user>@$(hostname)"` on a
   # new box BEFORE the first commit). Register the public keys on GitHub as both
   # authentication and signing keys when the repo is pushed. The pinned HM rev

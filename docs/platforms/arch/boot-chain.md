@@ -37,7 +37,7 @@ It runs four steps in boot order:
 | 4 | inside `boot-screens-setup.sh` | one Hyprland session in the greeter, and `NoExtract` for `hyprland-uwsm.desktop` so an upgrade can't bring the second one back |
 
 The colors, the PC's name in the corner and the themes themselves are Design's, under [Shell & bars](../../design/shell-and-bars/README.md); the boot chain only installs them.
-Secure Boot, the signing of each UKI and lantern's TPM2 unlock are [Boot trust](../../security/boot-trust/README.md).
+Secure Boot, the signing of each UKI and lantern's TPM2 unlock are [Boot trust](../../security/README.md#boot-trust).
 
 ### rEFInd in front
 

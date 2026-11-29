@@ -51,7 +51,7 @@ jobs:
           sudo apt-get install -y -q shellcheck
           # shfmt: pinned static binary (apt's is old and lags the -bn/-ci behaviour);
           # -f so a 404 page cannot become the binary, sha256 from the release's
-          # sha256sums.txt (docs/security/software-supply/README.md: pinned URL + checksum)
+          # sha256sums.txt (docs/security/software-supply/pins.md: pinned URL + checksum)
           sudo curl -fsSL -o /usr/local/bin/shfmt \
             https://github.com/mvdan/sh/releases/download/v3.11.0/shfmt_v3.11.0_linux_amd64
           echo "1904ec6bac715c1d05cd7f6612eec8f67a625c3749cb327e5bfb4127d09035ff  /usr/local/bin/shfmt" | sha256sum -c
