@@ -1,5 +1,5 @@
 {
-  description = "pj's dram: Home Manager for the Arch hosts";
+  description = "pj's dram: Home Manager for the Arch hosts and the Mac";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -26,11 +26,12 @@
     let
       inherit (nixpkgs) lib;
 
-      # The hosts run x86_64 Arch; the Mac (aarch64-darwin) only evaluates,
-      # formats and runs the hooks. `forAll` gives every per-system output
-      # (checks / formatter / devShells) the same two keys.
+      # The hosts run x86_64 Arch; the Mac (aarch64-darwin) evaluates, formats,
+      # runs the hooks and builds its own user layer (macConfigs below). `forAll`
+      # gives every per-system output (checks / formatter / devShells) the same two keys.
       hostSystem = "x86_64-linux";
-      systems = [ hostSystem "aarch64-darwin" ];
+      macSystem = "aarch64-darwin";
+      systems = [ hostSystem macSystem ];
       forAll = lib.genAttrs systems;
 
       # the same instance `formatter`/`devShells` use for this system; no `config`
@@ -53,6 +54,24 @@
         };
 
       configs = lib.genAttrs hosts mkHost; # host name -> its Home Manager configuration
+
+      # The Macs: one file in modules/macs/ each, Home Manager standalone for aarch64-darwin
+      # from the same modules (decisions/0030-mac-user-layer.md). Not in modules/hosts/,
+      # which every Arch script reads as an Arch host (install/lib/roles.sh, bin/release.sh,
+      # bin/push-host.sh, bin/check.sh §2 and §11). bin/mac-switch.sh applies one.
+      macs = map (lib.removeSuffix ".nix") (builtins.attrNames (lib.filterAttrs
+        (name: type: type == "regular" && lib.hasSuffix ".nix" name)
+        (builtins.readDir ./modules/macs)));
+
+      mkMac = host:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${macSystem};
+          modules = [ sops-nix.homeManagerModules.sops ./modules (./modules/macs + "/${host}.nix") ];
+        };
+
+      macConfigs = lib.genAttrs macs mkMac;
+
+      homeChecks = lib.mapAttrs' (h: c: lib.nameValuePair "home-${h}" c.activationPackage);
 
       # statix + deadnix on *.nix, shellcheck on every bash script, with the same
       # exclusions as bin/check.sh §4 and treefmt.toml: the vendored recipes, harvested
@@ -89,16 +108,19 @@
       # ~/.config/home-manager/home.nix, which once applied a near-empty config
       # and tore down every dotfile symlink. dram switch resolves the host for
       # you from /etc/hostname, so there is no wrong-host footgun either.
-      # named <user>@<host> from each host's dram.user (pj, or ranger on the travel laptop)
-      homeConfigurations = lib.mapAttrs' (h: c: lib.nameValuePair "${c.config.dram.user}@${h}" c) configs;
+      # named <user>@<host> from each host's dram.user (pj, or ranger on the travel laptop).
+      # The Mac's is pj@lodge, applied with bin/mac-switch.sh, never dram switch.
+      homeConfigurations = lib.mapAttrs' (h: c: lib.nameValuePair "${c.config.dram.user}@${h}" c)
+        (configs // macConfigs);
 
       # `nix flake check` instantiates EVERY host's module tree (home-<host>), so
       # a typo in one host's file surfaces on any machine, plus the lint hooks
-      # (pre-commit) for the system it runs on. CI runs it --all-systems --no-build.
+      # (pre-commit) for the system it runs on; the Macs' homes are checks of aarch64-darwin
+      # (home-lodge). CI runs it --all-systems --no-build.
       checks = forAll (system:
         { pre-commit = preCommit system; }
-        // lib.optionalAttrs (system == hostSystem)
-          (lib.mapAttrs' (h: c: lib.nameValuePair "home-${h}" c.activationPackage) configs));
+        // lib.optionalAttrs (system == hostSystem) (homeChecks configs)
+        // lib.optionalAttrs (system == macSystem) (homeChecks macConfigs));
 
       # `nix fmt` -> treefmt preconfigured with nixfmt (nixpkgs' nixfmt-tree).
       # It formats *.nix only; `treefmt` (pacman) reads treefmt.toml and also

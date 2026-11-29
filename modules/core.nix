@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 # Identity and the Home Manager plumbing every host needs before anything else,
 # plus the host facts file the runtime side reads.
@@ -13,15 +13,18 @@ let
 in
 {
   home.username = config.dram.user;
-  home.homeDirectory = "/home/${config.dram.user}";
+  # macOS keeps its homes in /Users (modules/mac.nix)
+  home.homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${config.dram.user}"
+    else "/home/${config.dram.user}";
 
   # stateVersion = the HM release that was current when this config was BORN
   # (July 2026 -> 26.05). It gates backwards-compat shims, NOT features.
   # Never bump it when updating home-manager/flake.lock — leave it alone.
   home.stateVersion = "26.05";
 
-  # non-NixOS (Arch) integration: session vars, XDG dirs, desktop entries
-  targets.genericLinux.enable = true;
+  # non-NixOS (Arch) integration: login environment, XDG dirs, desktop entries; Linux
+  # only, it stops the evaluation on macOS
+  targets.genericLinux.enable = pkgs.stdenv.hostPlatform.isLinux;
 
   # Flakes on by default on EVERY host. Without this, cabin (single-user nix, no
   # /etc/nix/nix.conf) can only run dram-switch (which passes the flag) - bare

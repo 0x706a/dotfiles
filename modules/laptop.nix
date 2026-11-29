@@ -8,9 +8,10 @@ let
   inherit (dram) link;
 in {
   config = lib.mkMerge [
-    (lib.mkIf config.dram.isLaptop {
+    (lib.mkIf (config.dram.isLaptop && pkgs.stdenv.hostPlatform.isLinux) {
       # Laptop-only scripts. A desktop has no lid switch and no panel backlight,
-      # so these are linked here rather than in desktop.nix.
+      # so these are linked here rather than in desktop.nix. The Mac is a laptop, but
+      # lid.sh is Hyprland's.
       home.file = {
         ".local/bin/lid.sh".source               = link ".local/bin/lid.sh";
       };

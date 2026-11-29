@@ -51,6 +51,13 @@
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
 
+# A release, its check and its pushes run under Apple's bash 3.2 on the Mac, as bin/check.sh
+# does, whatever a Nix or Homebrew profile puts first on PATH (docs/platforms/macos/README.md)
+if [ "$(uname -s)" = Darwin ]; then
+  [ "${BASH_VERSINFO[0]}" -eq 3 ] || exec /bin/bash "$0" "$@"
+  [ "$(command -v bash)" = /bin/bash ] || PATH="/bin:$PATH"
+fi
+
 case "${1:-}" in
   -h | --help)
     sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
@@ -101,7 +108,7 @@ say "Preconditions"
 [ "$(git rev-parse --abbrev-ref HEAD)" = master ] || die "not on master (releases are cut from master; the hosts' main channel is master)"
 ok "tree clean, on master at $(git log -1 --format='%h %s' | cut -c1-70)"
 CHECKLOG="$(mktemp "${TMPDIR:-/tmp}/release-check.XXXXXX")"
-if bash bin/check.sh >"$CHECKLOG" 2>&1; then
+if bash bin/check.sh >"$CHECKLOG" 2>&1; then # /bin/bash on the Mac, by the guard above
   ok "bin/check.sh: $(tail -1 "$CHECKLOG" | sed 's/\x1b\[[0-9;]*m//g')"
   if [ "${CHECK_DOCS:-fail}" = fail ]; then
     rm -f "$CHECKLOG"

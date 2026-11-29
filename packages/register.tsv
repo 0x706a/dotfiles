@@ -45,6 +45,7 @@ base	pass	-	the Arch Linux project (volunteers, devtools team in Germany); Commu
 base-devel	pass	-	the Arch Linux project (volunteers, devtools team in Germany); Community 2 of 4 (in Arch's repos, a steward)
 bash	pass	-	GPL-3.0-or-later; the GNU project (Free Software Foundation, US); core; Community 4 of 4
 bash-completion	pass	-	GPL-2.0; the bash-completion project; Community 3 of 4
+bashInteractive	pass	-	GPL-3.0-or-later; nixpkgs' bash 5 with readline, the same GNU project as bash's row (FSF, US); on the Mac alone (modules/mac.nix), kitty's shell, linked off PATH so Apple's bash 3.2 stays the bash of every script
 bash-preexec	pass	-	MIT; leaders akinomyoga (Japan) and rcaloras (Brooklyn, US); release 0.7.0 2026-08-24; atuin's hook since ble.sh left (2026-10-10)
 bat	pass	-	Apache-2.0 / MIT; David Peter, sharkdp (Stuttgart, Germany); Community 4 of 4
 bibata-cursor-theme	fail	-	swapped out 2026-10-10 (D30): Community fail; the Adwaita cursors instead; re-adding needs a new decision
@@ -235,6 +236,7 @@ mgba-qt	pass-flag	-	ruled 2026-10-10 (D13): emulator group accepted (decisions/0
 minicom	pass	-	GPL-2.0-or-later; the Debian minicom team (salsa.debian.org); extra; Community 3 of 4; replaced picocom (D30); ruled 2026-10-11: accepted
 mission-center	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-3.0-or-later; the mission-center-devs group names no maintainer or country; Flathub verified; v1.2.0 2026-07
 mkcert	pass	-	BSD; Filippo Valsorda (Rome, Italy); Community 2 of 4 (one maintainer, last release 2022-04)
+monaspace	pass	-	OFL-1.1; GitHub Next (US); Community 3 of 4; nixpkgs' build for the Mac (modules/mac.nix), the family the hosts take from pacman as otf-monaspace
 mpv	pass	-	GPL-2.0-or-later AND LGPL-2.1-or-later; mpv-player (leads in Poland and Italy); Community 4 of 4
 mtr	pass	-	GPL-2.0; traviscross/mtr (Delft, Netherlands; UK); Community 3 of 4
 mumble	pass	-	BSD-3-Clause (The Mumble Developers); the mumble-voip org: of the year's 635 commits Robert Adam (Krzmbrzl, 241) and Hartmnt (140) publish no location, Davide Beatrici (70) lists Italy; extra (Qt 5); 1.5.939 2026-10-11; Community 4 of 4; its closure (206 names with every provider) holds no fail row; the chat role (D45)
@@ -244,6 +246,7 @@ neovim	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; Apache
 net.kuribo64.melonDS	pass-flag	-	ruled 2026-10-10 (D13): emulator group accepted (decisions/0016); GPL-3.0; Origin unclear (committers in Denmark, the UK and Germany; the lead publishes none); Flathub verified kuribo64.net
 net.pcsx2.PCSX2	pass-flag	-	ruled 2026-10-10 (D13): emulator group accepted (decisions/0016); GPL-3.0; Origin unclear (one leader in Virginia, US, the rest publish none); Flathub verified pcsx2.net
 net.shadps4.shadPS4	pass-flag	-	ruled 2026-10-10 (D13): emulator group accepted (decisions/0016); GPL-2.0; Origin unclear (the third committer is in Hungary, the others publish none); Flathub verified shadps4.net
+nerd-fonts.symbols-only	pass	-	MIT; Nerd Fonts (Seattle, US); Community 3 of 4; nixpkgs' build for the Mac (modules/mac.nix), the Symbols Nerd Font and its Mono the hosts take from pacman as ttf-nerd-fonts-symbols and ttf-nerd-fonts-symbols-mono
 networkmanager	pass	-	freedesktop.org project, Red Hat-led maintainers (US/EU); extra; release 1.58.1 2026-08
 nftables	pass	-	GPL-2.0; netfilter.org (core team in Germany); Community 4 of 4
 ngspice	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; BSD-3-Clause; a community project, its current leaders publish no location; extra

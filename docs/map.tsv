@@ -102,7 +102,10 @@ system/sata-disk.sh	platforms	arch	disks	docs/platforms/arch/README.md
 # macOS
 bin/mac-launchd.sh	platforms	macos	lodge	docs/platforms/macos/README.md
 bin/mac-brew.sh	platforms	macos	lodge	docs/platforms/macos/README.md
+bin/mac-switch.sh	platforms	macos	user-layer	docs/platforms/macos/README.md
 packages/brew/	platforms	macos	homebrew	packages/brew/README.md
+modules/mac.nix	platforms	macos	user-layer	docs/platforms/macos/README.md
+modules/macs/	platforms	macos	user-layer	docs/platforms/macos/README.md
 
 # --- Design -----------------------------------------------------------------------------
 docs/design/	design	-	-	docs/design/README.md

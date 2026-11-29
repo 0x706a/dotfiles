@@ -1679,6 +1679,39 @@ exit: 0 ok · 1 launchctl failed or (--status) job not loaded · 2 bad usage
 see: docs/operations/backups/README.md, docs/platforms/macos/README.md
 ```
 
+### `mac-switch.sh`
+
+invoked by: by hand
+
+```
+usage: mac-switch.sh [--dry-run] [-- <home-manager args>]
+
+Applies the Mac's own user layer, the Mac's `dram switch`: home-manager switch --flake
+~/git/dotfiles#<user>@<mac> with a dated -b bak-<stamp>, where <mac> is this Mac's
+LocalHostName and modules/macs/<mac>.nix its file. While Home Manager is not installed it
+runs the home-manager that flake.lock pins, through nix run --inputs-from. After the
+switch it applies the current theme again with dram-theme (washi on the first switch),
+for bat, btop and yazi. It never runs a bare `home-manager switch`, which reads
+~/.config/home-manager/home.nix and once tore down every link on a host.
+
+It refuses on anything but macOS; without Nix, when it prints the pinned install steps
+(Nix comes after the macOS 27 upgrade); when the LocalHostName names no file in
+modules/macs/ (rename the Mac first); when this clone is not ~/git/dotfiles, where the
+links point; and when the login shell is a /nix path, which a store that fails to mount
+after an update would leave with no shell at all.
+
+  --dry-run     build the generation and print its path; switch nothing
+  -- <args>     the rest goes to home-manager, such as -- --show-trace
+  -h, --help    this text
+
+needs:  macOS, Nix (the installer install/nix-install.sha256 pins), the clone at
+        ~/git/dotfiles; bash 3.2
+alone:  no: it builds this flake's homeConfigurations (flake.nix, modules/macs/)
+here:   by hand on the Mac (docs/platforms/macos/README.md, "The user layer")
+exit:   0 switched (or built) · 1 refused, or the build or switch failed · 2 bad usage
+see:    docs/platforms/macos/README.md, decisions/0030-mac-user-layer.md
+```
+
 ### `pkgs.sh`
 
 invoked by: `dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)
@@ -3068,15 +3101,15 @@ Bash aliases from `modules/shell.nix` (`programs.bash.shellAliases`): interactiv
 | `la` | `eza -la --git --group-directories-first` |  |
 | `tree` | `eza --tree` |  |
 | `..` | `cd ..` |  |
+| `k` | `kubectl` |  |
+| `kx` | `kubectx` |  |
+| `kn` | `kubens` |  |
+| `t` | `talosctl` |  |
 | `vpn` | `sudo wg-quick up home` | docs/security/network/vpn.md (UniFi WireGuard client) |
 | `vpn-down` | `sudo wg-quick down home` |  |
 | `backup` | `borgmatic --verbosity 1` | daily timer does the same; this is the manual run |
 | `backup-eva` | `bash ~/git/dotfiles/system/backup-eva.sh` | optional offline copy when eva is plugged in |
 | `upgrade` | `dram update --clean` | sysupdate/dram-switch are shims onto `dram` (docs/operations/dram/README.md) |
-| `k` | `kubectl` |  |
-| `kx` | `kubectx` |  |
-| `kn` | `kubens` |  |
-| `t` | `talosctl` |  |
 
 Shim scripts (real files in `~/.local/bin`, so they work from anywhere):
 

@@ -27,4 +27,5 @@ The file's basename is the host's name everywhere: `/etc/hostname` and `dram.hos
 | `bin/release.sh` | `address`, the Mac's ssh name for the host it pushes the release to |
 
 Files other than `*.nix` are never read, so this README changes no host.
+A Mac's file goes in [`modules/macs/`](../macs/README.md), never here: each reader above would take it for an Arch host.
 `bin/forget-host.sh <host>` removes a host's file and its records together.

@@ -40,6 +40,7 @@ A number of either kind is never reused, and a superseded decision stays, linked
 | [0027](0027-case-display.md) | The case display runs my own code on both OSes | accepted 2026-10-12 · amended 2026-11-28 | Design › Shell & bars |
 | [0028](0028-tidy-names.md) | A file is named for its subject, and every rename is listed here | accepted 2026-10-20 | Office of Records |
 | [0029](0029-cabin-four-disks.md) | cabin is Arch on four disks: the SATA SSDs back up and hold bulk | accepted 2026-11-28 · supersedes 0017 · amends 0014 | Platforms › Arch Linux |
+| [0030](0030-mac-user-layer.md) | The Mac takes the hosts' terminal through Home Manager alone, after macOS 27 | accepted 2026-11-28 | Platforms › macOS |
 
 ## Open decisions
 
@@ -62,7 +63,7 @@ Decisions that wait on me, oldest first.
 | Platforms › Arch Linux | [0001](0001-approach.md), [0002](0002-replication-scope.md), [0004](0004-module-split.md), [0006](0006-flake-layout.md), [0008](0008-system-layer-converge.md), [0009](0009-roles-and-host-shape.md), [0010](0010-install-path.md), [0017](0017-cabin-bench-layout.md), [0029](0029-cabin-four-disks.md) | [D9](log.md#d9), [D15](log.md#d15), [D16](log.md#d16), [D17](log.md#d17), [D18](log.md#d18), [D25](log.md#d25), [D66](log.md#d66), [D210](log.md#d210), [D213](log.md#d213), [D224](log.md#d224), [D231](log.md#d231), [D232](log.md#d232), [D233](log.md#d233), [D237](log.md#d237) |
 | Platforms › Windows | [0020](0020-windows-from-the-flake.md), [0023](0023-windows-own-esp-and-boot-order.md), [0026](0026-clean-windows.md) | [D11](log.md#d11), [D44](log.md#d44), [D51](log.md#d51), [D52](log.md#d52), [D59](log.md#d59), [D63](log.md#d63), [D64](log.md#d64), [D65](log.md#d65), [D67](log.md#d67), [D68](log.md#d68), [D133](log.md#d133), [D134](log.md#d134), [D136](log.md#d136), [D139](log.md#d139), [D140](log.md#d140), [D142](log.md#d142), [D144](log.md#d144), [D152](log.md#d152), [D154](log.md#d154), [D158](log.md#d158), [D162](log.md#d162), [D165](log.md#d165), [D170](log.md#d170), [D177](log.md#d177), [D182](log.md#d182), [D185](log.md#d185), [D186](log.md#d186), [D187](log.md#d187), [D188](log.md#d188), [D191](log.md#d191), [D192](log.md#d192), [D193](log.md#d193), [D194](log.md#d194), [D195](log.md#d195), [D196](log.md#d196), [D197](log.md#d197), [D198](log.md#d198), [D199](log.md#d199), [D200](log.md#d200), [D201](log.md#d201), [D203](log.md#d203), [D204](log.md#d204), [D205](log.md#d205), [D206](log.md#d206), [D211](log.md#d211) |
 | Platforms › WSL clone | [0021](0021-wsl-clone.md) | [D54](log.md#d54), [D55](log.md#d55), [D56](log.md#d56), [D57](log.md#d57), [D58](log.md#d58), [D77](log.md#d77), [D78](log.md#d78), [D80](log.md#d80), [D141](log.md#d141), [D178](log.md#d178), [D179](log.md#d179), [D181](log.md#d181), [D228](log.md#d228) |
-| Platforms › macOS | none | [D43](log.md#d43) |
+| Platforms › macOS | [0030](0030-mac-user-layer.md) | [D43](log.md#d43) |
 | Design › Themes | [0025](0025-one-look-on-every-os.md) | [D84](log.md#d84), [D87](log.md#d87), [D171](log.md#d171), [D172](log.md#d172), [D173](log.md#d173), [D183](log.md#d183), [D229](log.md#d229) |
 | Design › Typography | none | [D85](log.md#d85) |
 | Design › Iconography | none | [D88](log.md#d88), [D91](log.md#d91), [D132](log.md#d132), [D135](log.md#d135) |

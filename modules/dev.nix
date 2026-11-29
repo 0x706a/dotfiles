@@ -9,6 +9,7 @@ let
     (lib.splitString "\n" (builtins.readFile ../keys/ssh.pub));
   # the address commits carry (the same as the Mac's), never a personal mailbox
   email = "github.project@pseudoaddress.com";
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 in
 {
   home.packages =
@@ -30,12 +31,16 @@ in
   # the host's own ed25519 key (`ssh-keygen -t ed25519 -C "<user>@$(hostname)"` on a
   # new box BEFORE the first commit). Register the public keys on GitHub as both
   # authentication and signing keys when the repo is pushed. The pinned HM rev
-  # names this block `settings`, not `extraConfig`.
+  # names this block `settings`, not `extraConfig`. The Mac signs with its own software
+  # key: it must never have a ~/.ssh/id_ed25519_sk, which would become a default identity
+  # of every ssh it runs, and Apple's ssh-keygen cannot use a security key anyway
+  # (docs/platforms/macos/README.md).
   programs.git = {
     enable = true;
     signing = {
       format = "ssh";
-      key = if yubikeySsh != [ ] then "~/.ssh/id_ed25519_sk.pub" else "~/.ssh/id_ed25519.pub";
+      key = if isDarwin then "~/.ssh/id_ed25519.pub"
+        else if yubikeySsh != [ ] then "~/.ssh/id_ed25519_sk.pub" else "~/.ssh/id_ed25519.pub";
       signByDefault = true;
     };
     settings = {
@@ -64,10 +69,14 @@ in
   };
   # Public keys only: the hosts' own keys (their private halves never leave the host)
   # and the YubiKeys' (keys/ssh.pub; the private halves never leave the YubiKey).
+  # The Mac's key, on the Mac for now: listing it on the hosts as well changes their file.
   xdg.configFile."git/allowed_signers".text = ''
     ${email} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPN/0O3XM0ycGNv6du9Xx1CETOT0kwDdgPX2INFV+sQn pj@cabin
     ${email} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID6VrO+UM/LHVuxHCC+966sqLZmrVu0oUdMp0nIe/yMD pj@lantern
-  '' + lib.concatMapStrings (l: "${email} ${l}\n") yubikeySsh;
+  '' + lib.concatMapStrings (l: "${email} ${l}\n") yubikeySsh
+  + lib.optionalString isDarwin ''
+    ${email} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINqDp70OIqi2pGvy3KEJf/zlAwCZu2+VZ7YsbYgXVSN5 pj@lodge
+  '';
 
   programs.delta = {
     enable = true;
@@ -88,8 +97,10 @@ in
     TALOSCONFIG = "${config.home.homeDirectory}/.talos/config";
   };
 
-  # One ssh-agent per host, managed (lantern had a hand-made socket; cabin none).
-  services.ssh-agent.enable = true;
+  # One ssh-agent per host, managed (lantern had a hand-made socket; cabin none), except
+  # the Mac, which keeps Apple's own, which launchd starts, and its Keychain
+  # (docs/platforms/macos/README.md).
+  services.ssh-agent.enable = !isDarwin;
 
   # re-lab role: the per-user tools (uv tools, Ghidra extensions), docs/toolchain/profiles/re-lab.md
   home.file.".local/bin/re-lab-tools" = lib.mkIf (lib.elem "re-lab" config.dram.roles) {

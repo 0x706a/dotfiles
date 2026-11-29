@@ -1,0 +1,17 @@
+#!/bin/sh
+# kitty's shell on the Mac (macos/kitty.conf): the bash 5 that modules/mac.nix links at
+# ~/.local/libexec/dram/bash, on no PATH, so that `#!/usr/bin/env bash` keeps finding
+# Apple's 3.2. When that link does not run, the login shell instead, never a /nix path.
+# Named bash because kitty picks its shell integration by the program's file name; the
+# arguments kitty adds for that integration pass through unchanged.
+b="$HOME/.local/libexec/dram/bash"
+if [ -x "$b" ]; then
+  SHELL="$b"
+  export SHELL
+  exec "$b" "$@"
+fi
+case "${SHELL:-}" in
+  /bin/* | /usr/bin/*) ;;
+  *) SHELL=/bin/zsh ;;
+esac
+exec "$SHELL" -l

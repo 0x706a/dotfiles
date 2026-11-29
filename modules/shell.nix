@@ -1,4 +1,4 @@
-{ config, pkgs, dram, ... }:
+{ config, pkgs, lib, dram, ... }:
 
 # Interactive shell: bash + atuin + starship, the CLI staples, every
 # alias, and the fzf wiring. Theming is runtime (dram-theme), not nix.
@@ -53,16 +53,18 @@
       la   = "eza -la --git --group-directories-first";
       tree = "eza --tree";
       ".." = "cd ..";
-      vpn = "sudo wg-quick up home";                       # docs/security/network/vpn.md (UniFi WireGuard client)
-      vpn-down = "sudo wg-quick down home";
-      backup = "borgmatic --verbosity 1";                 # daily timer does the same; this is the manual run
-      backup-eva = "bash ${dram.repo}/system/backup-eva.sh";    # optional offline copy when eva is plugged in
-      upgrade = "dram update --clean";                     # sysupdate/dram-switch are shims onto `dram` (docs/operations/dram/README.md)
       # homelab (kubectl/kubectx/talosctl from home.packages, modules/dev.nix)
       k  = "kubectl";
       kx = "kubectx";
       kn = "kubens";
       t  = "talosctl";
+    } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      # the Arch hosts' own: wg-quick, borgmatic, eva and dram are not on the Mac
+      vpn = "sudo wg-quick up home";                       # docs/security/network/vpn.md (UniFi WireGuard client)
+      vpn-down = "sudo wg-quick down home";
+      backup = "borgmatic --verbosity 1";                 # daily timer does the same; this is the manual run
+      backup-eva = "bash ${dram.repo}/system/backup-eva.sh";    # optional offline copy when eva is plugged in
+      upgrade = "dram update --clean";                     # sysupdate/dram-switch are shims onto `dram` (docs/operations/dram/README.md)
     };
     initExtra = ''
       # Package-manager commands get NO completion and NO prediction. Their TAB
@@ -89,6 +91,8 @@
     FZF_DEFAULT_OPTS   = "--height=40% --layout=reverse --border";
   };
 
-  # bash-completion (pacman) loads this lazily on the first `dram <TAB>`
-  home.file.".local/share/bash-completion/completions/dram".source = dram.link ".local/share/bash-completion/completions/dram";
+  # bash-completion (pacman) loads this lazily on the first `dram <TAB>`; dram is Arch's
+  home.file.".local/share/bash-completion/completions/dram" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = dram.link ".local/share/bash-completion/completions/dram";
+  };
 }

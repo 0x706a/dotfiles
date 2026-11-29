@@ -49,6 +49,9 @@ SUPER+Q opens it, and Hyprland floats its `cava-visualizer` and `nmtui` windows 
 `dram theme` repoints `themes/current` and sends `SIGUSR1` to each kitty, which reads `kitty.conf` and the new colors again.
 `bin/check-themes.py`, which `bin/check.sh` §14 runs, holds each theme's `kitty.conf` to the same color keys and its `cursor_trail_color` to the theme's accent.
 `bin/gen-kitty-tabs.py` writes the five tab lines after a palette change, and its `--check`, which `bin/check.sh` §14 runs, fails while they are stale.
+The Mac's file keeps macOS's title bar in the sheet's color, makes the left Option key Alt, and starts the shell through `macos/bash`.
+That wrapper runs the bash 5 Home Manager links at `~/.local/libexec/dram/bash`, on no PATH, and the login shell when that link does not run; it is named `bash` because kitty picks its shell integration by the program's file name ([macOS](../../../docs/platforms/macos/README.md#the-user-layer)).
+On Windows, `bin/gen-windows-look.py` turns each theme's `kitty.conf` into a Windows Terminal color scheme.
 
 ## Type
 
@@ -151,12 +154,14 @@ The grain over the whole screen is a separate shader: [Grain shader](../hypr/REA
 | `kitty.conf` | type, cursor, window, grain, tab bar and keys, and the `include` of the theme's colors |
 | `tab_bar.py` | the running head: kitty's separator tabs, then the date |
 | `grain.png` | the paper-grain tile |
+| `macos/kitty.conf` | the Mac's `kitty.conf`: the shared file, then the shell, the title bar and the Option key |
+| `macos/bash` | the Mac's shell wrapper: Home Manager's bash 5, else the login shell |
 | `dotfiles/.config/themes/<id>/kitty.conf` | each theme's colors, with five generated tab lines |
 | `bin/gen-kitty-tabs.py` | writes those five lines |
 
 ## License
 
-MIT, Patrick Jordan, for `kitty.conf`, `tab_bar.py` and `grain.png`.
+MIT, Patrick Jordan, for `kitty.conf`, `tab_bar.py`, `grain.png` and the two files in `macos/`.
 `tab_bar.py` is a kitty plugin: kitty loads it, and it calls kitty's tab-bar API at run time, `draw_tab_with_separator` and the drawing types from `kitty.tab_bar`, `kitty.fast_data_types` and `kitty.utils`.
 It copies no kitty code.
 kitty itself is GPL-3.0, Kovid Goyal.

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
-{ config, lib, dram, ... }:
+{ config, pkgs, lib, dram, ... }:
 
 # The command-line layer every host gets, desktop or not: the `dram` CLI and its two
 # shims, the ssh client config, the prompt, the file manager and the monitor templates,
@@ -9,8 +9,12 @@
 # box) had no `dram` on PATH, stock prompts, and an fzf
 # that exits at once on the FZF_DEFAULT_OPTS_FILE modules/shell.nix exports. The
 # desktop's own scripts, dram-theme and the session stay in desktop.nix and theme.nix.
+# The Mac (modules/mac.nix) takes the prompt, yazi, btop, the themes and EDITOR, and
+# neither `dram` nor the ssh config: it keeps its own ~/.ssh/config
+# (docs/platforms/macos/README.md).
 let
   inherit (dram) link;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 in
 {
   xdg.configFile = {
@@ -59,12 +63,12 @@ in
 
   # ssh ControlPath is ~/.ssh/sockets/%C — ssh won't create the parent dir, so
   # multiplexing silently fails on a fresh machine unless it exists.
-  home.activation.sshSockets = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.sshSockets = lib.mkIf isLinux (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p $VERBOSE_ARG "${config.home.homeDirectory}/.ssh/sockets"
     run chmod 700 "${config.home.homeDirectory}/.ssh/sockets"
-  '';
+  '');
 
-  home.file = {
+  home.file = lib.mkIf isLinux {
     ".ssh/config".source            = link ".ssh/config";
     # `dram` updates, applies, themes and checks the host; dram-switch and sysupdate
     # are shims onto it, kept for muscle memory (docs/operations/dram/README.md)

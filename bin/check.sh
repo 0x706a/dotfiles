@@ -82,6 +82,14 @@
 # follow DOCS_GUARDS below: failures, or warnings with CHECK_DOCS=warn. Needs git, grep,
 # awk, python3; the two linters are
 # skipped with a warning when not installed.
+#
+# On the Mac a run tests Apple's bash 3.2 (docs/platforms/macos/README.md): one started
+# by another bash runs again under /bin/bash, and the scripts it starts with `bash` find
+# /bin/bash first on PATH, whatever a Nix or Homebrew profile puts ahead of it.
+if [ "$(uname -s)" = Darwin ]; then
+  [ "${BASH_VERSINFO[0]}" -eq 3 ] || exec /bin/bash "$0" "$@"
+  [ "$(command -v bash)" = /bin/bash ] || PATH="/bin:$PATH"
+fi
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO" || exit 1

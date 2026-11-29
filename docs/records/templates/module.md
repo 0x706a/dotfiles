@@ -92,6 +92,7 @@ These folders could hold a README, and need none: the README one level up names 
 | `system/boot-screens/refind-catppuccin/assets/` and below | [refind-catppuccin](../../../system/boot-screens/refind-catppuccin/README.md) | vendored as Catppuccin ships it; `system/refind-setup.sh` copies the theme whole to the ESP and drops its Markdown on the way |
 | `dotfiles/obs/<role>/` and below | [obs](../../../dotfiles/obs/README.md) | `modules/creator.nix` copies only `scenes/*.json` and `profiles/*/basic.ini` |
 | `dotfiles/.config/hypr/shaders/` | [hypr](../../../dotfiles/.config/hypr/README.md) | one file, `grain.frag`, which `hyprland.lua` and `gamemode.sh` name by path |
+| `dotfiles/.config/kitty/macos/` | [kitty](../../../dotfiles/.config/kitty/README.md) | `modules/mac.nix` links its two files by name on the Mac |
 | `dotfiles/.config/VSCodium/User/` | [VSCodium](../../../dotfiles/.config/VSCodium/README.md) | `modules/desktop.nix` links its two files by name |
 | `dotfiles/.librewolf/chrome/` | [LibreWolf](../../../dotfiles/.librewolf/README.md) | one sheet, `userChrome.css`, which `dram-theme` links into each profile |
 | `dotfiles/.local/share/applications/`, `bash-completion/` and below, `flatpak/` | [.local/share](../../../dotfiles/.local/share/README.md) | `modules/desktop.nix` and `modules/shell.nix` link each file by name; `flatpak/` holds only `overrides/`, which takes no README |

@@ -30,6 +30,8 @@
 #   creator.nix  roles creator/recording: `rec` (obs-websocket), OBS templates seeded if absent
 #   backup.nix   borgmatic host-to-host, paused (docs/operations/backups/README.md)
 #   secrets.nix  sops-nix behind dram.secrets.enable (docs/security/identity/secrets.md)
+#   mac.nix      macOS only (modules/macs/<mac>.nix): kitty's settings, bash 5 off PATH,
+#                the fonts, dram-theme; the rules that keep Apple's bash 3.2 on PATH
 # Every module and the page that documents it: modules/README.md
 {
   imports = [
@@ -48,5 +50,6 @@
     ./office.nix
     ./backup.nix
     ./secrets.nix
+    ./mac.nix
   ];
 }

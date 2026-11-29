@@ -25,7 +25,7 @@ A machine this repo manages has a host file, and its login is that file's `dram.
 | cabin | desktop: MSI B550 (MS-7C56), Ryzen 9 5950X, RTX 3080 Ti; two 2 TB NVMe disks, a 2 TB and a 1 TB SATA SSD | Arch on all four disks: the NVMe pair for the system, data and work pools, the 2 TB SSD for backups, the 1 TB SSD for bulk storage ([Disks](arch/disks.md)) | pj | every role but the opt-in ml-cuda; builds the `[dram]` package repo; backs itself up nightly | Arch reinstalled from a blank disk on 2026-10-11; Windows converged from the flake on 2026-10-12 |
 | lantern | travel laptop, Intel TigerLake (it was called panasonic) | Arch (LUKS2 + TPM2) | ranger | desktop, gaming, dump-kit, re-lab, sysadmin, dev, office, telephony | waiting for its reinstall; `inventory/lantern/` still holds the old install's records |
 | thermos | Lenovo ThinkPad L14 Gen 1 AMD, travel | Windows 11 | pj | the travel Windows PC | not managed here since 2026-11-28 (tag `windows-final`) |
-| lodge | MacBook Pro | macOS | pj | edits, checks and releases this repo; runs the VM tests | managed by hand |
+| lodge | MacBook Pro | macOS | pj | edits, checks and releases this repo; runs the VM tests | Homebrew declared (`packages/brew/Brewfile`) since 2026-11-28; its user layer `pj@lodge` waits for Nix after macOS 27 |
 | campfire | the recorder: 32 GB RAM, RTX 3060, a capture card | Arch | pj | records what cabin shows | not installed yet |
 | smores (proposed) | Steam Deck | SteamOS | deck | as much of SteamOS as Home Manager can declare | much later |
 
@@ -42,7 +42,8 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
   `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and a desktop host without its name in `system/boot-screens/host-marks/`; §2 fails a host file without its `inventory/<host>/` directory.
 - The Mac edits, checks and releases.
   The hosts apply what a release brings: `dram update` on each host ([decision 0001](../../decisions/0001-approach.md)).
-  Nothing checks this rule; the Mac has no Nix and no pacman, so it cannot break it by accident.
+  The only configuration the Mac applies is its own user layer, `pj@lodge`, through `bin/mac-switch.sh`, which refuses on any machine whose name has no file in `modules/macs/` ([decision 0030](../../decisions/0030-mac-user-layer.md)).
+  A Mac's file stays out of `modules/hosts/`, so no release or push ever treats it as a host.
 
 ## Decisions
 
@@ -60,6 +61,7 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
 | [0020](../../decisions/0020-windows-from-the-flake.md) | Windows from the flake | superseded by [D222](../../decisions/log.md#d222) on 2026-11-28 |
 | [0021](../../decisions/0021-wsl-clone.md) | Arch in WSL 2: a clone of the user layer and the command-line roles | superseded by [D222](../../decisions/log.md#d222) on 2026-11-28 |
 | [0029](../../decisions/0029-cabin-four-disks.md) | cabin is Arch on four disks: the SATA SSDs back up and hold bulk | accepted 2026-11-28 |
+| [0030](../../decisions/0030-mac-user-layer.md) | The Mac takes the hosts' terminal through Home Manager alone, after macOS 27 | accepted 2026-11-28 |
 
 The smaller decisions behind each division are rows of the [decision log](../../decisions/log.md).
 

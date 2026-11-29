@@ -32,7 +32,7 @@ It removes nothing: a name installed by hand stays until I add it to the list wi
 `bin/check-register.py` reads each line as `brew:<name>` or `cask:<name>` and fails a line of any other shape, such as a `tap`, or an entry with options.
 It also counts the two names the list stands on, `macos` and `homebrew`, so the macOS waiver has a row whose date the check enforces.
 A row whose note starts `= <name> (Arch)` keeps that Arch row's verdict and date.
-The command-line tools, kitty's settings and the fonts are not here: they come from Home Manager once Nix is on the Mac ([macOS](../../docs/platforms/macos/README.md)).
+The command-line tools, kitty's settings and the fonts are not here: they come from Home Manager once Nix is on the Mac ([macOS](../../docs/platforms/macos/README.md#the-user-layer)).
 
 ## Files
 

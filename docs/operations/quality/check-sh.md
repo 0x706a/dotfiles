@@ -15,6 +15,7 @@ It exits 1 on any failure, and warnings do not fail it.
 ## How it works
 
 Each section prints `[ok]`, `[warn]` or `[FAIL]` lines under its number, and the run ends with the count of failures and warnings.
+On the Mac a run started by another bash runs again under `/bin/bash`, and puts `/bin` first on PATH when another bash is ahead of it, so the scripts it starts with `bash` are tested on Apple's 3.2 ([macOS](../../platforms/macos/README.md#bash-32-stays-tested)).
 The script's header lists the sections, and this table follows it as of 2026-10-14:
 
 | § | Checks | Fails when |

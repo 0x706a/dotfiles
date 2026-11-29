@@ -4,6 +4,7 @@
 
 The Home Manager modules every host's configuration is built from: one module per concern, switched on by the flags and roles in the host's file.
 `flake.nix` builds one configuration per file in `modules/hosts/`, named `<user>@<host>`, and `dram switch` activates it.
+It builds the Mac's from `modules/macs/` the same way, for aarch64-darwin, and `bin/mac-switch.sh` activates that one ([decision 0030](../decisions/0030-mac-user-layer.md)).
 
 | | |
 |---|---|
@@ -43,6 +44,8 @@ A host file sets flags only ([decision 0004](../decisions/0004-module-split.md))
 | `laptop.nix` | `isLaptop`: the lid and brightness scripts, or Waybar without its battery module | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | `gpu.nix` | `gpu`: the NVIDIA session environment, shader cache and gamemode, or Intel's VA-API driver | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | [`hosts/*.nix`](hosts/README.md) | one file per host: its flags and roles | [Roles](../docs/platforms/arch/roles.md) |
+| [`macs/*.nix`](macs/README.md) | one file per Mac: its flags and roles, kept out of `hosts/` | [macOS](../docs/platforms/macos/README.md#the-user-layer) |
+| `mac.nix` | macOS only: kitty's settings, bash 5 off PATH, yazi, the fonts, `dram-theme`; the rules that keep Apple's bash 3.2 on PATH | [macOS](../docs/platforms/macos/README.md#the-user-layer) |
 | `shell.nix` | the programs and bash: atuin, starship, fzf, eza, zoxide, bat and btop, the CLI staples, the aliases | [Terminal](../docs/design/shell-and-bars/terminal.md) |
 | `cli.nix` | every host, with or without a session: the linked configuration files (`starship.toml`, yazi, btop's template, `~/.ssh/config`), the themes' directory and seed, `EDITOR`, `dram` and its shims | [the dram page](../docs/operations/dram/README.md) |
 | `desktop.nix` | every GUI dotfile and script link, fonts, dconf, the user services, the default applications | [Shell & bars](../docs/design/shell-and-bars/README.md) |
