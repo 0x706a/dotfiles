@@ -70,7 +70,7 @@ ARCHIVED = (
         "inventory/thermos-wsl/", "packages/wsl-skip.tsv", "system/wsl-setup.sh", "system/wsl/",
         "bin/pin-wsl-image.sh", "docs/platforms/wsl/",
     )),
-    # the generated pages and the org chart, which left master after the release v2026.11.2
+    # the org chart's map, the catalogue and a folded index; v2026.11.2 is the last release with them
     ("v2026.11.2", (
         "docs/catalogue.md", "docs/map.tsv", "docs/security/software-supply/README.md",
     )),
