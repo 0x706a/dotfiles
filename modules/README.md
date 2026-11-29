@@ -2,15 +2,17 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › User layer
 
-The Home Manager modules every host's configuration is built from: one module per concern, switched on by the flags and roles in the host's file.
-`flake.nix` builds one configuration per file in `modules/hosts/`, named `<user>@<host>`, and `dram switch` activates it.
-It builds the Mac's from `modules/macs/` the same way, for aarch64-darwin, and `bin/mac-switch.sh` activates that one ([decision 0030](../decisions/0030-mac-user-layer.md)).
+The Home Manager modules that build each host's [user layer](../docs/glossary.md#user-layer): one module per concern, switched on by the flags and [roles](../docs/glossary.md#role) in its [host file](../docs/glossary.md#host-file).
+Read it to find the module behind a setting, or to copy the modules into a Home Manager setup of your own.
 
 | | |
 |---|---|
 | Needs | Nix with flakes; nixpkgs (nixos-unstable), Home Manager and sops-nix as `flake.lock` pins them; tested on Arch 2026-10 |
 | Copy alone | yes, after replacing the login, the location and the git identity, and writing your own host file |
 | License | MIT |
+
+`flake.nix` builds one configuration per file in `modules/hosts/`, named `<user>@<host>`, and [`dram switch`](../docs/glossary.md#switch) activates it.
+It builds the Mac's from `modules/macs/` the same way, for aarch64-darwin, and `bin/mac-switch.sh` activates that one ([decision 0030](../decisions/0030-mac-user-layer.md)).
 
 ## What it needs
 

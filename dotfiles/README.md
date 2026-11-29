@@ -2,9 +2,13 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › User layer
 
-The files Home Manager links into `$HOME`, at the same paths below `dotfiles/` as below `~`.
-`.config/kitty/kitty.conf` here is `~/.config/kitty/kitty.conf` on each host with the desktop role, and `.local/bin/dram` is `~/.local/bin/dram` on every host.
+The configuration files of my programs, which Home Manager links into the home folder as the [user layer](../docs/glossary.md#user-layer).
+Look here to find where an app's configuration lives, or which files to copy for one app.
+
+Each file sits at the same path below `dotfiles/` as below `~`.
+`.config/kitty/kitty.conf` here is `~/.config/kitty/kitty.conf` on each [host](../docs/glossary.md#host) with the desktop [role](../docs/glossary.md#role), and `.local/bin/dram` is `~/.local/bin/dram` on every host.
 The modules in `modules/` decide which file each host gets, and their links point into the checkout, not into the Nix store.
+So the checkout is the live configuration, as [How it works](../docs/how-it-works.md#the-user-layer) explains.
 
 ## Contents
 
@@ -39,7 +43,7 @@ The [.config](.config/README.md) and [.local](.local/README.md) pages give the m
 ### Seeds and live files
 
 An app that rewrites its config, or a config that `dram theme` edits on each switch, would leave git dirty.
-Such a file is tracked as a seed, `<name>.default`, and its live copy is machine state:
+Such a file is tracked as a [seed](../docs/glossary.md#seed), `<name>.default`, and its live copy is machine state:
 
 | Seed | Live copy | Seeded by |
 |---|---|---|

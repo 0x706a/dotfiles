@@ -2,14 +2,17 @@
 
 [Security](../docs/security/README.md) › [Identity](../docs/security/README.md#identity) › [Secrets](../docs/security/identity/secrets.md)
 
-sops-encrypted YAML that sops-nix decrypts into tmpfs at login, on a host that sets `dram.secrets.enable = true`.
-Only ciphertext is tracked: it opens with an age key that never leaves a host or a YubiKey, so this directory can be public.
+My secrets, encrypted with sops, which Home Manager's sops-nix module decrypts into tmpfs at login on a [host](../docs/glossary.md#host) that turns secrets on.
+Read it to add a secret or a recipient, or to copy the layout for secrets of your own.
 
 | | |
 |---|---|
 | Needs | sops 3.13 and age (`modules/dev.nix`), sops-nix through `flake.lock`, age-plugin-yubikey for the YubiKeys; tested 2026-10 |
 | Copy alone | yes, with your own recipients and your own `pj.yaml` |
 | License | this README and the scripts MIT; `pj.yaml` is ciphertext of my own secret, not for reuse |
+
+Only ciphertext is tracked: it opens with an age key that never leaves a host or a YubiKey, so this folder can be public.
+A host turns secrets on with `dram.secrets.enable = true` in its [host file](../docs/glossary.md#host-file).
 
 ## What it needs
 

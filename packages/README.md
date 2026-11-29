@@ -2,14 +2,18 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [Roles](../docs/platforms/arch/roles.md)
 
-Every package list in the repo: what each Arch host installs, and the Mac's Homebrew list, one name per line.
-A host's lists follow from its roles and its detected hardware; `install/lib/roles.sh` is the only reader that decides which.
+Every package list in the repo, one name per line: what each Arch [host](../docs/glossary.md#host) installs, and the Mac's Homebrew list.
+Read it to add or remove a package, or to find which list gives a host a program.
 
 | | |
 |---|---|
 | Needs | pacman; a reader such as `install/lib/roles.sh`; tested 2026-10 |
 | Copy alone | yes: each list is plain text, one name per line, comments on their own lines |
 | License | MIT |
+
+A host's lists follow from its [roles](../docs/glossary.md#role) and its detected hardware, and `install/lib/roles.sh` is the only reader that decides which.
+On a host, `dram apply` installs the Arch lists, and `dram update` never reads them.
+Each name has a verdict in [the register](../docs/glossary.md#register), `packages/register.tsv`.
 
 ## What it needs
 

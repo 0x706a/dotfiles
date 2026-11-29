@@ -2,9 +2,14 @@
 
 [Operations](../docs/operations/README.md) › [dram CLI](../docs/operations/dram/README.md) › bin
 
-The repo's own tools: the checks, the generators, and the scripts that carry the repo to the hosts.
-Most of them run on the Mac; `check.sh`, `pkgs.sh` and `yubikey.sh` also run on the Arch hosts, through `dram`.
-Each bash and Python script answers `--help` with its own header, and the scripts that run on the hosts themselves are in `dotfiles/.local/bin/`.
+The repo's own tools: the checks, the generators, and the scripts that carry a release from the Mac to the hosts.
+I run most of them on [lodge](../docs/glossary.md#lodge), the Mac, when I check or release the repo; look here for the script behind a job.
+
+Three of them also run on the Arch [hosts](../docs/glossary.md#host), through [the `dram` command](../docs/glossary.md#dram-command): `check.sh`, `pkgs.sh` and `yubikey.sh`.
+The commands the hosts run themselves, `dram` among them, are in `dotfiles/.local/bin/`.
+Each bash and Python script here answers `--help` with its own header.
+A § number below is a numbered section of `bin/check.sh`, which its header lists.
+[How it works](../docs/how-it-works.md#the-path-of-a-change) shows where the checks, the release and the push sit in the path of a change.
 
 ## Contents
 

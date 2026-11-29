@@ -2,16 +2,22 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [System hooks](../docs/platforms/arch/system-hooks.md)
 
-The system layer of an Arch host: idempotent root scripts, the files they install under `/etc`, and three tables that tell `dram apply` which script, file and unit each role takes.
-Every script answers `--help` (`bin/check.sh` §13 checks it).
-The writers take `--dry-run` without root, write a file only when its content changes, and keep the previous one once as `<file>.bak-<stamp>`; `decommission.sh` takes `--plan` instead, and `backup-eva.sh` has no dry run.
-A single script carries its facts in its header; this page indexes them and describes the three components here that span several files.
+The [system layer](../docs/glossary.md#system-layer) of an Arch host: root scripts, the files they install under `/etc`, and the three tables `dram apply` reads.
+Read it to find the script behind a part of a host, or to copy one script to an Arch machine of your own.
 
 | | |
 |---|---|
 | Needs | Arch Linux, bash, root for a real run; `dram` for the tables; each script's header names its own packages |
 | Copy alone | each script yes, after reading its header's notes; the tables need `dotfiles/.local/bin/dram` |
 | License | MIT |
+
+The tables tell `dram apply` which script, file and unit each [role](../docs/glossary.md#role) takes.
+A script that `dram apply` runs as a [hook](../docs/glossary.md#hook) can run again safely: a second run changes nothing.
+That is what lets `dram apply` [converge](../docs/glossary.md#converge) a host.
+Every script answers `--help`, and `bin/check.sh` §13 checks it.
+The writers take `--dry-run` without root, write a file only when its content changes, and keep the previous one once as `<file>.bak-<stamp>`.
+`decommission.sh` takes `--plan` instead, and `backup-eva.sh` has no dry run.
+A single script carries its facts in its header; this page indexes them and describes the three components here that span several files.
 
 ## What it needs
 
@@ -27,7 +33,9 @@ A single script carries its facts in its header; this page indexes them and desc
 
 ## How it is wired here
 
-`dram apply` runs the scripts as role hooks from `apply-hooks.tsv`, copies the files listed in `files.tsv`, and enables the units listed in `units.tsv`; `dram doctor` reports drift from all three ([System hooks](../docs/platforms/arch/system-hooks.md)).
+`dram apply` runs the scripts as role hooks from `apply-hooks.tsv` and enables the units listed in `units.tsv`.
+The hooks write the files listed in `files.tsv`, each beside the name of the hook that owns it.
+`dram doctor` reports drift from all three tables, and [System hooks](../docs/platforms/arch/system-hooks.md) explains them.
 
 | Entry | What it does | Page |
 |---|---|---|

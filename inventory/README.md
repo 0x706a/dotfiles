@@ -2,16 +2,18 @@
 
 [Platforms](../docs/platforms/README.md) › Host records
 
-One directory per Arch host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
-The records are evidence, not configuration: nothing reads them to decide what a host installs.
-What a host is declared to be is its host file in `modules/hosts/`; this folder is the inventory of what each machine is and has.
-`bin/check.sh` compares them with the package lists, and `bin/diff-hosts.sh` compares two hosts.
+What each Arch [host](../docs/glossary.md#host) actually has: one directory per host, written by [`dram harvest`](../docs/glossary.md#harvest), and a README by hand about its hardware and quirks.
+Read it to see what is on a machine, or when `bin/check.sh` warns that a host and the package lists disagree.
 
 | | |
 |---|---|
 | Needs | a host that runs `dram harvest`, or the Mac with `bin/harvest.sh <host> <ssh-target>` |
 | Copy alone | no: these are my machines' records; copy the layout, not the files |
 | License | MIT for the READMEs; the copies under `etc/` are the Arch packages' own files with local edits, under each package's license |
+
+The records are evidence, not configuration: nothing reads them to decide what a host installs.
+What a host is declared to be is its [host file](../docs/glossary.md#host-file) in `modules/hosts/`; this folder is the inventory of what each machine is and has.
+`bin/check.sh` compares the records with the package lists, and `bin/diff-hosts.sh` compares two hosts.
 
 ## What it needs
 

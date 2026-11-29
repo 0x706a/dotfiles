@@ -2,14 +2,17 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [Install](../docs/platforms/arch/install.md)
 
-The Arch installer and the first-boot bootstrap: from a blank disk to a host converged from this repo.
-`arch-install.sh` runs from the Arch ISO; `bootstrap.sh` runs at the first login and installs what the host's roles and hardware call for.
+The Arch installer and the first-boot bootstrap, which take a blank disk to a [host](../docs/glossary.md#host) built from this repo.
+Read it before installing a machine, or to copy the installer; [handbook chapter 1](../docs/records/handbook/01-install.md) walks through a whole install.
 
 | | |
 |---|---|
 | Needs | the Arch ISO 2026.10.01 (`iso.pin`), bash, curl and gpg on the Mac for `get-iso.sh`; the rest of this repo for bootstrap; tested in the VM install tests and on cabin 2026-10 |
 | Copy alone | the installer yes, after changing the user, time zone, mirrors and presets; bootstrap needs this repo's lists and `dram` |
 | License | MIT |
+
+`arch-install.sh` runs from the Arch ISO: it partitions the disk, installs the base system with its bootloader, and creates the user.
+`bootstrap.sh` runs at the first login and installs what the host's [roles](../docs/glossary.md#role) and hardware call for, with `dram apply` among its phases.
 
 ## What it needs
 

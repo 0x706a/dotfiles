@@ -2,15 +2,18 @@
 
 [Operations](../docs/operations/README.md) › [Quality](../docs/operations/quality/README.md) › Tests
 
-The tests behind the tiers T0 to T4: static checks anywhere, real packages in a container, installs in a VM, a rollback drill, and smoke tests on the machines.
-The VMs run under KVM on cabin and under TCG on the Mac, and on cabin an upgrade can be rehearsed on a replica of a host before the host meets it.
-`bin/check.sh` runs the T0 tests on each change, and the rest run by hand.
+The tests behind the [tiers T0 to T4](../docs/glossary.md#tiers): static checks anywhere, real packages in a container, installs in a VM, a rollback drill, and smoke tests on the machines.
+Read it before running a test by hand, or to borrow the VM harness.
 
 | | |
 |---|---|
 | Needs | bash and python3 for T0; Colima with an amd64 Arch container for T1; QEMU, edk2's OVMF, swtpm and expect for T2 and T3, on the Mac or on cabin; for the upgrade rehearsal, cabin's KVM and `/srv/dram`; tested on the Mac in 2026-10, the KVM path and the rehearsal written on 2026-11-28 and not yet run |
 | Copy alone | no: each test drives this repo's scripts; the VM harness of `install-vm.sh` and `install-vm-auto.sh` is the part worth borrowing |
 | License | MIT |
+
+`bin/check.sh` runs the T0 tests on each run, and the rest run by hand.
+On cabin the VMs run under KVM, with hardware virtualization; on the Mac they run under TCG, QEMU's slower software emulation.
+On cabin, [the rehearsal](../docs/glossary.md#rehearsal) runs an upgrade on a replica of a host before the host meets it.
 
 ## The tiers
 

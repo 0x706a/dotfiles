@@ -2,15 +2,18 @@
 
 [Toolchain](../docs/toolchain/README.md) › [Packaging](../docs/toolchain/packaging/README.md) › The `[dram]` repo
 
-A signed pacman repo of reviewed, pinned PKGBUILDs, built in a clean chroot on one host and installed by pacman on the others.
-Each package that would come from the AUR or a vendor lives here as a recipe I have read, with its sources pinned by hash.
-cabin builds and signs them, and each Arch host installs them from `/var/lib/dram-repo` over `file://`.
+The recipes of [the `[dram]` repo](../docs/glossary.md#dram-repo): a signed pacman repo of reviewed, pinned PKGBUILDs for what Arch's own repos do not carry.
+Read it to add or bump a package, or to run a signed repo of your own.
 
 | | |
 |---|---|
 | Needs | Arch Linux; devtools and diffoscope on the builder; GnuPG; rsync over SSH to carry the repo; tested 2026-10 |
 | Copy alone | yes, with your own signing key and builder host |
 | License | the recipes I wrote: MIT; vendored AUR recipes: their AUR terms; each package: its own license, in its `REVIEW.md` |
+
+Each package that would come from the AUR or a vendor lives here as a recipe I have read, with its sources pinned by hash.
+cabin, [the builder](../docs/glossary.md#builder), builds them in a clean chroot and signs them.
+Each Arch [host](../docs/glossary.md#host) installs them with pacman from `/var/lib/dram-repo`, over `file://`.
 
 ## What it needs
 

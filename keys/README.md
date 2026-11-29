@@ -2,15 +2,18 @@
 
 [Security](../docs/security/README.md) › [Identity](../docs/security/README.md#identity) › [YubiKeys](../docs/security/identity/yubikeys.md)
 
-The public keys the hosts trust: my two YubiKeys' SSH keys and pam-u2f credentials, and the `[dram]` repo's signing key.
-Every host reads the YubiKeys' halves to let a key log in over SSH and to ask for a touch after the password at sudo, polkit, the greeter and the lock screen.
-Every Arch host trusts the repo's key for the packages of `[dram]`.
+The public keys the hosts trust: my two YubiKeys' SSH keys and pam-u2f credentials, and the signing key of [the `[dram]` repo](../docs/glossary.md#dram-repo).
+Read it to enrol or revoke a YubiKey, or to copy the YubiKey login to machines of your own.
 
 | | |
 |---|---|
 | Needs | OpenSSH 8.2 or later with libfido2, pam-u2f 1.4, a YubiKey with FIDO2 (firmware 5.2.3 or later for `ed25519-sk`); tested 2026-10 |
 | Copy alone | yes, with your own keys: the formats and the PAM line stand alone, the enrolment script wants this repo |
 | License | the scripts and this README MIT; the keys are public facts with no copyright claim (CC0-1.0) |
+
+Every [host](../docs/glossary.md#host) lets the YubiKeys log in over SSH.
+A host with the desktop [role](../docs/glossary.md#role) also asks for a touch after the password at sudo, polkit, the greeter and the lock screen.
+Every Arch host trusts the repo's key for the packages of `[dram]`.
 
 ## What it needs
 
