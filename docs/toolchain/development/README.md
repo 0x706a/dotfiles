@@ -3,7 +3,7 @@
 [Toolchain](../README.md) › Development
 
 The programmer's kit: editors, toolchains, rootless containers, the homelab tools and, on cabin, local language models.
-Each part is a role, so a host takes only what it uses, and the WSL clones take the terminal half of each.
+Each part is a role, so a host takes only what it uses.
 Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every host, role or not.
 
 | Branch | What it does | Code | Copy alone |
@@ -18,8 +18,8 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 
 | Role | Hosts |
 |---|---|
-| `dev` | cabin, lantern, cabin-wsl, thermos-wsl; natively on cabin-win and thermos |
-| `sysadmin` | cabin, lantern, campfire, cabin-wsl, thermos-wsl; natively on cabin-win and thermos |
+| `dev` | cabin, lantern |
+| `sysadmin` | cabin, lantern, campfire |
 | `docker` | cabin |
 | `ml` | cabin |
 | `ml-cuda` | none by default |
@@ -40,9 +40,6 @@ Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every hos
 
 `dram switch` installs Open Remote - SSH once, and sets Rust's stable toolchain as rustup's default when none is chosen (`modules/dev.nix`).
 In VSCodium, *Remote Explorer › SSH* reaches `pj@cabin` or `ranger@lantern`.
-On Windows the native VSCodium reaches the WSL clone at `127.0.0.1:2222` ([WSL](../../platforms/wsl/README.md)).
-The dev role on Windows also turns Windows Sandbox on, a throwaway desktop to try an installer in before it gets a register row, and lists Bruno as Postman's swap, which thermos installs and cabin-win holds back.
-The sysadmin role's native half on Windows is Wireshark without Npcap, the OpenVPN GUI, PuTTY, Rufus, WinSCP for SFTP and SCP (it reads PuTTY's saved sessions) and CrystalDiskInfo for the disks' SMART data, smartmontools' twin.
 
 Commits are signed with SSH.
 Once `keys/ssh.pub` lists a YubiKey, the signing key is the one on the key, with a touch per commit.
@@ -94,7 +91,7 @@ The groups to join once are `docker`, `wireshark` and `uucp`.
 
 `system/virt-setup.sh` turns on `libvirtd.socket`, adds the main user to `libvirt` and lets the VMs on `virbr0` reach the host's dnsmasq through `/etc/nftables.d/libvirt.nft`.
 It is an `ask` hook of `dram apply`, because it touches the firewall.
-VM disks belong on `/data/vm`, beside the headless kit `tests/windows-vm.sh` uses.
+VM disks belong on `/data/vm`, beside the headless QEMU kit of the sysadmin role.
 
 ## Local models
 
@@ -146,5 +143,5 @@ Giving a host a role: its host file's `roles` line, then `dram apply` ([decision
 
 ## Status
 
-As of 2026-10-13 the dev, sysadmin, docker and ml roles run on cabin, and dev and sysadmin on lantern and both WSL clones.
+As of 2026-10-13 the dev, sysadmin, docker and ml roles run on cabin, and dev and sysadmin on lantern.
 `ml-cuda` is on no host.

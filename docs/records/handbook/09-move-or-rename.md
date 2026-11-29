@@ -120,7 +120,7 @@ Everything below is for one host, `OLD` → `NEW`. Each row is a place the hostn
 | 5 | `/etc/ly/config.ini` | `box_title = OLD` (the greeter's box) | `sudo bash system/ly-setup.sh --anim none` (default: `hostname`) |
 | 6 | `~/.ssh/id_ed25519.pub` | the comment `<user>@OLD`; the key bytes stay | `ssh-keygen -c` |
 | 7 | GitHub, UniFi | key titles, the WireGuard client name, the reservation name — cosmetic | by hand |
-| 8 | `system/boot-screens/host-marks/OLD/` (a desktop host) | the name drawn in the corner of rEFInd's menu, the Plymouth splash and Windows' wallpaper; `bin/check.sh` §11 fails a desktop host without its folder | `gen-boot-assets.py --font <Fraunces.ttf> --name NEW`, `git rm -r` the OLD folder (`--check` reports it as stale); on the host, the boot-look hook |
+| 8 | `system/boot-screens/host-marks/OLD/` (a desktop host) | the name drawn in the corner of rEFInd's menu and the Plymouth splash; `bin/check.sh` §11 fails a desktop host without its folder | `gen-boot-assets.py --font <Fraunces.ttf> --name NEW`, `git rm -r` the OLD folder (`--check` reports it as stale); on the host, the boot-look hook |
 | 9 | docs | prose naming the host | `git grep -lw OLD -- docs README.md` |
 
 ### 1. The repo, on the Mac (one commit, not pushed yet)

@@ -10,7 +10,7 @@ No host builds anything as its user, and nothing from the AUR runs with a sudo t
 |---|---|---|---|
 | The `[dram]` repo | vendored recipes, clean-chroot builds, signatures, publishing | [`pkgbuilds/`](../../../pkgbuilds/README.md), `bin/pkgs.sh`, `system/dram-builder-setup.sh`, `system/pacman-dram-repo.sh`, `bin/sync-dram-repo.sh` | yes, with your own key and builder |
 | [Flatpak](flatpak.md) | vendor binaries and verified emulators, each in a least-privilege sandbox | `system/flatpak-setup.sh`, [`packages/flatpak/`](../../../packages/flatpak/README.md) | yes |
-| Role lists | which names each role installs, per source | [`packages/roles/`](../../../packages/roles/README.md), `packages/winget/`, `packages/uv/` | yes |
+| Role lists | which names each role installs, per source | [`packages/roles/`](../../../packages/roles/README.md), `packages/uv/` | yes |
 
 ## How the branches fit
 
@@ -24,7 +24,6 @@ A pacman name lives in one list only, and `bin/check.sh` §3 fails on a duplicat
 | nixpkgs | self-contained command-line tools whose version I pin | `home.packages` in `modules/*.nix`, pinned by `flake.lock` |
 | Flathub | vendor binaries I cannot build, and verified emulators | `packages/flatpak/<role>.txt` |
 | uv and Ghidra | the re-lab role's per-user tools | `packages/uv/re-lab.txt`, `packages/ghidra-extensions.tsv` |
-| winget | the Windows PCs' apps, by the same role names | `packages/winget/<role>.txt` |
 
 The rule for pacman against nixpkgs is [decision 0003](../../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md).
 There is no AUR helper on any host and no list of AUR names: a package from the AUR is vendored into `pkgbuilds/`, and `bin/check.sh` §3 refuses an AUR name in a repo list.

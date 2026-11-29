@@ -4,29 +4,26 @@
 
 A profile is what a machine is for beyond the desktop: work, study, making videos, play.
 Each one is one or more roles, so a host file's `roles` line says which profiles a machine has, and `dram apply` installs them ([decision 0009](../../../decisions/0009-roles-and-host-shape.md)).
-A Windows PC takes the same role names, and a WSL clone takes the terminal half.
 
-| Profile | For | Roles | Arch hosts | Windows | Page |
-|---|---|---|---|---|---|
-| Office | work | `office` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win, thermos | [Office](office.md) |
-| College | study | `college` | cabin, lantern, cabin-wsl, thermos-wsl | cabin-win, thermos | [College](college.md) |
-| Reverse-engineering lab | work | `re-lab`, with `dump-kit` for discs | cabin, lantern, thermos-wsl | thermos | [Re-lab](re-lab.md) |
-| Creator | making videos | `creator`, with `recording` on the recorder | cabin, campfire | cabin-win | [Creator](creator.md) |
-| Gaming | play | `gaming` | cabin, lantern | cabin-win | [Gaming](gaming.md) |
-| Emulation | play | `emulation`, `dump-kit` | cabin; `dump-kit` on lantern too | none | [Emulation](emulation.md) |
-| Chat | play | `chat` | cabin | cabin-win, thermos | below |
+| Profile | For | Roles | Hosts | Page |
+|---|---|---|---|---|
+| Office | work | `office` | cabin, lantern | [Office](office.md) |
+| College | study | `college` | cabin, lantern | [College](college.md) |
+| Reverse-engineering lab | work | `re-lab`, with `dump-kit` for discs | cabin, lantern | [Re-lab](re-lab.md) |
+| Creator | making videos | `creator`, with `recording` on the recorder | cabin, campfire | [Creator](creator.md) |
+| Gaming | play | `gaming` | cabin, lantern | [Gaming](gaming.md) |
+| Emulation | play | `emulation`, `dump-kit` | cabin; `dump-kit` on lantern too | [Emulation](emulation.md) |
+| Chat | play | `chat` | cabin, lantern | below |
 
 The [Development](../development/README.md) roles (`dev`, `sysadmin`, `docker`, `ml`) and the `desktop` role sit under every profile; the [Toolchain](../README.md) page has the desktop's app set.
 `packages/roles/README.md` lists every role with its lists in each source.
 
 ## How the profiles fit
 
-A role is a set of package lists with the same name, one per source: `packages/roles/<role>.txt` for pacman, `packages/flatpak/<role>.txt`, `packages/winget/<role>.txt`, and `packages/uv/` for the re-lab tools.
+A role is a set of package lists with the same name, one per source: `packages/roles/<role>.txt` for pacman, `packages/flatpak/<role>.txt`, and `packages/uv/` for the re-lab tools.
 Some roles also have a setup script under `system/` that `dram apply` runs as a hook (`system/apply-hooks.tsv` names the role of each), and a Home Manager module under `modules/`.
 A role exists for Nix when its pacman list exists: `modules/options.nix` builds the list of valid roles from `packages/roles/*.txt`, and `bin/check.sh` §11 fails on a host that names a role without a list.
 
-These roles never go to Windows: docker, builder, dump-kit, telephony and ml-cuda.
-Emulation stays on Arch too ([D62](../../../decisions/log.md#d62)).
 The ML role stays on cabin's Arch.
 
 ## Chat
@@ -35,16 +32,16 @@ Voice and IRC on each declarative build, the apps only, with no servers yet ([D4
 
 | App | What | Where |
 |---|---|---|
-| Mumble 1.5 | voice, BSD-3-Clause | Arch from extra (`packages/roles/chat.txt`); Windows (`packages/winget/chat.txt`) |
-| Halloy | IRC with a window | Arch from extra; Windows |
+| Mumble 1.5 | voice, BSD-3-Clause | Arch from extra (`packages/roles/chat.txt`) |
+| Halloy | IRC with a window | Arch from extra |
 | WeeChat | IRC in a terminal | none: Arch's chat role left it out on 2026-11-28 |
-| TeamSpeak 3 | voice, under a waiver until 2027-10-12 ([D46](../../../decisions/log.md#d46)) | Windows |
-| Vesktop | Discord | Windows from winget; Arch from Flathub ([Flatpak](../packaging/flatpak.md)) |
+| TeamSpeak 3 | voice, under a waiver until 2027-10-12 ([D46](../../../decisions/log.md#d46)) | none: it was Windows', which left on 2026-11-28 |
+| Vesktop | Discord | Arch from Flathub ([Flatpak](../packaging/flatpak.md)) |
 
 HexChat, irssi and Quassel fail the Community rule, and Srain fails Origin.
 Mumble's settings hold the client certificate, so they stay out of the repo.
-Arch's chat role, on cabin since 2026-11-28, is Mumble and Halloy; TeamSpeak 3 and WeeChat are not in it.
-Mumble on Arch reads themes from `~/.local/share/Mumble/Mumble/Themes/` as Windows does from `%APPDATA%`, so the Letterpress theme would load there, but it keeps its own look until it follows the theme switcher.
+Arch's chat role, on cabin and lantern since 2026-11-28, is Mumble and Halloy; TeamSpeak 3 and WeeChat are not in it.
+Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps its own look until it follows the theme switcher.
 
 ## Operating it
 

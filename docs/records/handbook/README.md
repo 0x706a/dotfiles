@@ -51,7 +51,7 @@ The depth behind each chapter lives in the directorates of [the org chart](../..
 
 | Directorate | For |
 |---|---|
-| [Platforms](../../platforms/README.md) | the machines, and how Arch, Windows, the WSL clones and the bench are installed and kept |
+| [Platforms](../../platforms/README.md) | the machines, and how Arch and the bench are installed and kept |
 | [Design](../../design/README.md) | Letterpress: the themes, the fonts, the bars, the boot screens, the keybinds |
 | [Toolchain](../../toolchain/README.md) | the app set, development, packaging and the `[dram]` repo, the profiles |
 | [Security](../../security/README.md) | the YubiKeys and secrets, boot trust, the network and the software register |

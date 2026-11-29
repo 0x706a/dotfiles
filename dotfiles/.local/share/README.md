@@ -13,7 +13,7 @@ This folder is never linked itself, so this README stays in the repo.
 | `bash-completion/completions/` | `modules/shell.nix`, every host | `dram` | the completion for `dram`, which the bash-completion package loads the first time `dram` is completed | [dram CLI](../../../docs/operations/dram/README.md) |
 | `flatpak/overrides/` | `modules/desktop.nix` | whole | one sandbox override per Flatpak app, the file named for its app id | [flatpak](../../../packages/flatpak/README.md) |
 | `fonts/` | `modules/desktop.nix` | `EBGaramond-Italic.ttf` | EB Garamond Italic and its license | [fonts](fonts/README.md) |
-| `dram/` | not linked | - | the account picture at 12 sizes, which the Windows render stages for the PCs | [Account picture](dram/README.md) |
+| `dram/` | not linked | - | the account picture at 12 sizes, which nothing installs since Windows left | [Account picture](dram/README.md) |
 
 ## How it is wired here
 

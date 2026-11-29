@@ -30,10 +30,9 @@ A declarative system layer would mean NixOS.
 ## The user layer
 
 `flake.nix` builds one Home Manager configuration per file in `modules/hosts/`, named `<user>@<host>` ([decision 0006](../../../decisions/0006-flake-layout.md)).
-A host file sets flags only: its name, login, roles, form, GPU vendor and whether it is a laptop.
+A host file sets flags only: its name, login, roles, GPU vendor and whether it is a laptop.
 `modules/laptop.nix` and `modules/gpu.nix` turn the flags into configuration, so no setting is copied between host files ([decision 0004](../../../decisions/0004-module-split.md)).
 Every module, its job and the branch that documents it are listed in [modules/README.md](../../../modules/README.md).
-The Windows PCs come from the same flake through `windows/` ([Windows](../windows/README.md)).
 
 ## Hosts
 

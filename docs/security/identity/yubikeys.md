@@ -10,7 +10,7 @@ Why two, and what they protect: [decision 0019](../../../decisions/0019-yubikeys
 | | |
 |---|---|
 | Code | `bin/yubikey.sh` (`dram yubikey`), `system/yubikey-setup.sh`, `system/pam-u2f.conf`, `system/u2f-selftest.py`, `system/fido2-enroll.sh`, `keys/ssh.pub`, `keys/pam-u2f.txt` |
-| Runs on | every Arch host for SSH; hosts with the desktop role for the second factor and age; lantern for its disk; the WSL clones through Windows |
+| Runs on | every Arch host for SSH; hosts with the desktop role for the second factor and age; lantern for its disk |
 | Needs | `libfido2` (in `packages/base.txt`); on desktop hosts `pam-u2f`, `yubikey-manager`, `age-plugin-yubikey`, `pcsclite` and `ccid` (`pcscd.socket`), `yubikey-touch-detector`; tested 2026-10 |
 | Decided in | [0019](../../../decisions/0019-yubikeys.md), [D34](../../../decisions/log.md#d34) to [D43](../../../decisions/log.md#d43) |
 
@@ -151,16 +151,6 @@ Host cabin lantern campfire
 
 Do not create `~/.ssh/id_ed25519_sk` on the Mac: it would become a default identity of every ssh, the BatchMode jobs included.
 macOS needs no pcscd, and GUI apps do not see `/opt/homebrew/bin`.
-
-## The WSL clones
-
-Windows keeps the key ([decision 0021](../../../decisions/0021-wsl-clone.md), [D79](../../../decisions/log.md#d79)).
-ssh and git signing in a clone ask Windows' OpenSSH agent through `wsl2-ssh-agent` (`modules/dev.nix`), and the touch is Windows Hello's dialog.
-The clone needs only the public half as `~/.ssh/id_ed25519_sk.pub`: ssh and `ssh-keygen -Y sign` find the private half in the agent, and Windows' agent gets the key with `ssh-add -K`.
-sshd in the clone listens on `127.0.0.1:2222` only, for VSCodium on the same PC, with the same `/etc/ssh/authorized_keys.d/<login>` and touch rule (`system/wsl-setup.sh`).
-A clone has no pam_u2f: Windows' administrator is root of the clone anyway.
-On demand, `usbipd attach --wsl` gives the key to the clone alone, and `dram yubikey ssh` then works as on Arch.
-The steps: [the WSL page](../../platforms/wsl/README.md).
 
 ## How it works
 

@@ -58,9 +58,6 @@ Enter setup (Del or F2 on most boards):
 
 Save, and boot the stick from the one-time boot menu (F12 on most boards, F11 on MSI): its UEFI entry.
 
-cabin: install **Windows first**, alone on its 1 TB SATA disk, with the NVMe disks
-disabled or unplugged (`docs/platforms/bench/README.md` §1), then come back here. Arch never touches that disk.
-
 ## 3. Boot the ISO and get online
 
 Pick **Arch Linux install medium (x86_64, UEFI)**. A root shell appears.
@@ -126,7 +123,7 @@ and every command it would run as `[dry-run] …`. Read the disk lines. Then the
 per machine:
 
 ```sh
-# cabin — two NVMe; the SATA disks (Windows, the bench) are refused or untouched
+# cabin — two NVMe; the SATA disks are refused or untouched
 bash install/arch-install.sh --preset bench --hostname cabin \
   --disk /dev/disk/by-id/nvme-<NVMe 1> --work-disk /dev/disk/by-id/nvme-<NVMe 2>
 # lantern — its login is ranger (modules/hosts/lantern.nix)
@@ -240,8 +237,8 @@ sudo bash ~/git/dotfiles/system/secureboot-setup.sh
 # [ok] enrolled. Reboot; the firmware enforces Secure Boot from now on (turn it on in setup if it does not)
 ```
 
-Microsoft's keys always go in: graphics cards' firmware and Windows' boot manager are signed
-by Microsoft, and cabin has no other graphics to fall back to. Reboot, set Secure Boot to
+Microsoft's keys always go in: graphics cards' firmware is signed by Microsoft's UEFI CA,
+and cabin has no other graphics to fall back to. Reboot, set Secure Boot to
 **Enabled** in setup if it is not, and check:
 
 ```sh

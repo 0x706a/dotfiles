@@ -169,28 +169,6 @@ open nothing afterwards. The host's private keys (`~/.ssh/id_ed25519`, `~/.gnupg
 `/etc/wireguard/home.conf`, `/etc/ssh/ssh_host_*`, the age key) die with the disk; every
 public counterpart went in steps 4 and 5.
 
-### A Windows PC
-
-A Windows PC (`windows/hosts/HOST.nix`) has no sops recipient, Borg repository or Home
-Manager state; `dram forget` on the PC is its local teardown, and `--windows` the Mac's.
-Run the PC's half first, while the Mac still reaches it:
-
-```sh
-# on the Mac
-bin/win.sh HOST dram forget -DryRun                  # every step, nothing changed
-bin/win.sh HOST dram forget                          # or -KeepApps; C:\ProgramData\dram goes 30 s after it ends
-bin/forget-host.sh --windows HOST                    # --plan is the default
-bin/forget-host.sh --windows HOST --execute          # asks: type the host name
-```
-
-`dram forget` puts back what each unit can undo and keeps the protections
-(docs/platforms/windows/dram-ps1.md, "The way back out"); a PC that is wiped instead needs
-neither line. `--execute` `git rm`s the host file, its build, its own list and the units only
-it names, prints the register rows, `windows/packages.nix` entries and docs left to edit by
-hand, and runs `bin/render-windows.sh --check`. Its WSL clone is an Arch host: retire it with
-the steps above (`forget-host.sh <clone>`), after `wsl --unregister` on the PC if the PC stays.
-Then `ssh-keygen -R HOST` (the line `HostKeyAlias` wrote) and the commit.
-
 ## 3. Retire a YubiKey
 
 A key that is lost: `docs/security/identity/yubikeys.md`, "A key is lost" — its public lines out of the repo, a
@@ -271,9 +249,6 @@ What each teardown step destroyed, and where a copy still is.
       secrets/pj.yaml` with a YubiKey's stub still works (when the file exists).
 - [ ] Retire a host: `decommission.sh --execute` printed `local steps done` on the host;
       the disk was wiped or reinstalled from the ISO.
-- [ ] Retire a Windows PC: `dram forget` ended with `exit 0` and, a minute later,
-      `Test-Path C:\ProgramData\dram` says False on the PC (or the PC was wiped);
-      `bin/render-windows.sh --check` passes on the Mac without the host.
 - [ ] Retire a YubiKey: its lines are gone from `keys/ssh.pub`, `keys/pam-u2f.txt` and
       `.sops.yaml`; `dram yubikey status` on a host lists only the other key.
 - [ ] Retire the Mac: the new box runs `bin/check.sh` and reaches each host; no host's

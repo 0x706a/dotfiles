@@ -8,15 +8,14 @@ Nothing of the recording runs on cabin's GPU, CPU or compositor, so it works the
 | | |
 |---|---|
 | Code | `packages/roles/creator.txt`, `packages/roles/recording.txt`, `modules/creator.nix`, `dotfiles/.local/bin/rec`, [`dotfiles/obs/`](../../../dotfiles/obs/README.md), `system/creator-setup.sh`, `system/recording-setup.sh`, `system/v4l2loopback.conf`, `system/v4l2loopback-load.conf` |
-| Runs on | cabin (creator, recording); campfire, the recorder (creator, recording), not built as of 2026-10-13; cabin-win (creator) |
+| Runs on | cabin (creator, recording); campfire, the recorder (creator, recording), not built as of 2026-10-13 |
 | Needs | OBS Studio with obs-websocket 5, a UVC capture card, PipeWire |
-| Decided in | [D93](../../../decisions/log.md#d93) for Windows' virtual camera |
+| Decided in | no record of its own |
 
 | Host | Roles | What they bring |
 |---|---|---|
 | cabin | `creator`, `recording` | OBS as a local spare and the SRT fallback, OBS's virtual camera, asciinema, `rec`, the zoom keys |
 | campfire | `creator`, `recording`, `sysadmin` | OBS that records everything; Kdenlive, Ardour, Inkscape, GIMP, Krita |
-| cabin-win | `creator` | OBS with its virtual camera and background removal; MediaInfo |
 
 campfire has 32 GB of RAM and an NVIDIA RTX 3060, which encodes H.264 and HEVC with NVENC and has no AV1 encoder.
 Its install is `install/arch-install.sh` with the desktop preset and the roles in `modules/hosts/campfire.nix`.
@@ -121,9 +120,6 @@ The Vesktop Flatpak has `devices=all` for this ([Flatpak](../packaging/flatpak.m
 After a kernel update DKMS rebuilds the module, and `dram doctor` checks that each kernel has its DKMS modules.
 If `/dev/video10` is missing after a reboot, `dkms status` and `sudo modprobe v4l2loopback` say why.
 
-On cabin-win, OBS's own virtual camera with obs-backgroundremoval 1.4.1 replaced XSplit VCam ([D93](../../../decisions/log.md#d93)).
-The `obs-background-removal` unit installs the plugin from its GitHub release, pinned by SHA-256, because winget's copy is the stale 1.1.13.
-MediaInfo's GUI build (`MediaArea.MediaInfo.GUI`, since 2026-10-19) reads a take's tracks and codecs, as `mediainfo` does on Arch.
 
 ## Storage and editing
 

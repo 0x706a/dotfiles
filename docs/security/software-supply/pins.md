@@ -23,10 +23,6 @@ It does not review what it pins ([Integrity](integrity.md#limits)).
 | `flake.lock` | nixpkgs, Home Manager, sops-nix and git-hooks, each by revision and hash | Nix itself; `bin/check.sh` §8 warns when it is older than 60 days | `dram update --full`; `.github/workflows/update-lock.yml` weekly, once the repo has a remote |
 | `pkgbuilds/<name>/PKGBUILD` and `PIN` | each vendored recipe's sources by tag or commit, with `sha256sums` and `validpgpkeys`; `PIN` says how to re-pin | `dram pkgs check` (`bin/check.sh` §12) | `dram pkgs update <name>`, which shows the diff |
 | `keys/dram-repo.asc` | the `[dram]` signing key, `044DFA31C5CD72299A1460B56EF00BFB391BD348` | `system/pacman-dram-repo.sh` refuses a key with another fingerprint | a new key only by decision, as at the reinstalls of 2026-10-11 |
-| `install/windows/fonts.pin` and `fonts.lock` | the house fonts on Windows, each download by sha256 and each font file it yields | `install/windows/apply-windows.sh` refuses a mismatch; the render lists every file | a new URL and sha256, then `bin/render-windows.sh --lock` |
-| `install/windows/cursors.pin` | GNOME's Adwaita pointer for Windows, by sha256 | as fonts.pin | as fonts.pin |
-| `install/windows/modules.pin` | the shell's PowerShell modules on Windows (PSFzf 2.7.12), each a PowerShell Gallery `.nupkg` by sha256; no converge calls the Gallery | as fonts.pin; the render names the sum, `look.ps1` expands the package | a new version's URL and sha256, then a render |
-| the Script units' downloads | LibreHardwareMonitor 0.9.6's library and obs-backgroundremoval 1.4.1 on Windows, by SHA-256 | the unit refuses a mismatch | the unit's file and a re-render |
 | `packages/uv/re-lab.txt` | the re-lab role's uv tools, `name==version` | `re-lab-tools` installs exactly that version | by hand |
 | `packages/ghidra-extensions.tsv` | Ghidra extensions by URL and sha256 | `re-lab-tools` refuses a mismatch | by hand, with the digest GitHub publishes |
 | `.github/workflows/*.yml` | every action by commit SHA, the tag in a comment; `shfmt` by its release checksums | GitHub, when a remote exists | by hand |
@@ -37,7 +33,6 @@ Two channels need no pin of mine: Arch's repos and Flathub sign their packages, 
 ## Bump one
 
 Change the pin and whatever it pins in one commit, then run `bash bin/check.sh` on the Mac.
-For a render input (the Windows pins), run `bin/render-windows.sh` and commit `windows/build/` with it, or §19 fails.
 A release takes the change to the hosts.
 
 ## Limits

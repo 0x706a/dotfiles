@@ -19,7 +19,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 
 | § | Checks | Fails when |
 |---|---|---|
-| 1 | dotfile link targets | a path under `dotfiles/` that a Nix file in `modules/` or `windows/` names (a `link "…"` call, a `${dram.repo}/dotfiles/…` or `repo + "/dotfiles/…"` string, a `../dotfiles/…` literal) does not exist, gitignored runtime seeds excepted |
+| 1 | dotfile link targets | a path under `dotfiles/` that a Nix file in `modules/` names (a `link "…"` call, a `${dram.repo}/dotfiles/…` or `repo + "/dotfiles/…"` string, a `../dotfiles/…` literal) does not exist, gitignored runtime seeds excepted |
 | 2 | hosts | `modules/hosts/<h>.nix` and `inventory/<h>/` do not pair up |
 | 3 | package lists | a list has an inline comment, two names on a line, a duplicate, or an AUR name; it warns on a declared name no host installed and an explicit package no list declares |
 | 4 | bash scripts | shellcheck finds a warning, or `shfmt -i 2 -ci -bn` would change a script |
@@ -79,8 +79,6 @@ A run takes about 40 seconds on the Mac.
 | Symptom | Fix |
 |---|---|
 | `docs/commands.md is stale` | `python3 bin/gen-commands-doc.py`, and commit the result with the header change |
-| `windows/build is stale` | `bin/render-windows.sh`, and commit `windows/build/` |
-| `install/windows/letterpress is stale` | `python3 bin/gen-windows-look.py`, and commit the result |
 | `shfmt: <file>` | `shfmt -i 2 -ci -bn -w <file>` |
 | `docs reference a path that does not exist` | fix the path in the page the message names |
 

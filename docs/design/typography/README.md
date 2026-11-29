@@ -3,14 +3,13 @@
 [Design](../README.md) › Typography
 
 Serif everywhere: one display face, one face for text and the interface, one mono, one icon font, and one italic voice that appears only large.
-The faces are the same in every theme, on Arch and on Windows.
+The faces are the same in every theme.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | House fonts | the five faces and the surfaces each one sets | `modules/desktop.nix`, `packages/roles/desktop.txt`, [`dotfiles/.local/share/fonts/`](../../../dotfiles/.local/share/fonts/README.md) | yes: they are packages and one tracked file |
 | fontconfig | the generic families, the Cyrillic fallback, libadwaita's names | `modules/desktop.nix` | yes, as the XML it writes |
-| Russian | the dates and words in Russian, with English as the fallback, and the EN/RU keyboard | `dotfiles/.local/bin/waybar-date.sh`, `kb-layout.sh`, `windows/units/keyboard-us-ru.ps1` | yes |
-| Fonts on Windows | the same faces installed for each account, pinned by sha256 | `install/windows/fonts.pin`, `fonts.lock`, `windows/units/fonts-machine.ps1` | yes, with the pin file |
+| Russian | the dates and words in Russian, with English as the fallback, and the EN/RU keyboard | `dotfiles/.local/bin/waybar-date.sh`, `kb-layout.sh` | yes |
 
 ## House fonts
 
@@ -96,14 +95,6 @@ The Russian locale is a system setting: `system/locale-setup.sh` uncomments `ru_
 
 The keyboard has two layouts, English (US) first and Russian second.
 On Arch, left Alt with left Shift, `SUPER+ALT+SPACE` or a click on `en`/`ru` in the bar runs `kb-layout.sh`, which switches each keyboard at once ([Keybinds](../shell-and-bars/keybinds.md)).
-On Windows, `keyboard-us-ru.ps1` sets the same pair for my account only, with Left Alt+Shift and Win+Space, so a stray switch never reaches a password typed at the sign-in screen ([decided 2026-10-12](../../../decisions/log.md#d89)).
-
-## Fonts on Windows
-
-`install/windows/fonts.pin` pins the faces Windows gets, each by URL and sha256: Monaspace 1.400 (the first release with Cyrillic), the Nerd Fonts 3.5.1 JetBrainsMono and Symbols pair, Literata 3.103, and EB Garamond with its italic from Google Fonts at a fixed commit.
-`bin/render-windows.sh` writes `install/windows/fonts.lock` with each extracted file's sha256, `install/windows/apply-windows.sh` refuses a staged file that differs, and the `fonts-machine` unit installs them for each account into the Windows Fonts folder ([decided 2026-10-12](../../../decisions/log.md#d85)).
-Fonts installed for one user vanish at sign-out on Windows, which is why they go machine-wide.
-Windows gets no Fraunces: EB Garamond takes its roles in [the Zebar masthead](../shell-and-bars/zebar.md).
 
 ## Operating it
 

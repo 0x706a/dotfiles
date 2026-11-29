@@ -67,7 +67,6 @@ On 2026-11-28 the register carries 16 waivers.
 | Battle.net on Arch, through umu-launcher | FOSS | cabin | 2026-11-28 ([D216](../../../decisions/log.md#d216), [D218](../../../decisions/log.md#d218)) | 2027-10-12 |
 | Hytale's launcher on Arch, Hypixel's Flatpak bundle pinned by sha256 (`manual:hytale`) | FOSS | cabin | 2026-11-28 ([D219](../../../decisions/log.md#d219), [D225](../../../decisions/log.md#d225)) | 2027-10-12 |
 | Helldivers 2 on Arch, through Steam and Proton, its Easy Anti-Cheat with no kernel driver | FOSS | cabin | 2026-11-28 ([D220](../../../decisions/log.md#d220)) | 2027-10-19 |
-| TeamSpeak | FOSS | the chat role, every build | 2026-10-12 ([D46](../../../decisions/log.md#d46)) | 2027-10-12 |
 
 Two waivers have no row, because no list installs them as a package:
 

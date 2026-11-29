@@ -4,7 +4,6 @@
 
 The seed of VSCodium's `settings.json`: the theme's Letterpress color theme, Monaspace Xenon in the editor and the terminal, and extensions that never update on their own.
 `User/settings.json.default` is the tracked seed, and the live `settings.json` beside it is machine state that `dram theme` edits on each switch.
-The Windows PCs start from the same seed.
 
 | | |
 |---|---|

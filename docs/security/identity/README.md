@@ -5,7 +5,7 @@
 Who a host believes: the two YubiKeys, the SSH keys that log in, and the secrets the flake decrypts at login.
 Every Arch host takes the SSH half, and a host with the desktop role takes the second factor.
 lantern also unlocks its disk with a key.
-The WSL clones borrow the keys from Windows, and the Mac keeps its own software key for now.
+The Mac keeps its own software key for now.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|

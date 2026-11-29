@@ -4,7 +4,6 @@
 
 Toolchain is the software a machine runs on top of its base system: the developer's kit, the packages I build and sign myself, and the profiles a host takes for a job.
 An Arch host gets it through the roles in its host file (`modules/hosts/<host>.nix`), and `install/lib/roles.sh` turns each role into the package lists below.
-The Windows PCs take the same role names from `packages/winget/`, and the WSL clones take the terminal half of each role.
 
 | Division | Covers |
 |---|---|
@@ -15,7 +14,7 @@ The Windows PCs take the same role names from `packages/winget/`, and the WSL cl
 ## The standard app set
 
 One app per job, each configured in one place.
-The desktop role (`packages/roles/desktop.txt`) installs most of them on every Arch host with a screen, and `packages/winget/desktop.txt` installs their Windows twins.
+The desktop role (`packages/roles/desktop.txt`) installs most of them on every Arch host with a screen.
 The first run of each is a step in [handbook chapter 2](../records/handbook/02-first-login.md).
 
 | Job | App | From | Configured in |
@@ -87,7 +86,6 @@ The [decision log](../../decisions/log.md) holds the smaller rulings, and each d
 
 ## Open
 
-- 2026-10-13: chat is a Windows role only. No Arch host has a chat role (*packages/roles/chat.txt*) yet ([D45](../../decisions/log.md#d45)).
 - 2026-10-13: the recorder (campfire) is not built, so the recording role runs nowhere ([Creator](profiles/creator.md)).
 - 2026-10-13: Gaming Mode's gamescope session stays experimental until cabin's hardware test passes ([Gaming](profiles/gaming.md)).
 - 2026-10-13: sane-airscan and unpaper wait for an Origin ruling ([Office](profiles/office.md)).

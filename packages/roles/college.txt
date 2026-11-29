@@ -1,6 +1,6 @@
 # role: college — Computer Engineering coursework (docs/toolchain/profiles/college.md). Course-
-# mandated closed tools (MATLAB, Quartus, Vivado …): school VDI or cabin's Windows first,
-# then a per-term waiver. Never Qucs-S (its donations go through Boosty). openocd and the
+# mandated closed tools (MATLAB, Quartus, Vivado …): school VDI first, then a per-term
+# waiver. Never Qucs-S (its donations go through Boosty). openocd and the
 # sigrok tools are the re-lab role's.
 # Read by install/lib/roles.sh for every host whose modules/hosts/<name>.nix lists the role
 # in `roles` (decisions/0009). One name per line, own-line comments only; a name may appear

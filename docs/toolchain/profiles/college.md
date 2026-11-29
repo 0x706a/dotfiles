@@ -6,8 +6,8 @@ The tools for Computer Engineering coursework: circuits, digital design, maths, 
 
 | | |
 |---|---|
-| Code | `packages/roles/college.txt`, `packages/winget/college.txt`, `system/printing-setup.sh` |
-| Runs on | cabin and lantern; the terminal tools in cabin-wsl and thermos-wsl; the GUIs natively on cabin-win |
+| Code | `packages/roles/college.txt`, `system/printing-setup.sh` |
+| Runs on | cabin and lantern |
 | Needs | KiCad, Octave, Typst, TeX Live, CUPS |
 | Decided in | the course-mandated waiver class of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md) ([D6](../../../decisions/log.md#d6)) |
 
@@ -16,15 +16,12 @@ The tools for Computer Engineering coursework: circuits, digital design, maths, 
 | Circuits, PCBs | KiCad with its libraries, ngspice (KiCad's simulator) |
 | Digital design | Verilator, Icarus Verilog, GTKWave, Yosys, prjtrellis with openFPGALoader for the Lattice ECP5 |
 | Maths, labs | Octave (MATLAB-compatible), uv for SciPy, NumPy and SymPy notebooks, gnuplot |
-| Reports, notes | Typst by default, TeX Live with biber for IEEE and professors' templates, draw.io, Xournal++ for handwriting and PDF notes, Anki; Zotero for citations (on Windows since 2026-10-19) |
+| Reports, notes | Typst by default, TeX Live with biber for IEEE and professors' templates, draw.io, Xournal++ for handwriting and PDF notes, Anki; Zotero for citations, once it is vendored |
 | Microcontrollers | arduino-cli, PlatformIO, avr-gcc, avr-libc, avrdude; OpenOCD and the logic analyzer are the re-lab role's |
 
-On cabin-win, natively: KiCad with its libraries, Octave, Typst, draw.io, Xournal++, Anki, Arduino CLI and Zotero.
-The HDL tools, TeX Live, PlatformIO, gnuplot and ngspice on its own come from Arch, on cabin, lantern or a WSL clone ([D141](../../../decisions/log.md#d141)).
-On Windows, a board whose USB serial chip is a CH340 or CH341 makes Windows Update install WCH's driver, from Nanjing.
-cabin-win refuses that driver by device id ([D142](../../../decisions/log.md#d142)), so use boards with native USB, FTDI or CP210x serial there, or flash those from Arch, whose kernel driver is its own.
+A board whose USB serial chip is a CH340 or CH341 is served by the kernel's own `ch341` driver ([D142](../../../decisions/log.md#d142)).
 
-Later, vendored into `[dram]`: Zotero (on Windows already, from winget), Logisim-evolution (accepted on Arch; on Windows its winget package waits for a second look at who commits) and nextpnr.
+Later, vendored into `[dram]`: Zotero, Logisim-evolution (accepted on Arch) and nextpnr.
 Qucs-S is not used: its donations go through Boosty.
 
 ## Printing
@@ -33,7 +30,6 @@ CUPS answers through its socket: `system/printing-setup.sh`, a `dram apply` hook
 Add the printer in system-config-printer or at `http://localhost:631`.
 A network printer that speaks IPP Everywhere needs no driver.
 A network multifunction scans driverless through `sane-airscan`, which waits for an Origin ruling and is not installed (2026-10-13).
-A WSL clone has no CUPS: Windows prints for it.
 
 ## When a course requires closed software
 

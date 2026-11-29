@@ -1572,6 +1572,7 @@ Decided 2026-11-28 · Security › Boot trust · [ADR 0024](0024-secure-boot-cus
 
 The open software questions that only Windows or thermos raised are withdrawn with them ([D222](#d222)): the FACEIT client ([D101](#d101)), NAPS2 ([D107](#d107)), the MSVC Build Tools ([D109](#d109)), System Informer and the Sysinternals tools ([D111](#d111)), Lenovo's firmware and utilities on thermos ([D112](#d112), [D113](#d113)), RustDesk, Moonlight and the Fortemedia driver ([D116](#d116)), usbipd-win ([D118](#d118)), and the reach of the Windows 11 waiver ([D121](#d121)), which lapsed.
 [D120](#d120) keeps its bench half; its WSL half lapses.
+TeamSpeak's waiver ([D46](#d46)) keeps its date and covers nothing installed now, since only Windows took the client; the bench's question about its Flatpak ([D119](#d119)) stays open.
 A question of the same kind on Arch is asked again, with its own number.
 
 Decided 2026-11-28 · Security › Software supply · [ADR 0013](0013-software-rules-and-waivers.md), `docs/security/software-supply/register.md`

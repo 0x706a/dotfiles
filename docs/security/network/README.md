@@ -4,13 +4,12 @@
 
 How a host meets the network: a default-deny firewall that admits SSH and LocalSend from the LAN only, a hardened kernel and sshd, DNS over TLS, WireGuard home from outside, and NetworkManager on the machines I sit at.
 Every Arch host on its own hardware takes the firewall and the hardening; hosts with the desktop role take NetworkManager.
-cabin-win resolves through Quad9 over DNS-over-HTTPS, and a WSL clone sits behind Windows' firewall.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Firewall](firewall.md) | default-deny nftables: SSH and LocalSend from the LAN, one file per role opening, Docker's forwarding | `system/nftables.conf` | yes, after setting `define LAN` to your subnet |
 | [Host hardening](hardening.md) | installs the firewall, makes sshd keys-only, sets sysctl limits, DNS over TLS, faillock and sudo, the greeter's no-empty-password rule | `system/harden.sh` | yes, on Arch |
-| [DNS](dns.md) | Quad9 over TLS on Arch (opportunistic), over HTTPS on Windows; LLMNR and mDNS off | `system/harden.sh`, `windows/units/dns-quad9-doh.ps1` | yes |
+| [DNS](dns.md) | Quad9 over TLS (opportunistic); LLMNR and mDNS off | `system/harden.sh` | yes |
 | [VPN](vpn.md) | WireGuard to the UniFi gateway, with no account anywhere | the `vpn` and `vpn-down` aliases in `modules/shell.nix` | yes |
 | [NetworkManager](networkmanager.md) | NetworkManager on desktops and laptops, systemd-networkd and iwd on headless hosts | `system/network-setup.sh`, `system/networkmanager/dram.conf` | yes |
 

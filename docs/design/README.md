@@ -10,15 +10,15 @@ Type does the work that pills, blur and icons do elsewhere: Fraunces for display
 Hyprland keeps my `jiggle` spring and the jello drag.
 Not used: Material You color extraction (matugen), neon or CRT effects, 20 px rounded bubbles, Nerd Font glyphs in the bar, all-caps labels, redaction bars.
 
-The Arch hosts carry all of it.
-The Windows PC takes the same palette wherever an app lets it, and the boot chain keeps one fixed house palette.
+The Arch hosts carry all of it, and the boot chain keeps one fixed house palette.
+Windows took the same palette wherever an app let it, until Windows left on 2026-11-28 ([D229](../../decisions/log.md#d229)).
 
 | Division | Covers |
 |---|---|
-| [Themes](themes/README.md) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper, the look on Windows |
-| [Typography](typography/README.md) | the house fonts, the size of each surface, fontconfig, Russian text, the fonts on Windows |
-| [Iconography](iconography/README.md) | the bar without icons, Windows' tinted icons, the pointer, the "pj" seal, the boot icons |
-| [Shell & bars](shell-and-bars/README.md) | Hyprland, Waybar, the Zebar masthead, launchers and notifications, the terminal and the prompt, the boot screens, the keybinds |
+| [Themes](themes/README.md) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper |
+| [Typography](typography/README.md) | the house fonts, the size of each surface, fontconfig, Russian text |
+| [Iconography](iconography/README.md) | the bar without icons, the pointer, the "pj" seal, the boot icons |
+| [Shell & bars](shell-and-bars/README.md) | Hyprland, Waybar, launchers and notifications, the terminal and the prompt, the boot screens, the keybinds |
 
 ## Signature
 
@@ -37,12 +37,10 @@ Four things mark a Letterpress desktop:
    `bin/check-themes.py`, run by `bin/check.sh` §14, fails otherwise.
 3. Generated files are regenerated, never edited by hand.
    [Generators](themes/generators.md) lists each generator.
-   Each generator's `--check` fails while its output is stale: `bin/check.sh` §14 runs the Arch theme generators', and §19 runs `bin/gen-windows-look.py --check`.
+   Each generator's `--check` fails while its output is stale: `bin/check.sh` §14 runs them.
 4. The boot chain does not follow `dram theme`.
    rEFInd, Plymouth and ly keep the house palette, so the screen I debug a broken desktop from looks the same on each host ([Boot screens](shell-and-bars/boot-screens.md)).
    Nothing checks this.
-5. Windows takes the look from the same palette files, and never through a patcher that injects code into other processes ([decided 2026-10-12](../../decisions/log.md#d87)).
-   `bin/check.sh` §15 fails on Windhawk, which the software register lists as a fail.
 
 ## The themes
 
@@ -69,30 +67,20 @@ Each theme is named for a drink on the bar and keeps its palette's name as its i
 | Vesper | `nord` | dark, `#2e3440` | `#88c0d0` |
 | White Russian | `catppuccin-latte` | light, `#eff1f5` | `#1e66f5` |
 
-washi is the house theme: the boot chain's palette and the Windows look both come from it.
+washi is the house theme: the boot chain's palette comes from it.
 
 ## Decisions
 
 | Decision | Date | Log |
 |---|---|---|
-| The Windows look is generated from Arch's palette files | 2026-10-12 | [log](../../decisions/log.md#d84) |
-| The fonts are installed for each account on Windows, from `install/windows/fonts.pin` | 2026-10-12 | [log](../../decisions/log.md#d85) |
-| The terminal and the prompt on Windows match Arch's | 2026-10-12 | [log](../../decisions/log.md#d86) |
-| Each app that can take the look takes it, with no taskbar or Start patcher | 2026-10-12 | [log](../../decisions/log.md#d87) |
-| No sounds and a clear sign-in screen on Windows | 2026-10-12 | [log](../../decisions/log.md#d88) |
-| The Russian layout on Windows for my account, not the sign-in screen | 2026-10-12 | [log](../../decisions/log.md#d89) |
 | The "pj" seal as the account picture | 2026-10-12 | [log](../../decisions/log.md#d91) |
-| A Zebar masthead on each monitor, the taskbar hidden | 2026-10-12 | [log](../../decisions/log.md#d130) |
-| GlazeWM held until its IPC checks who connects | 2026-10-12 | [log](../../decisions/log.md#d131) |
-| The Adwaita pointer on Arch and Windows | 2026-10-12 | [log](../../decisions/log.md#d132) |
-| Icons change through copies and registry overrides, never a system file | 2026-10-12 | [log](../../decisions/log.md#d135) |
+| The Adwaita pointer | 2026-10-12 | [log](../../decisions/log.md#d132) |
 | Each display runs at its highest refresh rate | 2026-10-12 | [log](../../decisions/log.md#d137) |
-| The PC's name in the corner of the boot screens and Windows' wallpaper | 2026-10-20 | [log](../../decisions/log.md#d215) |
+| The PC's name in the corner of the boot screens | 2026-10-20 | [log](../../decisions/log.md#d215) |
+| The look leaves Windows and stays on Arch; GlazeWM withdrawn | 2026-11-28 | [log](../../decisions/log.md#d229) |
 
 ## Open
 
 - 2026-10-07: contrast is not measured, and solarized-paper's accent waits on that (`bin/check-themes.py`).
-- 2026-10-12: the work apps on Windows (LibreOffice, KiCad and the rest) are not themed.
-- 2026-10-12: GlazeWM stays out, so the Windows masthead shows no workspace numeral.
 - 2026-10-13: `dotfiles/.config/qutebrowser/config.py` hard-codes Catppuccin Mocha and ignores `dram theme`.
 - 2026-10-13: no screenshots yet.

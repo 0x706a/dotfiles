@@ -3,7 +3,7 @@
 [Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › cabin
 
 The desktop: every role but ml-cuda, the `[dram]` package builder, and the bench for every operating system ([decision 0017](../../decisions/0017-cabin-bench-layout.md)).
-Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed beside it on its own disk on 2026-10-12.
+Arch was reinstalled from a blank disk on 2026-10-11; Windows 11 ran beside it on its own disk from 2026-10-12 until that disk was wiped on 2026-11-28.
 
 | | |
 |---|---|
@@ -13,7 +13,7 @@ Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed b
 | Boot | rEFInd in front of systemd-boot, signed UKIs for `linux` and `linux-lts` with their fallbacks and snapshot entries ([Boot chain](../../docs/platforms/arch/boot-chain.md)); Secure Boot with my keys, Microsoft's and the board's, Secure Boot Preset "Maximum Security": an unsigned USB image and an unsigned ESP loader are refused (`system/secureboot-test.sh`) |
 | TPM | AMD fTPM, unused (no disk encryption); systemd 262's NvPCR units fail, an upstream issue that `dram doctor` shows as `[i]` |
 | Network | NetworkManager, wired `enp42s0`, a fixed address on the home LAN (a UniFi reservation); `system/harden.sh` ran on 2026-10-13: the default-deny ruleset with SSH and LocalSend from the LAN only, sshd keys-only (`docs/security/network/firewall.md`) |
-| Case | Antec Flux Pro (Noctua Edition); its panel shows the CPU and GPU temperatures from `dram-case-display` on Arch and `case-display.ps1` on Windows ([pkgbuilds/dram-case-display/README.md](../../pkgbuilds/dram-case-display/README.md)) |
+| Case | Antec Flux Pro (Noctua Edition); its panel shows the CPU and GPU temperatures from `dram-case-display` ([pkgbuilds/dram-case-display/README.md](../../pkgbuilds/dram-case-display/README.md)) |
 | Packages | the `[dram]` builder (`/srv/dram`, chroot `/var/lib/archbuild/dram-x86_64`), signing key `044DFA31C5CD72299A1460B56EF00BFB391BD348` (2026-10-11, expires 2028-10-10) |
 | YubiKeys | the primary enrolled for SSH and age; its pam-u2f line and the spare key come next ([YubiKeys](../../docs/security/identity/yubikeys.md)) |
 
@@ -29,7 +29,6 @@ Arch was reinstalled from a blank disk on 2026-10-11, and Windows 11 installed b
 
 `hyprland.lua` names both panels by description from `~/.config/dram/monitors.lua`, which `monitors-pin.sh` wrote on cabin, so the rules follow the panels from port to port.
 With no battery, workspaces 1 to 6 go to the left panel and 7 to 9 to the right one; the laptop's panel rule applies only on a machine with a battery.
-Windows runs the panels at the same rates.
 
 ## The case display, first install
 
@@ -42,10 +41,10 @@ sudo udevadm trigger --action=add --attr-match=idVendor=2022 --attr-match=idProd
 
 pacman's systemd hooks create the group and reload udev, but a panel that is already plugged in gets the new rule only after the trigger or at the next boot.
 cabin's panel is revision A: bcdDevice `0006`, one interrupt OUT endpoint `0x03`, no kernel driver.
-It has shown both temperatures on Arch and on Windows since 2026-10-12.
+It has shown both temperatures since 2026-10-12.
 
 ## Firmware
 
-The latest BIOS comes from M-Flash, since Windows Update's firmware class is denied and LVFS has nothing for this board.
+The latest BIOS comes from M-Flash, since LVFS has nothing for this board.
 After a BIOS update, a CMOS clear or "Load Defaults", boot Arch first: the Secure Boot preset and keys may be back at the factory state ([handbook chapter 1](../../docs/records/handbook/01-install.md), §2 and §8).
-"MSI Driver Utility Installer" stays off in the BIOS: it hands Windows a bundle of vendor apps on a fresh install.
+"MSI Driver Utility Installer" stays off in the BIOS: it would hand a fresh Windows install a bundle of vendor apps.

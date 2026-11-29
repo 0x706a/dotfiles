@@ -14,7 +14,7 @@ checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `d
   section.
 - The repo at `~/git/dotfiles`; `cd` there for the `system/` scripts.
 - For boot problems, in order: rEFInd's menu (five seconds: Arch Linux, Arch Linux LTS,
-  Windows, Snapshots & recovery); behind its last tile, or by itself when rEFInd fails, the
+  Snapshots & recovery); behind its last tile, or by itself when rEFInd fails, the
   systemd-boot menu (three seconds; any key holds it) — `Arch Linux (<version>)`, its fallback `Arch Linux (<version>~fallback)`
   (every module, no autodetect), on cabin the same pair for the LTS kernel (the version
   ends in `-lts`), and the snapshot entries `Arch snapshot <n> — <date> pacman: …`

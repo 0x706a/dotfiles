@@ -22,7 +22,7 @@ The Home Manager modules every host's configuration is built from: one module pe
 
 ## Copy it alone
 
-1. Copy `flake.nix`, `flake.lock`, `modules/` and the parts of `dotfiles/` you want; drop the `./windows` import from `flake.nix` if you don't render Windows.
+1. Copy `flake.nix`, `flake.lock`, `modules/` and the parts of `dotfiles/` you want.
 2. In `modules/options.nix`, set the default `user`, the `location` used for day and night, and `repo` if your clone lives elsewhere.
 3. In `modules/dev.nix`, replace the git name, email and allowed signers.
 4. Write `modules/hosts/<host>.nix` with `hostName`, `user`, `roles`, `isLaptop` and `gpu`, and give each role a `packages/roles/<role>.txt`, even an empty one.

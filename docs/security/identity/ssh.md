@@ -8,8 +8,8 @@ The client offers the YubiKey first and falls back to the machine's own key.
 
 | | |
 |---|---|
-| Code | `system/harden.sh` (its sshd step), `keys/ssh.pub` ([README](../../../keys/README.md)), `dotfiles/.ssh/config` and `dotfiles/.ssh/config.d/` ([README](../../../dotfiles/.ssh/README.md)), `system/wsl/sshd.conf` for the WSL clones, `windows/units/sshd-keys-only.ps1`, `install/windows/dram-windows/sshd-restart.ps1` and the first sign-in's `firstlogon.ps1` for the Windows PCs, `windows/units/sshd-manual.ps1` for thermos |
-| Runs on | every Arch host on its own hardware; the WSL clones listen on `127.0.0.1:2222` only; cabin-win runs Windows' OpenSSH |
+| Code | `system/harden.sh` (its sshd step), `keys/ssh.pub` ([README](../../../keys/README.md)), `dotfiles/.ssh/config` and `dotfiles/.ssh/config.d/` ([README](../../../dotfiles/.ssh/README.md)) |
+| Runs on | every Arch host |
 | Needs | OpenSSH 8.2 or later with libfido2 for security keys (Arch's `openssh` and `libfido2`, tested 2026-10) |
 | Decided in | [0019](../../../decisions/0019-yubikeys.md), [D36](../../../decisions/log.md#d36), [D60](../../../decisions/log.md#d60) |
 
@@ -49,17 +49,7 @@ The firewall admits port 22 from `$LAN` only ([Firewall](../network/firewall.md)
 
 ## Windows and the WSL clones
 
-cabin-win runs Windows' OpenSSH with the Mac's key in `C:\ProgramData\ssh\administrators_authorized_keys`.
-The unit `sshd-keys-only` (`windows/units/sshd-keys-only.ps1`, base role) declares its whole `sshd_config`: `PasswordAuthentication no`, `PermitEmptyPasswords no`, three tries, a 30 s grace time, no agent forwarding, and Windows' own `Match Group administrators` block, which sends an administrator's login to that keys file.
-It has harden.sh's guards: it refuses to write while the keys file holds no key, checks the candidate with `sshd.exe -t` first, keeps the file readable by SYSTEM and Administrators only, and restarts sshd from a SYSTEM task (`sshd-restart.ps1`) once the converge is over, so the ssh connection running the converge is not cut under it.
-Until that unit landed (2026-10-19, [D161](../../../decisions/log.md#d161)) sshd there took passwords with Windows' stock file, behind the Private-only firewall rule alone; `dram doctor` on Windows now warns when the file lacks `PasswordAuthentication no`.
-A PC installed from the stick takes keys only from its first sign-in: the stick carries the Mac's public key and the same unit, and `firstlogon.ps1` installs the OpenSSH server, writes the keys file with its SYSTEM-and-Administrators ACL and runs the unit before any push ([Install a Windows PC](../../platforms/windows/README.md#install-a-windows-pc)).
-Its first write keeps the file it replaces as `sshd_config.before-dram`; `dram forget` leaves the keys-only file in place and that copy beside it, so a PC that leaves dram keeps taking keys only ([dram.ps1](../../platforms/windows/dram-ps1.md#the-way-back-out)).
-Keywords Windows' sshd does not know (`KbdInteractiveAuthentication`, `PermitRootLogin`, `StrictModes`) stay out of the file, since sshd would not start with them; `PubkeyAuthOptions touch-required` is not written until the YubiKeys' `sk-` lines reach the keys file and `sshd -t` accepts it there.
-cabin-win answers at the address Arch uses on the same PC, so the Mac checks its host key as `HostKeyAlias cabin-win` on a connection of its own (`bin/push-windows.sh`).
-That way Arch answering at the address is refused, not written into `known_hosts`.
-On thermos, sshd stays Manual and admits only the Private profile and the local subnet, keys only ([D60](../../../decisions/log.md#d60), [D189](../../../decisions/log.md#d189)): the host's unit `sshd-manual` sets both, and leaves a running sshd running.
-A WSL clone's sshd (`system/wsl/sshd.conf`) listens on `127.0.0.1:2222` for VSCodium on the same PC, keys only, with the same second keys file and touch rule; the YubiKey there is Windows' ([YubiKeys](yubikeys.md)).
+cabin-win's OpenSSH took keys only, and the WSL clones' sshd listened on `127.0.0.1:2222`, until Windows left on 2026-11-28 ([D222](../../../decisions/log.md#d222)); the tag `windows-final` keeps both.
 
 ## When it breaks
 

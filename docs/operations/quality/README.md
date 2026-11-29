@@ -20,16 +20,15 @@ What checks the repo before anything reaches a host.
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
 `bin/check.sh` runs the T0 tests itself, in sections 13, 15 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
 The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
-On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/render-windows.sh` starts it itself.
+On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/release.sh` starts it itself.
 
 ## The register checker
 
 `bin/check-register.py` reads `packages/register.tsv`, the machine-readable half of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
-It collects the names this repo installs from the pacman lists, the `[dram]` install set, the Flatpak lists, the Nix user layer and the Windows lists.
+It collects the names this repo installs from the pacman lists, the `[dram]` install set, the Flatpak lists and the Nix user layer, and reads a `manual:` row as what no list declares.
 It fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver past its date, and a declared name whose verdict is `fail`.
 A waiver warns from 30 days before its date, listed with the date, so the day after it does not stop a release unannounced.
 Names still marked `swap` or `pending` warn, and fail with `--rollout`, which `CHECK_ROLLOUT=1` passes from `bin/check.sh`; set it before rebuilding a machine.
-A Windows row whose note starts `= <name> (Arch)` must carry that Arch row's verdict and date.
 The rules, the verdicts and the rulings themselves belong to [Software supply](../../security/software-supply/README.md).
 
 `bin/check-pkgnames.py` checks that each name in the pacman lists resolves in core, extra, multilib or `[dram]`.
@@ -42,8 +41,6 @@ It runs with `CHECK_PKGDB=1` too, and `tests/pkgdeps-offline.py` tests it offlin
 | Generator | Writes | Checked by |
 |---|---|---|
 | `bin/gen-commands-doc.py` | `docs/commands.md` | `--check`, `bin/check.sh` §13 |
-| `bin/gen-windows-look.py` | `install/windows/letterpress/` | `--check`, `bin/check.sh` §19 |
-| `bin/render-windows.sh` | `windows/build/<host>/` | `--check` re-hashes the inputs, `bin/check.sh` §19; `nix flake check` compares the build with a fresh render |
 | `bin/gen-gtk-css.py` and the other theme generators | each theme's adapter files | `--check`, `bin/check.sh` §14 |
 | `dotfiles/.local/bin/keybind-cheatsheet.sh --markdown` | `docs/design/shell-and-bars/keybinds.md` | nothing yet |
 

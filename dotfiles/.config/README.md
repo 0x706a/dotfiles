@@ -37,7 +37,7 @@ This folder is never linked itself, so this README stays in the repo, and each a
 | `codium-flags.conf` | `modules/desktop.nix` | the Electron flags the `codium` launcher reads, one per line | [The editor](../../docs/toolchain/development/README.md#the-editor) |
 | `gamemode.ini` | `modules/gpu.nix`, NVIDIA hosts | Feral GameMode's settings: the performance profile, and split-lock detection off while a game runs | [Profiles](../../docs/toolchain/profiles/README.md) |
 | `spotify-launcher.conf` | `modules/desktop.nix` | spotify-launcher's TOML config, in place of a flags file | [Toolchain](../../docs/toolchain/README.md) |
-| `starship.toml` | `modules/cli.nix`, every host | the prompt, also staged for PowerShell on the Windows PCs | [Prompt](../../docs/design/shell-and-bars/prompt.md) |
+| `starship.toml` | `modules/cli.nix`, every host | the prompt | [Prompt](../../docs/design/shell-and-bars/prompt.md) |
 
 ## How it is wired here
 

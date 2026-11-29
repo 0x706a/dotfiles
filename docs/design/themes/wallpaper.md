@@ -131,7 +131,6 @@ To watch the hotplug listener, run it by hand as `WALLPAPER_HOTPLUG_LOG=<file> w
 
 ## Limits
 
-- Arch only: Windows shows the rEFInd theme's Letterpress art as its wallpaper and lock screen ([Windows look](windows-look.md)).
 - The English quotes come from pyjama.sh at run time, and I have not recorded under what license it publishes them.
 - swaybg shows the English sheet alone, on each output.
 - A `wall.sh` in one theme's directory fails `bin/check.sh` §14, because `bin/check-themes.py` wants the same files in each theme.

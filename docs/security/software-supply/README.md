@@ -2,15 +2,15 @@
 
 [Security](../README.md) › Software supply
 
-What gets onto a host, and through which channel: Arch's signed repos, my own signed `[dram]` repo for everything that came from the AUR, verified Flatpaks from Flathub, Nix packages pinned by `flake.lock`, and on Windows winget and the Store.
+What gets onto a host, and through which channel: Arch's signed repos, my own signed `[dram]` repo for everything that came from the AUR, verified Flatpaks from Flathub, and Nix packages pinned by `flake.lock`.
 Every installed name has a verdict against three rules, and every download the repo makes itself is pinned by a hash, a commit or a key.
-The Arch hosts and the Windows PCs carry all of it; a WSL clone takes the Arch half without `[dram]`.
+The Arch hosts carry all of it.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Register](register.md) | one verdict per installed name against FOSS, Origin and Community, and the waivers | `packages/register.tsv`, `bin/check-register.py` | yes: the checker, with your own rows |
 | [Integrity](integrity.md) | asks whether what is on disk is what the packages shipped, and whether a binary could have come from its source | `dram doctor --supply`, `bin/repro.sh` | `bin/repro.sh` yes, on Arch |
-| [Pins](pins.md) | lists every download the repo makes and what pins it | `flake.lock`, `install/iso.pin`, `install/nix-install.sha256`, `pkgbuilds/*/PIN`, `install/windows/*.pin`, `.github/workflows/` | the pattern, not the pins |
+| [Pins](pins.md) | lists every download the repo makes and what pins it | `flake.lock`, `install/iso.pin`, `install/nix-install.sha256`, `pkgbuilds/*/PIN`, `.github/workflows/` | the pattern, not the pins |
 
 The `[dram]` repo itself (the vendored recipes, the build chroot, the signing key) is a Toolchain page: [packaging](../../toolchain/packaging/README.md) and `pkgbuilds/README.md`.
 
@@ -25,7 +25,6 @@ The `[dram]` repo itself (the vendored recipes, the build chroot, the signing ke
 | Nix | `flake.lock` pins every input by revision and hash; binaries come from `cache.nixos.org` under its signing key | |
 | vendor self-updaters: Steam, the Jagex Launcher, Spotify | waived ([Register](register.md#waivers)) | their binaries are trusted at launch, not at install |
 | update plumbing: `checkupdates`, reflector, arch-audit, the keyring sync | read-only; pacman still checks every signature | |
-| Windows: winget, the Store, Script units | each name has a register row; a Script unit's download is pinned by SHA-256; the build is rendered from the repo | a winget manifest is the publisher's word |
 | CI (`.github/workflows/`) | every action pinned to a commit, `shfmt` checked against its release checksums before it runs | it runs only once the repo has a remote |
 
 A recipe update shows its diff in `dram pkgs update`, and that diff gets read.
@@ -58,5 +57,6 @@ What changed since then, by date:
 | 2026-10-10 | the register and its check; paru off the hosts and out of `pkgbuilds/`; the Origin and Community failures swapped out ([D7](../../../decisions/log.md#d7), [D30](../../../decisions/log.md#d30)) |
 | 2026-10-11 | the reinstalls: a new `[dram]` signing key, `044DFA31C5CD72299A1460B56EF00BFB391BD348`; the 12 lib32 Wine libraries left `[dram]` ([D31](../../../decisions/log.md#d31)) |
 | 2026-10-12 | the Windows catalogue scored, its swaps and never-add rows in the register ([D61](../../../decisions/log.md#d61)) |
+| 2026-11-28 | the Windows rows left the register with Windows; `manual:` rows hold what no Arch list declares ([D225](../../../decisions/log.md#d225)) |
 
 Open since 2026-10-06: `proton-pass-bin` is pinned at 1.41.1 while Proton rolls it out in stages; bump it when 1.41 reaches every user.

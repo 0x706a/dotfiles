@@ -8,13 +8,13 @@ The hosts apply what they receive, and the Mac does not run Home Manager or `dra
 
 | Division | Covers |
 |---|---|
-| [dram CLI](dram/README.md) | `dram` on Arch and in the WSL clones, `dram` on Windows, the command reference |
-| [Releases and pushes](releases/README.md) | builds, releases, channels, the previous build, pushes to Arch, WSL and Windows, the `[dram]` repo's sync, host records |
+| [dram CLI](dram/README.md) | `dram` on Arch, the command reference |
+| [Releases and pushes](releases/README.md) | builds, releases, channels, the previous build, pushes to the hosts, the `[dram]` repo's sync, host records |
 | [Backups](backups/README.md) | borgmatic host to host, the Mac's pull, the eva drive; paused until the NAS |
 | [Quality](quality/README.md) | `bin/check.sh`, the tests and their tiers, the register checker, the generators' checks, CI |
 
 ```text
-lodge: edit, commit -> bash bin/check.sh -> bin/release.sh -> bin/push-host.sh, bin/push-windows.sh
+lodge: edit, commit -> bash bin/check.sh -> bin/release.sh -> bin/push-host.sh
 host:  dram update -> dram doctor
 ```
 
@@ -39,8 +39,6 @@ host:  dram update -> dram doctor
 | back up or restore a file | paused until the NAS; the snapshots and a copy by hand until then | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
 | keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/identity/README.md), handbook [8](../records/handbook/08-secrets.md) |
 | reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/network/README.md) |
-| apply Windows from the flake | `bin/render-windows.sh`, then `bin/push-windows.sh cabin-win --apply` | [Platforms › Windows](../platforms/windows/README.md), [dram.ps1](../platforms/windows/dram-ps1.md) |
-| work in Arch from Windows | `bin/push-host.sh --wsl <host> <user>@<pc>`, then `dram update` in the clone | [Platforms › WSL](../platforms/wsl/README.md) |
 | check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/software-supply/README.md) |
 | check the repo | `bash bin/check.sh` on the Mac, `dram check` on a host | [Quality](quality/README.md) |
 | find the command for a job | | [Commands](../commands.md): which command when, and each script's `--help` |
@@ -69,11 +67,8 @@ host:  dram update -> dram doctor
 | [0007](../../decisions/0007-rename-rice-to-dram.md) | the command's name, `dram` |
 | [0008](../../decisions/0008-system-layer-converge.md) | `dram apply` converges the system layer |
 | [0014](../../decisions/0014-backups-paused-until-nas.md) | backups paused until the NAS |
-| [0020](../../decisions/0020-windows-from-the-flake.md) | Windows from the flake, which `dram.ps1` applies |
-| [0021](../../decisions/0021-wsl-clone.md) | the WSL clones, which `bin/push-host.sh --wsl` feeds |
 | [D26](../../decisions/log.md#d26) | Nix on the Mac runs in a throwaway container under Colima |
 | [D47](../../decisions/log.md#d47), [D50](../../decisions/log.md#d50) | eva is never wiped; the old disks go once emptied |
-| [D64](../../decisions/log.md#d64) | Windows releases arrive by explicit pushes, and `main` is their default channel |
 
 ## Open
 

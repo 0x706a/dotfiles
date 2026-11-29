@@ -6,8 +6,8 @@ Tasks, notes, money and documents, kept as plain text in git wherever that costs
 
 | | |
 |---|---|
-| Code | `packages/roles/office.txt`, `packages/winget/office.txt`, `modules/office.nix`, `dotfiles/.local/bin/office-init`, [`templates/office/`](../../../templates/office/README.md) |
-| Runs on | cabin and lantern; the terminal tools in cabin-wsl and thermos-wsl; the GUI half natively on cabin-win |
+| Code | `packages/roles/office.txt`, `modules/office.nix`, `dotfiles/.local/bin/office-init`, [`templates/office/`](../../../templates/office/README.md) |
+| Runs on | cabin and lantern |
 | Needs | Taskwarrior 3, hledger, Zettlr, LibreOffice, git |
 | Decided in | [D5](../../../decisions/log.md#d5), [D24](../../../decisions/log.md#d24) |
 
@@ -21,10 +21,6 @@ Tasks, notes, money and documents, kept as plain text in git wherever that costs
 
 Obsidian left on 2026-10-11: it is closed source, and the vault is Markdown ([D5](../../../decisions/log.md#d5)).
 An old Obsidian vault opens in Zettlr once its folder is copied into `~/documents/vault/notes/`.
-
-On cabin-win the GUI half is native: LibreOffice (winget's newer line), Zettlr, hledger with `hledger-ui` and `hledger-web`, PDF Arranger, QPDF and calibre.
-Taskwarrior, Timewarrior, zk and img2pdf run in the WSL clones, which take the office role ([D141](../../../decisions/log.md#d141)).
-The vault and the journal are committed from Arch or a clone, because git lives only in the clone on Windows ([D58](../../../decisions/log.md#d58)).
 
 ## Use it
 
@@ -56,4 +52,3 @@ The business, from 2027, gets its own journal beside it, with invoices from a Ty
 
 - ocrmypdf is accepted but only in the AUR, so it waits to be vendored into `[dram]`.
 - I have not ruled on the Origin of sane-airscan (network scanners) or unpaper, so neither is installed (2026-10-13).
-- Scanning on Windows is driverless, or NAPS2 once I rule on it ([D107](../../../decisions/log.md#d107)).

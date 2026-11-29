@@ -7,8 +7,8 @@ Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in t
 
 | | |
 |---|---|
-| Code | `packages/roles/gaming.txt`, `packages/winget/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.local/bin/battlenet`, `dotfiles/.local/bin/hytale`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
-| Runs on | cabin and lantern; cabin-win for the Windows launchers |
+| Code | `packages/roles/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.local/bin/battlenet`, `dotfiles/.local/bin/hytale`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
+| Runs on | cabin and lantern |
 | Needs | Steam, gamescope, ly 1.4.1, polkit, a Vulkan GPU |
 | Decided in | [decision 0012](../../../decisions/0012-gaming-mode.md), [D19](../../../decisions/log.md#d19) |
 
@@ -173,7 +173,7 @@ Flathub has no Jagex Launcher (checked 2026-10-06).
 
 ## World of Warcraft and Hearthstone
 
-Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../decisions/log.md#d217), [D218](../../../decisions/log.md#d218)); cabin-win has the same games through its own Battle.net and WowUp.
+Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../decisions/log.md#d217), [D218](../../../decisions/log.md#d218)), as cabin-win had them until Windows left on 2026-11-28.
 
 | Piece | Where | Detail |
 |---|---|---|
@@ -184,7 +184,7 @@ Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../de
 
 ## Hytale
 
-Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); cabin-win has it from winget.
+Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); its register row is `manual:hytale` ([D225](../../../decisions/log.md#d225)).
 
 | Piece | Where | Detail |
 |---|---|---|
@@ -203,25 +203,8 @@ ProtonDB rates the game gold.
 
 ## On Windows
 
-cabin-win takes the gaming role from `packages/winget/gaming.txt`, and nothing starts at sign-in (`install/windows/dram-windows/autostart.ps1`).
-Game Bar stays for Win+G and the Xbox sign-in games use, without its background recording, which costs frame time in every game: the unit `game-bar-no-dvr` turns game capture, the record-what-happened buffer and Game DVR off, and the NVIDIA App and OBS record when asked.
-
-| Launcher | How | Verdict |
-|---|---|---|
-| Steam | winget | waived ([D102](../../../decisions/log.md#d102)) |
-| Epic Games Launcher | winget | accepted with an Origin flag ([D94](../../../decisions/log.md#d94)) |
-| EA app | winget | waived ([D97](../../../decisions/log.md#d97)) |
-| Hytale | winget | waived ([D99](../../../decisions/log.md#d99)) |
-| Battle.net | the `battle-net` unit, because winget's package needs an install location | waived ([D98](../../../decisions/log.md#d98)) |
-| Ubisoft Connect | the `ubisoft-connect` unit, Ubisoft's own signed installer | accepted with a flag ([D96](../../../decisions/log.md#d96)) |
-| Jagex Launcher | the `jagex-launcher` unit opens its signed installer on the desktop | waived ([D102](../../../decisions/log.md#d102)) |
-| RuneLite | winget | accepted with an Origin flag ([D103](../../../decisions/log.md#d103)) |
-| PrismLauncher | winget; it fetches the Java each Minecraft version needs | pass |
-| WowUp | winget; World of Warcraft add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; `winget list` names the installed app `WowUp.Wowup.Beta`, because only the Beta manifest carries the installer's product code | pass ([D150](../../../decisions/log.md#d150)) |
-| Playnite | winget; one library over Steam, Battle.net, Epic, Ubisoft and the EA app, its plugins signed into the stores' own sessions; a trial since 2026-10-19, its theme later | pass |
-
-League of Legends, with the Riot Client and Vanguard, and Blitz left cabin-win on 2026-10-19 ([D149](../../../decisions/log.md#d149)); CurseForge and Overwolf left the same day ([D150](../../../decisions/log.md#d150)), and so did Marvel Rivals ([D151](../../../decisions/log.md#d151)) and Vortex, unused.
-WARDOGS left that evening, since Elytra, the kernel anti-cheat it brought, is signed in Hong Kong ([D207](../../../decisions/log.md#d207)); Helldivers 2 stays under a waiver, with GameGuard, which runs only while the game does ([D208](../../../decisions/log.md#d208)).
+cabin-win took the gaming role from its own winget list until Windows left cabin on 2026-11-28 ([D222](../../../decisions/log.md#d222)); the tag `windows-final` keeps that list.
+League of Legends, the Riot Client and Vanguard, Marvel Rivals and WARDOGS had left it on 2026-10-19 ([D149](../../../decisions/log.md#d149), [D151](../../../decisions/log.md#d151), [D207](../../../decisions/log.md#d207)), and their `fail` rows stay in the register, since Steam could bring them to Arch.
 Emulation stays on Arch ([D62](../../../decisions/log.md#d62)).
 
 ## Opt-in, not installed

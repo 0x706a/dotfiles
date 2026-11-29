@@ -9,7 +9,7 @@ Set `define LAN` to your subnet before `harden.sh` runs, or lose SSH at the next
 | | |
 |---|---|
 | Code | `system/nftables.conf`; installed by `system/harden.sh`; role files from `system/recording-setup.sh`, `system/gaming-setup.sh` and `system/virt-setup.sh` |
-| Runs on | every Arch host on its own hardware (`system/files.tsv`: `/etc/nftables.conf`); a WSL clone has Windows' firewall |
+| Runs on | every Arch host (`system/files.tsv`: `/etc/nftables.conf`) |
 | Needs | nftables (in `packages/metal.txt`), tested 2026-10 |
 | Decided in | applied 2026-10-06 with the [host hardening](hardening.md); cabin's default-deny and Steam Remote Play's opening ruled 2026-10-12 |
 

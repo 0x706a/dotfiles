@@ -4,14 +4,14 @@
 
 A terminal on an Arch host is three programs: kitty draws the window, bash runs the commands, and starship writes the prompt.
 kitty holds the active theme's 16 colors, and the prompt and most tools print in them, so `dram theme` recolors the whole terminal.
-On Windows, Windows Terminal takes kitty's settings and washi's colors.
+Windows Terminal took kitty's settings and washi's colors on Windows until Windows left on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
 
 | | |
 |---|---|
-| Code | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix`, [`dotfiles/.config/btop/`](../../../dotfiles/.config/btop/README.md), [`dotfiles/.config/cava/`](../../../dotfiles/.config/cava/README.md), [`dotfiles/.config/yazi/`](../../../dotfiles/.config/yazi/README.md), `bin/gen-tui-themes.py`; on Windows `install/windows/letterpress/` (generated), `install/windows/dram-windows/look.ps1`, `install/windows/dram-windows/shell/profile.ps1`, `install/windows/modules.pin` |
-| Runs on | each Arch host and WSL clone; kitty and cava with the desktop role (cabin, lantern, campfire); Windows Terminal on cabin-win |
+| Code | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix`, [`dotfiles/.config/btop/`](../../../dotfiles/.config/btop/README.md), [`dotfiles/.config/cava/`](../../../dotfiles/.config/cava/README.md), [`dotfiles/.config/yazi/`](../../../dotfiles/.config/yazi/README.md), `bin/gen-tui-themes.py` |
+| Runs on | each Arch host; kitty and cava with the desktop role (cabin, lantern, campfire) |
 | Needs | kitty 0.49.2, cava 1.0.0 and yazi 26.9.1 from pacman, the other tools from nixpkgs at the versions below, Monaspace 1.400; tested 2026-10 |
-| Decided in | Windows Terminal and the prompt as on Arch ([decided 2026-10-12](../../../decisions/log.md#d86)); fastfetch, ble.sh and duf removed under [the software rules](../../../decisions/0013-software-rules-and-waivers.md) |
+| Decided in | fastfetch, ble.sh and duf removed under [the software rules](../../../decisions/0013-software-rules-and-waivers.md) |
 
 ## How it works
 
@@ -37,7 +37,7 @@ Before each prompt, bash runs starship, which reads `~/.config/starship.toml` an
 | btop, cava | generated theme files ([TUI monitors](#tui-monitors)) | links btop's, splices cava's, then sends both `SIGUSR2` |
 | yazi | a generated flavor for each theme ([yazi](#yazi)) | rewrites two lines of `~/.config/yazi/theme.toml` |
 
-bash, starship, the tools and btop come from Home Manager, and yazi from `packages/base.txt`, so each Arch host and each WSL clone has them.
+bash, starship, the tools and btop come from Home Manager, and yazi from `packages/base.txt`, so each Arch host has them.
 kitty and cava come with the desktop role.
 `EDITOR` and `VISUAL` are vim on each host (`modules/cli.nix`).
 bash-completion, from `packages/base.txt`, completes `dram` on Tab.
@@ -150,108 +150,6 @@ The colors are one flavor per theme, `flavors/letterpress-<id>.yazi`, written by
 `dram theme` sets both the `dark` and the `light` line of `theme.toml` to the theme's flavor: yazi picks between them by the terminal's background, and the theme decides that background.
 [yazi's README](../../../dotfiles/.config/yazi/README.md) has the flavors and how they map the palette.
 
-## Windows
-
-On cabin-win, Windows Terminal hosts each console program, and it is set up item by item as kitty is ([decided 2026-10-12](../../../decisions/log.md#d86)).
-`bin/gen-windows-look.py` writes its keys from washi's palette files into `install/windows/letterpress/wt-settings.json`, and `look.ps1` merges them into Windows Terminal's `settings.json` at each converge.
-
-| kitty | Windows Terminal |
-|---|---|
-| Monaspace Xenon 12 with `calt`, `liga` and `ss01` to `ss03` | the same face, size and features |
-| Symbols Nerd Font Mono for private-use codepoints, through `symbol_map` | `Monaspace Xenon, Symbols Nerd Font Mono` as the face, a fallback list |
-| Monaspace Radon for italics | Xenon's own italic: Windows Terminal takes one family |
-| `cell_height 110%` | `font.cellHeight` `1.1` |
-| bold as a bolder face, in the same ink | `intenseTextStyle` `bold` (the default brightens the ink) |
-| the beam cursor | `cursorShape` `bar` |
-| padding 10 | `padding` `10` |
-| 20,000 lines of scrollback | `historySize` 20000 |
-| the bell as a window alert | `bellStyle` `window` and `taskbar` |
-| the theme's 16 colors | the `Washi` scheme, with `adjustIndistinguishableColors` `never` so the colors stay as given |
-| tabs set as words | `tabWidthMode` `titleLength`, no tab icons |
-| `confirm_os_window_close 0` | `warning.confirmOnClose` `never` |
-| no animation | `disableAnimations` |
-| `active_border_color` the accent, the inactive border `surface0` | the window frame and the unfocused frame, in the theme |
-| the shell integration kitty adds by itself | prompt marks (`autoMarkPrompts`, `showMarksOnScrollbar`) fed by the profile's OSC 133 wrapper ([Prompt](prompt.md#on-windows)) |
-| opacity 0.92 over the paper grain | opacity 100, no acrylic and no grain |
-
-The same file sets Windows Terminal's own theme, `letterpress`: dark, no Mica, the tab row in washi's paper, the active tab in the terminal's background, a tab's close button only on hover, and the settings page dark.
-The default profile is PowerShell 7 when it is installed, and the two PowerShell profiles start with `-NoLogo`, so nothing prints above the first prompt.
-The dropdown lists PowerShell 7, Windows PowerShell and cmd, then the WSL clones under "Arch", then anything else; Azure Cloud Shell, which needs an account, is a disabled profile source.
-`wt-schemes.json` holds the 17 themes as color schemes named after their ids (`Washi`, `Washi Day`, `CRT` and the rest).
-`look.ps1` puts it at `%ProgramData%\Microsoft\Windows Terminal\Fragments\dram\letterpress.json`, a fragment each account on the PC reads.
-A fragment may carry only profiles and schemes, so the theme, the menu and the keys go through `look.ps1`'s merge into `settings.json`: the top-level keys set, `disabledProfileSources` as a union, `newTabMenu` replaced (ours ends in the remaining profiles, so none is lost), `actions` and `keybindings` merged by id and chord, and `profiles.list` by GUID.
-A key or action of your own stays unless its chord is one of kitty's below.
-The fonts come from `install/windows/fonts.pin` ([Typography](../typography/README.md)).
-
-### kitty's keys
-
-`kitty_mod` is Ctrl+Shift on both.
-`KITTY_KEYS` in `bin/gen-windows-look.py` holds the table, writes the `actions` and `keybindings` of `wt-settings.json` from it, and prints this table with `--keymap`; a chord that was a Windows Terminal default elsewhere is rebound, and the command palette (Ctrl+Shift+P) still reaches the old action.
-
-| kitty | Does | Windows Terminal | Action | Note |
-|---|---|---|---|---|
-| `kitty_mod+enter` | `new_window_with_cwd` | `ctrl+shift+enter` | `Dram.SplitAuto` | the split opens in the shell's directory (OSC 9;9 from shell\profile.ps1) |
-| `kitty_mod+\` | `launch --location=vsplit --cwd=current` | `ctrl+shift+\` | `Dram.SplitRight` |  |
-| `kitty_mod+minus` | `launch --location=hsplit --cwd=current` | `ctrl+shift+minus` | `Dram.SplitDown` |  |
-| `kitty_mod+h` | `neighboring_window left` | `ctrl+shift+h` | `Terminal.MoveFocusLeft` | alt+arrows still work |
-| `kitty_mod+j` | `neighboring_window down` | `ctrl+shift+j` | `Terminal.MoveFocusDown` |  |
-| `kitty_mod+k` | `neighboring_window up` | `ctrl+shift+k` | `Terminal.MoveFocusUp` | rebinds clearBuffer |
-| `kitty_mod+l` | `neighboring_window right` | `ctrl+shift+l` | `Terminal.MoveFocusRight` |  |
-| `kitty_mod+t` | `new_tab_with_cwd` | `ctrl+shift+t` | `Terminal.DuplicateTab` | rebinds newTab; the + button still opens the default profile |
-| `kitty_mod+q` | `close_tab` | `ctrl+shift+q` | `Dram.CloseTab` | ctrl+shift+w closes a pane, as before |
-| `kitty_mod+delete` | `clear_terminal reset active` | `ctrl+shift+delete` | `Dram.ClearAll` |  |
-| `kitty_mod+z` | `goto_layout stack` | `ctrl+shift+z` | `Terminal.TogglePaneZoom` |  |
-| - | - | `ctrl+up` | `Dram.PrevPrompt` | to the previous prompt mark |
-| - | - | `ctrl+down` | `Dram.NextPrompt` | to the next prompt mark |
-| `kitty_mod+1` | `goto_tab 1` | `ctrl+shift+1` | `Terminal.SwitchToTab0` | rebinds newTabProfile0; ctrl+alt+1 still does that |
-| `kitty_mod+2` | `goto_tab 2` | `ctrl+shift+2` | `Terminal.SwitchToTab1` | rebinds newTabProfile1; ctrl+alt+2 still does that |
-| `kitty_mod+3` | `goto_tab 3` | `ctrl+shift+3` | `Terminal.SwitchToTab2` | rebinds newTabProfile2; ctrl+alt+3 still does that |
-| `kitty_mod+4` | `goto_tab 4` | `ctrl+shift+4` | `Terminal.SwitchToTab3` | rebinds newTabProfile3; ctrl+alt+4 still does that |
-| `kitty_mod+5` | `goto_tab 5` | `ctrl+shift+5` | `Terminal.SwitchToTab4` | rebinds newTabProfile4; ctrl+alt+5 still does that |
-| `kitty_mod+6` | `goto_tab 6` | `ctrl+shift+6` | `Terminal.SwitchToTab5` | rebinds newTabProfile5; ctrl+alt+6 still does that |
-| `kitty_mod+7` | `goto_tab 7` | `ctrl+shift+7` | `Terminal.SwitchToTab6` | rebinds newTabProfile6; ctrl+alt+7 still does that |
-| `kitty_mod+8` | `goto_tab 8` | `ctrl+shift+8` | `Terminal.SwitchToTab7` | rebinds newTabProfile7; ctrl+alt+8 still does that |
-| `kitty_mod+9` | `goto_tab -1 (the last)` | `ctrl+shift+9` | `Terminal.SwitchToLastTab` | rebinds newTabProfile8 |
-| `kitty_mod+right` | `next_tab` | `ctrl+shift+right` | `Terminal.NextTab` | ctrl+tab too |
-| `kitty_mod+left` | `previous_tab` | `ctrl+shift+left` | `Terminal.PrevTab` |  |
-| `kitty_mod+.` | `move_tab_forward` | `alt+shift+.` | `Terminal.MoveTabForward` | ctrl+shift+, opens the settings file |
-| `kitty_mod+,` | `move_tab_backward` | `alt+shift+,` | `Terminal.MoveTabBackward` |  |
-| - | - | `alt+shift+b` | `Terminal.ToggleBroadcastInput` | type into every pane of the tab |
-
-Copy, paste, the font size (Ctrl+Plus, Ctrl+Minus, Ctrl+0), fullscreen (F11) and Ctrl+Click on a URL are Windows Terminal's defaults and match kitty's.
-kitty's `show_scrollback` pager has no twin yet: `selectOutput`, which would select the last command's output on Ctrl+Shift+G, is in the shell-integration tutorial but not in the settings schema, and it ships once it is seen working on 1.24.
-The hints kitten and `unicode_input` have none (Ctrl+Shift+M marks text with the keyboard; Win+. is the emoji panel).
-
-### The shell
-
-The units `terminal-default-console` and `terminal-default-terminal` in `windows/roles/base.nix` make Windows Terminal the host of each console program.
-conhost, the classic console, draws anything Windows Terminal does not host, and the unit `conhost-letterpress` gives it washi's 16 colors: `ColorTable00` to `ColorTable15` under `HKCU\Console`, from `letterpress/conhost.json`.
-
-PowerShell 7 and Windows PowerShell 5.1 draw the same starship prompt and run the same profile body ([Prompt](prompt.md#on-windows)): `look.ps1` writes a stub to each profile, and the stub dot-sources `C:\ProgramData\dram\shell\profile.ps1`, staged byte for byte from `install/windows/dram-windows/shell/profile.ps1`.
-The body gives the shell what `modules/shell.nix` gives bash, each part guarded by `Get-Command`, so a shell without a tool still starts clean:
-
-| Arch | Windows | From |
-|---|---|---|
-| `ls`, `ll`, `la`, `tree` over eza | the same, as functions | `winget:eza-community.eza` |
-| `cat` over bat, `BAT_THEME` from the theme | the same; `BAT_THEME` from `letterpress/shell.ps1` | `winget:sharkdp.bat` |
-| `fd`, `rg`, `dust` | the same binaries (`grep --color` has no twin; `Select-String` stays) | `winget:sharkdp.fd`, `winget:BurntSushi.ripgrep.MSVC`, `winget:bootandy.dust` |
-| `z`, `zi` | `zoxide init powershell`, `_ZO_FZF_OPTS` from `shell.ps1` | `winget:ajeetdsouza.zoxide` |
-| Ctrl-T, Alt-C over fzf, with the bat and eza previews | PSFzf's chords, the same `FZF_*` variables; `FZF_DEFAULT_OPTS` is the theme's `fzf.opts` plus `--height=40% --layout=reverse --border` | `winget:junegunn.fzf`, PSFzf 2.7.12 from `install/windows/modules.pin` |
-| Ctrl-R over atuin | PSFzf's Ctrl-R over PSReadLine's history | the same |
-| 50,000 lines, no duplicates, no line that starts with a space; Up by prefix; one completion list | `Set-PSReadLineOption` with the same rules, `HistorySearchBackward` on Up, `MenuComplete` on Tab; on PowerShell 7 the history list under the line (PSReadLine 2.2+) | PSReadLine |
-| `EDITOR` vim | `EDITOR` `codium --wait`, when unset | VSCodium |
-| `sudo` | the inbox Sudo for Windows in its `forceNewWindow` mode (the unit `sudo-inbox`) | Windows 24H2 and later |
-| `..` | `..` | the profile |
-
-The seven tools are in `packages/winget/base.txt`, so every Windows PC has them; `k`, `kx`, `kn`, `t`, `vpn*`, `backup*` and `upgrade` stay Arch's.
-PSFzf is a PowerShell Gallery package pinned by sha256: the base role stages the `.nupkg` under `modules\`, `look.ps1` expands it into `psmodules\PSFzf\2.7.12\`, and the profile prepends `C:\ProgramData\dram\psmodules` to `PSModulePath`, so no converge calls the Gallery, which stays untrusted on the PC.
-yazi and btop stay in the WSL clone: yazi's only recommended file-type path on Windows is Git for Windows' `file.exe` ([no Git for Windows](../../../decisions/log.md#d108)), and btop4win's last release is past the Community window; oh-my-posh and gsudo are not needed beside starship and the inbox sudo ([D168](../../../decisions/log.md#d168), [D170](../../../decisions/log.md#d170)).
-
-Windows Terminal makes a profile of its own for each WSL distribution, and the clone's profile takes the defaults above, so it opens in Washi and Monaspace.
-Inside, bash and starship run from Home Manager as on Arch, because `modules/shell.nix` and `modules/cli.nix` apply to the clones.
-cmd keeps its own prompt, in the scheme's colors.
-Git Bash would take a generated mintty theme, and no step runs it because Git for Windows is not installed ([decided 2026-10-12](../../../decisions/log.md#d108)).
-
 ## Use it
 
 ```sh
@@ -262,18 +160,6 @@ rm ~/.config/btop/btop.conf ~/.config/cava/config && dram theme <id>   # seed bo
 ```
 
 `gen-tui-themes.py` prints one `wrote dotfiles/.config/themes/<id>/btop.theme` line for each file it changed, and stays silent when the files are current.
-On Windows, `python3 bin/gen-windows-look.py` writes `install/windows/letterpress/` again after a palette change, and `bin/check.sh` §19 fails while that directory is stale; `python3 bin/gen-windows-look.py --keymap` prints the key table above.
-[Windows look](../themes/windows-look.md) has the push that takes it to the PC.
-After a converge there, these show the shell as declared:
-
-```powershell
-Get-PSReadLineOption | Select-Object MaximumHistoryCount, PredictionViewStyle   # 50000, ListView (7)
-Get-PSReadLineKeyHandler -Chord Ctrl+t, Ctrl+r, Alt+c                           # PSFzf's three
-ls                                                                               # eza's columns
-sudo config                                                                      # forceNewWindow
-```
-
-Ctrl+Shift+Enter then opens a split in the current directory, and a new window's `settings.json` carries the keys of `wt-settings.json`.
 
 ## When it breaks
 
@@ -287,8 +173,4 @@ Ctrl+Shift+Enter then opens a split in the current directory, and a new window's
 
 - bash draws no right-hand prompt since ble.sh left on 2026-10-10, so the duration, the battery and the clock do not show ([Prompt](prompt.md#reading-the-prompt)).
   kitty's notification still marks a long command in a window without focus.
-- No step in a WSL clone runs `dram theme`, so btop, yazi and bat keep their stock colors there, while the prompt and fzf follow washi.
-- Windows Terminal stays at opacity 100 without grain: kitty's 92 % has not been tried there with Windows' transparency effects off.
-- Windows Terminal draws washi: the other 16 schemes are in its list, and `look.ps1` sets Washi as the default again at each converge.
-- On Windows there is no `tldr` (tealdeer is not in winget), no pager for `bat <file>` (Windows has `more`), and Windows PowerShell 5.1 shows no history list (its PSReadLine 2.0.0 predates predictions).
-- Ctrl+Up and Ctrl+Down go to Windows Terminal's marks, so vim or less inside the WSL tab never sees them; Alt+Up and Alt+Down move the pane focus as before.
+- A host without the desktop role runs no `dram theme`, so btop, yazi and bat keep their stock colors there, while the prompt and fzf follow washi.

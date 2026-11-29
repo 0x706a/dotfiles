@@ -18,14 +18,13 @@ No flake output describes the Mac; one may later, through nix-darwin ([decision 
 | Job | Scripts |
 |---|---|
 | check | `bin/check.sh`, which `bin/release.sh` runs first |
-| release and push | `bin/release.sh`, `bin/push-host.sh`, `bin/push-windows.sh`, `bin/sync-dram-repo.sh` ([Releases](../../operations/releases/README.md), [Pushes](../../operations/releases/pushes.md)) |
-| render Windows | `bin/render-windows.sh`, in the `nixos/nix` container ([renderer](../windows/renderer.md)) |
+| release and push | `bin/release.sh`, `bin/push-host.sh`, `bin/sync-dram-repo.sh` ([Releases](../../operations/releases/README.md), [Pushes](../../operations/releases/pushes.md)) |
 | install a machine | `install/get-iso.sh`, `bin/serve-clone.sh` ([Install](../arch/install.md)) |
 | host records | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` |
 | backups | `bin/pull-backups.sh`, run daily by `bin/mac-launchd.sh` while backups run ([Backups](../../operations/backups/README.md)) |
 | secrets | `system/secrets-bootstrap.sh --register` and its siblings |
 | VM tests | `tests/install-vm.sh`, `tests/rollback-vm.sh`, `tests/bootstrap-vm.sh`, `tests/gaming-vm.sh` in QEMU; `tests/yubikey-container.sh` in an amd64 container |
-| generators | `bin/gen-*.py`; `bin/gen-avatar.sh` in a container; `bin/winget-diff.rb` with Homebrew's Ruby |
+| generators | `bin/gen-*.py`; `bin/gen-avatar.sh` in a container |
 
 Everything the Mac runs works with macOS's bash 3.2 and BSD `stat`, `date` and `sed`, and with Apple's `openrsync`.
 Colima shares only `$HOME` with its VM, so the scripts feed a container its files on stdin instead of mounting the scratch directory.
