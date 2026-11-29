@@ -22,7 +22,7 @@ A WSL clone gets the same bundle through its Windows PC, and a Windows PC gets i
 
 ```text
 Mac:  edit, commit -> bin/check.sh -> bin/release.sh -> bin/push-host.sh (bundle: master + tags)
-host: dram update  -> checkout of the channel target -> pacman -Syu -> dram switch -> dram doctor --brief
+host: dram update  -> pacman -Syu -> checkout of the channel target -> dram switch -> dram doctor --brief
 ```
 
 ## Builds and releases
@@ -109,8 +109,9 @@ Without the file the channel is `stable` once a tag exists on the host, and `mai
 
 The slot switch is a checkout.
 The hosts' `~/.local/bin` and `~/.config` are symlinks into `~/git/dotfiles`, so the checkout is the live configuration.
-`dram update` resolves the channel's target on the local refs, then runs `git checkout --detach <tag>` on `stable` or `git checkout master` on `main`.
-It refuses when tracked files have uncommitted edits, and says how to commit, stash or discard them; untracked and ignored files stay out of the way.
+`dram update` resolves the channel's target on the local refs, runs the system steps, and only after `pacman -Syu` has gone through runs `git checkout --detach <tag>` on `stable` or `git checkout master` on `main`, then the switch.
+A refused upgrade leaves the checkout, the build record and the switched build as they were, so a host keeps the dotfiles and the `dram` that were made for the packages it still has.
+It refuses, before pacman runs, when tracked files have uncommitted edits, and says how to commit, stash or discard them; untracked and ignored files stay out of the way.
 
 `dram update --check` adds one line, `dram: <current> -> <target> (N commits)` or `dram: up to date`.
 It exits 7 when nothing at all is pending (no package, no Flatpak, no build), the convention of SteamOS's `steamos-update check`.
@@ -127,13 +128,13 @@ So a push makes a release available on a stable host, and the host's `dram updat
 A release whose annotation contains the word `checkpoint` (`bin/release.sh --checkpoint`) is a build every host passes through on its way to a later one.
 It mirrors the checkpoint builds of SteamOS's `steamos-atomupd`, for a change the next build depends on: a migration in `dram switch`, a renamed state file, a package that must be installed before the one after it.
 When the way from the switched build to the channel's target crosses a checkpoint, `dram update` applies the checkpoint instead and ends with `checkpoint vX reached, run dram update again`, exit 0.
-The way is counted from the build that `dram switch` last applied, not from the checkout: a run that checked out a checkpoint or a later tag and then failed before its switch (pacman refusing, a `sudo` with no terminal) passes through the checkpoint on the next run, even if the checkout has to step back to it.
+The way is counted from the build that `dram switch` last applied, not from the checkout: a run that checked out a checkpoint or a later tag and then failed before its switch (the switch itself failing, or an older `dram` that moved the checkout before pacman) passes through the checkpoint on the next run, even if the checkout has to step back to it.
 A host with no switched build on that way counts from the checkout.
 The second run continues to the target, and `dram update --check` says `via checkpoint vX first` when one lies on the way.
 
 ## The previous build
 
-Before `dram update` or `dram rollback` changes anything, it records the running build under `~/.local/state/dram/builds/<BUILD_ID>/`:
+Before `dram update` or `dram rollback` changes anything, it takes a record of the running build, and files it under `~/.local/state/dram/builds/<BUILD_ID>.<epoch>/`: `dram rollback` at once, `dram update` once `pacman -Syu` has gone through, so a refused upgrade adds no record:
 
 | File | Holds |
 |---|---|

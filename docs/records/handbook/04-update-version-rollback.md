@@ -166,56 +166,68 @@ way (section 7) adds `    via checkpoint vX first (dram update twice)`.
 One command, in this order. Each heading is a `==>` line; the `[ok]` lines are
 what a healthy run prints.
 
-1. **Record the running build.** `Recording the running build (dram rollback
-   goes back to it)` → `[ok] builds/20261006.ac23151 (v2026.10.1, generation 58)`.
-   The snapshot lands under `~/.local/state/dram/builds/<BUILD_ID>/` (section 6)
-   before anything changes.
-2. **Resolve the channel and move the checkout.** `Channel stable`, then one of:
+The system steps come first and the checkout moves only after `pacman -Syu`
+went through, so a refused upgrade leaves the checkout, the build record and the
+switched build as they were: the dotfiles and `dram` stay those of the running
+build, over the packages they were made for.
+
+1. **Resolve the channel.** `Channel stable`, then one of:
    - `[ok] the checkout is the channel target (v2026.10.1 = v2026.10.1)` — nothing
-     to move. If the commit is right but the attachment is wrong it is fixed
-     here: `[ok] detached at v2026.10.1 (a push from the Mac waits for dram
-     update)` on stable, `[ok] attached to master (follows pushes from the Mac)`
-     on main.
-   - `    v2026.10.1 -> v2026.10.2 (N commits)`, then
-     `$ git -C /home/pj/git/dotfiles checkout -q --detach v2026.10.2` (or
-     `checkout -q master`) and `[ok] checkout at v2026.10.2`.
-   - a refusal: uncommitted edits to tracked files stop the run here, with the
-     files listed and
+     to move.
+   - `    v2026.10.1 -> v2026.10.2 (N commits), checked out once the upgrade has
+     gone through` — the move waits for step 10.
+   - a refusal: uncommitted edits to tracked files stop the run here, before
+     anything changed, with the files listed and
      `[x] uncommitted edits to tracked files in /home/pj/git/dotfiles — commit
      them (git -C /home/pj/git/dotfiles commit -a), stash them (git -C
      /home/pj/git/dotfiles stash), or discard (git -C /home/pj/git/dotfiles
      checkout -- <file>); then dram update again`. Untracked and ignored files
-     are never in the way.3. **sudo once**; a keepalive keeps the ticket fresh through the upgrade.
+     are never in the way.
+2. **Record the running build.** `Recording the running build (dram rollback
+   goes back to it)` → `[ok] taken: v2026.10.1, generation 58; filed under
+   builds/ once the upgrade has gone through`.
+3. **sudo once**; a keepalive keeps the ticket fresh through the upgrade.
 4. **Keyring.** `[ok] archlinux-keyring is current`, or `archlinux-keyring
    refreshed first` when `pacman -Qu archlinux-keyring` said it was behind.
 5. **Package cache** `$ sudo paccache -rk2`: two versions of everything stay in
    `/var/cache/pacman/pkg`; that is the offline downgrade path section 6 prints.
 6. **Upgrade** `sudo pacman -Syu` (official + `[dram]` in one transaction; no AUR
-   helper since 2026-10-10, `decisions/0013`) → `[ok] system software up to date`.
+   helper since 2026-10-10, `decisions/0013`) → `[ok] system software up to date`,
+   then `[ok] builds/20261006.ac23151.<epoch> (v2026.10.1, generation 58)`: the
+   record of step 2 lands under `~/.local/state/dram/builds/` (section 6). A
+   refusal ends the run with `[x] pacman -Syu failed — the checkout, the build
+   record and the switched build are unchanged, and nothing below was run`.
 7. **Flatpak** `$ sudo flatpak update -y --noninteractive`.
 8. **pacnew / pacsave** → `[ok] none`, or the list and `[!] merge them with: dram pacnew`.
 9. **Orphans** → `[ok] none`, or the list and the question `Remove them (sudo
     pacman -Rns)? [y/N]`; `n` prints `kept. Later: sudo pacman -Rns $(pacman -Qqdt)`.
-10. **Switch.** `Rebuilding the dram (home-manager flake at /home/pj/git/dotfiles)`
+10. **Checkout.** `$ git -C /home/pj/git/dotfiles checkout -q --detach v2026.10.2`
+    (or `checkout -q master`) and `[ok] checkout at v2026.10.2`, or `[ok] the
+    checkout stays at v2026.10.1`. If the commit is right but the attachment is
+    wrong it is fixed here: `[ok] detached at v2026.10.1 (a push from the Mac
+    waits for dram update)` on stable, `[ok] attached to master (follows pushes
+    from the Mac)` on main.
+11. **Switch.** `Rebuilding the dram (home-manager flake at /home/pj/git/dotfiles)`
     → `[ok] dram rebuilt (current generation active)`; this writes
     `~/.config/dram/release`. A failure prints `[!] dram rebuild FAILED — the
     PREVIOUS generation is still active, nothing broke`; the checkout has
     moved, the generation has not, and `dram version` says so until
     `dram switch` succeeds or `dram rollback` returns.
-11. **Reboot?** `[ok] no reboot needed`, or the reasons and `[!] reboot when
+12. **Reboot?** `[ok] no reboot needed`, or the reasons and `[!] reboot when
     convenient` (section 7).
-12. **Doctor.** `dram doctor --brief`: only warnings, each with its fix.
-13. `==> Done.`
+13. **Doctor.** `dram doctor --brief`: only warnings, each with its fix.
+14. `==> Done.`
 
 Flags (`dram update --help`): `--clean` adds generation expiry and garbage
 collection after the switch (chapter 3; a build whose generation has expired
 cannot be rolled back to), `--full` runs `nix flake update` first and restores
-`flake.lock` if the new pins fail to switch, `--no-switch` stops before 10.
+`flake.lock` if the new pins fail to switch, `--no-switch` skips 11.
 
 ## 6. The previous build — `dram builds`, `dram rollback`
 
-Step 1 of every `dram update` (and of every `dram rollback`) records the build
-that is running under `~/.local/state/dram/builds/<BUILD_ID>/`: `release`
+Every `dram rollback`, and every `dram update` whose `pacman -Syu` went through,
+records the build that ran before it under
+`~/.local/state/dram/builds/<BUILD_ID>.<epoch>/`: `release`
 (the identity file as it was), `pkgs.txt` (`pacman -Q`), `hm-generation`
 (`<id> <store path>`), `commit`. The last five are kept.
 

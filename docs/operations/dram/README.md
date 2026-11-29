@@ -79,19 +79,21 @@ The steps run in this order:
 
 | Step | What happens | Why |
 |---|---|---|
-| 0. The build, then the slot | records the running build under `~/.local/state/dram/builds/<BUILD_ID>/`, then checks out the channel target: `git checkout --detach <tag>` on `stable`, `git checkout master` on `main` | `dram rollback` returns to that record |
+| 0. The plan | resolves the channel target, refuses over uncommitted edits to tracked files, and takes a record of the running build; nothing changes yet | a refusal comes before pacman |
 | 1. sudo | one prompt, kept fresh by a loop | the upgrade can outlast a sudo ticket |
 | 2. Keyring | `pacman -Sy archlinux-keyring`, only when `pacman -Qu archlinux-keyring` says it is behind | a stale keyring is the usual cause of "signature is unknown trust" |
 | 3. Cache trim | `paccache -rk2` before the download | the two kept versions are the offline downgrade path |
-| 4. Upgrade | `sudo pacman -Syu`: the official repos and `[dram]` in one transaction | the hosts have had no AUR helper since 2026-10-10 ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)) |
+| 4. Upgrade | `sudo pacman -Syu`: the official repos and `[dram]` in one transaction; then the record of step 0 is filed under `~/.local/state/dram/builds/<BUILD_ID>.<epoch>/` | the hosts have had no AUR helper since 2026-10-10 ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)); `dram rollback` returns to that record |
 | 5. Flatpak | `flatpak update`, when Flatpak is installed | [Flatpak](../../toolchain/packaging/flatpak.md) |
 | 6. pacnew | `pacdiff -o` lists unmerged configuration files | `dram pacnew` merges them |
 | 7. Orphans | `pacman -Qqdt`, listed and asked about | nothing is removed without a yes |
-| 8. Reboot | says so when the running kernel left the disk, the Hyprland binary changed, or `nvidia-utils` changed | |
+| 8. The slot | checks out the channel target: `git checkout --detach <tag>` on `stable`, `git checkout master` on `main` | the checkout is the live configuration, so it moves only once the packages it was made for are in |
 | 9. Switch | `dram switch`, unless `--no-switch` | |
-| 10. Doctor | `dram doctor --brief`: the warnings only, each with its fix | |
+| 10. Reboot | says so when the running kernel left the disk, the Hyprland binary changed, or `nvidia-utils` changed | |
+| 11. Doctor | `dram doctor --brief`: the warnings only, each with its fix | |
 
 Uncommitted edits to tracked files stop step 0, and the message gives the commit, stash and discard commands.
+When `pacman -Syu` refuses, the run stops at step 4 with the checkout, the build record and the switched build as they were.
 A `checkpoint` release on the way is applied first, and the run ends with "checkpoint vX reached, run dram update again" ([checkpoints](../releases/README.md#checkpoints)).
 The run also refreshes the bar's updates badge (`custom/updates`, signal `SIGRTMIN+8`).
 The Hyprland plugins are `[dram]` packages, so step 4 upgrades them with everything else; cabin rebuilds them when Hyprland moves ([Packaging](../../toolchain/packaging/README.md)).
@@ -101,7 +103,7 @@ Here `pacman -Syu` asks, each `[dram]` PKGBUILD was reviewed when it was vendore
 
 Two steps differ in a WSL clone.
 Before step 0 it runs `dram receive` when the bundle `bin/push-host.sh --wsl` staged in `C:\ProgramData\dram` is newer than the checkout, and `--check` counts that bundle as pending.
-Step 8 becomes "restart the distro": WSL boots Microsoft's kernel, so only an `/etc/wsl.conf` changed since the distro started asks for `wsl.exe --terminate <distro>`.
+Step 10 becomes "restart the distro": WSL boots Microsoft's kernel, so only an `/etc/wsl.conf` changed since the distro started asks for `wsl.exe --terminate <distro>`.
 Inside WSL, `update`, `switch` and `apply` refuse a host file without `form = "wsl"`, and on metal they refuse one with it.
 
 ## `dram receive`

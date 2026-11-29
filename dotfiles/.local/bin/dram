@@ -8,10 +8,11 @@
 #   switch                  apply the Home Manager flake for <user>@<host> (never bare home-manager);
 #                           writes ~/.config/dram/release (the running build's identity)
 #   update [--check] [--full] [--clean] [--no-switch]
-#                           record the build -> check out the channel target -> keyring ->
-#                           paccache -> pacman -Syu -> flatpak -> pacnew -> orphans ->
-#                           reboot? -> switch -> doctor --brief; --check exits 7 when nothing is pending;
-#                           in a WSL clone it first receives a newer staged bundle
+#                           keyring -> paccache -> pacman -Syu (then the previous build is
+#                           recorded) -> flatpak -> pacnew -> orphans -> check out the channel
+#                           target -> switch -> reboot? -> doctor --brief; a refused pacman
+#                           leaves the checkout as it was; --check exits 7 when nothing is
+#                           pending; in a WSL clone it first receives a newer staged bundle
 #   receive [<bundle>] [--force]
 #                           take the branch and tags from a git bundle without ssh (a WSL clone:
 #                           the one bin/push-host.sh --wsl staged in C:\ProgramData\dram)
@@ -208,31 +209,47 @@ builds_newest_first() { # the recorded build directories (names), newest first b
   [ -d "$BUILDS" ] || return 0
   ls -1t "$BUILDS" 2>/dev/null
 }
-record_build() { # snapshot the RUNNING build under builds/<BUILD_ID>.<epoch>/ before anything changes; keep 5
-  # One record per run, never overwritten: a packages-only update leaves commit and
-  # generation unchanged, and the previous pkgs.txt is exactly what `dram rollback`
-  # needs then.
-  local id d old
-  id="$(release_get BUILD_ID)"
+# A record is taken before anything changes and filed under builds/<BUILD_ID>.<epoch>/ once
+# it is wanted: `dram rollback` files it at once, `dram update` only after pacman -Syu went
+# through, so a refused upgrade leaves builds/ as it was. One record per run, never
+# overwritten: a packages-only update leaves commit and generation unchanged, and the
+# previous pkgs.txt is exactly what `dram rollback` needs then. BUILD_STAGE holds the
+# record of the running build until it is filed.
+BUILD_STAGE="$STATE/builds.taken"
+snapshot_build() { # snapshot_build <dir>: the RUNNING build (identity, pacman -Q, HM generation) into <dir>; exit 1 when a write fails
+  local d="$1" line
+  rm -rf "$d" && mkdir -p "$d" || return 1
+  if [ -f "$RELEASE" ]; then cp "$RELEASE" "$d/release" || return 1; else write_release "$d/release" || return 1; fi
+  # an empty list would make `dram rollback` print a reinstall line for every package
+  pacman -Q >"$d/pkgs.txt" 2>/dev/null && [ -s "$d/pkgs.txt" ] || return 1
+  line="$(hm_gen_line | awk '{ for (i = 1; i <= NF; i++) if ($i == "id") print $(i + 1), $(i + 3) }')"
+  printf '%s\n' "$line" >"$d/hm-generation" || return 1
+  line="$(release_get COMMIT "$d/release")"
+  printf '%s\n' "$line" >"$d/commit" || return 1
+}
+file_build() { # file_build <dir>: the snapshot becomes builds/<BUILD_ID>.<epoch>/, newest by mtime; keep 5; prints the record's name
+  local s="$1" id d old
+  id="$(release_get BUILD_ID "$s/release")"
   [ -n "$id" ] || id="$(build_id)"
   d="$BUILDS/$id.$(date +%s)"
-  mkdir -p "$d"
-  if [ -f "$RELEASE" ]; then cp "$RELEASE" "$d/release"; else write_release "$d/release"; fi
-  pacman -Q >"$d/pkgs.txt" 2>/dev/null || true
-  hm_gen_line | awk '{ for (i = 1; i <= NF; i++) if ($i == "id") print $(i + 1), $(i + 3) }' >"$d/hm-generation"
-  release_get COMMIT "$d/release" >"$d/commit"
-  touch "$d"
+  mkdir -p "$BUILDS" && mv "$s" "$d" && touch "$d" || return 1
   builds_newest_first | tail -n +6 | while read -r old; do rm -rf "${BUILDS:?}/$old"; done
   echo "${d##*/}" # the record's directory name: <BUILD_ID>.<epoch>
 }
+record_build() { # snapshot the RUNNING build and file it at once (dram rollback); prints the record's name
+  snapshot_build "$BUILD_STAGE" && file_build "$BUILD_STAGE"
+}
+checkout_refuse_dirty() { # die over uncommitted edits to tracked files: the slot switch would carry them along or lose them
+  local dirty
+  dirty="$(g status --porcelain --untracked-files=no)"
+  [ -n "$dirty" ] || return 0
+  echo "$dirty" | sed 's/^/    /'
+  die "uncommitted edits to tracked files in $REPO — commit them (git -C $REPO commit -a; a detached checkout's commits are kept on a keep-<date> branch), stash them (git -C $REPO stash), or discard (git -C $REPO checkout -- <file>); then dram update again"
+}
 checkout_target() { # checkout_target <ref>: the slot switch; refuses over uncommitted tracked edits
-  local ref="$1" dirty keep
+  local ref="$1" keep
   [ "$(g rev-parse "$ref^{commit}")" != "$(head_sha)" ] && {
-    dirty="$(g status --porcelain --untracked-files=no)"
-    if [ -n "$dirty" ]; then
-      echo "$dirty" | sed 's/^/    /'
-      die "uncommitted edits to tracked files in $REPO — commit them (git -C $REPO commit -a; a detached checkout's commits are kept on a keep-<date> branch), stash them (git -C $REPO stash), or discard (git -C $REPO checkout -- <file>); then dram update again"
-    fi
+    checkout_refuse_dirty
     # A detached checkout (channel stable) with local commits: `checkout --detach
     # <tag>` would leave them reachable only from the reflog. Park them on a branch
     # first. On a branch (channel main) the branch itself keeps them.
@@ -590,7 +607,8 @@ cmd_receive() {
 # Omarchy-style order, pacman-wiki-correct: keyring first (only when it is
 # actually behind), trim the cache BEFORE
 # downloading (what is left is the offline downgrade path), one full -Syu,
-# then everything that depends on the new packages.
+# then everything that depends on the new packages: the checkout of the new
+# build last, just before its switch.
 update_usage() {
   cat <<'EOF'
 usage: dram update [--check] [--full] [--clean] [--no-switch]
@@ -602,10 +620,13 @@ usage: dram update [--check] [--full] [--clean] [--no-switch]
                restored if the rebuilt dram fails to switch
   --clean      also expire HM generations >7d and nix-collect-garbage
   --no-switch  skip `dram switch` at the end
-Before anything changes the running build is recorded under
-~/.local/state/dram/builds/ (dram rollback goes back to it), then the checkout
-moves to the channel target (dram channel): the latest v* tag on stable, master
-on main. A release tagged "checkpoint" on the way from the switched build is
+The system steps come first (keyring, paccache, pacman -Syu, flatpak); the
+checkout moves to the channel target (dram channel: the latest v* tag on stable,
+master on main) only after pacman -Syu went through, then the switch. A refused
+upgrade leaves the checkout, the build record and the switched build as they
+were. The running build is recorded before pacman runs and filed under
+~/.local/state/dram/builds/ (dram rollback goes back to it) once the upgrade has
+gone through. A release tagged "checkpoint" on the way from the switched build is
 applied first, even when an earlier failed run left the checkout past it; run
 dram update again after it. In a WSL clone a newer bundle staged in
 C:\ProgramData\dram (bin/push-host.sh --wsl) is received first (dram receive),
@@ -757,6 +778,9 @@ cmd_update() {
   # --- 0a) a WSL clone: the bundle its Windows PC holds -----------------------
   # No ssh reaches the clone; bin/push-host.sh --wsl leaves the release in Windows'
   # C:\ProgramData\dram. Taken in first, so the channel target below sees its tags.
+  # This is the push arriving: a clone detached at a release (stable) only gains refs,
+  # and one on a branch (main) is reset to the pushed tip, as bin/push-host.sh resets a
+  # metal host on main when it pushes; the update's own checkout waits for pacman.
   if [ "$(platform)" = wsl ]; then
     if staged_newer; then
       cmd_receive || die "the staged bundle was not received (above); nothing else was run"
@@ -765,16 +789,20 @@ cmd_update() {
     fi
   fi
 
-  # --- 0) the previous build, then the slot switch ---------------------------
-  # Record what runs NOW (identity, pacman -Q, HM generation) so `dram rollback`
-  # has a "previous build"; then move the checkout to the channel target. A
-  # checkpoint tag between here and the target is applied first (atomupd's
-  # rule: some builds must be passed through, not jumped over).
-  say "Recording the running build (dram rollback goes back to it)"
-  local rec
-  rec="$(record_build)"
-  ok "builds/$rec ($(release_get VERSION_ID "$BUILDS/$rec/release"), generation $(cut -d' ' -f1 "$BUILDS/$rec/hm-generation"))"
-  local target="" CHECKPOINT=""
+  # --- 0) the plan: the target, a checkout that can move, the running build ----
+  # The system steps run first, and the checkout moves only after pacman -Syu went
+  # through. The checkout is the live configuration (~/.config and ~/.local/bin link
+  # into it), so a refused upgrade must leave the dotfiles, this dram, the build
+  # record and the switched build as they were, over the packages they were made
+  # for. Nothing in the system steps reads the checkout: pacman.conf, its [dram]
+  # Include and the [dram] key are /etc's (system/pacman-dram-repo.sh, run by hand),
+  # and the pacman hooks are copies under /etc and /usr/local/lib. Here, before
+  # anything changes: the target from the refs, with a checkpoint on the way counted
+  # from the switched build (atomupd's rule: some builds must be passed through, not
+  # jumped over); the refusal over uncommitted edits, so it comes before pacman; and
+  # the running build's record (identity, pacman -Q, HM generation), filed under
+  # builds/ once the upgrade has gone through.
+  local target="" CHECKPOINT="" rec
   say "Channel $(channel)"
   target="$(channel_target)"
   # counted from the switched build, so a checkpoint an earlier failed run checked out
@@ -787,18 +815,13 @@ cmd_update() {
     warn "nothing to follow yet on this host (no $([ "$(channel)" = stable ] && echo 'v* tag' || echo 'master branch')) — the checkout stays at $(head_name)"
   elif [ "$(g rev-parse "$target^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
     ok "the checkout is the $([ -n "$CHECKPOINT" ] && echo checkpoint || echo 'channel target') ($target = $(head_name))"
-    # same commit, wrong attachment: a stable host attached to master would
-    # follow the next plain push; a main host detached would not follow any
-    if [ "$target" = master ] && ! g symbolic-ref -q HEAD >/dev/null; then
-      run git -C "$REPO" checkout -q master && ok "attached to master (follows pushes from the Mac)"
-    elif [ "$target" != master ] && g symbolic-ref -q HEAD >/dev/null; then
-      run git -C "$REPO" checkout -q --detach "$target" && ok "detached at $target (a push from the Mac waits for dram update)"
-    fi
   else
-    echo "    $(head_name) -> $target ($(g rev-list --count "HEAD...$target") commits)"
-    checkout_target "$target"
-    ok "checkout at $(head_name)"
+    echo "    $(head_name) -> $target ($(g rev-list --count "HEAD...$target") commits), checked out once the upgrade has gone through"
+    checkout_refuse_dirty
   fi
+  say "Recording the running build (dram rollback goes back to it)"
+  snapshot_build "$BUILD_STAGE" || die "could not record the running build in $BUILD_STAGE (pacman -Q, or a write to $STATE failed) — nothing was changed"
+  ok "taken: $(release_get VERSION_ID "$BUILD_STAGE/release"), generation $(cut -d' ' -f1 "$BUILD_STAGE/hm-generation"); filed under builds/ once the upgrade has gone through"
 
   sudo_keepalive
 
@@ -831,8 +854,16 @@ cmd_update() {
   # paru left the hosts 2026-10-10 (decisions/0013: Community): anything from the
   # AUR is vendored into pkgbuilds/ and built on the builder.
   say "Upgrading system software (official repos + [dram]) via pacman -Syu"
-  run sudo pacman -Syu || die "pacman -Syu failed — nothing below was run (see docs/operations/releases/README.md)"
+  if ! run sudo pacman -Syu; then
+    rm -rf "$BUILD_STAGE"
+    die "pacman -Syu failed — the checkout, the build record and the switched build are unchanged, and nothing below was run; dram update --check says what is pending (docs/operations/releases/README.md)"
+  fi
   ok "system software up to date"
+  if rec="$(file_build "$BUILD_STAGE")"; then
+    ok "builds/$rec ($(release_get VERSION_ID "$BUILDS/$rec/release"), generation $(cut -d' ' -f1 "$BUILDS/$rec/hm-generation"))"
+  else
+    warn "the record of the build before this upgrade could not be filed under $BUILDS: dram rollback has no record of this run"
+  fi
   badge_refresh # waybar custom/updates
 
   # --- 4b) Flatpak apps (Vesktop, LocalSend — docs/toolchain/packaging/flatpak.md) ---------------
@@ -876,6 +907,24 @@ cmd_update() {
     echo "nvidia-utils changed $nv_before -> $(pkgver nvidia-utils)" >"$STATE/reboot-required"
   elif [ "$hypr_before" != "$(pkgver hyprland)" ] && [ -n "$hypr_before" ]; then
     echo "hyprland changed $hypr_before -> $(pkgver hyprland)" >"$STATE/reboot-required"
+  fi
+
+  # --- 7a) the slot switch: the checkout moves to the target planned in 0) -------
+  if [ -n "$target" ]; then
+    say "Checkout"
+    if [ "$(g rev-parse "$target^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
+      ok "the checkout stays at $(head_name)"
+      # same commit, wrong attachment: a stable host attached to master would
+      # follow the next plain push; a main host detached would not follow any
+      if [ "$target" = master ] && ! g symbolic-ref -q HEAD >/dev/null; then
+        run git -C "$REPO" checkout -q master && ok "attached to master (follows pushes from the Mac)"
+      elif [ "$target" != master ] && g symbolic-ref -q HEAD >/dev/null; then
+        run git -C "$REPO" checkout -q --detach "$target" && ok "detached at $target (a push from the Mac waits for dram update)"
+      fi
+    else
+      checkout_target "$target"
+      ok "checkout at $(head_name)"
+    fi
   fi
 
   # --- 7) the dram (Home Manager flake) --------------------------------------
@@ -1988,7 +2037,9 @@ rollback_build() {
     return 1
   }
   say "Recording the running build first (dram rollback again = forward)"
-  ok "builds/$(record_build)"
+  local rec
+  rec="$(record_build)" || die "could not record the running build under $BUILDS (pacman -Q, or a write to $STATE failed) — nothing was changed"
+  ok "builds/$rec"
   if [ "$commit" != "$(head_sha)" ]; then
     say "Checkout"
     if [ "$(g rev-parse -q --verify master 2>/dev/null)" = "$commit" ]; then checkout_target master; else checkout_target "$commit"; fi

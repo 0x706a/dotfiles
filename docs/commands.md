@@ -144,10 +144,11 @@ and backups, and the [dram] package repo. Every command answers --help.
   switch                  apply the Home Manager flake for <user>@<host> (never bare home-manager);
                           writes ~/.config/dram/release (the running build's identity)
   update [--check] [--full] [--clean] [--no-switch]
-                          record the build -> check out the channel target -> keyring ->
-                          paccache -> pacman -Syu -> flatpak -> pacnew -> orphans ->
-                          reboot? -> switch -> doctor --brief; --check exits 7 when nothing is pending;
-                          in a WSL clone it first receives a newer staged bundle
+                          keyring -> paccache -> pacman -Syu (then the previous build is
+                          recorded) -> flatpak -> pacnew -> orphans -> check out the channel
+                          target -> switch -> reboot? -> doctor --brief; a refused pacman
+                          leaves the checkout as it was; --check exits 7 when nothing is
+                          pending; in a WSL clone it first receives a newer staged bundle
   receive [<bundle>] [--force]
                           take the branch and tags from a git bundle without ssh (a WSL clone:
                           the one bin/push-host.sh --wsl staged in C:\ProgramData\dram)
