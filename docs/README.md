@@ -42,9 +42,6 @@ How the pages are written: [the style guide](records/style.md).
 
 A new division or directorate is a chart row in `docs/map.tsv` (a line that starts with `=`) and its README; `python3 bin/gen-org-doc.py` then redraws the chart here and on the front page.
 
-## Frozen pages
-
-[`docs/history/`](history/README.md) holds dated pages about how the hosts got where they are.
-They describe an older tree with the names and commands of their time, are not maintained, and the link check leaves them out.
+## A pointer page
 
 [`case-display.md`](case-display.md) only points to [the package's README](../pkgbuilds/dram-case-display/README.md); it stays because the packaged script's `see:` line names it, until that package's next release changes the line.

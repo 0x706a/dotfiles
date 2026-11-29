@@ -19,7 +19,7 @@
 #   5. no python program hiding behind a .sh name
 #   6. docs at any depth: every relative Markdown link and #anchor resolves, every
 #      backticked repo path exists, every see: line of a script header names a real
-#      path (bin/check-docs.py links see; docs/history/ and decisions/0007 excluded)
+#      path (bin/check-docs.py links see; decisions/0007 and decisions/0028 excluded)
 #   7. no tracked secrets
 #   8. flake.lock age (warn > 60 days)
 #   9. every /usr/bin/<bin> referenced by modules/*.nix is a package in a manifest
@@ -325,9 +325,9 @@ done
 # --- 6) docs: links, backticked paths and see: lines resolve ----------------------------
 # Every tracked *.md at any depth: a relative link and its #anchor must resolve, a
 # backticked repo path (`system/...`) must exist, from the root or the page's directory;
-# `...`, ALL-CAPS segments (inventory/OLD/) and newbox are placeholders. docs/history/ holds
-# frozen pages that describe a different tree on purpose (its README says so), and
-# decisions/0007 (the rice -> dram rename) tabulates the old paths next to the new ones. On
+# `...`, ALL-CAPS segments (inventory/OLD/) and newbox are placeholders. decisions/0007 (the
+# rice -> dram rename) and decisions/0028 (the tidy names) tabulate the old paths next to the
+# new ones. On
 # decisions/ and CHANGELOG.md, which record what was, a path that left the tree for a tag
 # (ARCHIVED in bin/check-docs.py) resolves there; every other page cites only what exists.
 # Then the see: line of every script and module header. DOCS_GUARDS sets warn or fail.

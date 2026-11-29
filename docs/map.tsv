@@ -63,7 +63,6 @@ docs/map.tsv	records	-	chart	docs/README.md
 docs/open.md	records	-	open	docs/open.md
 docs/records/	records	-	-	docs/records/README.md
 docs/records/handbook/	records	handbook	-	docs/records/handbook/README.md
-docs/history/	records	-	history	docs/history/README.md
 bin/check-docs.py	records	-	checks	docs/records/README.md
 
 # --- Platforms --------------------------------------------------------------------------

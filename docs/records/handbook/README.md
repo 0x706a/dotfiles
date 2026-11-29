@@ -59,4 +59,3 @@ The depth behind each chapter lives in the directorates of [the org chart](../..
 
 Each script answers `--help`, and [Common tasks](../../operations/README.md#common-tasks) says which command to reach for.
 The decisions behind the chapters are indexed in [decisions](../../../decisions/README.md).
-[History](../../history/README.md) holds dated pages about how the hosts got here; they are not maintained.

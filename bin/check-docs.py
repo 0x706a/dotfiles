@@ -10,10 +10,10 @@ Checks that the documentation holds together, with the standard library only.
   reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
-           exists; docs/history/ (frozen pages), decisions/0007 and decisions/0028
-           (old paths tabulated beside the new) are left out, and on a page that records
-           what was (decisions/, CHANGELOG.md) a path that left the tree for a tag
-           (ARCHIVED below) resolves there
+           exists; decisions/0007 and decisions/0028 (old paths tabulated beside the
+           new) are left out, and on a page that records what was (decisions/,
+           CHANGELOG.md) a path that left the tree for a tag (ARCHIVED below) resolves
+           there
   see      every repo path on a `see:` line of a script or module header exists (and
            its #anchor, when it has one)
   private  tracked text carries none of the words this clone keeps out of the tree:
@@ -49,9 +49,8 @@ SELF = "bin/check-docs.py"
 TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles", "inventory",
            "decisions", "pkgbuilds", "secrets", "windows", "tests", "keys", "templates",
            ".github", "LICENSES")
-# Pages that describe another tree on purpose: frozen history, the rename tables.
-LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"),
-              re.compile(r"^decisions/0028-"))
+# Pages that describe another tree on purpose: the rename tables.
+LINKS_SKIP = (re.compile(r"^decisions/0007-"), re.compile(r"^decisions/0028-"))
 # The pages that record what was: the decisions and the release notes. A path they cite may
 # have left the tree since; it resolves at the tag that keeps it (ARCHIVED). Every other page
 # describes the tree as it is, so a path it cites must exist.
