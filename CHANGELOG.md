@@ -5,6 +5,15 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 How a section is written: `docs/records/changelog.md`.
 
+## v2026.11.2 (2026-11-28)
+
+Battle.net on cabin's Arch runs through umu-launcher instead of Lutris, which needs 7zip; dram apply --help and the leftover-package check say what they do.
+
+### Changed
+- gaming: Battle.net through umu-launcher, not Lutris
+- pkgbuilds: BUILDLOG for wowup-bin 2.25.5
+- dram apply --help says what --yes does with ask hooks; maintenance names held leftovers
+
 ## v2026.11.1 (2026-11-28)
 
 World of Warcraft and Hearthstone run on cabin's Arch through Lutris, with WowUp for their add-ons; the Hyprland plugins follow hyprland 0.57.2, and dram update no longer skips a checkpoint after a failed run.
