@@ -85,6 +85,9 @@
       adaptiveSync = lib.mkOption { type = lib.types.bool; default = false; description = "VRR in gamescope (ADAPTIVE_SYNC); off until tested on this driver."; };
       hdr = lib.mkOption { type = lib.types.bool; default = false; description = "HDR in gamescope (ENABLE_GAMESCOPE_HDR); off — gamescope#1593 on NVIDIA."; };
       forceComposition = lib.mkOption { type = lib.types.bool; default = false; description = "GAMESCOPE_COMPOSITE_FORCE=1, the first workaround for overlay corruption on NVIDIA (gamescope#1964)."; };
+      # The launchers whose closed software is waived for this host alone (Battle.net D216,
+      # Hytale D219; decisions/log.md#d221): on, the gaming role links battlenet and hytale.
+      waivedLaunchers = lib.mkOption { type = lib.types.bool; default = false; description = "Link the waived game launchers (battlenet, hytale) on this host; their waivers name it."; };
     };
     # Off by default so a brand-new host can `dram switch` before its age key is
     # registered in .sops.yaml (docs/security/identity/secrets.md).

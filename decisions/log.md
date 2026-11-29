@@ -1515,3 +1515,12 @@ Should the game move to Easy Anti-Cheat Linux v2, which Epic announced on 2026-1
 cabin-win's side of D208 goes with the change that takes Windows off cabin.
 
 Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`manual:helldivers-2`), `docs/toolchain/profiles/gaming.md`
+
+### D221
+
+The waived game launchers, `battlenet` (Battle.net, [D216](#d216)) and `hytale` ([D219](#d219)), are linked only on a host that sets `dram.gaming.waivedLaunchers`, and only cabin does, since both waivers name cabin; the gaming role alone no longer brings them to lantern.
+umu-launcher stays in the gaming role: it passes the three rules on its own.
+The chat role (Mumble and Halloy) goes to lantern as well as cabin.
+
+Decided 2026-11-28 · Security › Software supply · `modules/options.nix` (`dram.gaming.waivedLaunchers`), `modules/gaming.nix`, `modules/hosts/cabin.nix`, `modules/hosts/lantern.nix`
+

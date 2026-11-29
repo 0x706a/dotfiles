@@ -26,5 +26,7 @@
     secrets.enable = false;
     isLaptop = false;
     gpu = "nvidia";
+    # Battle.net and Hytale, whose waivers (D216, D219) name this host alone (D221)
+    gaming.waivedLaunchers = true;
   };
 }

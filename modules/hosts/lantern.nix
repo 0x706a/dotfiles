@@ -15,7 +15,7 @@
   dram = {
     hostName = "lantern";
     user = "ranger";
-    roles = [ "desktop" "gaming" "dump-kit" "re-lab" "sysadmin" "dev" "college" "office" "telephony" ];   # one line: install/lib/roles.sh reads it with grep (decisions/0009)
+    roles = [ "desktop" "gaming" "dump-kit" "re-lab" "sysadmin" "dev" "college" "office" "chat" "telephony" ];   # one line: install/lib/roles.sh reads it with grep (decisions/0009)
     address = "lantern";   # the Mac's ssh name for it (the LAN's DNS or ~/.ssh/config), as ranger@
     # sops-nix off until this install's age key is in .sops.yaml (docs/security/identity/secrets.md)
     secrets.enable = false;

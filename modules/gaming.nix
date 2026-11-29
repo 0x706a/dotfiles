@@ -25,7 +25,7 @@ let
     ++ lib.optional g.forceComposition (line "GAMESCOPE_COMPOSITE_FORCE" 1);
 in
 {
-  config = lib.mkIf (lib.elem "gaming" config.dram.roles) {
+  config = lib.mkMerge [ (lib.mkIf (lib.elem "gaming" config.dram.roles) {
     assertions = [{
       assertion = (g.width == null) == (g.height == null);
       message = "dram.gaming: set width and height together, or neither.";
@@ -56,6 +56,9 @@ in
       run mkdir -p "$HOME/.local/share/Steam"
       run bash -c 'n=$(nproc 2>/dev/null || echo 4); printf "unShaderBackgroundProcessingThreads %s\nunShaderHighPriorityProcessingThreads %s\n" $(( n > 1 ? n / 2 : 1 )) "$n" > "$HOME/.local/share/Steam/steam_dev.cfg"'
     '';
+  })
+  # The waived launchers, only where their waivers reach (dram.gaming.waivedLaunchers, D221).
+  (lib.mkIf (lib.elem "gaming" config.dram.roles && g.waivedLaunchers) {
     # Battle.net for World of Warcraft and Hearthstone (D216, D218): `battlenet` runs it through
     # umu-launcher in the prefix ~/games/battlenet, and the desktop entry starts it from the
     # launcher and Gaming Mode's non-Steam shortcuts.
@@ -64,5 +67,5 @@ in
     # Hytale (D219): `hytale` installs Hypixel's Flatpak bundle, pinned by sha256, on its first
     # run and starts the launcher; the bundle's own desktop entry starts it after that.
     home.file.".local/bin/hytale".source = dram.link ".local/bin/hytale";
-  };
+  }) ];
 }
