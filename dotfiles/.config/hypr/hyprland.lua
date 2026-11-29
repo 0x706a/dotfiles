@@ -383,8 +383,10 @@ hl.config({
 
 -- Plugins (packages hyprland-plugin-hyprtasking / -hyprfocus from [dram],
 -- registered with hl.plugin.load above). Guarded: Hyprland loads
--- them after this file runs, which triggers a config reload; on the first pass
--- hl.plugin.<name> is nil and these blocks are skipped. See docs/design/shell-and-bars/keybinds.md.
+-- them after this file runs, which triggers a config reload; on the first pass,
+-- or with a plugin skipped or failed, its block is skipped. hyprtasking shows as
+-- hl.plugin.hyprtasking (its Lua functions); hyprfocus registers none, so its
+-- block asks hl.get_loaded_plugins() (pluginLoaded above). See docs/design/shell-and-bars/keybinds.md.
 if hl.plugin ~= nil and hl.plugin.hyprtasking ~= nil then
   hl.config({
     plugin = {
@@ -400,7 +402,7 @@ if hl.plugin ~= nil and hl.plugin.hyprtasking ~= nil then
     },
   })
 end
-if hl.plugin ~= nil and hl.plugin.hyprfocus ~= nil then
+if pluginLoaded("hyprfocus") then
   hl.config({
     plugin = {
       hyprfocus = {
