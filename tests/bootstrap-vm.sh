@@ -1,55 +1,73 @@
 #!/usr/bin/env bash
-# usage: bootstrap-vm.sh [--keep]
+# usage: bootstrap-vm.sh [--keep] [--accel tcg|kvm]
 #
-# Test tier T2b on the Mac: the first boot of a machine install/arch-install.sh made,
+# Test tier T2b: the first boot of a machine install/arch-install.sh made,
 # the way handbook 01 §6 runs it. Boots the T2 disk (made first with `tests/install-vm.sh
 # --roles desktop --sys-gib 28`) through a throwaway qcow2 overlay, commits the host file
 # the installer wrote (a flake sees only tracked files), runs `install/bootstrap.sh --yes`
 # over ssh (phases 1-5 unasked; `dram apply --yes` skips the ask hooks; phase 6's
 # hardening question is answered no), then checks what the chapter promises: the role's
 # packages, ly enabled, Nix and the Home Manager generation, `dram` on PATH in a login
-# shell, `dram doctor --brief`. The T2 disk itself is never written. Slow under TCG (Nix
-# builds the user layer): an hour or more. Logs in ~/vm-bench/t2b.
+# shell, `dram doctor --brief`. The T2 disk itself is never written. About 22 minutes
+# under TCG on the Mac (2026-10-11), most of it Nix building the user layer; minutes under
+# KVM on cabin (tests/lib/vm-host.sh chooses). Logs in VM_DIR/t2b.
 #
 #   --keep        keep the overlay afterwards (default: removed)
+#   --accel A     tcg or kvm (default: kvm where /dev/kvm opens, tcg elsewhere)
 #   -h, --help    this text
 #
+# env:  DRAM_VM_DIR   VM_DIR instead of ~/vm-bench (the Mac) or /data/vm/bench (cabin)
 # exit: 0 bootstrap finished and every check passed · 1 a stage failed · 2 bad usage
-# see: docs/records/handbook/01-install.md, tests/install-vm.sh
+# see: docs/records/handbook/01-install.md, tests/install-vm.sh, tests/lib/vm-host.sh
 
-KEEP=0
-case "${1:-}" in
-  "") ;;
-  --keep) KEEP=1 ;;
-  -h | --help)
-    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
-    exit 0
-    ;;
-  *)
-    sed -n '2s/^# \{0,1\}//p' "$0" >&2
-    exit 2
-    ;;
-esac
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib/vm-host.sh
+. "$REPO/tests/lib/vm-host.sh"
+KEEP=0 ACCEL=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep) KEEP=1 ;;
+    --accel)
+      [ $# -ge 2 ] && vm_accel_ok "$2" || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      ACCEL="$2"
+      shift
+      ;;
+    -h | --help)
+      sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      sed -n '2s/^# \{0,1\}//p' "$0" >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
 
 set -uo pipefail
-BASE="$HOME/vm-bench/t2"
-W="$HOME/vm-bench/t2b"
-FW=/opt/homebrew/share/qemu
+vm_host_init "$ACCEL" 6144 || exit 1
+BASE="$VM_DIR/t2"
+W="$VM_DIR/t2b"
 PORT=2224
 die() {
   echo "t2b: FAIL — $*" >&2
   exit 1
 }
 log() { echo "t2b: $(date +%T) $*"; }
+log "$(vm_banner), work dir $W"
+vm_need qemu-system-x86_64 qemu-img ssh expect || exit 1
 [ -f "$BASE/disk.qcow2" ] && [ -f "$BASE/vars.fd" ] || die "no T2 disk — run tests/install-vm.sh --roles desktop --sys-gib 28 first"
-mkdir -p "$W"
+vm_workdir "$W" || exit 1
 rm -f "$W/overlay.qcow2" "$W/boot.log"
 qemu-img create -q -f qcow2 -b "$BASE/disk.qcow2" -F qcow2 "$W/overlay.qcow2" || die "qemu-img overlay"
 cp "$BASE/vars.fd" "$W/vars.fd"
 
 log "booting the T2 disk through an overlay — tail -f $W/boot.log"
-qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 6144 -accel "tcg,thread=multi" \
-  -drive "if=pflash,format=raw,readonly=on,file=$FW/edk2-x86_64-code.fd" \
+qemu-system-x86_64 -machine q35 "${VM_QEMU_ACCEL[@]}" -smp "$VM_SMP" -m "$VM_MEM" \
+  -drive "if=pflash,format=raw,readonly=on,file=$VM_FW_CODE" \
   -drive "if=pflash,format=raw,file=$W/vars.fd" \
   -drive "file=$W/overlay.qcow2,if=none,id=d0" -device "virtio-blk-pci,drive=d0,serial=VMTEST1" \
   -display none -no-reboot -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:22" -device virtio-net-pci,netdev=n0 \
@@ -92,7 +110,9 @@ vmssh() {
   " >/dev/null
 }
 
-log "committing the host file, then install/bootstrap.sh --yes (Nix under TCG: an hour or more) — tail -f $W/bootstrap.log"
+eta="16.5 min under TCG on the Mac, most of it Nix"
+[ "$VM_ACCEL" = kvm ] && eta="minutes under KVM"
+log "committing the host file, then install/bootstrap.sh --yes ($eta) — tail -f $W/bootstrap.log"
 vmssh 14400 "$W/bootstrap.log" 'cd ~/git/dotfiles && git add modules/hosts/vmtest.nix && git -c user.name=t2b -c user.email=t2b@localhost commit -qm "hosts: vmtest" && bash install/bootstrap.sh --yes; echo "== BOOTSTRAP_RC=$?"'
 rc="$(sed -n 's/.*== BOOTSTRAP_RC=\([0-9]*\).*/\1/p' "$W/bootstrap.log" | tail -1)"
 log "bootstrap exit ${rc:-?}"

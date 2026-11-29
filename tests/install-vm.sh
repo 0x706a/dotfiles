@@ -1,27 +1,34 @@
 #!/usr/bin/env bash
-# usage: install-vm.sh [--keep] [--boot-only] [--bench] [--roles LIST] [--sys-gib N]
+# usage: install-vm.sh [--keep] [--boot-only] [--bench] [--roles LIST] [--sys-gib N] [--accel tcg|kvm]
 #
-# Test tier T2 on the Mac (tests/README.md): an unattended
+# Test tier T2 (tests/README.md): an unattended
 # install into a QEMU x86_64 VM, then a boot of the installed disk with checks
 # over ssh. Uses the pinned, verified ISO (install/get-iso.sh), OVMF without
-# Secure Boot (tests/rollback-vm.sh adds it), TCG emulation (slow: tens of minutes) and a local
-# http server that serves tests/install-vm-auto.sh and a tarball of this repo. Work dir:
-# ~/vm-bench/t2 (disk image, firmware vars, logs).
+# Secure Boot (tests/rollback-vm.sh adds it) and a local http server that serves
+# tests/install-vm-auto.sh and a tarball of this repo. Under KVM on cabin (a few minutes),
+# under TCG on the Mac (7.5 minutes on the M4 Pro, 2026-10-11): tests/lib/vm-host.sh
+# chooses. Work dir: VM_DIR/t2 (disk image, firmware vars, logs), VM_DIR being ~/vm-bench
+# on the Mac and /data/vm/bench on cabin.
 #
 #   --keep        keep the disk image afterwards (default: keep too; --clean drops it)
 #   --boot-only   skip the install, boot the existing disk and run the checks
 #   --bench       the cabin bench preset (decisions/0017): two disks — system + data pool
-#                 and a work pool — in ~/vm-bench/t2-bench (the plain T2 disk is untouched)
+#                 and a work pool — in VM_DIR/t2-bench (the plain T2 disk is untouched)
 #   --roles LIST  the new host's roles, comma-separated (default sysadmin; tests/bootstrap-vm.sh
 #                 needs desktop)
 #   --sys-gib N   the system pool's size (default: the preset's; 12 GiB is too small for
 #                 the desktop role plus Nix)
+#   --accel A     tcg or kvm (default: kvm where /dev/kvm opens, tcg elsewhere)
 #   -h, --help    this text
 #
+# env:  DRAM_VM_DIR   VM_DIR instead of ~/vm-bench (the Mac) or /data/vm/bench (cabin)
 # exit: 0 installed, booted and every check passed · 1 a stage failed · 2 bad usage
-# see: decisions/0010-install-path.md
+# see: decisions/0010-install-path.md, tests/lib/vm-host.sh
 
-BOOT_ONLY=0 BENCH=0 ROLES=sysadmin SYS_GIB=""
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib/vm-host.sh
+. "$REPO/tests/lib/vm-host.sh"
+BOOT_ONLY=0 BENCH=0 ROLES=sysadmin SYS_GIB="" ACCEL=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -31,6 +38,14 @@ while [ $# -gt 0 ]; do
     --keep) ;;
     --boot-only) BOOT_ONLY=1 ;;
     --bench) BENCH=1 ;;
+    --accel)
+      [ $# -ge 2 ] && vm_accel_ok "$2" || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      ACCEL="$2"
+      shift
+      ;;
     --roles | --sys-gib)
       [ $# -ge 2 ] && [[ $2 =~ ^[a-z0-9,-]+$ ]] || {
         sed -n '2s/^# \{0,1\}//p' "$0" >&2
@@ -48,24 +63,25 @@ while [ $# -gt 0 ]; do
 done
 
 set -uo pipefail
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-W="$HOME/vm-bench/t2"
-[ "$BENCH" = 1 ] && W="$HOME/vm-bench/t2-bench"
-FW=/opt/homebrew/share/qemu
+vm_host_init "$ACCEL" 4096 || exit 1
+W="$VM_DIR/t2"
+[ "$BENCH" = 1 ] && W="$VM_DIR/t2-bench"
 # shellcheck source=install/iso.pin
 . "$REPO/install/iso.pin"
-ISO="$HOME/vm-bench/iso/archlinux-$VERSION-x86_64.iso"
-mkdir -p "$W"
+ISO="$VM_DIR/iso/archlinux-$VERSION-x86_64.iso"
+vm_workdir "$W" || exit 1
 die() {
   echo "t2: FAIL — $*" >&2
   exit 1
 }
 log() { echo "t2: $(date +%T) $*"; }
+log "$(vm_banner), work dir $W"
+vm_need qemu-system-x86_64 qemu-img bsdtar python3 ssh expect || exit 1
 
 bash "$REPO/install/get-iso.sh" "$(dirname "$ISO")" >/dev/null || die "ISO not verified"
 
-QEMU=(qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -accel "tcg,thread=multi"
-  -drive "if=pflash,format=raw,readonly=on,file=$FW/edk2-x86_64-code.fd"
+QEMU=(qemu-system-x86_64 -machine q35 "${VM_QEMU_ACCEL[@]}" -smp "$VM_SMP" -m "$VM_MEM"
+  -drive "if=pflash,format=raw,readonly=on,file=$VM_FW_CODE"
   -drive "if=pflash,format=raw,file=$W/vars.fd"
   -drive "file=$W/disk.qcow2,if=none,id=d0" -device "virtio-blk-pci,drive=d0,serial=VMTEST1"
   -display none -no-reboot)
@@ -78,20 +94,21 @@ if [ "$BOOT_ONLY" = 0 ]; then
   rm -f "$W/disk.qcow2" "$W/install.log" "$W/boot.log"
   qemu-img create -q -f qcow2 "$W/disk.qcow2" 40G || die "qemu-img"
   [ "$BENCH" = 1 ] && { qemu-img create -q -f qcow2 "$W/work.qcow2" 20G || die "qemu-img (work)"; }
-  cp "$FW/edk2-i386-vars.fd" "$W/vars.fd"
+  cp "$VM_FW_VARS" "$W/vars.fd"
   rm -rf "$W/kernel" && mkdir -p "$W/kernel" "$W/www"
   bsdtar -xf "$ISO" -C "$W/kernel" arch/boot/x86_64/vmlinuz-linux arch/boot/x86_64/initramfs-linux.img || die "extract kernel"
   uuid="$(bsdtar -xOf "$ISO" loader/entries/01-archiso-linux.conf | sed -n 's/.*archisosearchuuid=\([^ ]*\).*/\1/p')"
   [ -n "$uuid" ] || die "no archisosearchuuid in the ISO"
   cp "$REPO/tests/install-vm-auto.sh" "$W/www/vm-auto.sh"
-  # the working tree as it is now, .git included (the installed host gets a checkout);
-  # without macOS's AppleDouble ._* files, which git reads as broken pack indexes
-  COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$REPO" -cf "$W/www/dotfiles.tar" . || die "tar"
+  # the working tree as it is now, .git included (the installed host gets a checkout)
+  vm_tar_repo "$REPO" "$W/www/dotfiles.tar" || die "tar"
   (cd "$W/www" && exec python3 -m http.server 8000 --bind 127.0.0.1 >"$W/http.log" 2>&1) &
   HTTP=$!
   trap 'kill $HTTP 2>/dev/null' EXIT
   sleep 1
-  log "installing (TCG; expect 20-60 min) — tail -f $W/install.log"
+  eta="7 to 10 min"
+  [ "$VM_ACCEL" = kvm ] && eta="a few minutes"
+  log "installing ($VM_ACCEL; expect $eta) — tail -f $W/install.log"
   APPEND="archisobasedir=arch archisosearchuuid=$uuid script=http://10.0.2.2:8000/vm-auto.sh console=ttyS0,115200"
   if [ "$BENCH" = 1 ]; then
     # the bench preset at VM scale: a 16 GiB system pool, the serial console for the checks

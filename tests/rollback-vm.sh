@@ -1,37 +1,54 @@
 #!/usr/bin/env bash
-# usage: rollback-vm.sh
+# usage: rollback-vm.sh [--accel tcg|kvm]
 #
-# Test tiers T2-SB and T3 on the Mac (tests/README.md):
+# Test tiers T2-SB and T3 (tests/README.md):
 # boots a COPY of the disk tests/install-vm.sh installed, with the Secure Boot OVMF
 # in Setup Mode and a swtpm TPM 2.0, then over ssh: full upgrade, snapper +
 # sbctl, system/snapshots-setup.sh, system/secureboot-setup.sh --yes; reboot and
 # check Secure Boot is enforcing; install a package (pre/post snapshots + a
 # signed boot entry per snapshot); boot that snapshot entry once (read-only,
 # overlay); roll back to it with dram-snapshot and check the package is gone.
-# Work dir ~/vm-bench/t3; the T2 disk is never modified.
+# Under KVM on cabin, under TCG on the Mac (9 min 37 s on the M4 Pro, 2026-10-11):
+# tests/lib/vm-host.sh chooses. Work dir VM_DIR/t3; the T2 disk is never modified.
 #
+#   --accel A     tcg or kvm (default: kvm where /dev/kvm opens, tcg elsewhere)
 #   -h, --help    this text
 #
+# env:  DRAM_VM_DIR   VM_DIR instead of ~/vm-bench (the Mac) or /data/vm/bench (cabin)
 # exit: 0 every check passed · 1 a stage failed · 2 bad usage
-# see: decisions/0011-disk-boot-secure-boot-snapshots.md
+# see: decisions/0011-disk-boot-secure-boot-snapshots.md, tests/lib/vm-host.sh
 
-case "${1:-}" in
-  "") ;;
-  -h | --help)
-    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
-    exit 0
-    ;;
-  *)
-    sed -n '2s/^# \{0,1\}//p' "$0" >&2
-    exit 2
-    ;;
-esac
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib/vm-host.sh
+. "$REPO/tests/lib/vm-host.sh"
+ACCEL=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --accel)
+      [ $# -ge 2 ] && vm_accel_ok "$2" || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      ACCEL="$2"
+      shift
+      ;;
+    -h | --help)
+      sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      sed -n '2s/^# \{0,1\}//p' "$0" >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
 
 set -uo pipefail
-W="$HOME/vm-bench/t3"
-T2="$HOME/vm-bench/t2/disk.qcow2"
-FW=/opt/homebrew/share/qemu
-mkdir -p "$W/tpm"
+vm_host_init "$ACCEL" 4096 || exit 1
+W="$VM_DIR/t3"
+T2="$VM_DIR/t2/disk.qcow2"
+vm_workdir "$W/tpm" || exit 1
 die() {
   echo "t3: FAIL — $*" >&2
   pkill -f "$W/disk.qcow2" 2>/dev/null
@@ -39,12 +56,13 @@ die() {
   exit 1
 }
 log() { echo "t3: $(date +%T) $*"; }
+log "$(vm_banner), work dir $W"
 [ -f "$T2" ] || die "no T2 disk — run tests/install-vm.sh first"
-command -v swtpm >/dev/null || die "swtpm missing (brew install swtpm)"
+vm_need qemu-system-x86_64 qemu-img swtpm python3 ssh expect || die "a tool is missing"
 
 log "copy of the T2 disk, Secure Boot firmware in Setup Mode, swtpm"
 qemu-img create -q -f qcow2 -b "$T2" -F qcow2 "$W/disk.qcow2" || die "overlay"
-cp "$FW/edk2-i386-vars.fd" "$W/vars.fd"
+cp "$VM_FW_VARS" "$W/vars.fd"
 rm -rf "$W/tpm" && mkdir -p "$W/tpm"
 
 N=0
@@ -55,9 +73,9 @@ boot() { # boot <tag>: start the VM, wait for a login prompt on the serial conso
   pkill -f "$W/swtpm.sock" 2>/dev/null
   rm -f "$W/swtpm.sock"
   swtpm socket --tpm2 --tpmstate "dir=$W/tpm" --ctrl "type=unixio,path=$W/swtpm.sock" --daemon || die "swtpm"
-  qemu-system-x86_64 -machine q35,smm=on -cpu max -smp 4 -m 4096 -accel "tcg,thread=multi" \
-    -global driver=cfi.pflash01,property=secure,value=on \
-    -drive "if=pflash,format=raw,readonly=on,file=$FW/edk2-x86_64-secure-code.fd" \
+  qemu-system-x86_64 -machine q35,smm=on "${VM_QEMU_ACCEL[@]}" -smp "$VM_SMP" -m "$VM_MEM" \
+    "${VM_FW_SECURE_ARGS[@]}" \
+    -drive "if=pflash,format=raw,readonly=on,file=$VM_FW_SECURE" \
     -drive "if=pflash,format=raw,file=$W/vars.fd" \
     -drive "file=$W/disk.qcow2,if=none,id=d0" -device "virtio-blk-pci,drive=d0,serial=VMTEST1" \
     -chardev "socket,id=chrtpm,path=$W/swtpm.sock" -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0 \
@@ -112,7 +130,7 @@ FAILS=0
 
 # the T2 disk carries the repo as it was at install time: serve the current tree
 mkdir -p "$W/www"
-COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" -cf "$W/www/dotfiles.tar" . || die "tar"
+vm_tar_repo "$REPO" "$W/www/dotfiles.tar" || die "tar"
 (cd "$W/www" && exec python3 -m http.server 8001 --bind 127.0.0.1 >"$W/http.log" 2>&1) &
 HTTP=$!
 trap 'kill $HTTP 2>/dev/null' EXIT

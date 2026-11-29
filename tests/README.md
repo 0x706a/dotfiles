@@ -2,12 +2,13 @@
 
 [Operations](../docs/operations/README.md) › [Quality](../docs/operations/quality/README.md) › Tests
 
-The tests behind the tiers T0 to T4: static checks anywhere, real packages in a container, installs in a VM on the Mac, a rollback drill, and smoke tests on the machines.
+The tests behind the tiers T0 to T4: static checks anywhere, real packages in a container, installs in a VM, a rollback drill, and smoke tests on the machines.
+The VMs run under KVM on cabin and under TCG on the Mac.
 `bin/check.sh` runs the T0 tests on each change, and the rest run by hand.
 
 | | |
 |---|---|
-| Needs | bash and python3 for T0; Colima with an amd64 Arch container for T1; QEMU, edk2's OVMF and swtpm for T2 and T3; tested on the Mac in 2026-10 |
+| Needs | bash and python3 for T0; Colima with an amd64 Arch container for T1; QEMU, edk2's OVMF, swtpm and expect for T2 and T3, on the Mac or on cabin; tested on the Mac in 2026-10, the KVM path written on 2026-11-28 and not yet run |
 | Copy alone | no: each test drives this repo's scripts; the VM harness of `install-vm.sh` and `install-vm-auto.sh` is the part worth borrowing |
 | License | MIT |
 
@@ -17,7 +18,7 @@ The tests behind the tiers T0 to T4: static checks anywhere, real packages in a 
 |---|---|---|
 | T0 | the static checks: `bin/check.sh` with shellcheck and shfmt, the T0 tests against stand-ins in a temp directory, and `nix flake check` for each host | any machine with bash; Nix in a container on the Mac |
 | T1 | real packages: each Arch host's declared set resolves in one transaction against today's repos and a stand-in `[dram]`, and the hooks work against Arch's own files | a throwaway amd64 Arch container: under Colima on the Mac, and `archlinux:base` in the daily canary |
-| T2 | a whole install: the pinned ISO, `install/arch-install.sh` unattended, the first boot with checks over ssh; T2-SB adds Secure Boot, and T2b runs `install/bootstrap.sh` on the result | QEMU on the Mac |
+| T2 | a whole install: the pinned ISO, `install/arch-install.sh` unattended, the first boot with checks over ssh; T2-SB adds Secure Boot, and T2b runs `install/bootstrap.sh` on the result | QEMU: under KVM on cabin, under TCG on the Mac (`lib/vm-host.sh` chooses) |
 | T3 | the rollback drill: a package installed, its snapshot's boot entry booted, the system rolled back to it | the same VM |
 | T4 | smoke tests on hardware: Gaming Mode on NVIDIA, a game, each emulator with an owned dump, OBS into the recorder | the machines themselves |
 
@@ -29,7 +30,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 |---|---|
 | T0 | bash, git and python3; no network and no root |
 | T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` (or `archlinux:base`) for `linux/amd64`; pacman's download sandbox does not run under Rosetta or in a CI container, so the T1 tests turn it off inside the container; the network, for the mirror |
-| T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
+| T2, T3 | on the Mac, Homebrew's QEMU (x86_64 under TCG on Apple silicon), its edk2 firmware with the Secure Boot build, swtpm, and the expect macOS ships; on cabin, a `/dev/kvm` this user can open, the `sysadmin` role's qemu-base, edk2-ovmf and swtpm, and expect, which no list installs (`sudo pacman -S expect`); on both, python3's `http.server`, the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`, and room under VM_DIR: `~/vm-bench` on the Mac, capped at 150 GB, and `/data/vm/bench` on cabin, which must be the user's (`sudo install -d -o pj /data/vm/bench`); `DRAM_VM_DIR` moves it |
 
 ## Copy it alone
 
@@ -45,6 +46,8 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 - `.github/workflows/canary.yml` runs `host-packages-container.sh` every day in GitHub Actions, beside `bin/check-pkgdeps.py`, and opens an issue when either fails.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - The later tests leave the T2 disk unwritten: `bootstrap-vm.sh`, `rollback-vm.sh` and `gaming-vm.sh` work on a copy or an overlay.
+- `lib/vm-host.sh` is sourced by the VM tests, so they choose once: KVM with `-cpu host`, 8 vCPUs and twice the memory where `/dev/kvm` opens, TCG as before elsewhere; the firmware paths of Homebrew or of Arch's edk2-ovmf; VM_DIR.
+  Each test takes `--accel tcg|kvm` and prints the choice on its first line.
 
 ## Files
 
@@ -64,10 +67,11 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 | `push-bundle.sh` | T0 | what a push and the installer's clone carry: `install/lib/bundle.sh`, `bin/push-host.sh` against a stand-in ssh and `bin/serve-clone.sh --out`, in a repo with tags `master` does not reach; only `master` and its own tags travel, and a `--tags` bundle is refused | `bin/check.sh` §25 |
 | `host-packages-container.sh` | T1 | each Arch host's declared set (what `dram apply` declares there) through `pacman -Sp` in one transaction, from an empty package database, against today's mirror and a stand-in `[dram]` that `bin/check-pkgdeps.py --stubs` and makepkg make from the recipes; `--list` prints the sets anywhere | daily in `.github/workflows/canary.yml`; by hand in the container |
 | `yubikey-container.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
-| `install-vm.sh`, `install-vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
-| `bootstrap-vm.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand on the Mac, an hour or more |
-| `rollback-vm.sh` | T2-SB, T3 | Secure Boot enforcing with swtpm, snapshots with signed boot entries, a snapshot boot, the rollback | by hand on the Mac |
-| `gaming-vm.sh` | T2 | a real switch from the desktop into Gaming Mode through ly and polkit | by hand on the Mac |
+| `install-vm.sh`, `install-vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand: 7.5 min under TCG on the Mac (2026-10-11), minutes under KVM on cabin |
+| `bootstrap-vm.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand: about 22 min under TCG on the Mac, less under KVM |
+| `rollback-vm.sh` | T2-SB, T3 | Secure Boot enforcing with swtpm, snapshots with signed boot entries, a snapshot boot, the rollback | by hand: 9.6 min under TCG on the Mac, less under KVM |
+| `gaming-vm.sh` | T2 | a real switch from the desktop into Gaming Mode through ly and polkit | by hand: 3.7 min under TCG on the Mac; on cabin with `/srv/dram` as its PKGDIR |
+| `lib/vm-host.sh` | none | the accelerator, firmware, VM_DIR and sizes the VM tests share | sourced by the VM tests |
 
 ## Run them
 
@@ -77,6 +81,14 @@ tests/install-vm.sh                                   # T2: install, boot, check
 tests/install-vm.sh --roles desktop --sys-gib 28      # the disk tests/bootstrap-vm.sh needs
 tests/bootstrap-vm.sh                                 # T2b
 tests/rollback-vm.sh                                  # T2-SB and T3, on a copy of the T2 disk
+```
+
+On cabin the same VM tests run under KVM, in `/data/vm/bench`:
+
+```sh
+tests/install-vm.sh                                   # T2 under KVM; its first line names the accelerator
+tests/rollback-vm.sh                                  # T2-SB and T3
+tests/gaming-vm.sh /srv/dram                          # Gaming Mode, with the [dram] packages as built
 ```
 
 Each T1 test's header holds its `docker run` line: the container mounts the repo read-only at `/repo` and runs the test as root.

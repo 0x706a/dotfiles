@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# usage: gaming-vm.sh [PKGDIR]
+# usage: gaming-vm.sh [--accel tcg|kvm] [PKGDIR]
 #
-# Test tier T2 for Gaming Mode switching (decisions/0012), best-effort on the Mac: boots a
+# Test tier T2 for Gaming Mode switching (decisions/0012), best-effort: boots a
 # COPY of the disk tests/install-vm.sh installed, installs ly, polkit, Hyprland, gamescope and
 # the built [dram] packages (gamescope-session, gamescope-session-steam, dram-gaming-mode
-# from PKGDIR, default ~/vm-bench/gaming/pkgs, where the built packages are copied), then
-# drives a real switch:
+# from PKGDIR: on the Mac VM_DIR/gaming/pkgs by default, where the built packages are
+# copied; on cabin /srv/dram, given as PKGDIR), then drives a real switch:
 #   1. a request for "Desktop" + a restart of ly@tty2 -> ly 1.4.1 autologins pj;
 #   2. inside that session the real `steamos-session-select gaming` -> os-session-select
 #      -> pkexec (polkit: the active session, no password) -> session-switch, which
@@ -14,30 +14,56 @@
 #      polkit; `session-switch --finish` refuses to run under pkexec.
 # A VM has no GPU for Hyprland, so /usr/local/bin/start-hyprland is a stand-in that logs
 # which session started it (and makes the one switch); everything else is the real chain.
-# Work dir ~/vm-bench/gaming; the T2 disk is never modified.
+# Under KVM on cabin, under TCG on the Mac (3 min 40 s on the M4 Pro, 2026-10-11):
+# tests/lib/vm-host.sh chooses. Work dir VM_DIR/gaming; the T2 disk is never modified.
 #
+#   --accel A     tcg or kvm (default: kvm where /dev/kvm opens, tcg elsewhere)
 #   -h, --help    this text
 #
+# env:  DRAM_VM_DIR   VM_DIR instead of ~/vm-bench (the Mac) or /data/vm/bench (cabin)
 # exit: 0 every check passed · 1 a stage failed · 2 bad usage
-# see: docs/toolchain/profiles/gaming.md, pkgbuilds/dram-gaming-mode/REVIEW.md
+# see: docs/toolchain/profiles/gaming.md, pkgbuilds/dram-gaming-mode/REVIEW.md, tests/lib/vm-host.sh
 
-case "${1:-}" in
-  -h | --help)
-    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
-    exit 0
-    ;;
-  -*)
-    sed -n '2s/^# \{0,1\}//p' "$0" >&2
-    exit 2
-    ;;
-esac
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tests/lib/vm-host.sh
+. "$REPO/tests/lib/vm-host.sh"
+ACCEL="" PKGDIR=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --accel)
+      [ $# -ge 2 ] && vm_accel_ok "$2" || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      ACCEL="$2"
+      shift
+      ;;
+    -h | --help)
+      sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    -*)
+      sed -n '2s/^# \{0,1\}//p' "$0" >&2
+      exit 2
+      ;;
+    *)
+      [ -z "$PKGDIR" ] || {
+        sed -n '2s/^# \{0,1\}//p' "$0" >&2
+        exit 2
+      }
+      PKGDIR="$1"
+      ;;
+  esac
+  shift
+done
 
 set -uo pipefail
-PKGDIR="${1:-$HOME/vm-bench/gaming/pkgs}"
-W="$HOME/vm-bench/gaming"
-T2="$HOME/vm-bench/t2/disk.qcow2"
-FW=/opt/homebrew/share/qemu
+vm_host_init "$ACCEL" 4096 || exit 1
+PKGDIR="${PKGDIR:-$VM_DIR/gaming/pkgs}"
+W="$VM_DIR/gaming"
+T2="$VM_DIR/t2/disk.qcow2"
 PORT=2224
+vm_workdir "$W" || exit 1
 rm -rf "$W/www" # a package from an earlier run would be offered twice
 mkdir -p "$W/www"
 die() {
@@ -46,6 +72,8 @@ die() {
   exit 1
 }
 log() { echo "gaming-vm: $(date +%T) $*"; }
+log "$(vm_banner), work dir $W"
+vm_need qemu-system-x86_64 qemu-img python3 ssh expect || die "a tool is missing"
 [ -f "$T2" ] || die "no T2 disk — run tests/install-vm.sh first"
 for p in gamescope-session gamescope-session-steam dram-gaming-mode; do
   ls "$PKGDIR"/$p-[0-9r]*.pkg.tar.zst >/dev/null 2>&1 || die "no $p package in $PKGDIR (build pkgbuilds/ first)"
@@ -53,16 +81,19 @@ done
 
 log "copy of the T2 disk, plain UEFI"
 qemu-img create -q -f qcow2 -b "$T2" -F qcow2 "$W/disk.qcow2" || die "overlay"
-cp "$FW/edk2-i386-vars.fd" "$W/vars.fd"
-cp "$PKGDIR"/*.pkg.tar.zst "$W/www/"
+cp "$VM_FW_VARS" "$W/vars.fd"
+# only the three packages: cabin's /srv/dram holds every [dram] package, gigabytes of them
+for p in gamescope-session gamescope-session-steam dram-gaming-mode; do
+  cp "$PKGDIR"/$p-[0-9r]*.pkg.tar.zst "$W/www/" || die "copy $p from $PKGDIR"
+done
 (cd "$W/www" && exec python3 -m http.server 8002 --bind 127.0.0.1 >"$W/http.log" 2>&1) &
 HTTP=$!
 trap 'kill $HTTP 2>/dev/null' EXIT
 FILES="$(cd "$W/www" && printf "%s\n" gamescope-session-r*.pkg.tar.zst gamescope-session-steam-r*.pkg.tar.zst dram-gaming-mode-*.pkg.tar.zst | tr '\n' ' ')"
 
 rm -f "$W/boot.log"
-qemu-system-x86_64 -machine q35 -cpu max -smp 4 -m 4096 -accel "tcg,thread=multi" \
-  -drive "if=pflash,format=raw,readonly=on,file=$FW/edk2-x86_64-code.fd" \
+qemu-system-x86_64 -machine q35 "${VM_QEMU_ACCEL[@]}" -smp "$VM_SMP" -m "$VM_MEM" \
+  -drive "if=pflash,format=raw,readonly=on,file=$VM_FW_CODE" \
   -drive "if=pflash,format=raw,file=$W/vars.fd" \
   -drive "file=$W/disk.qcow2,if=none,id=d0" -device "virtio-blk-pci,drive=d0,serial=VMTEST1" \
   -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:22" -device virtio-net-pci,netdev=n0 \
@@ -104,7 +135,7 @@ check() { # check <name> <cmd>
   fi
 }
 
-log "installing ly, polkit, hyprland, gamescope + the built packages (TCG: slow)"
+log "installing ly, polkit, hyprland, gamescope + the built packages ($VM_ACCEL)"
 vm 3600 "sudo pacman -Syu --noconfirm --needed ly polkit hyprland gamescope" | tr -d '\r' | tail -3 || die "pacman -S"
 vm 600 "cd /tmp && for f in $FILES; do curl -fsSO http://10.0.2.2:8002/\$f || exit 1; done && sudo pacman -U --noconfirm $FILES" | tr -d '\r' | tail -3 || die "pacman -U"
 
