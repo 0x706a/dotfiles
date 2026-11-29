@@ -68,6 +68,7 @@ On 2026-10-19 the Arch side carries 13 waivers and the Windows side 9.
 | Battle.net on Arch, through umu-launcher | FOSS | cabin | 2026-11-28 ([D216](../../../decisions/log.md#d216), [D218](../../../decisions/log.md#d218)) | 2027-10-12 |
 | Helldivers 2, with nProtect GameGuard, its kernel anti-cheat | FOSS | cabin-win | 2026-10-19 ([D208](../../../decisions/log.md#d208)) | 2027-10-19 |
 | Hytale's launcher on Arch, Hypixel's Flatpak bundle pinned by sha256 | FOSS | cabin | 2026-11-28 ([D219](../../../decisions/log.md#d219)) | 2027-10-12 |
+| Helldivers 2 on Arch, through Steam and Proton, its Easy Anti-Cheat with no kernel driver | FOSS | cabin | 2026-11-28 ([D220](../../../decisions/log.md#d220)) | 2027-10-19 |
 | TeamSpeak | FOSS | the chat role, every build | 2026-10-12 ([D46](../../../decisions/log.md#d46)) | 2027-10-12 |
 
 Three waivers have no row, because no list installs them as a package:

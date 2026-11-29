@@ -195,6 +195,12 @@ Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); cabin-win has it 
 
 `dram doctor` accepts this one Flatpak from outside Flathub.
 
+## Helldivers 2
+
+Steam installs it and Proton runs it ([D220](../../../decisions/log.md#d220)).
+Since patch 7.2.0 of 2026-10-20 its anti-cheat is Easy Anti-Cheat with Proton support on: under Proton that is a Linux library inside the game's own process, so no anti-cheat runs in the kernel.
+ProtonDB rates the game gold.
+
 ## On Windows
 
 cabin-win takes the gaming role from `packages/winget/gaming.txt`, and nothing starts at sign-in (`install/windows/dram-windows/autostart.ps1`).
