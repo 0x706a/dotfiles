@@ -222,6 +222,10 @@ Until that login, the Hyprland already running keeps the plugins it has loaded.
 Once the rebuilt packages are installed, the next login loads them, and `hyprctl plugin list` shows them.
 When Arch rebuilds the same Hyprland version against a new minor release of hyprutils or another hypr library, the stamp still matches, but the plugin's own hash check refuses it with a red "Failed to load plugin" note: raise its `pkgrel` and build again.
 
+`dram doctor` (its supply section) reads `/usr/share/dram/hyprland-plugins/<pkgname>.built-for`, which each plugin package installs with the hyprland `pkgver` it was built against.
+It warns when that differs from the installed hyprland (the plugin is stale: rebuild it), and before the upgrade, when the sync databases offer a hyprland the plugin was not built for: `Arch has hyprland X; …`, with this section as the fix.
+A package from before that file is read by its `hyprland=` pin instead.
+
 `hyprland.lua` loads both from `[dram]` with `hl.plugin.load("/usr/lib/hyprland/libhyprtasking.so")` and `…/libhyprfocus.so`.
 hyprpm left on 2026-10-06, and a host without `[dram]` runs without the plugins.
 

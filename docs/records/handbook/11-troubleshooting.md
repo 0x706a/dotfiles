@@ -127,7 +127,7 @@ checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `d
 | `[dram] repo has N package(s), pkgbuilds/manifest.txt lists M` | `dram pkgs list \| wc -l` | on cabin `dram pkgs build && dram pkgs publish`; then `bin/sync-dram-repo.sh` from the Mac |
 | `unaccounted foreign package: X` | `pacman -Qi X` (`Packager`, install date) | vendor it into `pkgbuilds/` (`docs/toolchain/packaging/README.md` §7), or `sudo pacman -Rns X` |
 | `[i] listed but not installed here: …` | — | information: declared for another host (a role package on a host without that role) |
-| `plugin package X built for hyprland A, hyprland is B` | `pacman -Q hyprland` | on cabin `dram pkgs build hyprland-plugin-hyprtasking hyprland-plugin-hyprfocus && dram pkgs publish`, then `dram update` here |
+| `plugin package X is built for hyprland A, hyprland is B`, or `Arch has hyprland C; plugin package X is built for A` | `pacman -Q hyprland`; `cat /usr/share/dram/hyprland-plugins/X.built-for` | on cabin `dram pkgs build hyprland-plugin-hyprtasking hyprland-plugin-hyprfocus && dram pkgs publish`, then `dram update` here |
 | `N package(s) with altered files outside /etc` | `pacman -Qkk <pkg>`; `pacman -Qo <file>` | compare with the cached package and reinstall per `docs/security/software-supply/integrity.md`, "Reacting to an altered file" |
 | `N orphaned package(s)` | `pacman -Qqdt` | `sudo pacman -Rns $(pacman -Qqdt)`; `dram update` asks the same question |
 | `dram pkgs check` refuses a package name | the name exists in an official repo (`pacman -Si <name>`) | `[dram]` sits above `[core]` and would shadow it silently; list it in `pkgbuilds/OVERRIDES` only on purpose |

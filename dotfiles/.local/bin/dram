@@ -705,7 +705,7 @@ upgrade_blocker() {
   local out rc
   local -a db=()
   [ -z "${1:-}" ] || db=(--dbpath "$1")
-  out="$(pacman -Sup --print-format '%n' --color never --logfile /dev/null ${db[@]+"${db[@]}"} 2>&1)"
+  out="$(LC_ALL=C pacman -Sup --print-format '%n' --color never --logfile /dev/null ${db[@]+"${db[@]}"} 2>&1)"
   rc=$?
   [ "$rc" -eq 0 ] && return 0
   grep -E '^(error|::)' <<<"$out" || head -3 <<<"$out"
@@ -1191,6 +1191,70 @@ names_of() { # package names from a manifest: own-line comments, `name` or `name
   [ -f "$1" ] || return 0
   grep -vE '^[[:space:]]*(#|$)' "$1" | awk '{print $1}' | sed 's/[=<>].*//' | sort -u
 }
+# The hyprland pkgver each plugin package was built against: <pkgname>.built-for, one line
+PLUGINS_BUILT_FOR=/usr/share/dram/hyprland-plugins
+# same_hyprland <built-for> <hyprland version>: a built-for with a pkgrel compares whole,
+# one without compares with the pkgver alone; an epoch is left out of both
+same_hyprland() {
+  local want="${1#*:}" have="${2#*:}"
+  [[ "$want" == *-* ]] || have="${have%-*}"
+  [ "$want" = "$have" ]
+}
+# sync_pkgver <pkg>: the newest version the sync databases offer, pacman's own or the copy
+# checkupdates keeps fresh for the bar (CHECKUPDATES_DB's default), whichever is newer
+sync_pkgver() {
+  local v w db="${CHECKUPDATES_DB:-${TMPDIR:-/tmp}/checkup-db-${UID}/}"
+  v="$(LC_ALL=C pacman -Si "$1" 2>/dev/null | awk '$1 == "Version" && v == "" { v = $3 } END { print v }')"
+  if [ -d "$db/sync" ]; then
+    w="$(LC_ALL=C pacman -Si --dbpath "$db" "$1" 2>/dev/null | awk '$1 == "Version" && v == "" { v = $3 } END { print v }')"
+    if [ -n "$w" ] && { [ -z "$v" ] || [ "$(vercmp "$w" "$v" 2>/dev/null)" = 1 ]; }; then v="$w"; fi
+  fi
+  echo "$v"
+}
+# doctor_plugins <recipes dir>: Hyprland plugins are ABI-bound to the Hyprland they were
+# built against. A plugin package installs $PLUGINS_BUILT_FOR/<pkgname>.built-for, the
+# hyprland pkgver of its build, which is compared with the installed hyprland (the plugin
+# is stale until rebuilt) and with the one Arch's sync databases offer (rebuild before the
+# upgrade brings it). A package from before the file is read by its hyprland= pin: the
+# installed package's depends, else its PKGBUILD's.
+doctor_plugins() {
+  local pk="$1" f hv sv pin pkg how hit=0 bad=0 seen=" "
+  hv="$(pkgver hyprland)"
+  if [ -z "$hv" ]; then
+    dskip "hyprland not installed — plugin/Hyprland version match"
+    return 0
+  fi
+  sv="$(sync_pkgver hyprland)"
+  for f in "$PLUGINS_BUILT_FOR"/*.built-for "$REPO/$pk"/*/PKGBUILD; do
+    [ -f "$f" ] || continue
+    if [[ "$f" == *.built-for ]]; then
+      pkg="$(basename "$f" .built-for)" how="built for"
+      pin="$(tr -d '[:space:]' <"$f")"
+    else
+      pkg="$(basename "$(dirname "$f")")" how="pinned to"
+      case "$seen" in *" $pkg "*) continue ;; esac
+      grep -qE "hyprland[=<>'\" )]" "$f" || continue
+      grep -qE '^[[:space:]]*(make)?depends=.*hyprland' "$f" || grep -qE "^[[:space:]]*['\"]?hyprland[=<>]" "$f" || continue
+      pin="$(LC_ALL=C pacman -Qi "$pkg" 2>/dev/null | sed -n 's/^Depends On *: //p' | grep -oE '(^| )hyprland=[^ ]+' | head -1 | sed 's/^ *hyprland=//')"
+      [ -n "$pin" ] || pin="$(grep -oE "hyprland=[^'\" )]+" "$f" | head -1 | sed 's/^hyprland=//')"
+    fi
+    seen="$seen$pkg "
+    hit=1
+    if [ -z "$pin" ]; then
+      dinfo "$pkg depends on hyprland without a = pin, and installs no $PLUGINS_BUILT_FOR/$pkg.built-for"
+    elif ! same_hyprland "$pin" "$hv"; then
+      dwarn "plugin package $pkg is $how hyprland $pin, hyprland is $hv: Hyprland loads it stale or not at all" "on the builder: dram pkgs build $pkg && dram pkgs publish; then dram update here (docs/toolchain/packaging/README.md §9)"
+      bad=1
+    elif [ -n "$sv" ] && ! same_hyprland "$pin" "$sv"; then
+      dwarn "Arch has hyprland $sv; plugin package $pkg is $how $pin" "rebuild the plugins first, see docs/toolchain/packaging/README.md §9 (on the builder: dram pkgs build $pkg && dram pkgs publish), then dram update"
+      bad=1
+    fi
+  done
+  if [ "$hit" -eq 0 ]; then
+    dskip "no Hyprland plugin package installed, and no $pk/*/PKGBUILD depends on hyprland"
+  elif [ "$bad" -eq 0 ]; then dok "every Hyprland plugin is built for hyprland ${hv%-*}, the installed one${sv:+ and the one Arch offers}"; fi
+  return 0
+}
 doctor_supply() {
   local out n f
   sec "supply"
@@ -1247,36 +1311,8 @@ doctor_supply() {
     [ -n "$out" ] && dinfo "listed but not installed here: $(echo "$out" | paste -sd' ')"
   fi
 
-  # 3) Hyprland plugins must be built against the running Hyprland.
-  local hv
-  hv="$(pkgver hyprland)"
-  if [ -z "$hv" ]; then
-    dskip "hyprland not installed — plugin/Hyprland version match"
-  elif ! ls "$REPO/$pk"/*/PKGBUILD >/dev/null 2>&1; then
-    dskip "no $pk/*/PKGBUILD yet — plugin/Hyprland version match"
-  else
-    local pin pkg hit=0 bad=0
-    for f in "$REPO/$pk"/*/PKGBUILD; do
-      grep -qE "hyprland[=<>'\" )]" "$f" || continue
-      grep -qE '^[[:space:]]*(make)?depends=.*hyprland' "$f" || grep -qE "^[[:space:]]*['\"]?hyprland[=<>]" "$f" || continue
-      hit=1
-      pkg="$(basename "$(dirname "$f")")"
-      pin="$(grep -oE "hyprland=[^'\" )]+" "$f" | head -1 | sed 's/^hyprland=//')"
-      [ -n "$pin" ] || {
-        dinfo "$pkg depends on hyprland without a = pin"
-        continue
-      }
-      local cmp="$hv"
-      [[ "$pin" == *-* ]] || cmp="${hv%-*}"
-      if [ "$pin" != "$cmp" ]; then
-        dwarn "plugin package $pkg built for hyprland $pin, hyprland is $hv" "dram pkgs build $pkg"
-        bad=1
-      fi
-    done
-    if [ "$hit" -eq 0 ]; then
-      dskip "no $pk/*/PKGBUILD depends on hyprland"
-    elif [ "$bad" -eq 0 ]; then dok "every vendored Hyprland plugin is pinned to hyprland $hv"; fi
-  fi
+  # 3) the Hyprland plugins against the hyprland they were built for
+  doctor_plugins "$pk"
   # 3b) [dram] signing key: pacman rejects signatures from an expired key
   #     (SigLevel Required), so warn 90 days out. The repo file is what both
   #     hosts imported (/etc/pacman.d/gnupg needs root to read); colon field 7
