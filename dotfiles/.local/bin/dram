@@ -288,6 +288,44 @@ checkout_target() { # checkout_target <ref>: the slot switch; refuses over uncom
   }
   return 0
 }
+# hyprland_reload <commit the checkout was at>: after a slot switch that changed
+# dotfiles/.config/hypr/, each running Hyprland of this user reloads and its config errors
+# are printed. ~/.config/hypr links into the checkout, so the checkout rewrites the live
+# config, and Hyprland reloads by itself when hyprland.lua changes: a reload that lands while
+# git has the file unlinked keeps the old config and shows "cannot open .../hyprland.lua"
+# until the next one. Skipped: performance mode, whose off press (gamemode.sh) is that
+# reload, and a session that does not answer in Lua: one that started on the old
+# hyprland.conf is left with no keybinds by a plain reload (docs/platforms/arch/install.md).
+hyprland_reload() {
+  local before="$1" sig errs found=0
+  local -x XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" # unset over some ssh logins
+  [ -n "$before" ] && [ "$before" != "$(head_sha)" ] || return 0
+  g diff --quiet "$before" HEAD -- dotfiles/.config/hypr 2>/dev/null && return 0
+  have hyprctl || return 0
+  say "Hyprland (the checkout changed dotfiles/.config/hypr/)"
+  while read -r sig; do
+    [ -n "$sig" ] || continue
+    found=1
+    if [ "$(hyprctl -i "$sig" repl 'return 1+1' 2>/dev/null)" != 2 ]; then
+      warn "this Hyprland does not run hyprland.lua (it started on the old hyprland.conf, or did not answer): log out and in to load the new config"
+    elif [ -e "$XDG_RUNTIME_DIR/hypr-gamemode" ]; then
+      warn "performance mode is on: SUPER+SHIFT+G turns it off and loads the new config"
+    elif hyprctl -i "$sig" reload >/dev/null 2>&1; then
+      sleep 1 # the plugins load after the config pass, and their blocks run again
+      errs="$(hyprctl -i "$sig" configerrors 2>/dev/null | sed '/^[[:space:]]*$/d')"
+      if [ -n "$errs" ]; then
+        warn "Hyprland reloaded the new config, with errors:"
+        echo "$errs" | sed 's/^/    /'
+      else
+        ok "Hyprland reloaded the new config, no errors"
+      fi
+    else
+      warn "hyprctl reload failed: run it in a terminal on the desktop"
+    fi
+  done < <(hyprctl instances 2>/dev/null | sed -n 's/^instance \(.*\):$/\1/p')
+  [ "$found" -eq 1 ] || ok "no Hyprland is running: the next login reads the new config"
+  return 0
+}
 
 # ------------------------------------------------------------------ libs ----
 LIBS_LOADED=0
@@ -483,6 +521,8 @@ cmd_changelog() {
 #    8) checkout  the slot switch to the target of step 0, only now that the packages it
 #                 was made for are in
 #    9) switch    dram switch unless --no-switch (--full: nix flake update first)
+#       hyprland  a reload of the running Hyprland when step 8 changed its config
+#                 (hyprland_reload)
 #       cleanup   --clean: old Home Manager generations and the nix store
 #   10) reboot?   11) dram doctor --brief
 # --check previews instead, and returns before step 0 with nothing changed.
@@ -502,15 +542,18 @@ usage: dram update [--check] [--full] [--clean] [--no-switch]
   --no-switch  skip `dram switch` at the end
 The system steps come first (keyring, paccache, pacman -Syu, flatpak); the
 checkout moves to the channel target (dram channel: the latest v* tag on stable,
-master on main) only after pacman -Syu went through, then the switch. A refused
-upgrade leaves the checkout, the build record and the switched build as they
-were. The running build is recorded before pacman runs and filed under
-~/.local/state/dram/builds/ (dram rollback goes back to it) once the upgrade has
-gone through. A run that stops, at any step (a failed switch too), leaves
-~/.local/state/dram/last-update-failed until one goes through; dram doctor, the
-bar's badge and the welcome toast show it. A release tagged "checkpoint" on the
-way from the switched build is applied first, even when an earlier failed run
-left the checkout past it; run dram update again after it.
+master on main) only after pacman -Syu went through, then the switch. When the
+checkout changed dotfiles/.config/hypr/, the running Hyprland reloads after the
+switch and its config errors are printed (not in performance mode: SUPER+SHIFT+G
+turns it off and reloads). A refused upgrade leaves the checkout, the build
+record and the switched build as they were. The running build is recorded
+before pacman runs and filed under ~/.local/state/dram/builds/ (dram rollback
+goes back to it) once the upgrade has gone through. A run that stops, at any
+step (a failed switch too), leaves ~/.local/state/dram/last-update-failed until
+one goes through; dram doctor, the bar's badge and the welcome toast show it.
+A release tagged "checkpoint" on the way from the switched build is applied
+first, even when an earlier failed run left the checkout past it; run dram
+update again after it.
 EOF
 }
 
@@ -754,7 +797,7 @@ cmd_update() {
   # jumped over); the refusal over uncommitted edits, so it comes before pacman; and
   # the running build's record (identity, pacman -Q, HM generation), filed under
   # builds/ once the upgrade has gone through.
-  local target="" CHECKPOINT="" rec errf switch_failed=0
+  local target="" CHECKPOINT="" rec errf switch_failed=0 co_from=""
   UPDATE_STEP=plan
   say "Channel $(channel)"
   target="$(channel_target)"
@@ -879,6 +922,7 @@ cmd_update() {
 
   # --- 8) the slot switch: the checkout moves to the target planned in 0) -----
   UPDATE_STEP=checkout
+  co_from="$(head_sha)"
   if [ -n "$target" ]; then
     say "Checkout"
     if [ "$(g rev-parse "$target^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
@@ -919,6 +963,10 @@ cmd_update() {
       fi
     fi
   fi
+
+  # --- the running Hyprland: a reload when step 8 changed its config ----------
+  UPDATE_STEP=hyprland
+  hyprland_reload "$co_from"
 
   # --- --clean: old generations and the store ----------------------------------
   UPDATE_STEP=cleanup
@@ -1884,8 +1932,9 @@ rollback_usage() {
   cat <<'EOF'
 usage: dram rollback [N | --list | --system [N]]
   (no args)  the previous build: check out its commit, activate its Home Manager
-             generation, print the `sudo pacman -U` lines for packages that
-             differ (printed, never run); asks first
+             generation, reload the running Hyprland when its config changed,
+             print the `sudo pacman -U` lines for packages that differ (printed,
+             never run); asks first
   N          N Home Manager generations back (asks first); the checkout stays
   --list     the recorded builds, newest first (= dram builds)
   --system   the system snapshots (snapper "pre" before every pacman change) and
@@ -1953,7 +2002,7 @@ print_pkg_diff() { # print_pkg_diff <pkgs.txt of the target build>: the pacman -
 # dram rollback with no argument: records the running build, then moves the checkout and
 # the generation back to the newest record that differs; prints the pacman lines only
 rollback_build() {
-  local id d commit gen path when
+  local id d commit gen path when from
   [ -f "$RELEASE" ] || die "no $RELEASE — the running build is unknown; dram switch writes it, dram update records builds"
   id="$(previous_build)" || die "no previous build differs from the running one ($(release_get BUILD_ID)); dram rollback --list"
   d="$BUILDS/$id"
@@ -1975,6 +2024,7 @@ rollback_build() {
   local rec
   rec="$(record_build)" || die "could not record the running build under $BUILDS (pacman -Q, or a write to $STATE failed) — nothing was changed"
   ok "builds/$rec"
+  from="$(head_sha)"
   if [ "$commit" != "$(head_sha)" ]; then
     say "Checkout"
     if [ "$(g rev-parse -q --verify master 2>/dev/null)" = "$commit" ]; then checkout_target master; else checkout_target "$commit"; fi
@@ -1988,6 +2038,7 @@ rollback_build() {
     ok "generation $gen active"
   fi
   write_release
+  hyprland_reload "$from"
   say "Packages that differ from the previous build (printed, not run — the cache keeps 2 versions)"
   print_pkg_diff "$d/pkgs.txt"
   badge_refresh

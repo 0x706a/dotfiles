@@ -4,13 +4,15 @@
 # Test tier T0 for dram update's order and its failure record (docs/operations/releases/README.md),
 # any machine with bash and git: dotfiles/.local/bin/dram sourced, its cmd_update run against
 # a throwaway repo tagged v1 and v2, with stand-ins for sudo, pacman, paccache, pacdiff,
-# flatpak, checkupdates, arch-audit, home-manager, nix, pkill and sleep first on PATH (the
-# reboot check and the closing doctor are stubbed out). A refused pacman -Syu leaves the
+# flatpak, checkupdates, arch-audit, home-manager, nix, pkill, hyprctl and sleep first on
+# PATH (the reboot check and the closing doctor are stubbed out). A refused pacman -Syu leaves the
 # checkout, the build record and the switched build as they were and records the failure
 # in last-update-failed; the next run files the record, checks out v2 after pacman, switches
 # and clears the failure; a failed switch and uncommitted edits are recorded too. Then
 # dram doctor's view of that record, dram update --check's "blocked:" line against its
-# private copy of the sync databases, and the doctor's Hyprland plugin check. Changes
+# private copy of the sync databases; the running Hyprland's reload after a checkout that
+# changed dotfiles/.config/hypr/ (and none in performance mode, or in a session that does
+# not answer in Lua); and the doctor's Hyprland plugin check. Changes
 # nothing outside a temp dir. bin/check.sh runs it.
 #
 #   -h, --help    this text
@@ -39,6 +41,7 @@ trap 'rm -rf "$T"' EXIT
 S="$T/stubs"
 mkdir -p "$S" "$T/tmp" "$T/local"
 export CALLS="$T/calls" PACMAN_SYU=ok HM_SWITCH=0 HV="" SV="" FAKE_LOCAL="$T/local"
+export HYPR_SIG=testsig HYPR_LUA=1 HYPR_ERRORS="" # the running Hyprland the hyprctl stand-in reports
 : >"$CALLS"
 touch "$T/local/ALPM_DB_VERSION"
 for c in paccache pacdiff flatpak arch-audit nix pkill; do
@@ -89,12 +92,26 @@ fi
 echo "hyprland 0.57.2-1 -> 0.58.0-1"
 exit 0
 EOF
+cat >"$S/hyprctl" <<'EOF'
+#!/bin/sh
+echo "hyprctl $*" >>"$CALLS"
+case "$*" in
+  instances) [ -n "$HYPR_SIG" ] && printf 'instance %s:\n\ttime: 1\n\tpid: 1\n\twl socket: wayland-1\n\n' "$HYPR_SIG"
+    exit 0 ;;
+  *" repl "*) [ "$HYPR_LUA" = 1 ] && echo 2
+    exit 0 ;;
+  *" reload") exit 0 ;;
+  *" configerrors") printf '%s\n\n' "$HYPR_ERRORS"
+    exit 0 ;;
+esac
+exit 1
+EOF
 chmod +x "$S"/*
 
 # --- dram, sourced: its settings follow HOME, the rest is set here -------------------
-export HOME="$T/home" XDG_CACHE_HOME="$T/cache" TMPDIR="$T/tmp" DRAM_FORM=desktop
+export HOME="$T/home" XDG_CACHE_HOME="$T/cache" TMPDIR="$T/tmp" DRAM_FORM=desktop XDG_RUNTIME_DIR="$T/run"
 unset XDG_STATE_HOME CHECKUPDATES_DB
-mkdir -p "$HOME/.config/dram"
+mkdir -p "$HOME/.config/dram" "$XDG_RUNTIME_DIR"
 # shellcheck source=/dev/null
 . "$ROOT/dotfiles/.local/bin/dram" || {
   echo "FAIL dotfiles/.local/bin/dram does not source"
@@ -172,6 +189,7 @@ if [ -n "$syu" ] && [ -n "$co" ] && [ -n "$sw" ] && [ "$syu" -lt "$co" ] && [ "$
 else bad "the order: pacman -Syu, then the checkout, then the switch" "lines $syu, $co, $sw"; fi
 [ ! -e "$UPDATE_FAILED" ] && pass "a run that goes through clears the failure record" || bad "a run that goes through clears the failure record"
 [ -s "$STATE/last-update" ] && pass "a run that goes through writes last-update" || bad "a run that goes through writes last-update"
+called "hyprctl" && bad "a checkout that leaves dotfiles/.config/hypr/ alone: no Hyprland reload" || pass "a checkout that leaves dotfiles/.config/hypr/ alone: no Hyprland reload"
 
 # --- a failed switch counts as a failure too ----------------------------------------
 HM_SWITCH=1
@@ -218,6 +236,49 @@ expect_eq "--check removes its copy" "$(find "$TMPDIR" -name 'dram-check.*' | wc
 PACMAN_SYU=ok
 update --check
 has "$T/out.txt" "pacman -Syu resolves" && pass "--check, resolvable: says so" || bad "--check, resolvable: says so"
+
+# --- the running Hyprland after a checkout that changed dotfiles/.config/hypr/ ---------
+hypr_release() { # hypr_release <tag>: a release on the newest tag that changes hyprland.lua; the checkout stays
+  local here
+  here="$(git -C "$REPO" rev-parse HEAD)"
+  gc checkout -q --detach "$(latest_tag)"
+  mkdir -p "$REPO/dotfiles/.config/hypr"
+  echo "-- $1" >>"$REPO/dotfiles/.config/hypr/hyprland.lua"
+  gc add -A && gc commit -q -m "hypr $1" && gc tag -a "$1" -m "$1: plain"
+  gc checkout -q --detach "$here"
+}
+hypr_release v4
+update
+expect_eq "a checkout that changed dotfiles/.config/hypr/: dram update exits 0" "$RC" 0
+called "hyprctl -i testsig reload" && pass "a checkout that changed dotfiles/.config/hypr/: the running Hyprland reloads" || bad "a checkout that changed dotfiles/.config/hypr/: the running Hyprland reloads"
+sw="$(nth_line "$T/out.txt" '==> Rebuilding the dram')" hy="$(nth_line "$T/out.txt" '==> Hyprland')"
+if [ -n "$sw" ] && [ -n "$hy" ] && [ "$sw" -lt "$hy" ]; then
+  pass "the order: the switch, then the Hyprland reload"
+else bad "the order: the switch, then the Hyprland reload" "lines $sw, $hy"; fi
+has "$T/out.txt" "Hyprland reloaded the new config, no errors" && pass "a clean reload says so" || bad "a clean reload says so"
+HYPR_ERRORS="hyprland.lua:12: attempt to call a nil value (field 'nope')"
+hypr_release v5
+update
+HYPR_ERRORS=""
+expect_eq "a reload with config errors: dram update still exits 0" "$RC" 0
+has "$T/out.txt" "    hyprland.lua:12: attempt to call a nil value (field 'nope')" && pass "a reload with config errors prints them" || bad "a reload with config errors prints them"
+touch "$XDG_RUNTIME_DIR/hypr-gamemode"
+hypr_release v6
+update
+rm -f "$XDG_RUNTIME_DIR/hypr-gamemode"
+called "hyprctl -i testsig reload" && bad "performance mode: no reload" || pass "performance mode: no reload"
+has "$T/out.txt" "performance mode is on: SUPER+SHIFT+G turns it off" && pass "performance mode: the message names its key" || bad "performance mode: the message names its key"
+HYPR_LUA=0
+hypr_release v7
+update
+HYPR_LUA=1
+called "hyprctl -i testsig reload" && bad "a session that does not answer in Lua: no reload" || pass "a session that does not answer in Lua: no reload"
+has "$T/out.txt" "log out and in to load the new config" && pass "a session that does not answer in Lua: log out and in" || bad "a session that does not answer in Lua: log out and in"
+HYPR_SIG=""
+hypr_release v8
+update
+HYPR_SIG=testsig
+has "$T/out.txt" "no Hyprland is running" && pass "no Hyprland running: says so" || bad "no Hyprland running: says so"
 
 # --- the doctor's Hyprland plugin check -----------------------------------------------
 PLUGINS_BUILT_FOR="$T/built-for"

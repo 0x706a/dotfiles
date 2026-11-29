@@ -84,6 +84,7 @@ The steps run in this order:
 | 7. Orphans | `pacman -Qqdt`, listed and asked about | nothing is removed without a yes |
 | 8. The slot | checks out the channel target: `git checkout --detach <tag>` on `stable`, `git checkout master` on `main` | the checkout is the live configuration, so it moves only once the packages it was made for are in |
 | 9. Switch | `dram switch`, unless `--no-switch` | |
+| Hyprland | when step 8 changed `dotfiles/.config/hypr/`: `hyprctl reload` in each running Hyprland, then its config errors are printed. Skipped in performance mode (`SUPER+SHIFT+G` turns it off, and that reloads) and in a session that started on the old `hyprland.conf` (log out and in) | `~/.config/hypr` links into the checkout, and Hyprland reloads by itself when `hyprland.lua` changes: a reload that lands while git rewrites the file keeps the old config and shows `cannot open …/hyprland.lua` until the next one |
 | 10. Reboot | says so when the running kernel left the disk, the Hyprland binary changed, or `nvidia-utils` changed | |
 | 11. Doctor | `dram doctor --brief`: the warnings only, each with its fix | |
 
@@ -159,6 +160,7 @@ dram rollback --system 42 # snapshot 42 becomes the new root, after a yes; reboo
 With no argument it returns to the newest recorded build whose commit or generation differs from the running one.
 It records the current build first, so a second `dram rollback` goes forward again.
 It asks, checks out that commit, runs that generation's `activate`, and rewrites `~/.config/dram/release`.
+When the checkout changed `dotfiles/.config/hypr/`, the running Hyprland reloads, as in `dram update`.
 It then prints one `sudo pacman -U /var/cache/pacman/pkg/<file>` line per package whose previous version is still cached, and a `pacman -Rns` line for each package that was not installed then.
 A generation that `dram update --clean` expired cannot come back; the message says to check out the commit and run `dram switch`.
 
