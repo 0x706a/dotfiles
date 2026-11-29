@@ -175,8 +175,8 @@ fi
 # ---------------------------------------------------------------- phase 2 ----
 if phase_wanted 2; then
   say "2) [dram] packages (our signed repo; no AUR helper)"
-  # Everything that used to come from the AUR is vendored into pkgbuilds/ and built on
-  # the builder (decisions/0005); paru left the hosts 2026-10-10 (decisions/0013).
+  # What would come from the AUR is vendored into pkgbuilds/ and built on the builder
+  # (decisions/0005); no AUR helper runs on a host (decisions/0013).
   # --- [dram]: the signed repo built on cabin, first (docs/toolchain/packaging/README.md) ---
   if [ -f "$REPO/keys/dram-repo.asc" ]; then
     run "sudo bash '$REPO/system/pacman-dram-repo.sh'" || die "pacman-dram-repo.sh failed"

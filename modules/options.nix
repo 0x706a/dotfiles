@@ -30,7 +30,7 @@
     # sets dram.backup.enable = true, and then backupPeer/backupPeerAddr are required.
     backup.enable = lib.mkOption { type = lib.types.bool; default = false; description = "Run borgmatic to backupPeer (paused until the NAS, decisions/0014)."; };
     backupPeer = lib.mkOption { type = lib.types.str; default = ""; description = "Host that stores this host's Borg repository."; };
-    # LAN names do not resolve across the two hosts (no mDNS/LLMNR between them), so the
+    # LAN names do not resolve between the hosts (no mDNS/LLMNR), so the
     # repository URL and the reachability probe use the peer's static LAN address.
     backupPeerAddr = lib.mkOption { type = lib.types.str; default = ""; description = "LAN address of backupPeer."; };
     # This host's own static LAN address: what the Mac's tooling ssh-es to

@@ -6,7 +6,7 @@
 # when something is pending. checkupdates uses its own temp DB (never -Sy on
 # the real one) and covers [dram] too (an ordinary sync repo); it hits the
 # network, so its list is cached for 30 minutes (~/.cache/dram/updates.pkgs).
-# (paru -Qua left 2026-10-10 with paru; the cache keeps its empty "aur" section.) A pending dram
+# (The cache's "aur" section stays empty: no AUR helper runs here, decisions/0013.) A pending dram
 # build (dram channel --target: the channel's newest tag or master is not the
 # checkout) counts as one more and names its target in the tooltip; it is
 # local git, read every time. A dram update that stopped (dram leaves

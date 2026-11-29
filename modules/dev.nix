@@ -92,7 +92,7 @@ in
   programs.ripgrep = { enable = true; arguments = [ "--smart-case" "--hidden" "--glob=!.git/*" ]; };
 
   home.sessionVariables = {
-    # homelab: both hosts point at the same cluster configs (not tracked — secrets)
+    # homelab: every host keeps the cluster configs at the same paths (not tracked: secrets)
     KUBECONFIG  = "${config.home.homeDirectory}/.kube/config";
     TALOSCONFIG = "${config.home.homeDirectory}/.talos/config";
   };

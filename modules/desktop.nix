@@ -263,13 +263,13 @@ in {
 
   # Proton Mail Bridge (pacman: protonmail-bridge) as a user service, so
   # Thunderbird can speak IMAP/SMTP to Proton on 127.0.0.1:1143 / 127.0.0.1:1025.
-  # FIRST LOGIN IS MANUAL, ONCE PER HOST: run `protonmail-bridge` in the GUI, sign
+  # The first login is by hand, once per host: run `protonmail-bridge` in the GUI, sign
   # in, let it finish syncing; it stores the account in gnome-keyring. Only then
   # does --noninteractive have credentials to start with. After that this unit
   # follows the graphical session.
-  # Hyprland is started by ly without uwsm, so nothing ever started
-  # graphical-session.target in the user manager (inactive on both hosts, review
-  # 2026-10-07 §7 #8): every unit below that is WantedBy it never ran at login.
+  # Hyprland is started by ly without uwsm, so nothing ever starts
+  # graphical-session.target in the user manager on its own: a unit WantedBy it
+  # would never run at login.
   # The conventional fix: a session target that BindsTo graphical-session.target,
   # started by hyprland.lua's autostart after importing the Wayland environment
   # (systemd.special(7) "graphical-session.target": "should be pulled in by the
