@@ -606,7 +606,7 @@ check_upgrade() {
       first="$(grep -m1 '^error:' <<<"$why" | sed 's/^error: //')"
       printf 'blocked: %s\n' "${first:-$(head -1 <<<"$why")}"
       grep -v '^error:' <<<"$why" | sed 's/^:* *//; s/^/    /'
-      warn "dram update would stop at pacman -Syu; when a [dram] package pins the version Arch is leaving (the Hyprland plugins), rebuild and publish it first (docs/toolchain/packaging/README.md §9)"
+      warn "dram update would stop at pacman -Syu; when a [dram] package depends on an exact version Arch is leaving, rebuild and publish it first (docs/toolchain/packaging/README.md §9)"
     fi
   fi
   rm -f "$db/local" # the link to /var/lib/pacman/local, never what it points to

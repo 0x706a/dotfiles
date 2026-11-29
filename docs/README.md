@@ -22,7 +22,7 @@ Each folder's own README says what that folder holds; start here when a question
 | [How it works](how-it-works.md) | the whole repo on one page: what runs where, the two layers, the path of a change, what happens when a step fails |
 | [Platforms](platforms/README.md) | the machines; Arch Linux on them: the installer, cabin's disks, roles and package lists, the system hooks, the boot chain; [macOS](platforms/macos/README.md) on lodge, where I edit and release |
 | [Design](design/README.md) | Letterpress: the themes and their generators, [typography](design/typography/README.md), [iconography](design/iconography/README.md), the shell and the bars, the boot screens, the keybinds |
-| [Toolchain](toolchain/README.md) | the app set, [development](toolchain/development/README.md), [packaging](toolchain/packaging/README.md) and the `[dram]` repo, the profiles a host takes for a job |
+| [Toolchain](toolchain/README.md) | the app set, [development](toolchain/development/README.md), [packaging](toolchain/packaging/README.md) and the `[dram]` repo, the roles a host takes for its jobs |
 | [Security](security/README.md) | the YubiKeys, SSH and secrets; boot trust; the firewall and the network; the software register and the supply chain |
 | [Operations](operations/README.md) | [the `dram` command](operations/dram/README.md), [releases and pushes](operations/releases/README.md), [backups](operations/backups/README.md), [the checks](operations/quality/README.md), and the common tasks |
 | Records | [the handbook](records/handbook/README.md), [the decisions](../decisions/README.md) and their [log](../decisions/log.md), [the release notes](../CHANGELOG.md), [the style guide](records/style.md), [the glossary](glossary.md) |

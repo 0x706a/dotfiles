@@ -31,7 +31,7 @@ Each one is sourced, not run, and defines functions.
 
 | File | What it answers | Sourced by |
 |---|---|---|
-| `detect.sh` | the CPU, the GPUs, laptop or desktop, the boot mode, the root device | `install/arch-install.sh`, `install/bootstrap.sh`, `dram`, `system/maintenance.sh` and other system scripts |
+| `detect.sh` | the CPU, the GPUs, laptop or desktop, the boot mode, the root device | `install/arch-install.sh`, `install/bootstrap.sh` and `dram` |
 | `roles.sh` | a host's roles, the package lists it reads, its address, the hosts with a role; the only reader of a host's roles ([decision 0009](../../decisions/0009-roles-and-host-shape.md)) | `install/arch-install.sh`, `install/bootstrap.sh`, `dram`, `bin/check.sh`, and the Mac's tools that walk the hosts |
 | `luks.sh` | the tokens a LUKS2 volume holds, the `rd.luks.options=` they call for, the TPM2 keyslot's priority | `system/tpm2-enroll.sh`, `system/fido2-enroll.sh`; `tests/yubikey-offline.sh` drives it with a saved header |
 | `bundle.sh` | the git bundle a push or an installer carries: one branch and the tags merged into it, every other ref refused | `bin/push-host.sh`, `bin/serve-clone.sh` |

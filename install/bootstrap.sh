@@ -192,7 +192,7 @@ if phase_wanted 2; then
       run "DRAM_REPO='$REPO' bash '$REPO/dotfiles/.local/bin/dram' apply $APPLY_ARGS" \
         || warn "dram apply reported problems (above); re-run: bash $REPO/dotfiles/.local/bin/dram apply"
     else
-      warn "[dram] not synced on this host yet: bin/sync-dram-repo.sh from the Mac (handbook 07 §5), then --phase 2 again"
+      warn "[dram] not synced on this host yet: bin/sync-dram-repo.sh from the Mac (handbook 07, \"Enabling [dram] on a host\"), then --phase 2 again"
     fi
   else
     warn "no keys/dram-repo.asc — [dram] skipped"

@@ -89,7 +89,7 @@ gpg --armor --export-secret-keys <FPR> > /run/media/<you>/<offline stick>/dram-s
 
 `dram pkgs key --new` makes an ed25519 signing key that expires in two years, writes its fingerprint to `~/.config/dram/gpgkey`, exports the public half to `keys/dram-repo.asc` and pins the fingerprint in `system/pacman-dram-repo.sh`.
 The private key stays in `~/.gnupg` on cabin, and `gpg-agent` caches the passphrase for a build session.
-`~/.gnupg` is not in the Borg set (`modules/backup.nix`), so the export on offline media and in Proton Pass is the key's only other copy.
+`~/.gnupg` is in cabin's nightly btrbk backup with the rest of `@home`, on a disk in the same box ([Backups](../../operations/backups/README.md)); the export on offline media and in Proton Pass stays the copy that survives the box.
 
 The fingerprint is pinned: `EXPECTED_FPR=044DFA31C5CD72299A1460B56EF00BFB391BD348` in `system/pacman-dram-repo.sh`, the key made on cabin on 2026-10-11 that expires on 2028-10-10.
 The script refuses to `lsign` any other key, so a swapped `keys/dram-repo.asc` in a compromised checkout stops there.

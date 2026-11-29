@@ -482,7 +482,7 @@ bigpemu-bin	fail	-	FOSS: proprietary freeware, binary only
 duckstation-git	fail	-	FOSS: CC BY-NC-ND 4.0 for source and binaries; libretro-beetle-psx-hw instead
 duckstation-qt-bin	fail	-	FOSS: CC BY-NC-ND 4.0 for source and binaries; libretro-beetle-psx-hw instead
 fastfetch-git	fail	-	Origin: same upstream as fastfetch
-hexchat	fail	-	Community: archived 2024, last release 2024-02, AUR only (D61); IRC is Halloy and WeeChat
+hexchat	fail	-	Community: archived 2024, last release 2024-02, AUR only (D61); IRC is Halloy (the chat role)
 libretro-genesis-plus-gx	fail	-	FOSS: non-commercial license; Arch's metadata mislabels it BSD-3; libretro-blastem and ares instead
 libretro-picodrive	fail	-	FOSS: non-commercial license; Arch's metadata mislabels it BSD-3; ares for the 32X instead
 libretro-snes9x	fail	-	FOSS: non-commercial license; libretro-bsnes instead
