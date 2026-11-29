@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sourced, not run: where the VM tests run and how they start QEMU there, so that
-# tests/install-vm.sh, bootstrap-vm.sh, rollback-vm.sh and gaming-vm.sh
+# tests/install-vm.sh, bootstrap-vm.sh, rollback-vm.sh, gaming-vm.sh and upgrade-rehearsal.sh
 # make the choice once (tests/README.md). On the Mac it is what the tests always did:
 # Homebrew's QEMU emulating x86_64 under TCG, Homebrew's edk2 firmware, ~/vm-bench. On Linux
 # with a /dev/kvm this user can open (cabin), it is KVM with the host's own CPU, Arch's

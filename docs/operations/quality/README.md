@@ -9,7 +9,7 @@ What checks the repo before anything reaches a host.
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | Repo checks | 22 sections of invariants, without Nix, on the Mac's bash 3.2 or a host | `bin/check.sh` and its helpers | no: each section knows this repo's layout ([check.sh](check-sh.md)) |
-| Tests | the tiers T0 to T4: static checks, real packages in a container, installs in a VM, a rollback drill, hardware smoke | `tests/` | the harness, in parts ([tests](../../../tests/README.md)) |
+| Tests | the tiers T0 to T4: static checks, real packages in a container, installs in a VM, a rollback drill, hardware smoke; an upgrade rehearsed on a replica of a host | `tests/` | the harness, in parts ([tests](../../../tests/README.md)) |
 | The register checker | each installed name has a verdict against the FOSS, Origin and Community rules | `bin/check-register.py`, `bin/check-pkgnames.py` | yes, with a register of your own |
 | The generators' checks | each generated file matches what its generator writes | `--check` modes, listed below | with each generator |
 | CI | `nix flake check` and `bin/check.sh` on each push; the daily upgrade canary against Arch's live repos | `.github/workflows/check.yml`, `.github/workflows/canary.yml` | yes, a GitHub Actions workflow |
@@ -19,7 +19,8 @@ What checks the repo before anything reaches a host.
 
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
 `bin/check.sh` runs the T0 tests itself, in sections 13, 15 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
-The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
+The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU, under KVM on cabin or under TCG on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
+The canary sees Arch move past a pin; the upgrade rehearsal on cabin (`tests/upgrade-rehearsal.sh`) runs the upgrade itself on a replica of a host's record, with the real `[dram]` packages, and boots the result.
 On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/release.sh` starts it itself.
 
 ## The register checker
@@ -61,6 +62,7 @@ Arch moving past a recipe's pin, as `hyprland` 0.57.0 did on 2026-10-29, opens t
 
 Before a release: `bash bin/check.sh` on the Mac, which `bin/release.sh` runs again before it evaluates the flake.
 On a host: `dram check`.
+Before a risky update on cabin, a kernel, systemd, NVIDIA or Hyprland jump or the first after a long absence: `tests/upgrade-rehearsal.sh`, as [handbook chapter 4](../../records/handbook/04-update-version-rollback.md) says.
 The tests' commands and run times are in [tests/README.md](../../../tests/README.md).
 
 ## Status

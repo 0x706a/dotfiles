@@ -171,6 +171,30 @@ Exit 7 is the SteamOS `steamos-update check` convention: `dram update --check;
 echo rc=$?` printing `rc=7` is the healthy weekly answer. A checkpoint on the
 way (section 7) adds `    via checkpoint vX first (dram update twice)`.
 
+### Rehearse a risky one first
+
+On cabin, `tests/upgrade-rehearsal.sh` runs the upgrade on a replica before the host meets it (`tests/README.md`).
+Run it when `dram update --check` lists a kernel (`linux`, `linux-lts`), `systemd`, NVIDIA's driver (`nvidia-open`, `nvidia-utils`), or Hyprland and its libraries (`hyprland`, `hypr*`, `aquamarine`), and before the first update after three weeks or more away.
+Its `--dry-run` names the ones that would move, after `worth a rehearsal:`.
+
+```sh
+tests/upgrade-rehearsal.sh --dry-run    # the Archive day the record matches, the replica's plan, what would move
+tests/upgrade-rehearsal.sh              # the replica (once per record and day), today's upgrade on it, a boot
+```
+
+The last line is the verdict, and the exit says the same:
+
+| Exit | Verdict | Then |
+|---|---|---|
+| `0` | the upgrade resolves and boots, and every check is clean | `dram update` on the host |
+| `3` | it resolves and boots, and a check or a pacman hook failed | read the failed line and its log first |
+| `4` | it blocks, with pacman's reason | the host would stop at the same place: for a `[dram]` pin, rebuild and publish first (`docs/toolchain/packaging/README.md` §9), then rehearse again |
+| `5` | it breaks boot | do not update the host; `--keep` keeps the run's disk for a look |
+| `1` | no verdict: the network, a tool or the replica failed | the line above it says which |
+
+The replica is cabin's record, `inventory/cabin/packages/versions.lock`, as old as its last harvest: run `bin/harvest.sh` from the Mac after a good update, so the next rehearsal starts where the host is.
+It proves packages and boot, not the desktop: the replica has no NVIDIA card, and neither gamescope nor Hyprland runs in it, so the T4 checks in `tests/README.md` still follow a risky update.
+
 ## 5. `dram update` — the daily flow
 
 One command, in this order. Each heading is a `==>` line; the `[ok]` lines are

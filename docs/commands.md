@@ -14,6 +14,7 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | the same, old spelling | `sysupdate` | a shim: `exec dram update "$@"`, flags pass through |
 | the monthly one with cleanup | `upgrade` | a bash alias for `dram update --clean` (`modules/shell.nix`): **interactive shells only** — scripts and `ssh host upgrade` call `dram` directly |
 | see what is pending, change nothing | `dram update --check` | read-only: `checkupdates` (official + `[dram]`), `arch-audit -u`, then a build (not a switch) of the dram |
+| rehearse a risky update first | `tests/upgrade-rehearsal.sh` (cabin) | a replica of the host's record from the Arch Linux Archive with the real `[dram]`, then the keyring and `pacman -Syu` as `dram update` runs them, a boot and checks, under KVM; `--dry-run` shows what would move (handbook chapter 4 §4) |
 | also bump the pinned nix inputs | `dram update --full` | `nix flake update`; `flake.lock` is restored if the rebuilt dram fails to switch |
 | also expire old generations and collect garbage | `dram update --clean` | Home Manager generations older than 7 days + `nix-collect-garbage` |
 | update but leave the flake alone | `dram update --no-switch` | everything except the final `dram switch` |
