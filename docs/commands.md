@@ -196,7 +196,8 @@ needs:  bash, git, nix and home-manager, pacman and pacman-contrib; by command
 alone:  no: it reads the host files, packages/, system/*.tsv and install/lib/;
         dram-switch and sysupdate are one-line shims onto it
 here:   linked into ~/.local/bin by modules/cli.nix on every host; bin/check.sh
-        §13 runs each subcommand's --help and a bad flag in a throwaway clone
+        §13 runs each subcommand's --help and a bad flag in a throwaway clone, and
+        tests/dram-*.sh, which source it: sourced, it only defines its functions
 exit:   0 ok · 1 the command failed · 2 bad usage · 7 `update --check`: nothing pending
 see:    docs/operations/dram/README.md, docs/operations/releases/README.md
 ```

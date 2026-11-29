@@ -37,7 +37,8 @@
 #      today's core/extra/multilib and [dram] (bin/check-pkgdeps.py; downloads, so opt-in)
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers;
-#      dram's checkpoint search (tests/dram-checkpoint.sh)
+#      dram's checkpoint search, its update order and failure record, and the inputs
+#      dram apply plans from (tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh)
 #  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
 #      hardcoded nowhere under dotfiles/.config; every committed theme output is
 #      what its generator renders from the tracked themes (the seven theme
@@ -495,7 +496,7 @@ fi
 # with a `usage:` first line; a bogus flag must exit 2 (dram-switch forwards its
 # flags by contract and is excepted). Then docs/commands.md must equal what
 # bin/gen-commands-doc.py renders from the headers.
-sec "13. every script answers --help (stub PATH); docs/commands.md is up to date; tests/dram-checkpoint.sh (T0)"
+sec "13. every script answers --help (stub PATH); docs/commands.md is up to date; tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh (T0)"
 STUB="$(mktemp -d)"
 for b in ssh hyprctl rofi home-manager borgmatic pacman notify-send; do
   printf '#!/bin/sh\nexit 0\n' >"$STUB/$b"
@@ -554,12 +555,15 @@ done
 }
 rm -rf "$SANDBOX" "$STUB"
 [ "$bad" -eq 0 ] && ok "$n dram subcommands: --help exits 0 with a usage: line; a bogus flag exits 2 and writes nothing"
-if out="$(bash tests/dram-checkpoint.sh 2>&1)"; then
-  ok "$(tail -1 <<<"$out")"
-else
-  fail "tests/dram-checkpoint.sh:"
-  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
-fi
+# dram sourced: its checkpoint search, dram update against stand-ins, dram apply's inputs
+for t in dram-checkpoint dram-update dram-apply; do
+  if out="$(bash "tests/$t.sh" 2>&1)"; then
+    ok "$(tail -1 <<<"$out")"
+  else
+    fail "tests/$t.sh:"
+    grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
+  fi
+done
 # A script with a usage: header is meant to be run by path, so it must be
 # executable in the index too — a clone otherwise gets "permission denied".
 bad=0 n=0

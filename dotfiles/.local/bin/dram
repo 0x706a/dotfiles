@@ -60,7 +60,8 @@
 # alone:  no: it reads the host files, packages/, system/*.tsv and install/lib/;
 #         dram-switch and sysupdate are one-line shims onto it
 # here:   linked into ~/.local/bin by modules/cli.nix on every host; bin/check.sh
-#         §13 runs each subcommand's --help and a bad flag in a throwaway clone
+#         §13 runs each subcommand's --help and a bad flag in a throwaway clone, and
+#         tests/dram-*.sh, which source it: sourced, it only defines its functions
 # exit:   0 ok · 1 the command failed · 2 bad usage · 7 `update --check`: nothing pending
 # see:    docs/operations/dram/README.md, docs/operations/releases/README.md
 
@@ -83,6 +84,7 @@ HOST="$(cat /etc/hostname 2>/dev/null || uname -n)"
 ME="$(id -un)" # the flake names each host's configuration <user>@<host> (dram.user)
 STATE="$HOME/.local/state/dram"
 NIXF=(--extra-experimental-features 'nix-command flakes')
+PACMAN_LOCK=/var/lib/pacman/db.lck # a transaction that runs, or one that crashed
 
 say() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 ok() { printf '\033[1;32m[ok]\033[0m %s\n' "$*"; }
@@ -879,7 +881,7 @@ cmd_update() {
   # from here on a run that stops leaves $UPDATE_FAILED (on_exit)
   UPDATE_STEP=start
   trap on_exit EXIT
-  [ -e /var/lib/pacman/db.lck ] && die "/var/lib/pacman/db.lck exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
+  [ -e "$PACMAN_LOCK" ] && die "$PACMAN_LOCK exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
   platform_guard
 
   # --- 0a) a WSL clone: the bundle its Windows PC holds -----------------------
@@ -2877,6 +2879,9 @@ cmd_builds() { # = dram rollback --list
 }
 
 cmd_help() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# Sourced (tests/dram-*.sh), dram only defines its functions and settings; run, it dispatches.
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
 
 cmd="${1:-help}"
 [ $# -gt 0 ] && shift

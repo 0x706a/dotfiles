@@ -2,10 +2,10 @@
 # usage: dram-checkpoint.sh
 #
 # Test tier T0 for dram's checkpoint releases (docs/operations/releases/README.md), any
-# machine with bash and git: dram's own next_checkpoint and checkpoint_base, read out of
-# dotfiles/.local/bin/dram, against a throwaway repo tagged v1, v2 (checkpoint) and v3 and
-# a throwaway release file. A checkpoint counts from the switched build, so a run that
-# checked out v2 or v3 and then failed before its switch still passes through v2.
+# machine with bash and git: dram's own next_checkpoint and checkpoint_base, from
+# dotfiles/.local/bin/dram sourced, against a throwaway repo tagged v1, v2 (checkpoint)
+# and v3 and a throwaway release file. A checkpoint counts from the switched build, so a
+# run that checked out v2 or v3 and then failed before its switch still passes through v2.
 # Changes nothing outside a temp dir. bin/check.sh runs it.
 #
 #   -h, --help    this text
@@ -27,25 +27,24 @@ esac
 
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DRAM="$ROOT/dotfiles/.local/bin/dram"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
+
+# --- dram's functions, as dram defines them: sourced, it dispatches nothing ----------
+export HOME="$T/home"
+mkdir -p "$HOME"
+# shellcheck source=/dev/null
+. "$ROOT/dotfiles/.local/bin/dram" || {
+  echo "FAIL dotfiles/.local/bin/dram does not source"
+  exit 1
+}
 FAILS=0
-ok() { echo "ok   $1"; }
+pass() { echo "ok   $1"; }
 bad() {
   echo "FAIL $1${2:+ — $2}"
   FAILS=$((FAILS + 1))
 }
-expect_eq() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "want '$3', got '$2'"; fi; }
-
-# --- dram's functions, as dram defines them -----------------------------------------
-fns="$(sed -n -e '/^g() {/p' -e '/^head_sha() {/p' -e '/^tag_is_checkpoint() {/p' -e '/^release_get() {/p' \
-  -e '/^checkpoint_base() {/,/^}/p' -e '/^next_checkpoint() {/,/^}/p' "$DRAM")"
-for f in g head_sha tag_is_checkpoint release_get checkpoint_base next_checkpoint; do
-  grep -q "^$f() {" <<<"$fns" || bad "dram defines $f()" "not found in $DRAM"
-done
-[ "$FAILS" -eq 0 ] || exit 1
-eval "$fns"
+expect_eq() { if [ "$2" = "$3" ]; then pass "$1"; else bad "$1" "want '$3', got '$2'"; fi; }
 
 # --- a repo: v1, v2 (checkpoint), v3, and a commit on no tag's way -------------------
 REPO="$T/repo"
@@ -64,8 +63,8 @@ switched() { if [ -n "$1" ]; then echo "COMMIT=$1" >"$RELEASE"; else rm -f "$REL
 cp_to() { next_checkpoint "$1" || echo none; }
 
 # --- the cases -----------------------------------------------------------------------
-tag_is_checkpoint v2 && ok "v2's 'checkpoint:' paragraph marks it" || bad "v2's 'checkpoint:' paragraph marks it"
-tag_is_checkpoint v3 && bad "the word inside a sentence does not mark v3" || ok "the word inside a sentence does not mark v3"
+tag_is_checkpoint v2 && pass "v2's 'checkpoint:' paragraph marks it" || bad "v2's 'checkpoint:' paragraph marks it"
+tag_is_checkpoint v3 && bad "the word inside a sentence does not mark v3" || pass "the word inside a sentence does not mark v3"
 
 at v1 && switched ""
 expect_eq "no release file: counted from the checkout (v1 -> v3 via v2)" "$(cp_to v3)" v2
