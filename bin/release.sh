@@ -13,8 +13,9 @@
 #   2. the next tag for today: vYYYY.MM.N, N = 1 + the highest N this month
 #   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
 #      then the commits since the previous tag grouped Removed, Added, Changed,
-#      Fixed, Security by each commit's `Changelog:` trailer (no trailer: Changed;
-#      `Changelog: skip` leaves the commit out). Each entry is a commit's subject,
+#      Fixed, Security by each commit's `Changelog:` trailer (no trailer, or one that
+#      names no group: Changed, and the run lists each such commit as a warning, a dry
+#      run too; `Changelog: skip` leaves the commit out). Each entry is a commit's subject,
 #      `area: what changed`, so a subject says what a reader of the hosts would notice
 #   4. commit "release vX: <summary>", then `git tag -a vX -m "<summary>"`
 #   5. bin/push-host.sh <user>@<address> for every modules/hosts/*.nix that sets
@@ -212,6 +213,16 @@ ENTRIES="$(git log $RANGE $LIMIT --no-merges --format='%(trailers:key=Changelog,
       if (g == "skip") next
       if (g !~ /^(added|changed|fixed|removed|security)$/) g = "changed"
       print g "\t" $2 }')"
+# A commit with no trailer, or one that names no group, lands under Changed without anyone
+# choosing it: name each, in a dry run too, so the section is read before the tag is cut.
+# shellcheck disable=SC2086
+UNMARKED="$(git log $RANGE $LIMIT --no-merges --format='%(trailers:key=Changelog,valueonly,separator=%x20)%x09%h %s' \
+  | awk -F'\t' '{ g = tolower($1); sub(/ .*/, "", g)
+      if (g !~ /^(added|changed|fixed|removed|security|skip)$/) print $2 }')"
+if [ -n "$UNMARKED" ]; then
+  warn "$(printf '%s\n' "$UNMARKED" | grep -c .) commit(s) without a Changelog: trailer that names a group; each goes under Changed:"
+  printf '%s\n' "$UNMARKED" | sed 's/^/    /'
+fi
 SECTION="## $TAG ($(date +%Y-%m-%d))
 
 $SUMMARY$(if [ "$CHECKPOINT" -eq 1 ]; then printf ' Checkpoint: every host passes through this build (`dram update` twice).'; fi)
