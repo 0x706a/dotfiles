@@ -2,8 +2,8 @@
 
 [Security](../README.md) › [Identity](../README.md#identity) › SSH
 
-sshd on every Arch host takes keys only, and a YubiKey's key needs a touch for every login.
-The YubiKeys' public keys reach every host through a second, root-owned keys file that `system/harden.sh` rewrites from `keys/ssh.pub`.
+SSH is how I reach every [host](../../glossary.md), and a password typed over it all day was the most concrete exposure on 2026-10-05.
+So sshd on every Arch host takes keys only, and a YubiKey's key needs a touch for every login.
 The client offers the YubiKey first and falls back to the machine's own key.
 
 | | |
@@ -11,11 +11,11 @@ The client offers the YubiKey first and falls back to the machine's own key.
 | Code | `system/harden.sh` (its sshd step), `keys/ssh.pub` ([README](../../../keys/README.md)), `dotfiles/.ssh/config` and `dotfiles/.ssh/config.d/` ([README](../../../dotfiles/.ssh/README.md)) |
 | Runs on | every Arch host |
 | Needs | OpenSSH 8.2 or later with libfido2 for security keys (Arch's `openssh` and `libfido2`, tested 2026-10) |
-| Decided in | [0019](../../../decisions/0019-yubikeys.md), [D36](../../../decisions/log.md#d36), [D60](../../../decisions/log.md#d60) |
+| Decided in | [0019](../../../decisions/0019-yubikeys.md); resident YubiKey keys with a touch ([D36](../../../decisions/log.md#d36)); cabin-win's keys-only OpenSSH ([D60](../../../decisions/log.md#d60)) and the WSL clones' sshd on `127.0.0.1:2222` left with Windows on 2026-11-28 ([D222](../../../decisions/log.md#d222)), and the tag `windows-final` keeps both |
 
 ## The server
 
-`harden.sh` writes this drop-in, `/etc/ssh/sshd_config.d/10-keys-only.conf`, and reloads sshd only after `sshd -t` accepts it:
+`system/harden.sh` writes this drop-in, `/etc/ssh/sshd_config.d/10-keys-only.conf`, and reloads sshd only after `sshd -t` accepts it:
 
 ```sshdconfig
 PasswordAuthentication no
@@ -26,14 +26,18 @@ AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/authorized_keys.d/%u
 PubkeyAuthOptions touch-required
 ```
 
-The first keys file is the host's own: the Mac's software key and any one-off line.
-The second, `/etc/ssh/authorized_keys.d/<login>`, holds the YubiKeys' lines of `keys/ssh.pub` and is rewritten on every run, so a key deleted there is gone here at the next `harden.sh`.
+sshd reads two keys files.
+The first is the host's own `~/.ssh/authorized_keys`: the Mac's software key and any one-off line.
+The second, `/etc/ssh/authorized_keys.d/<login>`, is root-owned and holds the YubiKeys' lines of `keys/ssh.pub`.
+`harden.sh` rewrites it on every run, so a key deleted from `keys/ssh.pub` is gone from the host at the next run.
 `touch-required` makes a security key prove a touch on every login, whatever a key line says.
 
 Two guards keep a host reachable:
 
-- `harden.sh` refuses to switch password logins off while neither keys file holds a key. A fresh host cannot lock itself out; copy a key in from the Mac first (`ssh-copy-id`).
-- After the reload it reads `sshd -T` and says so when the second keys file is not in effect. Arch reads `sshd_config.d/` at the top of `sshd_config`, where the first value wins.
+- `harden.sh` refuses to switch password logins off while neither keys file holds a key.
+  A fresh host cannot lock itself out; copy a key in from the Mac first (`ssh-copy-id`).
+- After the reload it reads `sshd -T` and says so when the second keys file is not in effect.
+  Arch reads `sshd_config.d/` at the top of `sshd_config`, where the first value wins, so another drop-in could take the setting first.
 
 The firewall admits port 22 from `$LAN` only ([Firewall](../network/firewall.md)).
 `dram doctor --supply` warns when `PasswordAuthentication no` is missing from the files; it reads the files, since `sshd -T` needs root.
@@ -46,10 +50,6 @@ The firewall admits port 22 from `$LAN` only ([Firewall](../network/firewall.md)
 - It offers `~/.ssh/id_ed25519_sk` (the YubiKey handle `dram yubikey ssh` links) and then `~/.ssh/id_ed25519`, with `IdentitiesOnly yes`. An absent YubiKey fails at once and ssh moves on.
 - It accepts a new host's key and fails hard on a changed one (`StrictHostKeyChecking accept-new`).
 - It multiplexes connections (`ControlMaster auto`, sockets in `~/.ssh/sockets`) and never forwards the agent or X11. Nested hosts are reached with `ProxyJump`.
-
-## Windows and the WSL clones
-
-cabin-win's OpenSSH took keys only, and the WSL clones' sshd listened on `127.0.0.1:2222`, until Windows left on 2026-11-28 ([D222](../../../decisions/log.md#d222)); the tag `windows-final` keeps both.
 
 ## When it breaks
 

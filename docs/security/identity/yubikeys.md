@@ -2,19 +2,21 @@
 
 [Security](../README.md) › [Identity](../README.md#identity) › YubiKeys
 
-I have two YubiKeys: the primary on my keyring and a spare kept somewhere else.
-Both are enrolled for every job, so either one works everywhere.
-Losing one means deleting its lines, and the other key still opens everything.
-Why two, and what they protect: [decision 0019](../../../decisions/0019-yubikeys.md).
+A YubiKey is a USB security key: it holds private keys that never leave it, and a touch on it proves that a person is at the machine.
+I use two: the primary on my keyring and a spare kept somewhere else.
+They cover SSH, git signing, the second factor after a password, secrets and lantern's disk.
+Both are enrolled for every job, so losing one means deleting its lines, and the other key still opens everything.
 
 | | |
 |---|---|
 | Code | `bin/yubikey.sh` (`dram yubikey`), `system/yubikey-setup.sh`, `system/pam-u2f.conf`, `system/u2f-selftest.py`, `system/fido2-enroll.sh`, `keys/ssh.pub`, `keys/pam-u2f.txt` |
-| Runs on | every Arch host for SSH; hosts with the desktop role for the second factor and age; lantern for its disk |
+| Runs on | every Arch host for SSH; hosts with the desktop [role](../../glossary.md) for the second factor and age; lantern for its disk |
 | Needs | `libfido2` (in `packages/base.txt`); on desktop hosts `pam-u2f`, `yubikey-manager`, `age-plugin-yubikey`, `pcsclite` and `ccid` (`pcscd.socket`), `yubikey-touch-detector`; tested 2026-10 |
-| Decided in | [0019](../../../decisions/0019-yubikeys.md), [D34](../../../decisions/log.md#d34) to [D43](../../../decisions/log.md#d43) |
+| Decided in | [0019](../../../decisions/0019-yubikeys.md), and the log rows in [Decisions](#decisions) |
 
 ## What each key holds
+
+Each key does four jobs, and each job keeps its public half in the repo or on the host.
 
 | Job | On the key | In the repo | On each host |
 |---|---|---|---|
@@ -23,14 +25,57 @@ Why two, and what they protect: [decision 0019](../../../decisions/0019-yubikeys
 | Secrets (sops) | an age identity in a PIV slot: the PIN once, a touch per decryption | `.sops.yaml` (`# yubikey:` recipients) | a stub `~/.config/sops/age/yubikey-<label>.txt`, which is not secret |
 | lantern's disk | a FIDO2 credential (PIN and touch) in the LUKS2 header | none | one LUKS2 slot per key, listed in `/etc/dram/luks-fido2` (`system/fido2-enroll.sh`) |
 
+The words in the table:
+
+- FIDO2 is the key's login standard. A resident key lives on the YubiKey itself, so a new machine can load its handle from the key.
+- pam-u2f is the PAM module that asks for a touch after the password. Its origin names the fleet, so one credential works on every host.
+- PIV is the key's smart-card half, with its own PIN and a PUK, the code that unblocks that PIN. age, the encryption tool behind sops, keeps its identity there.
+
+### PINs and their tries
+
 Into Proton Pass go each key's label and serial, its FIDO2 PIN, its PIV PIN and PUK, and lantern's LUKS recovery key.
 A wrong FIDO2 PIN spends one of 8 tries, and only a right FIDO2 PIN refills them.
-At 0 tries FIDO2 on that key is locked until a reset, and a reset wipes every FIDO2 credential on it: SSH, pam-u2f and LUKS.
+At 0 tries FIDO2 on that key is locked until a reset.
+A reset wipes every FIDO2 credential on the key: SSH, pam-u2f and LUKS.
 `dram yubikey status` and `dram doctor` show the tries left of a key that is plugged in.
 
-## Enrol a key
+## The choices behind it
 
-Do this once per key, on an Arch host with the desktop role, at the machine and not over SSH, with the key plugged in alone, as your login user:
+Why two keys, and what they protect: [decision 0019](../../../decisions/0019-yubikeys.md).
+The smaller choices:
+
+| Choice | Why |
+|---|---|
+| One origin for the fleet, `pam://dram` | a credential works on every host. The price is judged small: it takes root on one host, your password for another, and a touch you were fooled into, to open sudo on the other. |
+| Fail open, only through root-owned state | the map missing or without your line, or pam-u2f uninstalled, means the password alone. Root is locked, so a broken pam-u2f must not lock sudo. `dram doctor` says "second factor OFF" whenever that is the case. |
+| The PAM line written into each service | a PAM `include` of a missing file fails the whole stack, so a missing include would lock sudo. |
+| No `/etc/security/pam_u2f.conf` | its options would reach every line. `dram doctor` checks for it, and checks hyprlock's and ly's PAM files and polkit's helper drop-in. |
+| `+presence` only, no PIN at login | ly answers every hidden prompt with the password, so no PIN may ever be asked there. |
+
+pam-u2f is quiet upstream: no release since 2025-03, and Yubico answered issues until 2026-04.
+It passes the three rules, and its register row is re-checked monthly.
+
+## Daily use
+
+| You do | You see |
+|---|---|
+| `sudo …` | the password, then "Please touch the FIDO authenticator." and the key blinks |
+| a polkit prompt (hyprpolkitagent) | the password, then the same text in the dialog; touch |
+| log in at ly or on a console, unlock hyprlock | the password, then a touch: ly and hyprlock print nothing, the key blinks and a notification says it waits |
+| `ssh <host>`, `git commit` | a touch; a rebase of N commits is N touches |
+| `SOPS_AGE_KEY_FILE=~/.config/sops/age/yubikey-primary.txt sops secrets/pj.yaml` | the PIV PIN once, then a touch |
+
+sudo over SSH on a desktop host needs the key at that machine, so it fails there.
+Do admin at the keyboard: `dram rollback`, `dram update`, `dram apply`.
+
+Headless hosts (no desktop role) have no pam_u2f, and their sudo asks for the password only.
+Their SSH logins take a touch only while `~/.ssh/authorized_keys` there holds no software key.
+Keep that file empty on them once the Mac uses its YubiKey.
+
+## Enroll a key
+
+Do this once per key, on an Arch host with the desktop role, at the machine and not over SSH.
+Plug the key in alone, and run it as your login user:
 
 ```sh
 dram yubikey enroll primary     # then the other key alone: dram yubikey enroll spare
@@ -38,11 +83,17 @@ dram yubikey enroll primary     # then the other key alone: dram yubikey enroll 
 
 It walks five steps and asks before anything it changes on the key:
 
-1. OTP over USB goes off. A touch while nothing waits for one would otherwise type a one-time password and Enter into whatever has focus, and faillock counts it as a wrong password at ly, hyprlock or sudo.
+1. OTP over USB goes off.
+   Otherwise a touch while nothing waits for one types a one-time password and Enter into whatever has focus.
+   faillock counts that as a wrong password at ly, hyprlock or sudo.
 2. The FIDO2 PIN is set, if the key has none.
 3. The SSH key is created (the PIN, then a touch).
 4. The pam-u2f credential is created (a touch).
-5. The age identity: first the PIV PIN and PUK move off the factory values and the management key becomes a random TDES key the PIN protects, then the identity is made. age-plugin-yubikey 0.5.1 handles only that management key, and firmware 5.7 ships AES-192. `--no-age` skips this step.
+5. The age identity is made, after two changes on the key.
+   First the PIV PIN and PUK move off the factory values.
+   Then the management key becomes a random TDES key that the PIN protects.
+   age-plugin-yubikey 0.5.1 handles only that kind of management key, and firmware 5.7 ships AES-192.
+   `--no-age` skips this step.
 
 It then prints the lines to run in `~/git/dotfiles`, on this host (the Mac pulls the commit) or on the Mac.
 They hold public halves only:
@@ -62,51 +113,49 @@ Release, then on every host run `dram update`, `dram apply` and `dram yubikey ss
 
 | Part | Switches on |
 |---|---|
-| sshd | on every host as soon as `harden.sh` has run: it rewrites `/etc/ssh/authorized_keys.d/<login>` from `keys/ssh.pub` every time, and `PubkeyAuthOptions touch-required` makes every security-key login a touch. The host's own `~/.ssh/authorized_keys` keeps working beside it, which is where the Mac's software key sits. |
-| The second factor | per desktop host, the first time `yubikey-setup.sh` runs there with a listed key plugged in: it asks for one touch through pam_u2f itself (`system/u2f-selftest.py`) and only then writes this login's line. Over SSH, or with no key plugged in, it changes nothing and says so. Once on, later runs follow `keys/pam-u2f.txt` without a touch. |
+| sshd | on every host as soon as `harden.sh` has run. It rewrites `/etc/ssh/authorized_keys.d/<login>` from `keys/ssh.pub` every time, and `PubkeyAuthOptions touch-required` makes every security-key login a touch. The host's own `~/.ssh/authorized_keys` keeps working beside it, which is where the Mac's software key sits. |
+| The second factor | per desktop host, the first time `yubikey-setup.sh` runs there with a listed key plugged in. It asks for one touch through pam_u2f itself (`system/u2f-selftest.py`) and only then writes this login's line. Over SSH, or with no key plugged in, it changes nothing and says so. Once on, later runs follow `keys/pam-u2f.txt` without a touch. |
 | The SSH client | offers `~/.ssh/id_ed25519_sk` first (`dotfiles/.ssh/config`), then the host's own key; an absent YubiKey fails at once and ssh moves on. |
 | git signing | as soon as `keys/ssh.pub` lists a key (`modules/dev.nix`). Run `dram yubikey ssh` on each host first, or commits fail with "Couldn't load public key ~/.ssh/id_ed25519_sk.pub". `dram yubikey use spare` points the link at the spare. |
 
-## Daily use
-
-| You do | You see |
-|---|---|
-| `sudo …` | the password, then "Please touch the FIDO authenticator." and the key blinks |
-| a polkit prompt (hyprpolkitagent) | the password, then the same text in the dialog; touch |
-| log in at ly or on a console, unlock hyprlock | the password, then a touch: ly and hyprlock print nothing, the key blinks and a notification says it waits |
-| `ssh <host>`, `git commit` | a touch; a rebase of N commits is N touches |
-| `SOPS_AGE_KEY_FILE=~/.config/sops/age/yubikey-primary.txt sops secrets/pj.yaml` | the PIV PIN once, then a touch |
-
-sudo over SSH on a desktop host needs the key at that machine, so it fails there ([D34](../../../decisions/log.md#d34)).
-Do admin at the keyboard: `dram rollback`, `dram update`, `dram apply`.
-Headless hosts (no desktop role) have no pam_u2f, and their sudo asks for the password only.
-Their SSH logins take a touch only while `~/.ssh/authorized_keys` there holds no software key, so keep it empty on them once the Mac uses its YubiKey.
-
 ## lantern's disk
 
-`system/fido2-enroll.sh` enrols one key per run, from `dram apply` or by hand with the key alone plugged in.
-It also keeps the volume in the shape the boot needs: the TPM2 slot at priority `prefer`, libfido2 inside the UKI, and `rd.luks.options=tpm2-device=auto,fido2-device=auto,tries=0,discard`.
+lantern's disk opens with the TPM2 and its PIN on a normal boot, and the YubiKeys are the backup unlock when the TPM refuses.
+`system/fido2-enroll.sh` enrolls one key per run, from `dram apply` or by hand with the key alone plugged in.
+It also keeps the volume in the shape the boot needs:
+
+- the TPM2 slot at priority `prefer`, so the boot asks the TPM first;
+- libfido2 inside the UKI;
+- `rd.luks.options=tpm2-device=auto,fido2-device=auto,tries=0,discard`.
+
 The boot then asks:
 
 | Situation | What to do |
 |---|---|
 | a normal boot | keys unplugged; type the TPM PIN at "Please enter LUKS2 token PIN" |
-| the TPM refuses, after a firmware update or a Secure Boot key change | plug in one key before power-on, type that key's FIDO2 PIN at the first prompt, then touch it. Not knowing yet, type the TPM PIN, then the key's PIN at "Please enter security token PIN", then touch promptly: a missed touch there means a reboot |
+| the TPM refuses, after a firmware update or a Secure Boot key change | plug in one key before power-on, type that key's FIDO2 PIN at the first prompt, then touch it. Not knowing yet that the TPM refuses: type the TPM PIN, then the key's PIN at "Please enter security token PIN", then touch promptly. A missed touch there means a reboot. |
 | no key at hand | at "security token PIN" type anything and wait 30 s; the recovery key prompt follows, as often as needed |
 | never | type the recovery key at a PIN prompt: it counts as a wrong PIN on the TPM and on a plugged-in key |
 | afterwards | `sudo bash ~/git/dotfiles/system/tpm2-enroll.sh --reenroll`: a TPM slot for the new PCR 7 |
 
-Keys stay unplugged at boot because the first prompt tries the one PIN against every token ([D42](../../../decisions/log.md#d42)).
+Keys stay unplugged at boot because the first prompt tries the one PIN against every token.
 A TPM-PIN typo with a key plugged in spends one of that key's FIDO2 PIN tries, and only a right FIDO2 PIN refills them.
-The `prefer` priority makes the boot ask the TPM first.
 The TPM half of this disk: [Boot trust](../README.md#boot-trust).
 
 ## A key is lost
 
-1. On the Mac, delete its line from `keys/ssh.pub` and `keys/pam-u2f.txt` and its lines in `.sops.yaml` (`# yubikey: <label>`, `&yk_<label>`, `*yk_<label>`), then run `sops updatekeys secrets/pj.yaml` on a machine that still decrypts. Commit and release.
-2. On each host run `dram update` and `dram apply`: sshd and the pam_u2f map drop the lost key with no touch needed. Where `~/.ssh/id_ed25519_sk` pointed at it, run `dram yubikey use spare`.
-3. On lantern run `sudo bash ~/git/dotfiles/system/fido2-enroll.sh --wipe <label>`. The slot comes from `/etc/dram/luks-fido2`, and the wipe needs no key and no unlock.
-4. Buy a replacement and enrol it under a new label.
+1. On the Mac, delete the lost key's lines:
+   - its line in `keys/ssh.pub` and in `keys/pam-u2f.txt`;
+   - its lines in `.sops.yaml`: `# yubikey: <label>`, `&yk_<label>` and `*yk_<label>`.
+
+   Then run `sops updatekeys secrets/pj.yaml` on a machine that still decrypts.
+   Commit and release.
+2. On each host run `dram update` and `dram apply`.
+   sshd and the pam_u2f map drop the lost key with no touch needed.
+   Where `~/.ssh/id_ed25519_sk` pointed at it, run `dram yubikey use spare`.
+3. On lantern run `sudo bash ~/git/dotfiles/system/fido2-enroll.sh --wipe <label>`.
+   The slot comes from `/etc/dram/luks-fido2`, and the wipe needs no key and no unlock.
+4. Buy a replacement and enroll it under a new label.
 
 ## Both keys lost
 
@@ -122,14 +171,16 @@ mount -o subvol=@ /dev/disk/by-label/dram-sys /mnt              # a desktop
 umount /mnt
 ```
 
-Reboot, switch Secure Boot back on, log in with the password alone, and enrol new keys.
+Reboot, switch Secure Boot back on, log in with the password alone, and enroll new keys.
 While sudo still works, `sudo bash ~/git/dotfiles/system/yubikey-setup.sh --off` does the same.
-Snapshots from before the second factor still log in with the password alone until they age out, 12 plus 6 by [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md).
+
+Snapshots from before the second factor still log in with the password alone until they age out.
+Root keeps 12 snapshots plus 6 marked important, by [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md).
 To drop them early, list them with `dram rollback --system` and delete each with `sudo snapper -c root delete <n>`.
 
 ## The Mac
 
-The Mac keeps its own software key in each host's `~/.ssh/authorized_keys` and does not use the YubiKeys: I paused that on 2026-10-11 ([D43](../../../decisions/log.md#d43)).
+The Mac keeps its own software key in each host's `~/.ssh/authorized_keys` and does not use the YubiKeys: I paused that on 2026-10-11.
 Apple's `/usr/bin/ssh` (OpenSSH 10.5) knows the security-key types but has no `SecurityKeyProvider`, so it could not use them anyway.
 When the pause ends, Homebrew's openssh, built with libfido2, is the route:
 
@@ -149,27 +200,46 @@ Host cabin lantern campfire
     AddKeysToAgent no              # Apple's agent accepts sk keys and then cannot sign
 ```
 
-Do not create `~/.ssh/id_ed25519_sk` on the Mac: it would become a default identity of every ssh, the BatchMode jobs included.
+**Do not** create `~/.ssh/id_ed25519_sk` on the Mac: it would become a default identity of every ssh, the BatchMode jobs included.
 macOS needs no pcscd, and GUI apps do not see `/opt/homebrew/bin`.
-
-## How it works
-
-| Choice | Why |
-|---|---|
-| One origin for the fleet, `pam://dram` ([D40](../../../decisions/log.md#d40)) | a credential works on every host. The price, judged small: root on one host plus your password for another plus a touch you were fooled into could open sudo on the other. |
-| Fail open, only through root-owned state ([D41](../../../decisions/log.md#d41)) | the map missing or without your line, or pam-u2f uninstalled, means the password alone; `dram doctor` says "second factor OFF" whenever that is the case. |
-| The PAM line written into each service | a PAM `include` of a missing file fails the whole stack, so a missing include would lock sudo. |
-| No `/etc/security/pam_u2f.conf` | its options would reach every line; `dram doctor` checks for it, and checks hyprlock's and ly's PAM files and polkit's helper drop-in. |
-
-pam-u2f is quiet upstream: no release since 2025-03, and Yubico answered issues until 2026-04.
-It passes the three rules, and its register row is re-checked monthly.
 
 ## How it is checked
 
-- `tests/yubikey-offline.sh` runs in `bin/check.sh` §18 with no key: the PAM edits, the map's on and off rules, `+presence` only, `--register-yubikey` with both recipient formats, `install/lib/luks.sh`'s options and priority, `fido2-enroll.sh`'s refusals (no libfido2, two keys, no FIDO2 PIN) and `dram yubikey`'s refusals.
-- `bin/check.sh` §18 also checks the formats of `keys/ssh.pub` and `keys/pam-u2f.txt` and warns when a label is missing from one of them or from `.sops.yaml`.
-- `tests/yubikey-container.sh` runs by hand in a throwaway amd64 Arch container, in about 3 minutes, with the real sudo, pam_u2f 1.4.0 and Linux-PAM. It proves the outcomes: no map line gives the password alone; a map line and no key are refused and faillock counts nothing; pam-u2f uninstalled or the map missing gives the password alone. It also shows that the self-test fails in 0.15 s with no key, that mkinitcpio 42 puts libfido2, libcbor and the FIDO2 token plugin into the image by itself, `install/lib/luks.sh` against a real LUKS2 header, and the sshd drop-in through `sshd -T`. sshd cannot accept a login there (its seccomp sandbox fails under Rosetta), so the second keys file is proven on hardware.
-- On hardware, with both keys, at a host's first enrolment: `ykman info` on both for the firmware, and a touch at sudo, `sudo -i`, ly, a console, hyprlock (also after suspend) and a polkit prompt. With no key, sudo is refused and `faillock` stays unchanged, and a stray touch types nothing. ssh from the Mac works, a signed commit verifies with `git log --show-signature`, and a sops round trip succeeds. On lantern also a normal boot, each key with the TPM refusing (Secure Boot off changes PCR 7), a wrong PIN, a missed touch, no key, a resume from hibernation, a snapshot entry, and the lost-key drill with the spare.
+Without a key, on every run:
+
+- `tests/yubikey-offline.sh` runs in `bin/check.sh` §18. It covers:
+  - the PAM edits, the map's on and off rules, and `+presence` only;
+  - `--register-yubikey` with both recipient formats;
+  - `install/lib/luks.sh`'s options and priority;
+  - `fido2-enroll.sh`'s refusals (no libfido2, two keys, no FIDO2 PIN) and `dram yubikey`'s refusals.
+- `bin/check.sh` §18 also checks the formats of `keys/ssh.pub` and `keys/pam-u2f.txt`, and warns when a label is missing from one of them or from `.sops.yaml`.
+
+In a container, by hand:
+
+- `tests/yubikey-container.sh` runs in a throwaway amd64 Arch container, in about 3 minutes, with the real sudo, pam_u2f 1.4.0 and Linux-PAM.
+- It proves the outcomes:
+  - no map line gives the password alone;
+  - a map line and no key are refused, and faillock counts nothing;
+  - pam-u2f uninstalled or the map missing gives the password alone.
+- It also shows:
+  - the self-test fails in 0.15 s with no key;
+  - mkinitcpio 42 puts libfido2, libcbor and the FIDO2 token plugin into the image by itself;
+  - `install/lib/luks.sh` works against a real LUKS2 header;
+  - the sshd drop-in holds, through `sshd -T`.
+- sshd cannot accept a login there, since its seccomp sandbox fails under Rosetta, so the second keys file is proven on hardware.
+
+On hardware, with both keys, at a host's first enrollment:
+
+- `ykman info` on both keys, for the firmware.
+- A touch at sudo, `sudo -i`, ly, a console, hyprlock (also after suspend) and a polkit prompt.
+- With no key, sudo is refused and `faillock` stays unchanged, and a stray touch types nothing.
+- ssh from the Mac works, a signed commit verifies with `git log --show-signature`, and a sops round trip succeeds.
+- On lantern also:
+  - a normal boot;
+  - each key with the TPM refusing (Secure Boot off changes PCR 7);
+  - a wrong PIN, a missed touch, and no key;
+  - a resume from hibernation and a snapshot entry;
+  - the lost-key drill with the spare.
 
 ## Left out
 
@@ -180,3 +250,14 @@ It passes the three rules, and its register row is re-checked monthly.
 | the OpenPGP applet (gpg-agent for SSH and signing) | more moving parts: FIDO2 SSH keys and age-plugin-yubikey cover the same jobs with OpenSSH and age alone |
 | yubikey-full-disk-encryption (challenge-response) | systemd-cryptenroll's FIDO2 support is built in and maintained with systemd |
 | Yubico Authenticator from Flathub | an unverified community repack; `ykman oath` covers TOTP on the key from the command line if it is ever wanted |
+
+## Decisions
+
+| Decision | Log |
+|---|---|
+| sudo over SSH fails on a desktop: the key has to be at the machine | [D34](../../../decisions/log.md#d34) |
+| SSH keys are resident `ed25519-sk` keys, used with a touch and no PIN | [D36](../../../decisions/log.md#d36) |
+| One pam_u2f origin for the fleet, `pam://dram` | [D40](../../../decisions/log.md#d40) |
+| pam_u2f fails open only through root-owned state, and `dram doctor` warns | [D41](../../../decisions/log.md#d41) |
+| The TPM PIN and the FIDO2 PIN are separate, and the keys stay unplugged at boot | [D42](../../../decisions/log.md#d42) |
+| The Mac stays out of the YubiKey setup for now | [D43](../../../decisions/log.md#d43) |

@@ -2,8 +2,9 @@
 
 [Security](../README.md) › [Network](../README.md#network) › Host hardening
 
-`system/harden.sh` hardens an Arch host in one idempotent run: the firewall, keys-only sshd, kernel limits, DNS over TLS, a lockout that recovers by itself, sudo, and the greeter.
-It is an `ask` hook of `dram apply` on every host on its own hardware, because a mistake there costs remote access.
+Host hardening closes what a fresh Arch install leaves open, in one script.
+`system/harden.sh` sets up the firewall, keys-only sshd, kernel limits, DNS over TLS, a lockout that recovers by itself, sudo and the greeter, in one idempotent run.
+It is an `ask` [hook](../../glossary.md) of `dram apply` on every host on its own hardware, because a mistake there costs remote access.
 `--dry-run` prints every change and needs no root.
 
 | | |
@@ -31,7 +32,7 @@ Run it again after editing `system/nftables.conf` or `keys/ssh.pub`.
 
 ## Choices worth knowing
 
-User namespaces stay on: Chromium's and LibreWolf's sandboxes, Flatpak's bubblewrap and Steam's pressure-vessel need them.
+User namespaces stay on, because Chromium's and LibreWolf's sandboxes, Flatpak's bubblewrap and Steam's pressure-vessel need them.
 The sysctl file says so where the setting would go, so nobody switches them off by mistake.
 
 faillock allows 5 tries with a 10-minute unlock, because the default of 3 once locked me out at hyprlock.
@@ -41,7 +42,8 @@ faillock allows 5 tries with a 10-minute unlock, because the default of 3 once l
 sudo keeps asking for a password.
 There is no `NOPASSWD` rule anywhere: the one for `papirus-folders` left with Papirus on 2026-10-10.
 
-One setting loosens instead of hardening: `system/maintenance.sh` installs `/etc/security/limits.d/20-hyprland.conf`, so the login user may ask for realtime priority and Hyprland's `SCHED_RR` request at start succeeds.
+One setting loosens instead of hardening.
+`system/maintenance.sh` installs `/etc/security/limits.d/20-hyprland.conf`, so the login user may ask for realtime priority and Hyprland's `SCHED_RR` request at start succeeds.
 Any process of that user could ask for it, and a runaway realtime process can starve the machine.
 Hyprland takes the minimum priority and resets it for every child (`SCHED_RESET_ON_FORK`), and these are single-user desktops.
 rtkit would grant the same through D-Bus with a watchdog, and one file won over one more service.

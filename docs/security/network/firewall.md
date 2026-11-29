@@ -2,8 +2,10 @@
 
 [Security](../README.md) › [Network](../README.md#network) › Firewall
 
-Each Arch host on its own hardware drops every inbound connection except SSH and LocalSend from the home LAN, ICMP, and what a role opens in a file of its own.
+The firewall decides what may connect to a host, and its answer is no unless a rule says yes, so a host offers nothing it does not mean to.
+Each Arch host on its own hardware admits SSH and LocalSend from the home LAN, ICMP, and what a [role](../../glossary.md) opens in a file of its own.
 The ruleset is `system/nftables.conf`, written in the repo and installed whole by `system/harden.sh`, so a reinstall reproduces it exactly.
+
 Set `define LAN` to your subnet before `harden.sh` runs, or lose SSH at the next boot.
 
 | | |
@@ -21,17 +23,21 @@ Set `define LAN` to your subnet before `harden.sh` runs, or lose SSH at the next
 | forward | drop | established and related traffic; traffic leaving a container bridge; traffic from `$LAN` into a bridge (Docker's published ports) |
 | output | accept | everything |
 
-The file starts with `destroy table inet filter` and not `flush ruleset`, as Arch's own example does.
-Only this table is reset, so Docker's `ip` and `ip6` tables and wg-quick's `ip wg-quick-<iface>` table survive a reload, and `nft -f` still applies it as one transaction.
+The file starts with `destroy table inet filter`, not with `flush ruleset` as Arch's own example does.
+Only this table is reset, so Docker's `ip` and `ip6` tables and wg-quick's `ip wg-quick-<iface>` table survive a reload.
+`nft -f` still applies the file as one transaction.
 
 ICMP is accepted with `meta l4proto { icmp, ipv6-icmp }`.
-An earlier `ip6 nexthdr icmpv6` never matched MLD, which carries a Hop-by-Hop header, so a snooping switch aged the host out of its multicast groups and broke NDP and mDNS towards it.
+An earlier `ip6 nexthdr icmpv6` never matched MLD, which carries a Hop-by-Hop header.
+A snooping switch then aged the host out of its multicast groups, which broke NDP and mDNS towards it.
 
 The DHCPv6 client's Reply comes from the server's own address, which conntrack does not pair with the multicast Solicit, so one rule accepts it to the link-local address.
 It is unused while the UniFi router's advertisements set neither M nor O.
 
-Docker is in daily use on the laptop, and a drop in any base chain on the forward hook is final, whatever Docker's own chains accept.
-The forward chain therefore lets traffic leave a container bridge and lets the LAN reach published ports, and Docker's `DOCKER-*` chains still enforce isolation and unpublished ports.
+Docker runs on hosts with the `docker` role, cabin among them.
+A drop in any base chain on the forward hook is final, whatever Docker's own chains accept.
+So the forward chain lets traffic leave a container bridge and lets the LAN reach published ports.
+Docker's `DOCKER-*` chains still enforce isolation and unpublished ports.
 The Docker daemon is root-equivalent for anyone in the `docker` group.
 
 ## Role openings

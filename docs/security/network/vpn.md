@@ -2,9 +2,9 @@
 
 [Security](../README.md) › [Network](../README.md#network) › VPN
 
-Each host reaches home through WireGuard to the UniFi gateway.
-The gateway is the server, and a host is a plain `wireguard-tools` client.
-I tried Tailscale on 2026-10-05 and removed it the same day: it needs an account.
+The VPN lets a [host](../../glossary.md) away from home reach the home LAN as if it were on it.
+Each host reaches home through WireGuard to the UniFi gateway: the gateway is the server, and a host is a plain `wireguard-tools` client.
+I tried Tailscale on 2026-10-05 and removed it the same day, because it needs an account.
 
 | | |
 |---|---|

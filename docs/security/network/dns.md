@@ -2,9 +2,10 @@
 
 [Security](../README.md) › [Network](../README.md#network) › DNS
 
-Every host asks Quad9 for names, encrypted where the server offers it: over TLS.
-Both fall back to plain DNS when encryption fails, so a hotel or captive network still resolves.
-LLMNR and mDNS answer nothing on Arch.
+DNS turns names into addresses, and DNS over TLS keeps the names a host asks for away from the network it is on.
+Every Arch [host](../../glossary.md) asks Quad9, over TLS where the server offers it.
+It falls back to plain DNS when encryption fails, so a hotel or captive network still resolves.
+LLMNR and mDNS, which answer name queries on the local network, are off.
 
 | | |
 |---|---|

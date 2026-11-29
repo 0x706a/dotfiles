@@ -2,9 +2,9 @@
 
 [Security](../README.md) › [Software supply](../README.md#software-supply) › Integrity
 
-Two tools check what landed on a host, on two rhythms.
-`dram doctor --supply` asks whether what is on disk is what the packages shipped, and whether every foreign package is accounted for and pinned.
-`bin/repro.sh` asks whether a packager's binary could have come from the published source.
+Integrity is the last of the three supply checks: [the register](../../glossary.md) decides what may be installed, the pins fix which bytes arrive, and integrity checks what landed.
+`dram doctor --supply` asks, in seconds, whether what is on disk is what the packages shipped, and whether every foreign package is accounted for and pinned.
+`bin/repro.sh` asks, in minutes per package, whether a packager's binary could have come from the published source.
 
 | | |
 |---|---|
@@ -28,7 +28,7 @@ Both print `[skip]` lines when an input does not exist yet, such as `pkgbuilds/m
 | `[i] edited config files (expected) in: ...` | the same check, with every differing file under `/etc`: your edits | nothing; `dram pacnew` keeps them merged |
 | `unaccounted foreign package: X` | `pacman -Qm` lists X, and `pkgbuilds/manifest.txt` does not name it: something arrived outside the declared channels. `-debug` packages fold into their parent | vendor it into `pkgbuilds/`, or remove it |
 | `[i] listed but not installed here: ...` | declared and absent on this host; normal for host-specific packages | nothing, unless it should be here |
-| `plugin package X is built for hyprland A, hyprland is B` | X's `/usr/share/dram/hyprland-plugins/X.built-for` says A (a package from before that file: its `hyprland=A` pin); a plugin built against other headers loads into the compositor with a mismatched ABI | `dram pkgs build X`, publish, sync |
+| `plugin package X is built for hyprland A, hyprland is B` | X's `/usr/share/dram/hyprland-plugins/X.built-for` says A (a package from before that file: its `hyprland=A` pin). The running Hyprland keeps what it loaded until the next login, and from then on skips the plugin, since `hyprland.lua` loads one only while its stamp matches | `dram pkgs build X`, publish, sync ([Packaging](../../toolchain/packaging/README.md) §9) |
 | `Arch has hyprland C; plugin package X is built for A` | the sync databases (pacman's, or the copy `checkupdates` keeps) offer a hyprland the plugin was not built for: the next `dram update` brings it | rebuild X first ([Packaging](../../toolchain/packaging/README.md) §9), then `dram update` |
 | `N yazi flavor/plugin(s) without a rev pin` | a dependency in `dotfiles/.config/yazi/package.toml` has no `rev`, so `ya pkg install` would clone it at HEAD. The flavors are generated in the repo and the file declares none, which reports ok | drop the dependency, or pin its `rev` |
 | `N editor extension(s) not pinned to @version` | an id in `dotfiles/.local/bin/codium-themes-install` has no `@version`, so a reinstall takes whatever the marketplace serves that day | `codium --list-extensions --show-versions`, then write `id@version` |
@@ -42,7 +42,9 @@ Both print `[skip]` lines when an input does not exist yet, such as `pkgbuilds/m
 
 ## An altered file
 
-1. Find who owns it and what changed: `pacman -Qo /usr/bin/foo` names the package, and `pacman -Qkk foo` lists each differing file with the reason. An mtime-only difference on a font cache or a `.pyc` is usually a post-install hook; find out which one.
+1. Find who owns it and what changed.
+   `pacman -Qo /usr/bin/foo` names the package, and `pacman -Qkk foo` lists each differing file with the reason.
+   An mtime-only difference on a font cache or a `.pyc` is usually a post-install hook; find out which one.
 2. Compare it with the cached original, since `paccache -rk2` keeps the last two package files:
    ```sh
    f=/var/cache/pacman/pkg/$(pacman -Q foo | tr ' ' '-')-x86_64.pkg.tar.zst
@@ -50,8 +52,11 @@ Both print `[skip]` lines when an input does not exist yet, such as `pkgbuilds/m
    bsdtar -xOf "$f" usr/bin/foo | diffoscope - /usr/bin/foo     # when cmp says they differ
    ```
    If the cache was trimmed, `sudo pacman -Sw foo` downloads the current version without installing it.
-3. Reinstall with `sudo pacman -S foo`, which resets every file, then run `pacman -Qkk foo` again. If the file comes back altered by itself, find the hook: `grep -rl foo /usr/share/libalpm/hooks /etc/pacman.d/hooks`.
-4. If the content differs and no hook explains it, treat the host as compromised rather than cleaned: an attacker who could write `/usr/bin` could have written anything else. Pull the backups from the other host ([the backups page](../../operations/backups/README.md)), reinstall from `install/`, and rotate the SSH keys and the Proton passwords.
+3. Reinstall with `sudo pacman -S foo`, which resets every file, then run `pacman -Qkk foo` again.
+   If the file comes back altered by itself, find the hook: `grep -rl foo /usr/share/libalpm/hooks /etc/pacman.d/hooks`.
+4. If the content differs and no hook explains it, treat the host as compromised rather than cleaned.
+   An attacker who could write `/usr/bin` could have written anything else.
+   Pull the backups from the other host ([the backups page](../../operations/backups/README.md)), reinstall from `install/`, and rotate the SSH keys and the Proton passwords.
 
 ## bin/repro.sh
 
@@ -65,8 +70,12 @@ bin/repro.sh -n ...                  # print the commands only
 
 ### Official packages
 
-They go through `archlinux-repro`, as `repro <file>`.
-It reads the package's `.BUILDINFO` (the exact package versions of the packager's build chroot, `SOURCE_DATE_EPOCH`, the build options), recreates that chroot from the Arch archive in a container, rebuilds from the PKGBUILD at the recorded commit, and compares the result with the file on disk.
+They go through `archlinux-repro`, as `repro <file>`, in three steps:
+
+1. It reads the package's `.BUILDINFO`: the exact package versions of the packager's build chroot, `SOURCE_DATE_EPOCH` and the build options.
+2. It recreates that chroot from the Arch archive in a container.
+3. It rebuilds from the PKGBUILD at the recorded commit, and compares the result with the file on disk.
+
 It needs root (systemd-nspawn), a few minutes per package, and disk space under `/var/lib/archlinux-repro`.
 It prints `reproducible` or `NOT reproducible` per package, but its exit 1 covers both "not reproducible" and "the build failed", so read the log in `~/.local/state/dram/repro/`.
 `repro -f` means "use the local PKGBUILD", the one in the current directory, which must match `.BUILDINFO`'s `pkgbuild_sha256sum`; it does not mean "force".
@@ -75,19 +84,28 @@ A `NOT reproducible` on an official package is first a question for https://repr
 
 ### Packages from [dram]
 
-They have no second party who built them.
-`--ours <file>` first reads the file's `.BUILDINFO`: when every package in its build chroot was official, `repro -f` run from `pkgbuilds/<name>` rebuilds it from the Arch archive with my PKGBUILD, an independent rebuild.
-A package whose chroot held other `[dram]` packages gets the double build instead: `--ours <name>` builds `pkgbuilds/<name>` twice with `makechrootpkg` into a scratch directory, with the same `SOURCE_DATE_EPOCH`, and runs `diffoscope` on the two results.
+They have no second party who built them, so `--ours` checks them one of two ways.
+It first reads the file's `.BUILDINFO`.
+When every package in its build chroot was official, `repro -f` run from `pkgbuilds/<name>` rebuilds it from the Arch archive with my PKGBUILD: an independent rebuild.
+A package whose chroot held other `[dram]` packages gets the double build instead.
+`--ours <name>` builds `pkgbuilds/<name>` twice with `makechrootpkg` into a scratch directory, with the same `SOURCE_DATE_EPOCH`, and runs `diffoscope` on the two results.
 It never goes through `dram pkgs build`, which would sign the result, put it in `/srv/dram` and write `pkgbuilds/BUILDLOG`.
 Identical output means the PKGBUILD is deterministic, so a later difference after a "harmless" update is worth a question.
 It does not mean the sources are what upstream published: the pinned `sha256sums` and `validpgpkeys` in the PKGBUILD are for that.
 
 ## Limits
 
-- A compromised root can lie to `pacman -Qkk`. The check reads the local database and the filesystem through the running kernel, and a rootkit that patches either, or pacman itself, passes it. It catches sloppy tampering and drift, not a capable attacker. Checking offline, from the ISO against the package cache, is the next step, and it is not automated.
-- A signature proves who signed, not what is inside. A valid signature on an Arch package says a packager's key signed that archive, not that the source was reviewed or the build machine was clean. Reproducible builds close part of that gap, and the recipe review in `dram pkgs update` another part.
+- A compromised root can lie to `pacman -Qkk`.
+  The check reads the local database and the filesystem through the running kernel, and a rootkit that patches either, or pacman itself, passes it.
+  It catches sloppy tampering and drift, not a capable attacker.
+  Checking offline, from the ISO against the package cache, is the next step, and it is not automated.
+- A signature proves who signed, not what is inside.
+  A valid signature on an Arch package says a packager's key signed that archive.
+  It does not say the source was reviewed or the build machine was clean.
+  Reproducible builds close part of that gap, and the recipe review in `dram pkgs update` another part.
 - `repro` needs every build input in the Arch archive: official packages, and a `[dram]` package whose chroot held nothing from `[dram]`. For the rest, the double build proves determinism and nothing more.
 - A pin freezes what you got, so an upstream change becomes a visible diff instead of a silent drift. It does not review what you froze.
-- `[dram]` is signed with my own key. Its signature says "built on cabin from `pkgbuilds/<name>/PKGBUILD` at that commit"; the trust is in the git history of `pkgbuilds/` and the chroot build, not in the key.
+- `[dram]` is signed with my own key, and its signature says "built on cabin from `pkgbuilds/<name>/PKGBUILD` at that commit".
+  The trust is in the git history of `pkgbuilds/` and the chroot build, not in the key.
 - The sshd and firewall checks read configuration, not state. `PasswordAuthentication no` in a file takes effect only after `systemctl reload sshd`, and `dram doctor` cannot run `sshd -T` without root.
 - Flatpak is a sandbox, not provenance. Flathub verifies little about who uploads; the "verified" badge is the only signal, and `dram doctor` does not check it.

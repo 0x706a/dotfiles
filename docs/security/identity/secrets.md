@@ -2,18 +2,23 @@
 
 [Security](../README.md) › [Identity](../README.md#identity) › Secrets
 
-Secrets the flake feeds to a program live in `secrets/pj.yaml` as sops ciphertext, and sops-nix decrypts them into tmpfs at login.
-`modules/secrets.nix` is imported on every host and does nothing until that host sets `dram.secrets.enable = true`, so a new machine can `dram switch` before it has a key.
-The ciphertext is public in this repo: it opens only with an age key that never leaves a host or a YubiKey.
+Secrets are the few values a program needs that must not be public, such as the Borg backup passphrase.
+They live in the repo only as ciphertext, in `secrets/pj.yaml`: sops encrypts them for an age key on each host and on each YubiKey.
+At login sops-nix, a Home Manager module, decrypts them into tmpfs, a filesystem in memory.
+sops-nix is off on every host since the reinstalls of 2026-10-11 ([Off on every host](#off-on-every-host)).
 
 | | |
 |---|---|
 | Code | `modules/secrets.nix`, `.sops.yaml`, `secrets/` ([README](../../../secrets/README.md)), `system/secrets-bootstrap.sh` |
-| Runs on | any host that sets `dram.secrets.enable`; none does since 2026-10-11 (Status, below) |
+| Runs on | any host that sets `dram.secrets.enable`; none does since 2026-10-11 ([Off on every host](#off-on-every-host)) |
 | Needs | `sops` and `age` from `~/.nix-profile/bin` (`modules/dev.nix`); sops-nix pinned by `flake.lock`; `age-plugin-yubikey` for the YubiKeys |
 | Decided in | [0019](../../../decisions/0019-yubikeys.md) for the YubiKeys as recipients |
 
 ## What goes where
+
+The ciphertext is public in this repo: it opens only with an age key that never leaves a host or a YubiKey.
+`modules/secrets.nix` is imported on every host and does nothing until that host sets `dram.secrets.enable = true`.
+So a new machine can `dram switch` before it has a key.
 
 | Thing | Where | Tracked |
 |---|---|---|
@@ -60,22 +65,28 @@ dram doctor                                        # the "secrets" section: unit
 ```
 
 `bash system/secrets-bootstrap.sh --verify` on a host decrypts `borg_passphrase`, compares its sha256 with `~/.config/borgmatic/passphrase`, and prints only match or MISMATCH.
-`~/.config/borgmatic/passphrase` stays until you delete it: `--verify` compares against it, and `dram doctor`'s backup section still expects it.
+`~/.config/borgmatic/passphrase` stays until you delete it.
+`--verify` compares against it, and `dram doctor`'s backup section still expects it.
 
 ## Custody
 
 The Borg source set includes `~/.config`, so each host's age private key is in its own Borg archive, encrypted with the Borg passphrase.
 That lets a dead disk restored from Borg bring the age key back, and with it the host's view of `secrets/pj.yaml`.
-The loop: restoring the archive needs the Borg passphrase, and the passphrase is the secret that needs the age key.
-It is broken outside the machines: the Borg passphrase, and `borg key export` per repo, live in Proton Pass ([the backups page](../../operations/backups/README.md)).
+
+That makes a loop: restoring the archive needs the Borg passphrase, and the passphrase is the secret that needs the age key.
+The loop is broken outside the machines.
+The Borg passphrase, and `borg key export` per repo, live in Proton Pass ([the backups page](../../operations/backups/README.md)).
 A full rebuild is then the passphrase from Proton Pass, `borg extract` of `~/.config/sops/age/keys.txt`, and `dram switch`.
 Without the archive, `age-keygen` a fresh key, `--register` it, and run `sops updatekeys secrets/pj.yaml` where a key still decrypts.
-Backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so until then Proton Pass alone holds the passphrase.
+
+Host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so until then Proton Pass alone holds the Borg passphrase.
+On cabin, btrbk copies `@home` to the backup disk every night, and with it any age key under `~/.config` ([the backups page](../../operations/backups/README.md)).
 
 ## The YubiKeys as recipients
 
 Each YubiKey carries an age identity in a PIV slot (age-plugin-yubikey) and is a recipient beside the hosts.
-`bash system/secrets-bootstrap.sh --register-yubikey <label> age1yubikey1…`, on the Mac with the line `dram yubikey enroll` prints, adds `# yubikey: <label>` and `&yk_<label>` to `.sops.yaml` and `*yk_<label>` to the creation rule.
+`dram yubikey enroll` prints a `--register-yubikey` line to run on the Mac: `bash system/secrets-bootstrap.sh --register-yubikey <label> age1yubikey1…`.
+It adds `# yubikey: <label>` and `&yk_<label>` to `.sops.yaml`, and `*yk_<label>` to the creation rule.
 Either key then edits and re-keys `secrets/pj.yaml` on any machine with age-plugin-yubikey, with no surviving host needed:
 
 ```sh
@@ -84,7 +95,7 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/yubikey-primary.txt sops updatekeys secrets
 ```
 
 The identity file is a stub that names the key and slot; the private key never leaves the YubiKey.
-It stays out of `keys.txt`: sops-nix decrypts at login with the host's software key and must never wait for a PIN or a touch.
+It stays out of `keys.txt`, because sops-nix decrypts at login with the host's software key and must never wait for a PIN or a touch.
 `--init-borg` encrypts for the YubiKeys too.
 
 ## Add a secret
@@ -98,7 +109,13 @@ Read it behind `config.dram.secrets.enable`, and never as a string in the Nix st
 
 ## Add, re-key or forget a host
 
-A new host: its key (step 1), a new `# host: <name>` and `&<name>` pair in `.sops.yaml` with the anchor under `key_groups`, `--register`, then `sops updatekeys secrets/pj.yaml` from a host that already decrypts, a commit, and the flag on the new host.
+A new host takes these steps:
+
+1. its key (step 1 above);
+2. a new `# host: <name>` and `&<name>` pair in `.sops.yaml`, with the anchor under `key_groups`, and `--register`;
+3. `sops updatekeys secrets/pj.yaml` from a host that already decrypts, and a commit;
+4. the flag on the new host.
+
 `--register` refuses to overwrite a real key, so re-keying is the same edit by hand followed by `updatekeys`.
 
 `bin/forget-host.sh <host> --execute` on the Mac drops the host's `# host:` marker, its `&<host>` anchor and the `*<host>` reference from `.sops.yaml`.

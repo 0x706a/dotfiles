@@ -2,7 +2,8 @@
 
 [Security](../README.md) › [Network](../README.md#network) › NetworkManager
 
-Machines I sit at run NetworkManager for Wi-Fi and wired networks; headless hosts keep systemd-networkd and iwd.
+NetworkManager joins the Wi-Fi and wired networks on the machines I sit at, because it handles captive portals, 802.1X, VPN plug-ins and dropped links.
+Headless hosts keep systemd-networkd and iwd.
 DNS stays systemd-resolved's everywhere, and NetworkManager hands it the servers it learns.
 
 | | |
@@ -17,7 +18,8 @@ DNS stays systemd-resolved's everywhere, and NetworkManager hands it the servers
 | the desktop role (cabin, lantern, the recorder) | NetworkManager | wpa_supplicant, NetworkManager's default backend | the bar: click the network caption for `nmtui connect`, right-click for `nm-connection-editor` (VPNs, 802.1X and eduroam, static addresses); in a terminal `nmcli` and `nmtui` |
 | headless (admin boxes, the VM test) | systemd-networkd | iwd (`iwctl`) | `networkctl`, `iwctl station wlan0 connect <ssid>` |
 
-A home-made rofi Wi-Fi picker on top of `iwctl` and the impala TUI came before it, and they were the weak spot: no captive portal or 802.1X handling, no VPN plug-ins, nothing that recovers a dropped link by itself.
+A home-made rofi Wi-Fi picker on top of `iwctl`, and the impala TUI, came before it, and they were the weak spot.
+They had no captive portal or 802.1X handling, no VPN plug-ins, and nothing that recovers a dropped link by itself.
 NetworkManager is the maintained, packaged answer to all of it, from freedesktop.org in Arch's own repos.
 `dram.conf` also turns Wi-Fi power saving off, the usual cause of drop-outs on laptop cards.
 
