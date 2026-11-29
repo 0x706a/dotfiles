@@ -75,7 +75,7 @@ It repoints `current`, writes bat's config, pins btop's keys, seeds and pins yaz
 It takes no lock, makes no GTK folder, starts nothing, and without a name prints the list instead of the picker.
 It runs with Apple's bash 3.2 and the BSD tools.
 The theme list is a glob rather than GNU find's `-printf`, and each edit in place goes through a temp file, since BSD `sed -i` wants a suffix.
-`tests/theme-switch.sh` switches a throwaway home twice with stand-ins for every command that reaches the desktop, on the Mac and on a host alike, and `bin/check.sh` §14 runs it.
+`tests/theme-switch.sh` switches a throwaway home with stand-ins for every command that reaches the desktop, on the Mac and on a host alike, and `bin/check.sh` §14 runs it: it checks the terminal's half, the Halloy theme line, the record of a switch by hand and the hold `dram-theme-auto` reads from it.
 
 ## Machine-state files
 
@@ -110,7 +110,10 @@ yazi and btop are linked file by file (`modules/cli.nix`), so their live files s
 
 `dram-theme-auto` follows the sun between the two washi themes: washi-day from sunrise to sunset, washi otherwise.
 It switches only when the current theme is one of those two, so a theme picked by hand stays until washi or washi-day is picked again.
-Picking washi by hand in daylight lasts until the next check, which moves it to washi-day.
+One of the two picked by hand against the sun, washi-day at night for example, holds until the sun next rises or sets, and then the timer takes it back.
+`dram-theme` records each switch by hand as `<epoch> <id>` in `$XDG_RUNTIME_DIR/dram-theme.hand`; `dram-theme-auto` sets `DRAM_THEME_AUTO=1` on its own switches, which are not recorded.
+It samples the sun every 10 minutes from the recorded time to now, and a record older than 36 hours, or one naming another theme, holds nothing.
+Until 2026-11-29 the next check, within ten minutes, undid such a pick.
 When the right theme is already on, it leaves the theme as it is.
 
 The same clock drives the night light: `hyprctl hyprsunset temperature 4000` after sunset, and `hyprctl hyprsunset identity` after sunrise.
@@ -176,7 +179,7 @@ location 42.36 -71.06  sunrise 06:46  sunset 18:16  now=night
 current=washi  want=washi  action=none  night light=4000K
 ```
 
-`action=switch` means the next check runs `dram-theme`.
+`action=switch` means the next check runs `dram-theme`, and `action=hold` that it leaves a twin picked by hand until the sun next rises or sets.
 `hyprctl hyprsunset temperature` prints the last value set, 4000 even after `identity`, because hyprsunset 0.4.0 only flips a flag.
 `identity get` is the query that tells day from night.
 The routine steps, with what to look at after a switch, are in handbook chapter 6, [Theme and look](../../records/handbook/06-theme-and-look.md).
@@ -190,7 +193,7 @@ The routine steps, with what to look at after a switch, are in handbook chapter 
 | `<theme dir>/meta.sh does not parse — theme not switched` | `bash -n` on that file | fix its shell syntax; nothing else moved |
 | `another dram-theme is still running` after 30 s | `pgrep -a dram-theme` | let the other switch finish, then run yours again |
 | an app keeps the old colors | the notification names the apps that read their style at start | restart the GTK and Qt apps that were open, Chromium, LibreWolf and Thunderbird; rofi and hyprlock change on their next open; Halloy older than 2026.10 needs Ctrl+R |
-| the timer does not move the theme | `dram-theme-auto --print` shows `action=none` | the current theme is neither washi nor washi-day: pick one of them |
+| the timer does not move the theme | `dram-theme-auto --print` shows `action=none` or `action=hold` | `none`: the current theme is neither washi nor washi-day, so pick one of them; `hold`: it was picked by hand since the sun last rose or set, and moves at the next sunrise or sunset, or at once with `rm "$XDG_RUNTIME_DIR/dram-theme.hand"` |
 | Halloy keeps Ferra, its own theme | `grep '^theme' ~/.config/halloy/config.toml` and `ls ~/.config/halloy/themes/` | no `config.toml` yet: start Halloy once, then `dram theme <id>`; no `letterpress-*.toml`: `dram switch` on a host with the chat role |
 | the screen stays warm by day | `cat "$XDG_RUNTIME_DIR/nightlight.state"` | press SUPER+ALT+N to hand the night light back to the sun |
 

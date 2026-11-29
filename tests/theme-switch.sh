@@ -80,6 +80,10 @@ expect_eq "washi: yazi's dark flavor" "$(flavor dark)" "$(meta washi YAZI_FLAVOR
 expect_eq "washi: yazi's light flavor" "$(flavor light)" "$(meta washi YAZI_FLAVOR)"
 expect_eq "washi: the last line names the switch" "$(tail -1 "$T/out")" "switched to $(meta washi MENU_NAME) (washi)"
 expect_eq "washi: no Halloy config.toml is made" "$([ -e "$HALLOY" ] && echo made)" ""
+expect_eq "washi: a switch by hand is recorded" "$(awk '{print $2}' "$T/run/dram-theme.hand" 2>/dev/null)" washi
+DRAM_THEME_AUTO=1 switch nord
+expect_eq "nord: the timer's switch is not recorded as one by hand" \
+  "$(awk '{print $2}' "$T/run/dram-theme.hand" 2>/dev/null)" washi
 
 # --- a second switch rewrites the same files in place -----------------------------------
 ino() { ls -i "$1" | awk '{print $1}'; }
@@ -120,6 +124,26 @@ expect_eq "halloy: a multi-line theme value is replaced whole" "$(grep -c -e fer
 expect_eq "halloy: the section's array is kept" "$(grep -c -e '^  "#a",$' -e '^]$' "$HALLOY")" 2
 expect_eq "halloy: the file starts with the theme line" "$(head -1 "$HALLOY")" 'theme = "letterpress-washi"'
 rm -f "$HALLOY"
+
+# --- dram-theme-auto: a twin picked by hand holds until the sun next rises or sets -------
+# held <theme in the record> <minutes since the pick> <now, UTC>: Boston, where the sun
+# set at 21:13 UTC on 2026-11-28 and rises at 11:50 UTC on 2026-11-29
+held() {
+  XDG_RUNTIME_DIR="$T/run" python3 - "$REPO/dotfiles/.local/bin/dram-theme-auto" "$@" <<'PY'
+import datetime as dt, importlib.machinery, importlib.util, sys
+loader = importlib.machinery.SourceFileLoader("auto", sys.argv[1])
+auto = importlib.util.module_from_spec(importlib.util.spec_from_loader("auto", loader))
+loader.exec_module(auto)
+now = dt.datetime.fromisoformat(sys.argv[4])
+with open(auto.HAND_MARK, "w") as f:
+    f.write("%d %s\n" % ((now - dt.timedelta(minutes=int(sys.argv[3]))).timestamp(), sys.argv[2]))
+print(auto.held_by_hand("washi-day", 42.36, -71.06, now))
+PY
+}
+expect_eq "auto: washi-day picked at night holds through the night" "$(held washi-day 30 2026-11-29T03:00:00+00:00)" True
+expect_eq "auto: a pick from before sunset does not hold" "$(held washi-day 420 2026-11-29T03:00:00+00:00)" False
+expect_eq "auto: a record of another theme does not hold" "$(held nord 30 2026-11-29T03:00:00+00:00)" False
+expect_eq "auto: a record over 36 hours old does not hold" "$(held washi-day 2200 2026-11-29T03:00:00+00:00)" False
 
 # --- names it refuses -------------------------------------------------------------------
 switch current

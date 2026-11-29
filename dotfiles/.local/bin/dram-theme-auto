@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """usage: dram-theme-auto [--print|-n|--dry-run] [--nightlight]
 
-Follows the sun between the two washi themes (washi-day between sunrise and sunset, washi otherwise) and drives the hyprsunset night light the same way (identity by day, warm after sunset). Only ever switches when the current theme is one of those two, so a theme picked by hand (SUPER+T) is never overridden; a no-op when already right. Run by the systemd user timer every 10 minutes (modules/desktop.nix) and at login. Location: ~/.config/dram/location, one line "LAT LON" (decimal degrees, east positive; dram.location writes it); sunrise/sunset come from the NOAA solar-position approximation (+-2 min), pure Python.
+Follows the sun between the two washi themes (washi-day between sunrise and sunset, washi otherwise) and drives the hyprsunset night light the same way (identity by day, warm after sunset). Only ever switches when the current theme is one of those two, so a theme picked by hand (SUPER+T) is never overridden, and one of the two picked by hand holds until the sun next rises or sets ($XDG_RUNTIME_DIR/dram-theme.hand, which dram-theme writes); a no-op when already right. Run by the systemd user timer every 10 minutes (modules/desktop.nix) and at login. Location: ~/.config/dram/location, one line "LAT LON" (decimal degrees, east positive; dram.location writes it); sunrise/sunset come from the NOAA solar-position approximation (+-2 min), pure Python.
 
   --print, -n, --dry-run   show today's times and what would happen; change nothing
   --nightlight             re-apply only the night light's sun state (nightlight.sh's "off" press)
@@ -26,6 +26,8 @@ DAY_THEME, NIGHT_THEME = "washi-day", "washi"
 NIGHT_TEMP = 4000                            # same warmth as nightlight.sh
 RUNTIME = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 NIGHTLIGHT_STATE = os.path.join(RUNTIME, "nightlight.state")   # nightlight.sh's manual override
+HAND_MARK = os.path.join(RUNTIME, "dram-theme.hand")   # "<epoch> <id>": dram-theme's last switch by hand
+HOLD_MAX = dt.timedelta(hours=36)            # a hand pick older than this has seen the sun cross
 ZENITH = 90.833                              # official sunrise/sunset (refraction + solar disc)
 
 
@@ -87,6 +89,33 @@ def is_daytime(now_utc, lat, lon):
 def local_hhmm(date, minutes_utc):
     t = dt.datetime.combine(date, dt.time(), tzinfo=dt.timezone.utc) + dt.timedelta(minutes=minutes_utc)
     return t.astimezone().strftime("%H:%M")
+
+
+def held_by_hand(have, lat, lon, now):
+    """True while `have` is the theme last picked by hand and the sun has neither risen
+    nor set since: a twin picked against the sun holds until the next sunrise or sunset.
+    The sun's state is sampled every 10 minutes from the pick to now, the timer's step."""
+    try:
+        with open(HAND_MARK, encoding="utf-8") as f:
+            stamp, theme = f.read().split()[:2]
+        since = dt.datetime.fromtimestamp(int(stamp), dt.timezone.utc)
+    except (OSError, ValueError):
+        return False
+    if theme != have or since > now or now - since > HOLD_MAX:
+        return False
+    phase, t = is_daytime(since, lat, lon), since
+    while t < now:
+        t = min(t + dt.timedelta(minutes=10), now)
+        if is_daytime(t, lat, lon) != phase:
+            return False
+    return True
+
+
+def action(have, want, lat, lon, now):
+    """What a check would do, as --print says it."""
+    if have not in (DAY_THEME, NIGHT_THEME) or have == want:
+        return "none"
+    return "hold" if held_by_hand(have, lat, lon, now) else "switch"
 
 
 def current_theme():
@@ -179,7 +208,7 @@ def main(argv):
             f"sunrise {local_hhmm(now.date(), rise)}  sunset {local_hhmm(now.date(), setting)}"
         print(f"location {lat} {lon}  {when}  now={'day' if day else 'night'}")
         print(f"current={have or 'none'}  want={want}  "
-              f"action={'switch' if have in (DAY_THEME, NIGHT_THEME) and have != want else 'none'}  "
+              f"action={action(have, want, lat, lon, now)}  "
               f"night light={'identity' if day else str(NIGHT_TEMP) + 'K'}"
               f"{' (manual override active)' if os.path.exists(NIGHTLIGHT_STATE) else ''}")
         return 0
@@ -189,11 +218,14 @@ def main(argv):
         return 0                        # a hand-picked theme: leave it alone
     if have == want:
         return 0                        # already right
+    if held_by_hand(have, lat, lon, now):
+        return 0                        # picked by hand since the sun last rose or set
     if not os.path.isdir(os.path.join(THEMES_DIR, want)):
         print(f"dram-theme-auto: theme {want} is not installed", file=sys.stderr)
         return 1
     ensure_hyprland_env()
-    return subprocess.call([DRAM_THEME, want])
+    # DRAM_THEME_AUTO tells dram-theme this switch is the sun's, not a pick by hand
+    return subprocess.call([DRAM_THEME, want], env=dict(os.environ, DRAM_THEME_AUTO="1"))
 
 
 if __name__ == "__main__":

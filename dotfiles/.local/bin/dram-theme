@@ -141,6 +141,11 @@ fi
 
 # 2) the one symlink everything includes through
 ln -sfn "$THEME" "$CUR"
+# A switch by hand is recorded as "<epoch> <id>": dram-theme-auto, whose own switches set
+# DRAM_THEME_AUTO, then leaves washi or washi-day picked against the sun until it next
+# rises or sets (docs/design/themes/switcher.md, "Day and night").
+[ -n "${DRAM_THEME_AUTO:-}" ] \
+  || printf '%s %s\n' "$(date +%s)" "$name" >"${XDG_RUNTIME_DIR:-/tmp}/dram-theme.hand" 2>/dev/null || true
 
 # ---- GTK ---------------------------------------------------------------------
 # ONE GTK theme for every dram theme: adw-gtk3 (pacman adw-gtk-theme) —
