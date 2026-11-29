@@ -56,7 +56,7 @@ bluez	pass	-	GPL-2.0-only; the BlueZ project (Intel and Google engineers); Commu
 bluez-utils	pass	-	GPL-2.0-only; the BlueZ project (Intel and Google engineers); Community 4 of 4
 borg	pass	-	BSD; the BorgBackup org (Germany); release 1.4.5 2026-07
 borgmatic	pass	-	GPL-3.0-or-later; Dan Helfman (Seattle, US); release 2.1.10 2026-10
-btrbk	pass	-	GPL-3.0-or-later; Axel Burri, its author and only maintainer, for Digital Integrity GmbH (Zurich, Switzerland); extra (0.32.7-1); needs btrfs-progs and perl, on every host already, and nothing they depend on is a fail row; Community 2 of 4 (extra, release 0.32.7 2026-07-19, a security fix; one maintainer, 259 open issues, one asking after the project since 2026-11-24); the nightly local backups on cabin (D236); mbuffer, which --progress needs, is not added: its author publishes no location (D240)
+btrbk	pass	-	GPL-3.0-or-later; Axel Burri, its author and only maintainer, for Digital Integrity GmbH (Zurich, Switzerland); extra (0.32.7-1); needs btrfs-progs and perl, on every host already, and nothing they depend on is a fail row; Community 2 of 4 (extra, release 0.32.7 2026-07-19, a security fix; one maintainer, 259 open issues, one asking after the project since 2026-11-24); the nightly local backups on cabin (D234); mbuffer, which --progress needs, is not added: its author publishes no location (D238)
 btrfs-progs	pass	-	GPL-2.0; kernel.org btrfs, maintainer David Sterba (SUSE, Czechia); pacstrapped by install/arch-install.sh
 brightnessctl	pass	-	MIT; Hummer12007 (Kyiv, Ukraine), one maintainer; Community 2 of 4 (extra, an answered tracker); last release 0.5.1 in 2020
 btop	pass	-	Apache-2.0; aristocratos (Sweden); Community 3 of 4

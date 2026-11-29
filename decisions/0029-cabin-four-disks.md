@@ -21,17 +21,17 @@ On the evening of 2026-11-28 I laid out both SATA SSDs by hand, and this record 
 | SATA, 870 EVO 2 TB | `dram-backup` | btrbk's nightly backups, in `cabin/` | `/backup`, root's alone |
 | SATA, MX500 1 TB | `dram-bulk` | `@bulk`: archives, ROM and ISO libraries, old recordings, a second Steam library | `/data/bulk`, the main user's |
 
-- **The SATA layout** (D234): a GPT with one Linux partition from 1 MiB to the end, named for its role, holding btrfs of the same label.
+- **The SATA layout** ([D232](log.md#d232)): a GPT with one Linux partition from 1 MiB to the end, named for its role, holding btrfs of the same label.
   `system/sata-disk.sh` makes either again with sfdisk, and replaces the bench's `bench-disk.sh`; it refuses a disk with anything mounted or in use, a `dram-*` or ESP label, Arch's ESP, or NTFS or BitLocker, and wants the serial typed.
-- **The mounts** (D235): `system/disks-setup.sh`, an `auto` hook on every metal host, finds each disk by its label and writes its fstab line by UUID, with `nofail` and a 10-second device timeout.
+- **The mounts** ([D233](log.md#d233)): `system/disks-setup.sh`, an `auto` hook on every host, finds each disk by its label and writes its fstab line by UUID, with `nofail` and a 10-second device timeout.
   It owns only the lines under its marker comment and writes nothing that fails `findmnt --verify`.
-- **The backups** (D236, D237, D238): btrbk, run nightly as root by Arch's `btrbk.timer`, snapshots `@home` and `@sbctl` on the system pool and `@emulation` and `@recordings` on the data pool, and sends each incrementally to `/backup/cabin`.
+- **The backups** ([D234](log.md#d234), [D235](log.md#d235), [D236](log.md#d236)): btrbk, run nightly as root by Arch's `btrbk.timer`, snapshots `@home` and `@sbctl` on the system pool and `@emulation` and `@recordings` on the data pool, and sends each incrementally to `/backup/cabin`.
   It reads each pool at its top level through an automount at `/run/btrbk/<label>`, keeps its snapshots in `btrbk_snapshots/` at that top level, and keeps them 2 days whole and 7 days in all; on the backup disk it keeps the newest, 14 daily, 8 weekly and 12 monthly.
   A drop-in makes `btrbk.service` require the backup disk mounted, so a run never writes into the empty mount point on `/`.
   `@games` downloads again, `@` comes back from the repo and snapper, and the work pool and `/data/bulk` are left out.
-- **The scope** (D239): a role, `local-backup`, carries btrbk's package, its files and its timer, since the system tables scope by role; cabin alone has it.
-- **The check** (D240): `dram doctor`'s backup section checks the timer, the newest backup per source, both SATA mounts and their free space.
-- **The bench** (D233) is dropped: test systems will run in VMs on cabin's KVM, which need no disk or boot entry of their own.
+- **The scope** ([D237](log.md#d237)): a role, `local-backup`, carries btrbk's package, its files and its timer, since the system tables scope by role; cabin alone has it.
+- **The check** ([D238](log.md#d238)): `dram doctor`'s backup section checks the timer, the newest backup per source, both SATA mounts and their free space.
+- **The bench** ([D231](log.md#d231)) is dropped: test systems will run in VMs on cabin's KVM, which need no disk or boot entry of their own.
 
 btrbk and snapper do not overlap.
 snapper keeps undo points on the same disk: `/` around each pacman transaction, with a boot entry each, and `/home` daily and weekly.

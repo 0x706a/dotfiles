@@ -102,7 +102,7 @@ sudo btrbk list backups               # everything on /backup/cabin
 The first run sends each subvolume whole, at what the 870 EVO writes: about 450 MB/s for large files such as recordings, so roughly 40 minutes a terabyte, and slower for a home directory's many small files.
 `sudo btrfs filesystem du -s /home /data/emulation /data/recordings` beforehand says how much it will send, and `watch -n 10 df -h /backup` in a second terminal shows it going.
 Every later night sends only what changed, in seconds to minutes.
-btrbk's `--progress` bar needs mbuffer, which is not installed: its author publishes no location, so it has no verdict in the register yet (D240).
+btrbk's `--progress` bar needs mbuffer, which is not installed: its author publishes no location, so it has no verdict in the register yet ([D238](../../../decisions/log.md#d238)).
 
 To prove a backup is good, compare a file with its copy, and check the copy is a received subvolume:
 

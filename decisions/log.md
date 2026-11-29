@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D230, one section each.
+Every numbered decision behind this repo, D1 to D238, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, and D226 to D230 the open decisions and records that left with them.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, D226 to D230 the open decisions and records that left with them, and D231 to D238 cabin's two SATA disks, its nightly btrbk backups and the bench dropped, the same day.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1599,3 +1599,62 @@ The records of Windows ([ADR 0020](0020-windows-from-the-flake.md), [0023](0023-
 [ADR 0018](0018-one-flake-every-machine.md) is amended: the flake declares the Arch hosts, with no Windows or WSL row, and macOS may join it later through nix-darwin, as its lodge row has it.
 
 Decided 2026-11-28 · Platforms · [ADR 0018](0018-one-flake-every-machine.md), `docs/map.tsv`, `bin/gen-org-doc.py`
+
+### D231
+
+cabin's two SATA SSDs are Arch's: the Samsung 870 EVO 2 TB, labelled `dram-backup`, holds the nightly local backups, and the Crucial MX500 1 TB, labelled `dram-bulk`, holds bulk storage: archives, ROM and ISO libraries, old recordings and a second Steam library.
+The test-OS bench of [ADR 0017](0017-cabin-bench-layout.md) is dropped, with its open proposals ([D81](#d81), [D82](#d82), [D119](#d119)) and its driver choice ([D83](#d83)); test systems will run in VMs on cabin's KVM.
+
+Decided 2026-11-28 · Platforms › Arch Linux · [ADR 0029](0029-cabin-four-disks.md), `docs/platforms/arch/disks.md`
+
+### D232
+
+Each SATA SSD carries a GPT with one Linux partition from 1 MiB to the end, named like the btrfs filesystem on it: `dram-bulk`, with the subvolume `@bulk` owned by the main user, and `dram-backup`, whose top level and its `<host>/` directory are root's alone.
+`system/sata-disk.sh` lays either out again with sfdisk, which an installed host has where sgdisk is the ISO's, and replaces the bench's `bench-disk.sh`; it refuses a disk with anything mounted or in use on it, a `dram-*` or ESP label, Arch's ESP, or NTFS or BitLocker, and wants the disk's serial typed.
+
+Decided 2026-11-28 · Platforms › Arch Linux · [ADR 0029](0029-cabin-four-disks.md), `system/sata-disk.sh`
+
+### D233
+
+`system/disks-setup.sh`, an `auto` hook on every host, mounts the SATA disks it finds by label through fstab lines by UUID: `@bulk` at `/data/bulk`, and `dram-backup`'s top level at `/backup` with zstd level 3, both `nofail` with a 10-second device timeout.
+It owns only the lines under its marker comment, replaces a stale one where it stands, keeps the line of a disk that is absent, skips a mount point with a line of its own and a label two filesystems carry, and writes nothing that fails `findmnt --verify`.
+It is `auto`, not `ask`, because a mistake in a `nofail` line costs a mount, never a boot or remote access.
+
+Decided 2026-11-28 · Platforms › Arch Linux · [ADR 0029](0029-cabin-four-disks.md), `system/disks-setup.sh`, `system/apply-hooks.tsv`
+
+### D234
+
+Local backups resume on cabin through btrbk (GPL-3.0-or-later; Axel Burri, Digital Integrity GmbH, Zurich; Arch's extra; Community 2 of 4), whose dependencies, btrfs-progs and perl, are on every host already, with nothing beneath them that the register forbids.
+Arch's `btrbk.timer` runs it nightly as root: it snapshots `@home` and `@sbctl` on the system pool and `@emulation` and `@recordings` on the data pool, and sends each incrementally to `/backup/cabin`; `@games`, `@`, the work pool and `/data/bulk` are left out.
+Host-to-host backups and the NAS stay paused ([ADR 0014](0014-backups-paused-until-nas.md), amended).
+
+Decided 2026-11-28 · Operations › Backups · [ADR 0029](0029-cabin-four-disks.md), `packages/register.tsv` (`btrbk`), `system/btrbk/btrbk.conf`
+
+### D235
+
+btrbk keeps every snapshot on the sources for 2 days and the first of each day for 7 days in all, and on the backup disk the newest always, with 14 daily, 8 weekly and 12 monthly.
+It takes a snapshot only while the backup disk is there (`snapshot_create ondemand`), so a dead disk leaves no snapshots piling up on the sources.
+
+Decided 2026-11-28 · Operations › Backups · `system/btrbk/btrbk.conf`
+
+### D236
+
+btrbk reads each source pool at its top level, through an fstab automount of `subvolid=5` at `/run/btrbk/<label>` that `system/disks-setup.sh` writes with the `local-backup` role and that unmounts after 10 idle minutes, and keeps its snapshots in `btrbk_snapshots/` at that top level, outside snapper's configurations.
+A drop-in makes `btrbk.service` require `/backup` and both top levels mounted, so with the backup disk missing a run fails instead of writing into the empty mount point on `/`, and runs it at nice 19 in the idle I/O class.
+
+Decided 2026-11-28 · Operations › Backups · `system/btrbk/btrbk-service.conf`, `system/disks-setup.sh`
+
+### D237
+
+A role, `local-backup`, carries btrbk: its package list, btrbk's configuration and drop-in in `system/files.tsv`, and `btrbk.timer` in `system/units.tsv`, since those tables scope a row by role, not by host.
+cabin alone has it, and `system/disks-setup.sh` skips btrbk on a host whose name is not the one in the configuration's target.
+
+Decided 2026-11-28 · Platforms › Arch Linux · `packages/roles/local-backup.txt`, `modules/hosts/cabin.nix`
+
+### D238
+
+`dram doctor`'s backup section checks btrbk on a host with the `local-backup` role: the timer enabled, its last run and when it last fired, and the newest backup of each source in `/backup/<host>`, with a warning after 2 days, which needs root and runs only when sudo asks for no password; on every host whose fstab has them, `/backup` and `/data/bulk` mounted, with a warning below 15 % free.
+Its borgmatic lines stay, for the host-to-host backups paused until the NAS.
+mbuffer, which btrbk's `--progress` needs, is not added: its author publishes no location, so its Origin waits for a ruling, and the first run is `btrbk -v run`.
+
+Decided 2026-11-28 · Operations › Backups · `dotfiles/.local/bin/dram` (`doctor_backup_local`), `tests/sata-disks.sh`
