@@ -728,6 +728,17 @@ hl.window_rule({
     fullscreen = true,
     immediate  = true,   -- present frames immediately (tearing) for lowest input latency
 })
+-- A game kept windowed floats at 1920x1080, centred on its monitor, instead of being
+-- tiled to fill the workspace, so it runs at the 1080p its own video setting asks for.
+if #WINDOWED_GAMES > 0 then
+  hl.window_rule({
+      name  = "games-windowed",
+      match = { initial_class = "^steam_app_(" .. table.concat(WINDOWED_GAMES, "|") .. ")$" },
+      float = true,
+      size  = "1920 1080",
+      move  = "monitor_w/2-960 monitor_h/2-540",
+  })
+end
 
 -- Games and video: a fullscreen window must never trigger hypridle's lock/dpms.
 hl.window_rule({
