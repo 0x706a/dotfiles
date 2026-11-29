@@ -2,23 +2,26 @@
 
 [Design](../README.md) › [Themes](../README.md#themes) › Generators
 
-Seven Python scripts in `bin/` write the theme files that derive from each theme's hand-written palette, and `bin/check-themes.py` checks the palettes themselves.
+Each [theme](../../glossary.md) is written once, as a hand-written palette, and the generators turn it into the files other apps read, each in its own format.
+Without them, one color change would mean the same edit by hand in GTK's CSS, rofi's theme, btop's theme and the rest.
+Seven Python scripts in `bin/` do the writing, and `bin/check-themes.py` checks the palettes themselves.
+
 The outputs are committed, so a host only reads them: change a palette on the Mac, run the generators, and commit what they wrote.
 Each generator's `--check` fails while its output is stale, and `bin/check.sh` runs all seven.
-The eighth, `gen-windows-look.py`, left with Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
 
 | | |
 |---|---|
 | Code | `bin/gen-rofi-themes.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-tui-themes.py`, `bin/gen-browser-css.py`, `bin/gen-yazi-flavors.py`, `bin/gen-vscode-themes.py`, `bin/check-themes.py` |
 | Runs on | the Mac or a host with the repo, by hand; `bin/check.sh` runs the checker and each generator's `--check` wherever it runs |
 | Needs | Python 3 with its standard library (3.14.8 on cabin, tested 2026-10); bash, which `bin/check-themes.py` uses to source each `meta.sh` |
-| Decided in | no record of their own; the Windows look they once fed was [D84](../../../decisions/log.md#d84) |
+| Decided in | no record of their own; an eighth generator, `gen-windows-look.py`, fed the Windows look ([D84](../../../decisions/log.md#d84)) and left with Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)) |
 
 ## How it works
 
 A theme is 15 files in `dotfiles/.config/themes/<id>/`.
 Nine are written by hand: `waybar.css` holds the palette and `palette.lua` the accent.
-The generators write the other six and five lines of `kitty.conf`, and the theme files that live elsewhere: the yazi flavors and the VSCodium themes.
+The generators write the other six and five lines of `kitty.conf`.
+They also write the theme files that live elsewhere: the yazi flavors and the VSCodium themes.
 [What each theme file controls](../../../dotfiles/.config/themes/README.md#what-each-theme-file-controls) says which file is which.
 
 A generator takes theme ids as arguments and renders each theme when it gets none.
@@ -127,7 +130,8 @@ A new theme needs the same run, after the steps in [Adding a theme](../../../dot
 
 ## Limits
 
-- A run without `--check` does not remove what it no longer writes: a theme that is renamed or removed leaves its yazi flavor and its editor theme behind until `git rm` removes them.
+- A run without `--check` does not remove what it no longer writes.
+  A theme that is renamed or removed leaves its yazi flavor and its editor theme behind until `git rm` removes them.
 - The generators read colors with regular expressions: `@define-color <name> #rrggbb;` in `waybar.css`, `<key> = "rgba(rrggbbaa)"` in `palette.lua`, `<key> #rrggbb` in `kitty.conf`.
   A color written another way, such as `rgb()` or three hex digits, is not seen.
 - `bin/check-themes.py` measures no contrast: I have not decided about solarized-paper's accent (2026-10-07).

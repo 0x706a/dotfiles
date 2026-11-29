@@ -2,15 +2,16 @@
 
 [Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Prompt
 
-starship draws the prompt from one file, `dotfiles/.config/starship.toml`, on the Arch hosts; PowerShell on Windows drew it too until Windows left on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
-It is set in words and named ANSI colors, with no hostname, no OS logo and no icon glyph, so each terminal theme recolors it.
+The prompt is what the shell prints before each command, and on the Arch hosts starship draws it from one file, `dotfiles/.config/starship.toml`.
+It is set in words and named ANSI colors, with no hostname, no OS logo and no icon glyph.
+It names colors rather than hex values, so each terminal [theme](../../glossary.md) recolors it.
 
 | | |
 |---|---|
 | Code | `dotfiles/.config/starship.toml`, `modules/shell.nix`, `modules/cli.nix` |
 | Runs on | bash on each Arch host |
 | Needs | starship 1.26.0 from nixpkgs, tested 2026-10; a terminal's 16 colors and a font with `❯` |
-| Decided in | ble.sh removed on 2026-10-10 under [the software rules](../../../decisions/0013-software-rules-and-waivers.md) |
+| Decided in | ble.sh removed on 2026-10-10 under [the software rules](../../../decisions/0013-software-rules-and-waivers.md); PowerShell on Windows drew the same prompt until the look left Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)) |
 
 ## How it works
 
@@ -52,9 +53,13 @@ pj .../dotfiles on master [⇡2!1] via node v24.21.0 sh 2 exit 127
 The `❯` on line 2 is bold green after a command that succeeded and bold red after one that failed.
 There is no hostname: a host reached over SSH draws its own prompt.
 
-`right_format` puts three more segments at the right end of line 1.
-They are `took 3s` after a command that ran 2 s or more, `bat 20%` in bold red at 30 % battery or less (`bat+` while charging), and the time the prompt was drawn, `14:05`, in dimmed white.
-bash draws a right prompt only through ble.sh, which left the hosts on 2026-10-10 under the Community rule of [the software rules](../../../decisions/0013-software-rules-and-waivers.md).
+`right_format` puts three more segments at the right end of line 1:
+
+- `took 3s` after a command that ran 2 s or more;
+- `bat 20%` in bold red at 30 % battery or less, and `bat+` while charging;
+- the time the prompt was drawn, `14:05`, in dimmed white.
+
+bash draws a right prompt only through ble.sh, which left the hosts on 2026-10-10 under the Community rule of [the software rules](../../glossary.md).
 The setting stays for the shells that draw it, zsh and fish among them.
 
 ## No icon glyphs

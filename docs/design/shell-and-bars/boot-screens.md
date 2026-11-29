@@ -2,8 +2,9 @@
 
 [Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Boot screens
 
-rEFInd's menu, the Plymouth splash and the ly greeter come before the desktop, and the three share one fixed house palette.
-It is washi's dark paper with its vermilion accent, and `dram theme` does not change it.
+The boot screens are the three screens before the desktop: the boot menu (rEFInd), the splash while the system starts (Plymouth) and the login screen (the ly greeter).
+They share one fixed house palette, washi's dark paper with its vermilion accent, and `dram theme` does not change it.
+They are what I see when the desktop is broken, so they look the same on each host under any [theme](../../glossary.md).
 The chain itself, from the firmware to Hyprland, and its recovery are on [Boot chain](../../platforms/arch/boot-chain.md).
 
 | | |
@@ -11,7 +12,7 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 | Code | [`system/boot-screens/`](../../../system/boot-screens/README.md): `system/boot-screens/house-palette.sh`, [`system/boot-screens/refind-letterpress/`](../../../system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](../../../system/boot-screens/plymouth-letterpress/README.md), [`system/boot-screens/host-marks/`](../../../system/boot-screens/host-marks/README.md), `system/boot-screens/gen-boot-assets.py`, and the old themes in `system/boot-screens/refind-catppuccin/` and `system/boot-screens/plymouth-catppuccin/`; `system/ly-setup.sh` and the other setup scripts beside the folder |
 | Runs on | the Arch hosts with the desktop role (cabin, lantern, campfire) |
 | Needs | rEFInd 0.14.2, Plymouth 26.134.222 and ly 1.4.1 from pacman, tested 2026-10; Python 3 with Pillow and a Fraunces font file to render the images again |
-| Decided in | rEFInd in front of the UKIs and Plymouth on them ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), amended 2026-10-12); the labels kept under rEFInd's icons, 2026-10-05 |
+| Decided in | rEFInd in front of the UKIs and Plymouth on them ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), amended 2026-10-12); the labels kept under rEFInd's icons, 2026-10-05; the PC's name in the corner ([D215](../../../decisions/log.md#d215)) |
 
 ## How it works
 
@@ -23,8 +24,9 @@ The chain itself, from the firmware to Hyprland, and its recovery are on [Boot c
 
 The menu and the splash show the PC's name in the lower-left corner, in the same place on both.
 Neither rEFInd nor Plymouth can set a name in Fraunces, so `system/boot-screens/gen-boot-assets.py` renders each desktop PC's name and the other images, and the PNGs are committed.
-`system/boot-screens-setup.sh` applies the three in boot order: `refind-setup.sh`, then `plymouth-setup.sh`, which rebuilds the UKIs, then `ly-setup.sh`.
-`dram apply` runs it as a hook on hosts with the desktop role, and asks first.
+`system/boot-screens-setup.sh` applies the three in boot order: `refind-setup.sh`, `plymouth-setup.sh` and `ly-setup.sh`.
+`plymouth-setup.sh` rebuilds the UKIs, the unified kernel images that carry the splash in their initramfs.
+`dram apply` runs the script as an `ask` [hook](../../glossary.md) on hosts with the desktop [role](../../glossary.md): it asks first.
 
 ## The house palette
 
@@ -44,8 +46,10 @@ Paper, paper bottom, ink and accent are washi's `base`, `crust`, `text` and `acc
 The subtext, `#a89484`, is a little darker than washi's `#ac9c92`.
 
 The palette does not follow `dram theme`, for two reasons.
-`dram theme` runs without sudo, and the boot screens live on the ESP, in `/etc` and in the initramfs, so following the desktop would make each switch a root job and a UKI rebuild.
-The boot screens are also what I see when the desktop is broken, so they look the same on each host: I debugged the pam_faillock lockout and the ly `dur` crash from them.
+First, `dram theme` runs without sudo, while the boot screens live on the EFI system partition (ESP), in `/etc` and in the initramfs.
+Following the desktop would make each switch a root job and a UKI rebuild.
+Second, the boot screens are what I see when the desktop is broken, so they look the same on each host.
+I debugged the pam_faillock lockout and the ly `dur` crash from them.
 Nothing checks that the three screens match `house-palette.sh`.
 
 ## The rEFInd theme
@@ -54,7 +58,9 @@ Nothing checks that the three screens match `house-palette.sh`.
 `refind-setup.sh` copies it to `<ESP>/EFI/refind/themes/letterpress/`, and the `refind.conf` it writes includes `theme.conf`.
 `banner` puts `background.png` behind the menu, and `banner_scale fillscreen` stretches it to the screen.
 The image is 2560 × 1440 px of the paper gradient with a faint grain, and the PC's name small in subtext at the bottom left.
-The theme's own `background.png` has no name: `refind-setup.sh` puts the PC's page, `system/boot-screens/host-marks/<name>/background.png`, in its place on the way to the ESP, the name taken from `/etc/hostname`, as `dram` takes it.
+The theme's own `background.png` has no name.
+On the way to the ESP, `refind-setup.sh` puts the PC's page, `system/boot-screens/host-marks/<name>/background.png`, in its place.
+It takes the name from `/etc/hostname`, as the [`dram` command](../../glossary.md) does.
 A PC with no page gets the plain one, and the script warns.
 rEFInd takes the menu's background color from the banner's top-left pixel, so that pixel is plain paper.
 `selection_big.png` and `selection_small.png` draw a 1 px accent frame on transparent, 144 px around the chosen entry and 64 px around the chosen tool.
@@ -72,7 +78,8 @@ A full-color icon is printed in one tone, its brightness mapped from the bottom 
 `system/boot-screens/plymouth-letterpress/` is a script theme, which `plymouth-setup.sh` installs as `/usr/share/plymouth/themes/letterpress/` and makes the default.
 The script paints the paper gradient, `#1c140f` at the top to `#100c09` at the bottom, and draws `mark.png`, the PC's name, in the lower-left corner.
 `plymouth-setup.sh` installs the PC's `system/boot-screens/host-marks/<name>/mark.png` as `mark.png`; the theme's own is one transparent pixel.
-The mark is the corner of the rEFInd page: the script scales it by the screen's width over 2560 and its height over 1440, and sets it 96 px in from the corner at that scale, so the name stays where rEFInd's `fillscreen` showed it.
+The mark is the corner of the rEFInd page, and the script keeps it where rEFInd's `fillscreen` showed it.
+It scales the mark by the screen's width over 2560 and its height over 1440, and sets it 96 px in from the corner at that scale.
 A 1 px rule runs across the middle of the screen.
 It is `bar.png`, a 240 × 1 accent strip scaled to the boot's progress and growing from the center, over `track.png`, a subtext strip at 35 % opacity.
 The progress comes from the callback of `Plymouth.SetBootProgressFunction`, because the script API has no `Plymouth.GetProgress()`.
@@ -142,7 +149,8 @@ The names are the `hostName` of the host files in `modules/hosts/` whose one-lin
 They are `cabin`, `campfire` and `lantern`, and `--name` renders one alone; thermos's page left with Windows on 2026-11-28.
 Every name sits on one baseline, the font's ascent below the top of its image, so a name with a descender stands where one without does.
 With the same font file, a second render writes byte-identical PNGs, and a file whose pixels did not change is not written again.
-`--check` lists the main files and each desktop host's two with their sizes, and it exits 1 when one is missing or larger than 300 KB; a folder in `host-marks/` that no host names is listed as stale.
+`--check` lists the main files and each desktop host's two with their sizes.
+It exits 1 when one is missing or larger than 300 KB, and lists a folder in `host-marks/` that no host names as stale.
 
 ## The Catppuccin themes
 
@@ -189,5 +197,6 @@ sudo bash system/plymouth-setup.sh --theme catppuccin
 - The Plymouth script and the comment in `theme.conf` repeat the palette by hand, and nothing compares them with `house-palette.sh`.
 - Only the names are Fraunces: rEFInd sets its labels in its built-in font, and Plymouth sets its messages in the initramfs's one Sans font.
 - The names are images, so a renamed host shows the plain page until its new name is rendered and released.
-- `fillscreen` stretches the 2560 × 1440 page on a screen that is not 16:9, and the splash scales its mark the same way, so the name keeps its place but not its proportions.
+- `fillscreen` stretches the 2560 × 1440 page on a screen that is not 16:9, and the splash scales its mark the same way.
+  The name keeps its place but not its proportions.
 - `boot-screens-setup.sh` installs the Letterpress themes and runs `ly-setup.sh --anim none`, so the Catppuccin themes and the matrix last until the next `dram apply` that runs the hook.

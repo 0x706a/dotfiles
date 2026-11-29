@@ -2,50 +2,61 @@
 
 [Docs](../README.md) › Design
 
-Letterpress styles the desktop like a printed page.
-Each theme has a paper color, a body ink and one accent ink.
-The accent appears only as a rule, a numeral or a cursor, and never fills a surface.
-Chrome is flat and nearly square, with a 3 to 4 px radius, and 1 px hairlines in `alpha(@text, .18)` separate its parts.
-Type does the work that pills, blur and icons do elsewhere: Fraunces for display, Literata for text and the interface, Monaspace for code, EB Garamond Italic for the large italic voice.
-Hyprland keeps my `jiggle` spring and the jello drag.
-Not used: Material You color extraction (matugen), neon or CRT effects, 20 px rounded bubbles, Nerd Font glyphs in the bar, all-caps labels, redaction bars.
-
-The Arch hosts carry all of it, and the boot chain keeps one fixed house palette.
-Windows took the same palette wherever an app let it, until Windows left on 2026-11-28 ([D229](../../decisions/log.md#d229)).
+[Letterpress](../glossary.md) is the look of the Arch desktops: each screen is set like a printed page, with one accent color and words where other desktops put icons.
+Type does the work that pills, blur and icons do elsewhere.
+Seventeen color [themes](../glossary.md) share the design, and one command, `dram theme`, moves every app to another theme at once.
 
 | Topic | Covers |
 |---|---|
-| [Themes](#themes) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper |
+| [Themes](#themes) | the 17 themes, their generators, `dram theme` with day and night, the wallpaper |
 | [Typography](typography/README.md) | the house fonts, the size of each surface, fontconfig, Russian text |
 | [Iconography](iconography/README.md) | the bar without icons, the pointer, the "pj" seal, the boot icons |
 | [Shell and bars](#shell-and-bars) | Hyprland, Waybar, launchers and notifications, the terminal and the prompt, the boot screens, the keybinds |
 
-## Signature
+## The look
+
+Each theme has a paper color, a body ink and one accent ink.
+The accent appears only as a rule, a numeral or a cursor, and never fills a surface.
+
+The chrome, meaning the window frames, buttons and fields, is flat and nearly square, with a 3 to 4 px radius.
+Its parts are separated by 1 px hairlines of the body ink at 18 %, written `alpha(@text, .18)` in GTK's CSS.
+
+Four faces set the type: Fraunces for display, Literata for text and the interface, Monaspace for code, and EB Garamond Italic for the large italic voice ([Typography](typography/README.md)).
+
+Windows settle on `jiggle`, a soft spring, and a dragged window trails the pointer through the same spring: the jello drag.
+
+Not used: Material You color extraction (matugen), neon or CRT effects, 20 px rounded bubbles, Nerd Font glyphs in the bar, all-caps labels, redaction bars.
+
+The Arch hosts carry all of it.
+The boot chain keeps one fixed house palette, taken from washi ([Boot screens](shell-and-bars/boot-screens.md)).
+
+### Signature
 
 Four things mark a Letterpress desktop:
 
 - a large Fraunces clock over a 1 px accent rule on the lock screen;
-- the bar as a masthead, with the theme's name as its nameplate, the workspace as "№ 4" and a Russian date in EB Garamond Italic;
+- the bar as a masthead, like the title band of a newspaper: the theme's name as its nameplate, the workspace as "№ 4" and a Russian date in EB Garamond Italic;
 - readouts as small-cap captions and figures (`цп 8 %`, `бат 85 %`), with no icon in the bar;
 - paper grain under the terminal's text and over the whole screen.
 
 ## Rules
 
-1. The bar has no icons.
+1. The bar has no icons: each readout is a word and a figure.
    `bin/check-waybar.py`, run by `bin/check.sh` §10, fails on a private-use codepoint in Waybar's configuration or its scripts.
 2. The 17 theme directories hold the same files and the same color names, and each theme states its accent in each slot.
+   An app reads the same file name in whichever theme is current, so a missing file or color would break it under one theme only.
    `bin/check-themes.py`, run by `bin/check.sh` §14, fails otherwise.
 3. Generated files are regenerated, never edited by hand.
-   [Generators](themes/generators.md) lists each generator.
-   Each generator's `--check` fails while its output is stale: `bin/check.sh` §14 runs them.
+   A hand edit differs from what the generator writes, so the next run would undo it.
+   Each generator's `--check` fails while its output is stale, and `bin/check.sh` §14 runs them ([Generators](themes/generators.md)).
 4. The boot chain does not follow `dram theme`.
    rEFInd, Plymouth and ly keep the house palette, so the screen I debug a broken desktop from looks the same on each host ([Boot screens](shell-and-bars/boot-screens.md)).
    Nothing checks this.
 
 ## Themes
 
-Seventeen palettes share the Letterpress design, and one command switches each app in `$HOME` to the chosen one.
-Each palette lives in four hand-written files, and generators turn them into the files each app reads.
+A theme is one set of colors for every app, and switching it is one command that needs no root.
+Each theme's colors are written by hand in four files, and generators turn them into the files the other apps read.
 The Arch hosts switch between all 17, and the boot chain keeps a palette of its own.
 
 | Part | What it does | Code | Copy alone |
@@ -66,7 +77,7 @@ dram theme <id> ─► ~/.config/themes/current ─► each app reads current/*,
 ```
 
 The generators run on the Mac or on a host when a palette changes, and their output is committed: a host only reads it.
-`dram theme` links and reloads, needs no root, and leaves the boot chain alone ([Boot screens](shell-and-bars/boot-screens.md)).
+`dram theme` repoints one link and reloads the apps, needs no root, and leaves the boot chain alone ([Switcher](themes/switcher.md)).
 `dram-theme-auto` moves between washi and washi-day with the sun, and leaves a theme picked by hand where it is.
 The typefaces are the same in every theme ([Typography](typography/README.md)).
 Switching, day and night, the wallpaper, adding a theme and changing one color everywhere: [handbook chapter 6](../records/handbook/06-theme-and-look.md).
@@ -74,7 +85,8 @@ Switching, day and night, the wallpaper, adding a theme and changing one color e
 ### The themes
 
 Each theme is named for a drink on the bar and keeps its palette's name as its id.
-`dram theme` takes either; [Switcher](themes/switcher.md) has the details, and [the theme files](../../dotfiles/.config/themes/README.md) say where each palette came from.
+`dram theme` takes either ([Switcher](themes/switcher.md)), and [the theme files](../../dotfiles/.config/themes/README.md) say where each palette came from.
+washi is the house theme: the boot chain's palette comes from it.
 
 | On the bar | id | Paper | Accent |
 |---|---|---|---|
@@ -96,11 +108,9 @@ Each theme is named for a drink on the bar and keeps its palette's name as its i
 | Vesper | `nord` | dark, `#2e3440` | `#88c0d0` |
 | White Russian | `catppuccin-latte` | light, `#eff1f5` | `#1e66f5` |
 
-washi is the house theme: the boot chain's palette comes from it.
-
 ## Shell and bars
 
-The surfaces I work in: the Hyprland session, the bar, the launchers and notes, the terminal and its prompt, and the screens before the desktop.
+These are the surfaces I work in: the Hyprland session, the bar, the launchers and notes, the terminal and its prompt, and the screens before the desktop.
 On the Arch hosts each of them reads the active theme from `~/.config/themes/current`.
 
 | Part | What it does | Code | Copy alone |
@@ -118,7 +128,8 @@ On the Arch hosts each of them reads the active theme from `~/.config/themes/cur
 | [Boot screens](shell-and-bars/boot-screens.md) | rEFInd, Plymouth and ly in the house palette | [`system/boot-screens/`](../../system/boot-screens/README.md): [`refind-letterpress/`](../../system/boot-screens/refind-letterpress/README.md), [`plymouth-letterpress/`](../../system/boot-screens/plymouth-letterpress/README.md), `house-palette.sh` | yes |
 | [Case display](../../pkgbuilds/dram-case-display/README.md) | the CPU and GPU temperatures on cabin's case panel | `pkgbuilds/dram-case-display/` | with the same panel |
 
-`modules/desktop.nix` links each configuration into `~/.config`, and `hyprland.lua` starts the session's pieces: Waybar, swaync, swayosd, the wallpaper and the login toast.
+`modules/desktop.nix` links each configuration into `~/.config`.
+`hyprland.lua` starts the session's pieces: Waybar, swaync, swayosd, the wallpaper and the login toast.
 Each piece imports its colors from `themes/current`, so `dram theme` restarts or signals it ([Switcher](themes/switcher.md)).
 The bar's layout is written once, in Waybar's own files.
 The boot screens come before any of this and keep the house palette; applying and recovering them is the [boot chain](../platforms/arch/boot-chain.md).
@@ -133,3 +144,5 @@ The case display is the second status surface beside Waybar: the CPU and GPU tem
 | Each display runs at its highest refresh rate | 2026-10-12 | [log](../../decisions/log.md#d137) |
 | The PC's name in the corner of the boot screens | 2026-10-20 | [log](../../decisions/log.md#d215) |
 | The look leaves Windows and stays on Arch; GlazeWM withdrawn | 2026-11-28 | [log](../../decisions/log.md#d229) |
+
+Windows took the same palette wherever an app let it until it left on 2026-11-28; the tag `windows-final` keeps that half.

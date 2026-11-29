@@ -3,15 +3,15 @@
 [Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Terminal
 
 A terminal on an Arch host is three programs: kitty draws the window, bash runs the commands, and starship writes the prompt.
-kitty holds the active theme's 16 colors, and the prompt and most tools print in them, so `dram theme` recolors the whole terminal.
-Windows Terminal took kitty's settings and washi's colors on Windows until Windows left on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
+kitty holds the active [theme](../../glossary.md)'s 16 colors, and the prompt and most tools print in them.
+So one `dram theme` recolors the whole terminal.
 
 | | |
 |---|---|
 | Code | [`dotfiles/.config/kitty/`](../../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix`, [`dotfiles/.config/btop/`](../../../dotfiles/.config/btop/README.md), [`dotfiles/.config/cava/`](../../../dotfiles/.config/cava/README.md), [`dotfiles/.config/yazi/`](../../../dotfiles/.config/yazi/README.md), `bin/gen-tui-themes.py` |
 | Runs on | each Arch host; kitty and cava with the desktop role (cabin, lantern, campfire) |
 | Needs | kitty 0.49.2, cava 1.0.0 and yazi 26.9.1 from pacman, the other tools from nixpkgs at the versions below, Monaspace 1.400; tested 2026-10 |
-| Decided in | fastfetch, ble.sh and duf removed under [the software rules](../../../decisions/0013-software-rules-and-waivers.md) |
+| Decided in | fastfetch, ble.sh and duf removed under [the software rules](../../../decisions/0013-software-rules-and-waivers.md); Windows Terminal took kitty's settings and washi's colors until the look left Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)) |
 
 ## How it works
 
@@ -96,7 +96,9 @@ Home Manager's own eza aliases are off, so there is no `lt` or `lla`.
 
 ## TUI monitors
 
-btop and cava are set as the page: no background of their own, so kitty's grain shows through, the body ink for text, one hairline gray for the boxes, and the theme's accent for the graphs.
+btop and cava are set as the page.
+They have no background of their own, so kitty's grain shows through.
+Text is in the body ink, the boxes in one hairline gray, and the graphs in the theme's accent.
 Each graph runs through three stops, from a faint tint of the accent to the full accent.
 Until 2026-10-06 the files had four box colors and a six-color rainbow.
 
@@ -120,12 +122,14 @@ Faint is a color mixed 55 % of the way to the paper (`base`), and mid is one mix
 
 ### btop
 
-btop 1.4 looks up `color_theme` by name in its theme directories (`~/.config/btop/themes/`, a `--themes-dir`, the shared one), and for an absolute path outside them it falls back to its Default theme with no message.
+btop 1.4 looks up `color_theme` by name in its theme directories: `~/.config/btop/themes/`, a `--themes-dir`, and the shared one.
+For an absolute path outside them it falls back to its Default theme with no message.
 So `dram theme` links `themes/current/btop.theme` as `~/.config/btop/themes/dram.theme`, and `btop.conf` names `color_theme = "dram"`.
 btop writes each of its keys back to `~/.config/btop/btop.conf` when it exits (`save_config_on_exit`), so the live file is btop's.
 `modules/cli.nix` links only the template, `dotfiles/.config/btop/btop.conf.default`.
 The template sets `color_theme = "dram"`, `theme_background = false`, `truecolor = true`, `rounded_corners = false`, `graph_symbol = "braille"`, `vim_keys = true` and `update_ms = 1000`.
-`dram theme` copies it into place when the live file is missing, sets `color_theme`, `rounded_corners` and `theme_background` back to these values on each switch, and sends btop `SIGUSR2` to read the theme again.
+`dram theme` copies it into place when the live file is missing.
+On each switch it sets `color_theme`, `rounded_corners` and `theme_background` back to these values, and sends btop `SIGUSR2` to read the theme again.
 
 ### cava
 
@@ -171,6 +175,6 @@ rm ~/.config/btop/btop.conf ~/.config/cava/config && dram theme <id>   # seed bo
 
 ## Limits
 
-- bash draws no right-hand prompt since ble.sh left on 2026-10-10, so the duration, the battery and the clock do not show ([Prompt](prompt.md#reading-the-prompt)).
+- bash draws no right-hand prompt, so the duration, the battery and the clock do not show ([Prompt](prompt.md#reading-the-prompt)).
   kitty's notification still marks a long command in a window without focus.
 - A host without the desktop role runs no `dram theme`, so btop, yazi and bat keep their stock colors there, while the prompt and fzf follow washi.

@@ -2,8 +2,9 @@
 
 [Design](../README.md) › Typography
 
-Serif everywhere: one display face, one face for text and the interface, one mono, one icon font, and one italic voice that appears only large.
-The faces are the same in every theme.
+The type of the [Letterpress](../../glossary.md) look is serif throughout, as in a printed book.
+Five faces each have one job: a display face, a face for text and the interface, a mono, one icon font, and an italic voice that appears only large.
+The faces are the same in every [theme](../../glossary.md), so a theme switch never changes the type.
 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
@@ -22,13 +23,15 @@ The faces are the same in every theme.
 | EB Garamond Italic | the italic voice, 15 px and up | nixpkgs `eb-garamond` and the tracked [`EBGaramond-Italic.ttf`](../../../dotfiles/.local/share/fonts/README.md) | hyprlock's Russian date, rofi's prompt, the bar's window title, date and track, the quote wallpaper |
 | Noto Sans | the plain `sans-serif` | pacman `noto-fonts` | nothing names it; pages and apps that ask for the sans generic get it |
 
-Fraunces has no Cyrillic, so Russian text is never set in it, and it has no tabular figures, so it never sets a column of numbers.
-EB Garamond's x-height is 0.41 em: below 15 px it thins to hairlines, which is why each smaller italic is Literata Italic.
+Two gaps in Fraunces decide where it goes.
+It has no Cyrillic, so Russian text is never set in it.
+It has no tabular figures, so it never sets a column of numbers.
+EB Garamond's x-height is 0.41 em, and below 15 px it thins to hairlines, so each smaller italic is Literata Italic.
 `ttf-nerd-fonts-symbols` is the proportional sibling of the Symbols face, and nothing names it.
 
 ### Sizes
 
-cabin is 1440p at scale 1, and the laptop runs the same pixel sizes at 1.5×: nothing is retuned per host.
+cabin is 1440p at scale 1, and the laptop runs the same pixel sizes at 1.5×, so nothing is retuned per host.
 If Literata's hairlines soften on the laptop's panel, raise its weight to 450 or 500 (`font-weight` in GTK CSS, `wght` in the browser) and keep the size.
 
 | Surface | Face | Size in px | Weight |
@@ -46,6 +49,7 @@ The bar's own sizes are in [the Waybar README](../../../dotfiles/.config/waybar/
 
 ## fontconfig
 
+fontconfig is the library that picks a font file when an app asks for a family such as `serif`.
 `modules/desktop.nix` sets the generic families:
 
 | Generic | Faces, in order |
@@ -58,11 +62,13 @@ The bar's own sizes are in [the Waybar README](../../../dotfiles/.config/waybar/
 There is no alias from sans-serif to serif.
 
 It also writes `~/.config/fontconfig/conf.d/60-letterpress.conf`, the Cyrillic safety net.
-It appends Literata as a weak fallback to any pattern that names Fraunces or EB Garamond, so Latin stays in the named face and Russian falls to Literata.
-It binds libadwaita's own names, Adwaita Sans and Adwaita Mono, to Literata and Monaspace Xenon.
+That file appends Literata as a weak fallback to any pattern that names Fraunces or EB Garamond.
+Latin text stays in the named face, and Russian falls to Literata.
+The same file binds libadwaita's own names, Adwaita Sans and Adwaita Mono, to Literata and Monaspace Xenon.
 
 On Wayland the interface font comes from gsettings, through the settings portal, and `settings.ini` has no say.
-GTK3, GTK4 and libadwaita read `org.gnome.desktop.interface font-name`, and Chromium, Electron apps, VSCodium's workbench and the LibreWolf and Thunderbird chrome follow the same value.
+GTK3, GTK4 and libadwaita read `org.gnome.desktop.interface font-name`.
+Chromium, Electron apps, VSCodium's workbench and the LibreWolf and Thunderbird chrome follow the same value.
 `dram theme` sets `font-name 'Literata 11'`, `document-font-name 'Literata 12'` and `monospace-font-name 'Monaspace Xenon 11'` on each switch.
 It writes `gtk-font-name=Literata 11` into `settings.ini` as well, only so the files agree.
 
@@ -89,12 +95,13 @@ Anything that prints a date that depends on the locale checks for the Russian lo
 if locale -a 2>/dev/null | grep -qi '^ru_RU\.utf-\?8$'; then LC_TIME=ru_RU.UTF-8 date +"%A, %-d %B"; else date +"%A, %-d %B"; fi
 ```
 
-The bar's date (`waybar-date.sh`), hyprlock, the login toast (`welcome.sh`) and kitty's running head use this test, and `bin/check-waybar.py` fails a bar date that skips it.
+The bar's date (`waybar-date.sh`), hyprlock, the login toast (`welcome.sh`) and kitty's running head use this test.
+`bin/check-waybar.py` fails a bar date that skips it.
 Fixed words such as "что ищем?", "пароль…" and "нет" need no fallback.
 The Russian locale is a system setting: `system/locale-setup.sh` uncomments `ru_RU.UTF-8 UTF-8` in `/etc/locale.gen` and runs `locale-gen`.
 
 The keyboard has two layouts, English (US) first and Russian second.
-On Arch, left Alt with left Shift, `SUPER+ALT+SPACE` or a click on `en`/`ru` in the bar runs `kb-layout.sh`, which switches each keyboard at once ([Keybinds](../shell-and-bars/keybinds.md)).
+Left Alt with left Shift, `SUPER+ALT+SPACE` or a click on `en`/`ru` in the bar runs `kb-layout.sh`, which switches each keyboard at once ([Keybinds](../shell-and-bars/keybinds.md)).
 
 ## Operating it
 

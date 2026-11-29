@@ -2,9 +2,9 @@
 
 [Design](../README.md) › [Themes](../README.md#themes) › Wallpaper
 
-On the Arch desktops the wallpaper is a quotation set as a printed page, in the colors of the active theme.
-`quote-wallpaper.sh` writes an HTML page for each sheet, and headless Chromium renders it to a PNG at the output's size: an English quote on the leftmost output, a Russian proverb with an English gloss on the second.
-The lock screen shows the English sheet too.
+On the Arch desktops the wallpaper is a quotation set as a printed page, in the colors of the active [theme](../../glossary.md).
+The leftmost output shows an English quote, the second a Russian proverb with an English gloss, and the lock screen the English sheet.
+`quote-wallpaper.sh` writes each sheet as an HTML page and has headless Chromium render it, because a browser sets real fonts, kerning and small caps.
 
 | | |
 |---|---|
@@ -28,7 +28,7 @@ The grain over the whole screen is Hyprland's [grain shader](../../../dotfiles/.
 
 ### The page
 
-The script writes a small HTML page and screenshots it with headless Chromium (`--headless=new --screenshot`), so the sheet gets real fonts, kerning and small caps without ImageMagick or Pillow.
+The script writes a small HTML page and screenshots it with headless Chromium (`--headless=new --screenshot`) at the output's size, with no ImageMagick or Pillow.
 Chromium runs with its sandbox.
 The PNGs land in `~/pictures/wallpapers/`: `quote-wall.png` for English and `quote-wall-ru.png` for Russian.
 `awww-daemon` shows them, or swaybg when awww is missing.
@@ -63,7 +63,8 @@ The Russian proverbs are `~/.config/quote-wallpaper/quotes-ru.txt`, tracked in t
 Lines that start with `#` are comments, and a line without `|` is skipped.
 [quote-wallpaper](../../../dotfiles/.config/quote-wallpaper/README.md) has the format and how to add a proverb.
 
-Both corpora are HTML-escaped before Chromium renders them, because the English one is remote content: a crafted line cannot inject markup into the page.
+Both corpora are HTML-escaped before Chromium renders them, because the English one is remote content.
+A crafted line cannot inject markup into the page.
 
 ### Per output
 
@@ -81,7 +82,7 @@ Outside a Wayland session, an ssh login for example, the script prints `nothing 
 ### Hotplug
 
 awww-daemon repaints an output it painted before from its cache.
-An output it had not painted yet, a newly docked monitor or one after the cache was cleared, stayed black until something repainted it.
+An output it had not painted yet stayed black until something repainted it: a newly docked monitor, or any output after the cache was cleared.
 `wallpaper-hotplug.sh` closes that gap.
 `hyprland.lua` starts it at login, and it reads Hyprland's event socket (`.socket2.sock`) with socat, `nc -U` or Python, idle until an event arrives.
 One second after each `monitoradded`, it runs `quote-wallpaper.sh --show`, which sorts the outputs again, so the proverb moves to whichever output is second from the left.

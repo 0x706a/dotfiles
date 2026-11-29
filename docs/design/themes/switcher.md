@@ -2,9 +2,9 @@
 
 [Design](../README.md) › [Themes](../README.md#themes) › Switcher
 
-`dram theme` moves an Arch desktop to another of the 17 themes by repointing one symlink, `~/.config/themes/current`, and reloading the apps that read through it.
-A theme can be named by its bar name or by its id.
-A user timer switches between washi and washi-day at sunrise and sunset unless another theme was picked by hand, and it warms the screen at night.
+The switcher moves every app on an Arch desktop to another of the 17 [themes](../../glossary.md) with one command, `dram theme`, and needs no root.
+Most apps read their colors through one symlink, `~/.config/themes/current`, so a switch repoints that link and reloads the apps that read through it.
+A user timer also follows the sun between washi and washi-day, unless another theme was picked by hand, and warms the screen at night.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ The picker lists the bar names in alphabetical order and shows the current one i
 | App | What the switch does |
 |---|---|
 | GTK | `gsettings` sets `gtk-theme` from `GTK_THEME_NAME` and `color-scheme` from `COLOR_SCHEME`; `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css` link to the theme's generated stylesheets ([GTK](generators.md#gtk)) |
-| fonts | `gsettings` sets the interface font to Literata 11, the document font to Literata 12 and the monospace font to Monaspace Xenon 11 ([Typography](../typography/README.md)) |
+| fonts | `gsettings` sets the interface font to Literata 11, the document font to Literata 12 and the monospace font to Monaspace Xenon 11 ([fontconfig](../typography/README.md#fontconfig)) |
 | icons and pointer | Adwaita for both, with the pointer at 24 px, also through `hyprctl setcursor` |
 | bat | `~/.config/bat/config` gets `--theme` from `BAT_THEME` |
 | btop | `~/.config/btop/themes/dram.theme` links to `current/btop.theme` |
@@ -57,7 +57,8 @@ Then the reloads.
 `quote-wallpaper.sh` renders the wallpaper in the new colors in the background, with a new quote ([Wallpaper](wallpaper.md)).
 `hyprctl reload` runs `hyprland.lua` again, which reads the new `palette.lua`.
 Waybar restarts, swayosd-server restarts if it runs, swaync reloads its style, kitty gets SIGUSR1, and cava and btop get SIGUSR2.
-Waybar restarts because a running Waybar keeps the colors of its old `@import`: GTK caches an imported file by its path, and the path through `current` stays the same.
+Waybar restarts because a running Waybar keeps the colors of its old `@import`.
+GTK caches an imported file by its path, and the path through `current` stays the same.
 The processes the switch starts close the lock's file descriptor (`9>&-`).
 On 2026-10-11 on cabin, a Waybar that held it made each later switch wait 30 s and give up with `another dram-theme is still running`.
 
@@ -65,14 +66,16 @@ A notification titled with the bar name says what still needs a restart, and the
 
 ### On the Mac
 
-The Mac has no Linux desktop, so `dram-theme` switches the terminal's half there: it repoints `current`, writes bat's config, pins btop's keys, seeds and pins yazi's `theme.toml`, and sends SIGUSR1 to kitty and SIGUSR2 to btop.
+The Mac has no Linux desktop, so `dram-theme` switches only the terminal's half there.
+It repoints `current`, writes bat's config, pins btop's keys, seeds and pins yazi's `theme.toml`, and sends SIGUSR1 to kitty and SIGUSR2 to btop.
 It takes no lock, makes no GTK folder, starts nothing, and without a name prints the list instead of the picker.
-It runs with Apple's bash 3.2 and the BSD tools: the theme list is a glob rather than GNU find's `-printf`, and each edit in place goes through a temp file, since BSD `sed -i` wants a suffix.
+It runs with Apple's bash 3.2 and the BSD tools.
+The theme list is a glob rather than GNU find's `-printf`, and each edit in place goes through a temp file, since BSD `sed -i` wants a suffix.
 `tests/theme-switch.sh` switches a throwaway home twice with stand-ins for every command that reaches the desktop, on the Mac and on a host alike, and `bin/check.sh` §14 runs it.
 
 ## Machine-state files
 
-A switch cannot edit tracked files without leaving git dirty, so the files it edits in place are machine state.
+A switch cannot edit tracked files without leaving git dirty, so the files it edits in place are machine state: untracked files each host keeps for itself.
 Each has a tracked template that is copied into place when the live file is missing, and a switch then rewrites a few of its keys.
 
 | Live file | Template | Rewritten on each switch |
@@ -88,10 +91,11 @@ The directories of GTK, satty and cava, and VSCodium's `settings.json`, are link
 Those live files sit in the repo's tree, and `.gitignore` lists them.
 yazi and btop are linked file by file (`modules/cli.nix`), so their live files sit in `~/.config`, outside the repo.
 
-- `gtk-font-name` has no effect on Wayland, where GTK reads the font from `gsettings` through the settings portal, and the line keeps the file in step.
+- `gtk-font-name` has no effect on Wayland, and the line only keeps the file in step ([fontconfig](../typography/README.md#fontconfig)).
 - satty has no include and no palette option, so its live file takes the one line.
 - yazi picks its `dark` or `light` flavor by sniffing the terminal's background, which the theme sets, so both lines name the theme's flavor.
-- btop rewrites its whole `btop.conf` on exit, so each switch writes the three keys back and adds any that btop left out: `theme_background` defaults to true, which would paint over the terminal's grain.
+- btop rewrites its whole `btop.conf` on exit, so each switch writes the three keys back and adds any that btop left out.
+  `theme_background` defaults to true, which would paint over the terminal's grain.
 - VSCodium's file is seeded by `modules/theme.nix` at the repo path when Home Manager activates.
   The switch cannot seed it, because the link exists before its target does and `cp` does not write through a link to a missing file.
 
@@ -166,7 +170,8 @@ current=washi  want=washi  action=none  night light=4000K
 ```
 
 `action=switch` means the next check runs `dram-theme`.
-`hyprctl hyprsunset temperature` prints the last value set, 4000 even after `identity`, because hyprsunset 0.4.0 only flips a flag: `identity get` is the query that tells day from night.
+`hyprctl hyprsunset temperature` prints the last value set, 4000 even after `identity`, because hyprsunset 0.4.0 only flips a flag.
+`identity get` is the query that tells day from night.
 The routine steps, with what to look at after a switch, are in handbook chapter 6, [Theme and look](../../records/handbook/06-theme-and-look.md).
 
 ## When it breaks
