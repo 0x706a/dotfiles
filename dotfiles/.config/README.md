@@ -1,6 +1,6 @@
 # .config
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [User layer](../README.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [User layer](../README.md)
 
 Each app's configuration, linked into `~/.config`: one folder per app, and five loose files.
 This folder is never linked itself, so this README stays in the repo, and each app folder's README says how to copy that app's files without the rest.

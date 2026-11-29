@@ -182,7 +182,7 @@ A name that exists in core, extra or multilib is refused unless `pkgbuilds/OVERR
 
 ## 8. Rolling back
 
-pacman keeps the last two versions of each package in `/var/cache/pacman/pkg` (`paccache -rk2`, [Arch](../../platforms/arch/README.md)).
+pacman keeps the last two versions of each package in `/var/cache/pacman/pkg` (`paccache -rk2`, [Arch](../../platforms/README.md#arch-linux)).
 For a `[dram]` package that misbehaves:
 
 ```sh

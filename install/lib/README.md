@@ -1,6 +1,6 @@
 # lib
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Install](../../docs/platforms/arch/install.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [Install](../../docs/platforms/arch/install.md)
 
 The bash libraries the installer, `dram`, the system scripts and the Mac's tools share, so each question has one answer.
 Each one is sourced, not run, and defines functions.

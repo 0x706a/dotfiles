@@ -1,6 +1,6 @@
 # system
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [System hooks](../docs/platforms/arch/system-hooks.md)
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [System hooks](../docs/platforms/arch/system-hooks.md)
 
 The system layer of an Arch host: idempotent root scripts, the files they install under `/etc`, and three tables that tell `dram apply` which script, file and unit each role takes.
 Every script answers `--help` (`bin/check.sh` §13 checks it).

@@ -1,6 +1,6 @@
 # 0009: A host is a hostname, its detected hardware and a list of roles
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-10 · amended 2026-10-12 · amended 2026-11-28
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-10 · amended 2026-10-12 · amended 2026-11-28
 
 A host file names the host and its roles, and the hardware is detected; the cost is a package list per role to keep honest, on every OS that takes the role.
 

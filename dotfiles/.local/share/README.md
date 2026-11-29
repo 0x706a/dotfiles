@@ -1,6 +1,6 @@
 # .local/share
 
-[Platforms](../../../docs/platforms/README.md) › [Arch Linux](../../../docs/platforms/arch/README.md) › [User layer](../../README.md)
+[Platforms](../../../docs/platforms/README.md) › [Arch Linux](../../../docs/platforms/README.md#arch-linux) › [User layer](../../README.md)
 
 The data files Home Manager links into `~/.local/share`, each where the program that reads it looks.
 This folder is never linked itself, so this README stays in the repo.

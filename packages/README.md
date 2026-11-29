@@ -1,6 +1,6 @@
 # packages
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [Roles](../docs/platforms/arch/roles.md)
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [Roles](../docs/platforms/arch/roles.md)
 
 Every package list in the repo: what each Arch host installs, and the Mac's Homebrew list, one name per line.
 A host's lists follow from its roles and its detected hardware; `install/lib/roles.sh` is the only reader that decides which.

@@ -1,6 +1,6 @@
 # install
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [Install](../docs/platforms/arch/install.md)
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › [Install](../docs/platforms/arch/install.md)
 
 The Arch installer and the first-boot bootstrap: from a blank disk to a host converged from this repo.
 `arch-install.sh` runs from the Arch ISO; `bootstrap.sh` runs at the first login and installs what the host's roles and hardware call for.

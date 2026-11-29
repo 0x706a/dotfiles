@@ -1,6 +1,6 @@
 # roles
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Roles](../../docs/platforms/arch/roles.md) › Role lists
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [Roles](../../docs/platforms/arch/roles.md) › Role lists
 
 One pacman package list per role: a host takes a role by naming it in its host file, and gets the role's packages.
 The same role name also names the role's lists for Flatpak and uv, so one word in a host file installs everything a job needs.

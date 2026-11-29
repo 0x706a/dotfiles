@@ -1,6 +1,6 @@
 # .local
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [User layer](../README.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [User layer](../README.md)
 
 The files Home Manager links into `~/.local`: the commands in `bin/` and the data files in `share/`.
 This folder is never linked itself, and neither are `bin/` and `share/`, so each file has its own link line in a module.

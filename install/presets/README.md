@@ -1,6 +1,6 @@
 # presets
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Install](../../docs/platforms/arch/install.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [Install](../../docs/platforms/arch/install.md)
 
 The disk layouts `install/arch-install.sh` installs, one per kind of machine.
 `--preset <name>` picks `<name>.env`, which the installer sources: a few shell variables and nothing else.

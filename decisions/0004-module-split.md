@@ -1,6 +1,6 @@
 # 0004: Host flags over per-host copies, one module per concern
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-06
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-06
 
 A host file sets flags and nothing else, and each shared concern lives in one module; the cost is a new flag whenever a host needs something the flags cannot say.
 

@@ -1,6 +1,6 @@
 # 0006: The flake finds hosts in their directory and builds per system
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-06
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-06
 
 Hosts come from `modules/hosts/`, outputs exist for Linux and the Mac, and the lints are flake checks; the cost is a binary-cache fetch for the lint tools.
 

@@ -1,6 +1,6 @@
 # dotfiles
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › User layer
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › User layer
 
 The files Home Manager links into `$HOME`, at the same paths below `dotfiles/` as below `~`.
 `.config/kitty/kitty.conf` here is `~/.config/kitty/kitty.conf` on each host with the desktop role, and `.local/bin/dram` is `~/.local/bin/dram` on every host.

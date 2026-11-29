@@ -1,6 +1,6 @@
 # pacman-hooks
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [System hooks](../../docs/platforms/arch/system-hooks.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [System hooks](../../docs/platforms/arch/system-hooks.md)
 
 The pacman hooks this repo installs into `/etc/pacman.d/hooks/`, each copied byte for byte under its own name.
 They are pacman's transaction hooks, not the `dram apply` hooks of `system/apply-hooks.tsv`.

@@ -1,6 +1,6 @@
 # 0002: Full replication of panasonic onto cabin, rEFInd included
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-05
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-05
 
 cabin took panasonic's whole setup, boot menu included, with GRUB kept as a fallback in the firmware menu; the cost was re-deriving every machine-specific line.
 

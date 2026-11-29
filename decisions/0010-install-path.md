@@ -1,6 +1,6 @@
 # 0010: Install with a pacstrap script of my own, not archinstall
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-11
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-11
 
 A pacstrap script with a preset per disk layout installs Arch from a pinned ISO and hands over to the roles; the cost is about 300 lines of installer to own.
 

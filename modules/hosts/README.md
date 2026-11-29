@@ -1,6 +1,6 @@
 # hosts
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › Host files
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › Host files
 
 One Nix file per Arch host: its name, roles, hardware flags and address, and nothing else.
 `modules/default.nix` turns those flags into the host's configuration ([decision 0006](../../decisions/0006-flake-layout.md)).

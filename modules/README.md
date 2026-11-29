@@ -1,6 +1,6 @@
 # modules
 
-[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › User layer
+[Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/README.md#arch-linux) › User layer
 
 The Home Manager modules every host's configuration is built from: one module per concern, switched on by the flags and roles in the host's file.
 `flake.nix` builds one configuration per file in `modules/hosts/`, named `<user>@<host>`, and `dram switch` activates it.
@@ -39,8 +39,8 @@ A host file sets flags only ([decision 0004](../decisions/0004-module-split.md))
 
 | Module | What it does | Documented on |
 |---|---|---|
-| `options.nix` | every `dram.*` option, and the `link` helper that points a file at the repo | [Arch Linux](../docs/platforms/arch/README.md#the-user-layer) |
-| `core.nix` | identity, `home.stateVersion`, `nix.conf`, `genericLinux`, `PATH` | [Arch Linux](../docs/platforms/arch/README.md#the-user-layer) |
+| `options.nix` | every `dram.*` option, and the `link` helper that points a file at the repo | [Arch Linux](../docs/platforms/README.md#the-user-layer) |
+| `core.nix` | identity, `home.stateVersion`, `nix.conf`, `genericLinux`, `PATH` | [Arch Linux](../docs/platforms/README.md#the-user-layer) |
 | `laptop.nix` | `isLaptop`: the lid and brightness scripts, or Waybar without its battery module | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | `gpu.nix` | `gpu`: the NVIDIA session environment, shader cache and gamemode, or Intel's VA-API driver | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | [`hosts/*.nix`](hosts/README.md) | one file per host: its flags and roles | [Roles](../docs/platforms/arch/roles.md) |

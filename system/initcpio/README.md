@@ -1,6 +1,6 @@
 # initcpio
 
-[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Boot chain](../../docs/platforms/arch/boot-chain.md)
+[Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/README.md#arch-linux) › [Boot chain](../../docs/platforms/arch/boot-chain.md)
 
 The mkinitcpio install hook the snapshot boot entries need, installed into `/etc/initcpio/install/`.
 

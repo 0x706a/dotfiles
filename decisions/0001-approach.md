@@ -1,6 +1,6 @@
 # 0001: Documented manifests, not a NixOS rebuild
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-05
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-05
 
 The system layer is plain text manifests and idempotent scripts, and Home Manager owns only `~/.config` and the user tools; the cost is a layer that no Nix evaluation checks.
 

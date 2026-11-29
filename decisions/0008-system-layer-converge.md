@@ -1,6 +1,6 @@
 # 0008: The system layer converges with dram apply
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-10
+[Platforms › Arch Linux](../docs/platforms/README.md#arch-linux) · accepted 2026-10-10
 
 `dram apply` installs and enables what a host's roles declare and reports what nothing declares, pruning only on request; the cost is a converge step I maintain myself.
 
