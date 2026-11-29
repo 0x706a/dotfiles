@@ -159,12 +159,15 @@ With a face missing the layout still works in the fallbacks; it only looks like 
 ## The design contract
 
 Every theme is paper plus two inks.
-The body ink is `@text`, and the accent is one color per theme, the same hex in four places, used only as a rule, a numeral or a cursor, never as a fill:
+The body ink is `@text`, and the accent is one color per theme, the same hex in six places, used only as a rule, a numeral or a cursor, never as a fill:
 
 - `@define-color accent` in `waybar.css` and `swaync.css`;
+- `@define-color osd-progress` in `swayosd.css`;
 - `$accent` in `hyprlock.conf`;
-- `palette.accent` and `accent_dim` in `palette.lua`;
+- `palette.accent` in `palette.lua`, with `accent_dim` a darker step of it;
 - `cursor_trail_color` in `kitty.conf`.
+
+`bin/check-themes.py` fails a theme whose six disagree, solarized-paper's darker OSD bar excepted, and one whose accent reads below 3:1 on its paper ([the accent contract](../../../dotfiles/.config/themes/README.md#the-accent-contract)).
 
 Chrome is flat, with 3 to 4 px radii and 1 px hairlines in `alpha(@text,.18)`.
 The bar is a masthead with the drink's name in Fraunces, the workspace as `№ 4`, a Russian date in EB Garamond italic, and small-cap captions instead of icons.
@@ -173,39 +176,36 @@ The full contract, per surface and per size, is [Design](../../design/README.md)
 
 ## Adding a theme
 
-Use it to add an eighteenth drink.
+Use it to add a drink.
 A theme is `dotfiles/.config/themes/<id>/` with the same 15 files as every other theme, six of them generated from the others.
 It works on the Mac or a host.
 
-1. Copy the closest theme: `washi` for dark, `washi-day` for light.
+1. Make the theme from the closest one, `washi` for dark or `washi-day` for light; `bin/new-theme.py` copies it, names it, generates its outputs and runs the check.
    ```sh
    cd ~/git/dotfiles
-   cp -r dotfiles/.config/themes/washi dotfiles/.config/themes/<id>
+   python3 bin/new-theme.py <id> --like washi --menu-name "<Drink>"
    ```
-2. Edit the hand-written files: `waybar.css` (the `@define-color` palette, which the wallpaper and the generators also read), `swaync.css`, `swayosd.css`, `kitty.conf` (each color but the five tab lines), `hyprlock.conf`, `fzf.opts`, `satty.toml`, and `palette.lua` (`accent`, `accent_dim`, `active1/2`, `inactive`, `shadow`).
-   Put the same accent hex in the four places of the design contract.
-3. Fill `meta.sh`: `MENU_NAME="<a drink>"`, unique; `GTK_THEME_NAME` (`adw-gtk3-dark` or `adw-gtk3`); `COLOR_SCHEME` (`prefer-dark` or `prefer-light`); `BAT_THEME`; `YAZI_FLAVOR="letterpress-<id>"`; `VSCODIUM_THEME="Letterpress — <MENU_NAME>"`.
-4. Generate the derived files; each generator prints the files it wrote and exits 0.
+   It refuses an id or a drink another theme has, before it copies anything.
+   The copy still has washi's colors, so its check fails on washi's kitty selection, which reads at 1.17:1; step 2 fixes that.
+2. Edit the hand-written files: `waybar.css` (the `@define-color` palette, which the wallpaper and the generators also read), `swaync.css`, `swayosd.css`, `kitty.conf` (each color but the five tab lines; `selection_foreground` an ink that reads on `selection_background`), `hyprlock.conf`, `fzf.opts`, `satty.toml`, and `palette.lua` (`accent`, `accent_dim`, `active1/2`, `inactive`, `shadow`).
+   Put the same accent hex in the six places of the [accent contract](../../../dotfiles/.config/themes/README.md#the-accent-contract).
+   In `meta.sh`, change `COLOR_SCHEME` and `GTK_THEME_NAME` together if the paper turned light or dark, and `BAT_THEME` if the palette has its own.
+3. Generate the derived files and check them; run it again after each change to step 2 until it ends with the check's summary line.
    ```sh
-   python3 bin/gen-rofi-themes.py <id>      # rofi.rasi
-   python3 bin/gen-gtk-css.py <id>          # gtk.css, gtk3.css
-   python3 bin/gen-kitty-tabs.py <id>       # the five tab lines in kitty.conf
-   python3 bin/gen-tui-themes.py <id>       # btop.theme, cava.theme
-   python3 bin/gen-browser-css.py <id>      # browser.css
-   python3 bin/gen-yazi-flavors.py <id>     # dotfiles/.config/yazi/flavors/letterpress-<id>.yazi/
-   python3 bin/gen-vscode-themes.py         # no argument: every theme plus the extension's package.json (which lists them); `<id>` writes that theme's JSON only and leaves package.json alone
+   python3 bin/gen-themes.py <id>     # the eight generators, then bin/check-themes.py --all
    ```
-5. Add the row to the table in [Design](../../design/README.md) ("The bar — theme names") and to the table above, then check and commit.
+   A contrast line names the file, the pair and its ratio: change one of the two colors ([Contrast](../../../dotfiles/.config/themes/README.md#contrast)).
+4. Add the row to the table in [Design](../../design/README.md#the-themes) and, for a ported palette, its license to `REUSE.toml` and [the themes' sources](../../../dotfiles/.config/themes/README.md#where-the-palettes-come-from); then check and commit.
    ```sh
    bash bin/check.sh          # ends with: all checks passed, N warning(s)
-   git add -A dotfiles/.config/themes/<id> dotfiles/.config/yazi/flavors/letterpress-<id>.yazi dotfiles/.vscode/extensions/letterpress-themes docs
+   git add -A dotfiles/.config/themes/<id> dotfiles/.config/yazi/flavors/letterpress-<id>.yazi dotfiles/.config/halloy/themes/letterpress-<id>.toml dotfiles/.vscode/extensions/letterpress-themes docs
    git commit -m "themes: <id> (<MENU_NAME>)"
    ```
    A `failure(s)` line from `check.sh` names the file; fix it and run it again.
-6. Bring the commit to a host (chapter 4 §8, or `bin/push-host.sh <user>@<address>` to a host on channel `main`), then `dram theme <id>`.
-7. Look at each surface: waybar, a kitty window, rofi (`SUPER+R`), a toast (`notify-send hi`), hyprlock (`SUPER+L`), a GTK app, a Qt app, yazi, btop, the editor, the wallpaper.
+5. Bring the commit to a host (chapter 4 §8, or `bin/push-host.sh <user>@<address>` to a host on channel `main`), then `dram theme <id>`.
+6. Look at each surface: waybar, a kitty window, rofi (`SUPER+R`), a toast (`notify-send hi`), hyprlock (`SUPER+L`), a GTK app, a Qt 6 app, yazi, btop, Halloy, the editor, the wallpaper.
 
-It worked when `dram theme <id>` prints `switched to <MENU_NAME> (<id>)`, and every surface in step 7 shows the new palette.
+It worked when `dram theme <id>` prints `switched to <MENU_NAME> (<id>)`, and every surface in step 6 shows the new palette.
 To undo it, revert its commit (`git revert <commit>`), and `dram theme washi` on each host that used it.
 
 ## Changing one color everywhere
@@ -213,9 +213,9 @@ To undo it, revert its commit (`git revert <commit>`), and `dram theme washi` on
 Use it for the accent, the usual case, or any other palette slot (`@base`, `@text`, `@subtext`, …), which is the same procedure with a different `@define-color` line.
 For theme `<id>`:
 
-1. Change the hex in the four places: `waybar.css` and `swaync.css` (`@define-color accent`), `hyprlock.conf` (`$accent`), `palette.lua` (`accent`, and `accent_dim` to a darker step of it), `kitty.conf` (`cursor_trail_color`); and the same color in `swayosd.css` (`@osd-progress`).
-2. Run the generators for that theme again: step 4 above, the six with `<id>`, plus `gen-vscode-themes.py <id>`.
-   They derive the GTK, rofi, TUI, browser, yazi and editor colors from `waybar.css` and `palette.lua`.
+1. Change the hex in the six places: `waybar.css` and `swaync.css` (`@define-color accent`), `swayosd.css` (`@osd-progress`), `hyprlock.conf` (`$accent`), `palette.lua` (`accent`, and `accent_dim` to a darker step of it), `kitty.conf` (`cursor_trail_color`).
+2. Run the generators for that theme again, and the check: `python3 bin/gen-themes.py <id>`.
+   They derive the GTK, rofi, TUI, browser, yazi, Halloy and editor colors from `waybar.css`, `palette.lua` and `kitty.conf`, and the check measures the new color's contrast.
 3. Check, commit, bring it to the host, and reload.
    ```sh
    bash bin/check.sh

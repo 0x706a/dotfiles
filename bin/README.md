@@ -22,7 +22,7 @@ A § number below is a numbered section of `bin/check.sh`, which its header list
 | `check-pkgnames.py` | every name of the pacman lists resolves in core, extra, multilib or `[dram]` | §3, with `CHECK_PKGDB=1` |
 | `check-pkgdeps.py` | every dependency and versioned conflict of the `[dram]` recipes holds against core, extra, multilib and `[dram]`, by alpm's version rules | §12, with `CHECK_PKGDB=1`; its test `tests/pkgdeps-offline.py` always |
 | `check-register.py` | every installed name has a verdict in `packages/register.tsv` | §15 |
-| `check-themes.py` | every theme under `dotfiles/.config/themes/` has the same files and keys | §14 |
+| `check-themes.py` | every theme under `dotfiles/.config/themes/` has the same files and keys, and its colors reach their contrast floors | §14 |
 | `check-waybar.py` | Waybar's `*.jsonc` parse; captions and spacing follow the design rules | §10 |
 
 ### Generators
@@ -30,6 +30,8 @@ A § number below is a numbered section of `bin/check.sh`, which its header list
 | Script | What it writes | Kept current by |
 |---|---|---|
 | `gen-browser-css.py`, `gen-gtk-css.py`, `gen-halloy-themes.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
+| `gen-themes.py` | nothing itself: runs those eight in order, then `check-themes.py` | by hand, after a palette changes |
+| `new-theme.py` | a new theme under `dotfiles/.config/themes/`, copied from the closest one and named, then `gen-themes.py` for it | by hand, once per new theme |
 | `gen-avatar.sh` | the "pj" seal, the account picture, in `dotfiles/.local/share/dram/avatar/` | by hand, after a change to the seal |
 | `gen-org-doc.py` | `decisions/README.md`, from the decision records and the log | §23 (`--check`) |
 

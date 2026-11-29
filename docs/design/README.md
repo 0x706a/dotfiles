@@ -62,7 +62,7 @@ The Arch hosts switch between all 17, and the boot chain keeps a palette of its 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Palettes](../../dotfiles/.config/themes/README.md) | the 17 themes, 15 files each, and the accent contract | `dotfiles/.config/themes/` | yes |
-| [Generators](themes/generators.md) | write the GTK, rofi, kitty, btop, cava, browser, VSCodium, yazi and Halloy files from the palettes | `bin/gen-*.py`, `bin/check-themes.py` | yes, with Python 3 |
+| [Generators](themes/generators.md) | write the GTK, rofi, kitty, btop, cava, browser, VSCodium, yazi and Halloy files from the palettes, and check the palettes' schema and contrast | `bin/gen-*.py`, `bin/check-themes.py`, `bin/new-theme.py` | yes, with Python 3 |
 | [Switcher](themes/switcher.md) | `dram theme`, day and night, the night light | `dotfiles/.local/bin/dram-theme`, `dram-theme-auto`, `nightlight.sh` | yes |
 | [Wallpaper](themes/wallpaper.md) | the quote wallpaper | `dotfiles/.local/bin/quote-wallpaper.sh`, [`dotfiles/.config/quote-wallpaper/`](../../dotfiles/.config/quote-wallpaper/README.md) | yes |
 | [Editor](../../dotfiles/.vscode/extensions/letterpress-themes/README.md) | VSCodium's 17 Letterpress themes as one local extension | `dotfiles/.vscode/extensions/letterpress-themes/` | yes |

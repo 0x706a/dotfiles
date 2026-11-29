@@ -39,7 +39,8 @@
 #      dram apply plans from (tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh);
 #      cabin's SATA disks: disks-setup.sh, sata-disk.sh and the doctor's backup section
 #      (tests/sata-disks.sh)
-#  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
+#  14. themes/<t>/ share one schema and their colours reach their contrast floors
+#      (bin/check-themes.py; a pair waived there warns); /home/pj is
 #      hardcoded nowhere under dotfiles/.config; every committed theme output is
 #      what its generator renders from the tracked themes (the eight theme
 #      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-halloy-themes.py,
@@ -565,15 +566,18 @@ done < <(git ls-files -s dotfiles/.local/bin bin system install)
 # dotfiles/.config (themes/current, gtk-*/gtk.css, cava/config …) carry $HOME.
 # bin/check-themes.py: every themes/<t>/ has the same file set, the same key
 # set per hand-written palette file, a unique MENU_NAME, VSCODIUM_THEME =
-# "Letterpress — <MENU_NAME>", its yazi flavor dir, and one accent hex across
-# the hand-written accent slots (documented exceptions live in the script).
+# "Letterpress — <MENU_NAME>", its yazi flavor dir and Halloy theme, one accent hex
+# across the hand-written accent slots (documented exceptions live in the script),
+# one light-or-dark answer, and the WCAG contrast floors of its ink, accent,
+# selected and inactive text. Its warnings (a pair waived until it is
+# fixed, ink below 7:1) are this section's warnings.
 # The theme outputs (browser.css, gtk.css and gtk3.css, kitty.conf's five tab lines,
 # rofi.rasi, btop.theme and cava.theme, the VSCodium extension's themes, the yazi
 # flavors, the Halloy themes) are committed generator output. Each generator's --check renders the
 # themes git tracks to memory and lists every file that differs. check-themes.py
 # also reads only the tracked themes, so a theme a host keeps untracked cannot fail
 # `dram check` there.
-sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current; tests/theme-switch.sh (T0)"
+sec "14. themes: identical schema, contrast floors; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current; tests/theme-switch.sh (T0)"
 hits="$(git grep -l '/home/pj' -- dotfiles/.config)"
 if [ -n "$hits" ]; then
   fail "hardcoded /home/pj (use a relative @import, or \$HOME): $(echo "$hits" | tr '\n' ' ')"
@@ -581,11 +585,14 @@ else
   ok "/home/pj appears nowhere under dotfiles/.config"
 fi
 if out="$(python3 -I bin/check-themes.py 2>&1)"; then
-  ok "themes:${out#  }"
+  ok "themes: $(sed -n '1s/^  //p' <<<"$out")"
 else
   fail "theme schema (bin/check-themes.py):"
-  printf '%s\n' "$out" | sed 's/^/      /'
+  grep -v '^  warn: ' <<<"$out" | sed 's/^/      /'
 fi
+while IFS= read -r line; do
+  warn "themes: $line"
+done < <(sed -n 's/^  warn: //p' <<<"$out")
 stale=0
 for g in browser-css gtk-css halloy-themes kitty-tabs rofi-themes tui-themes vscode-themes yazi-flavors; do
   if ! out="$(python3 -I "bin/gen-$g.py" --check 2>&1)"; then

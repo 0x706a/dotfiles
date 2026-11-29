@@ -16,6 +16,7 @@ completion) are typographic marks, never private-use codepoints.
     dotfiles/.config/themes/<t>/waybar.css   base/text/subtext/overlay/surface0/surface1
                                              red/green/yellow/blue/teal/peach/mauve
   + dotfiles/.config/themes/<t>/palette.lua  accent, accent_dim (the ONE accent ink)
+  + dotfiles/.config/themes/<t>/meta.sh      COLOR_SCHEME (light or dark: the tmTheme's class)
   = dotfiles/.config/yazi/flavors/letterpress-<t>.yazi/
         flavor.toml   the theme (every key is one yazi 26.9.1 ships in its preset)
         tmtheme.xml   a minimal TextMate theme for the code preview
@@ -126,6 +127,12 @@ def palette_field(path, field):
     return "#" + m.group(1).lower() if m else None
 
 
+def color_scheme(path):
+    s = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    m = re.search(r'^COLOR_SCHEME="([^"]*)"', s, re.M)
+    return m.group(1) if m else "prefer-dark"
+
+
 def theme_title(path):
     # the first line of waybar.css is `/* <Name> — waybar palette ... */`
     s = open(path, encoding="utf-8").readline()
@@ -134,14 +141,14 @@ def theme_title(path):
 
 
 # ---- the mapping ----------------------------------------------------------------
-def derive(cols, accent, accent_dim):
+def derive(cols, accent, accent_dim, light):
     paper, text, subtext, overlay = cols["base"], cols["text"], cols["subtext"], cols["overlay"]
     c = dict(cols)
     c["accent"] = accent
     c["accent_dim"] = accent_dim
     c["hairline"] = mix(paper, subtext, HAIRLINE)
     c["dir"] = lift(accent_dim, accent, paper, DIR_CONTRAST)
-    c["is_dark"] = luminance(paper) < 0.5
+    c["is_dark"] = not light   # COLOR_SCHEME, as the other generators read it
     return c
 
 
@@ -507,7 +514,8 @@ def render(theme):
     accent = palette_field(pal, "accent") or cols.get("accent") or cols["blue"]
     accent_dim = palette_field(pal, "accent_dim") or mix(accent, cols["base"], 0.3)
     name = theme_title(os.path.join(d, "waybar.css"))
-    c = derive(cols, accent, accent_dim)
+    light = color_scheme(os.path.join(d, "meta.sh")) == "prefer-light"
+    c = derive(cols, accent, accent_dim, light)
     out = os.path.join(FLAVORS, f"letterpress-{theme}.yazi")
     flavor = render_flavor(theme, name, c)
     check_no_pua(flavor, f"{theme}/flavor.toml")
