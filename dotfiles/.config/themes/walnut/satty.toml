@@ -1,0 +1,4 @@
+# Walnut — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# One line: dram-theme replaces the `palette = [...]` line with sed.
+[color-palette]
+palette = ["#e8aa4f", "#ef7b63", "#9fba82", "#93a6bb", "#d49c9c"]

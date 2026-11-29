@@ -1,0 +1,11 @@
+/* Walnut — swaync palette (imported by swaync/style.css) */
+@define-color base     #4b2821;
+@define-color mantle   #42221c;
+@define-color crust    #391d17;
+@define-color text     #f1e5d3;
+@define-color subtext  #cbb7a4;
+@define-color surface0 #5e382e;
+@define-color surface1 #6d4337;
+@define-color blue     #93a6bb;
+@define-color red      #ef7b63;
+@define-color accent   #e8aa4f;   /* the ONE accent ink (Letterpress) */

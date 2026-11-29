@@ -1,0 +1,5 @@
+--color=bg+:#5e382e,bg:#42221c,spinner:#d49c9c,hl:#8ebfb2
+--color=fg:#f1e5d3,header:#eb9668,info:#a68f7e,pointer:#e8aa4f
+--color=marker:#e8aa4f,fg+:#f1e5d3,prompt:#e8aa4f,hl+:#8ebfb2
+--color=selected-bg:#5e382e
+--color=border:#e8aa4f,label:#f1e5d3

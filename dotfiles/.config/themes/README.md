@@ -203,6 +203,7 @@ Licenses checked on GitHub on 2026-10-13.
 | `sepia` | mine, an original palette: low-glare e-ink sepia, soft brown-black ink, a coffee-brown accent | MIT |
 | `solarized-paper` | Solarized Light's paper with darker accents (altercation/solarized) | MIT |
 | `tokyo-night` | Tokyo Night (folke/tokyonight.nvim, its kitty extra) | Apache-2.0 |
+| `walnut` | mine, an original palette: reddish walnut wood, linen ink, a honey accent | MIT |
 | `washi-day` | mine: the light twin of washi, its hues darkened for paper | MIT |
 
 The six ryoku-arch palettes are under its repository's GPL-3.0, and `REUSE.toml` marks their directories so.

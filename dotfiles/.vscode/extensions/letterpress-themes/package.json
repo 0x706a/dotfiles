@@ -109,6 +109,11 @@
         "path": "./themes/letterpress-tokyo-night-color-theme.json"
       },
       {
+        "label": "Letterpress — Irish Coffee",
+        "uiTheme": "vs-dark",
+        "path": "./themes/letterpress-walnut-color-theme.json"
+      },
+      {
         "label": "Letterpress — Boulevardier",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-washi-color-theme.json"

@@ -1,0 +1,24 @@
+/* Walnut — waybar palette (imported by waybar/style.css)
+ * A polished walnut desk: a reddish wood-brown page, warm linen ink,
+ * one honey-gold accent. */
+@define-color base     #4b2821;
+@define-color mantle   #42221c;
+@define-color crust    #391d17;
+@define-color text     #f1e5d3;
+@define-color subtext  #cbb7a4;
+@define-color overlay  #a68f7e;
+@define-color surface0 #5e382e;
+@define-color surface1 #6d4337;
+@define-color blue     #93a6bb;
+@define-color lavender #b9a6ae;
+@define-color sapphire #90adb2;
+@define-color sky      #a7c3b6;
+@define-color teal     #8ebfb2;
+@define-color green    #9fba82;
+@define-color yellow   #e2c87a;
+@define-color peach    #eb9668;
+@define-color maroon   #b85a4a;
+@define-color red      #ef7b63;
+@define-color mauve    #d49c9c;
+@define-color pink     #dfaba2;
+@define-color accent   #e8aa4f;   /* the ONE accent ink (Letterpress) */
