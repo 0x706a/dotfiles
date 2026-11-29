@@ -49,7 +49,6 @@ Every subcommand answers `--help`, and a bad flag exits 2 without side effects.
 `dram-switch` and `sysupdate` are shims for `dram switch` and `dram update`.
 `upgrade` is a bash alias for `dram update --clean` (`modules/shell.nix`), so it exists only in an interactive shell.
 Scripts and `ssh <host> upgrade` call `dram` directly.
-On a host set up before 2026-10-06, the first `dram` command renames the old `rice` state directories, file by file ([decision 0007](../../../decisions/0007-rename-rice-to-dram.md)).
 
 ## `dram switch`
 

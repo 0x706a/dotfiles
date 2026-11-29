@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: pacman-dram-repo.sh [--dry-run] [--migrate-from-rice]
+# usage: pacman-dram-repo.sh [--dry-run]
 #
 # Enables the [dram] package repo on this host: imports and locally signs the
 # key in keys/dram-repo.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
@@ -15,11 +15,6 @@
 # uid: pacman-key --add re-imports the new packets, pacman's keyring keeps the
 # old ones otherwise. Afterwards: dram update.
 #
-#   --migrate-from-rice   the repo was [rice] until 2026-10-06: swap the Include
-#                   line to dram.conf in place, drop rice.conf, mv /var/lib/rice-repo
-#                   to /var/lib/dram-repo and rename rice.db* / rice.files* inside
-#                   it to dram.* (plain renames; the detached signatures stay
-#                   valid), then the normal steps and a final pacman -Sy
 #   -n, --dry-run   no root needed; print what would change
 #   -h, --help      this text
 #
@@ -29,17 +24,16 @@
 # see: docs/toolchain/packaging/README.md
 
 set -uo pipefail
-DRY=0 MIGRATE=0 SWAPPED=0 RC=0
+DRY=0 RC=0
 for a in "$@"; do
   case "$a" in
     --dry-run | -n) DRY=1 ;;
-    --migrate-from-rice) MIGRATE=1 ;;
     -h | --help)
       sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
-      echo "usage: pacman-dram-repo.sh [--dry-run] [--migrate-from-rice]" >&2
+      echo "usage: pacman-dram-repo.sh [--dry-run]" >&2
       exit 2
       ;;
   esac
@@ -96,49 +90,6 @@ EXPECTED_FPR=044DFA31C5CD72299A1460B56EF00BFB391BD348
 [ "$FPR" = "$EXPECTED_FPR" ] || die "keys/dram-repo.asc fingerprint $FPR != expected $EXPECTED_FPR — refusing to lsign an unknown key"
 id "$OWNER" >/dev/null 2>&1 || die "no such user: $OWNER"
 OWNER_GROUP="$(id -gn "$OWNER")"
-
-# --- 0) --migrate-from-rice: the names of before 2026-10-06 ---------------------
-# Plain renames keep the signatures valid: dram.db.sig signs the bytes of
-# dram.db.tar.zst, which do not change. repo-add made rice.db / rice.files
-# symlinks onto the tarballs, so those are re-pointed rather than moved.
-rename_repo_files() { # <dir>: rice.db* and rice.files* -> dram.db* / dram.files*
-  local f base new target
-  for f in "$1"/rice.db* "$1"/rice.files*; do
-    [ -e "$f" ] || [ -L "$f" ] || continue
-    base="$(basename "$f")"
-    new="$1/dram${base#rice}"
-    if [ -L "$f" ]; then
-      target="$(readlink "$f")"
-      # the link must belong to the rsync user: rsync (as $OWNER) re-sets its group on every publish/sync
-      run ln -sfn "dram${target#rice}" "$new" && run chown -h "$OWNER:$OWNER_GROUP" "$new" && run rm -f "$f" && ok "$base -> dram${base#rice} (link -> dram${target#rice})" \
-        || failed "could not rename $base"
-    else
-      run mv -n "$f" "$new" && ok "$base -> dram${base#rice}" || failed "could not rename $base"
-    fi
-  done
-}
-if [ "$MIGRATE" -eq 1 ]; then
-  say "Migrating [rice] (the name until 2026-10-06) to [dram]"
-  OLD_CONF=/etc/pacman.d/rice.conf OLD_DIR=/var/lib/rice-repo
-  if [ -d "$OLD_DIR" ] && [ ! -e "$DRAM_DIR" ]; then
-    run mv "$OLD_DIR" "$DRAM_DIR" && ok "$OLD_DIR -> $DRAM_DIR" || failed "could not move $OLD_DIR"
-    if [ "$DRY" -eq 1 ]; then rename_repo_files "$OLD_DIR"; else rename_repo_files "$DRAM_DIR"; fi
-  elif [ -d "$DRAM_DIR" ]; then
-    ok "$DRAM_DIR already in place"
-    rename_repo_files "$DRAM_DIR" # nothing matches once renamed
-  else
-    warn "neither $OLD_DIR nor $DRAM_DIR exists — nothing to move (bin/sync-dram-repo.sh from the Mac fills it later)"
-  fi
-  if grep -qxF "Include = $OLD_CONF" "$PC"; then
-    run cp -a "$PC" "$PC.bak-$STAMP"
-    run sed -i "s|^Include = $OLD_CONF\$|$INCLUDE|" "$PC" && ok "$PC: Include $OLD_CONF -> $CONF (same line, above [core])" \
-      || failed "could not swap the Include line in $PC"
-    SWAPPED=1
-  else
-    ok "$PC has no Include line for $OLD_CONF"
-  fi
-  if [ -e "$OLD_CONF" ]; then run rm -f "$OLD_CONF" && ok "removed $OLD_CONF ($CONF is written below)" || failed "could not remove $OLD_CONF"; else ok "no $OLD_CONF"; fi
-fi
 
 # --- 1) key -------------------------------------------------------------------
 say "Signing key $FPR in pacman's keyring"
@@ -200,7 +151,7 @@ fi
 
 # --- 4) include above [core] ------------------------------------------------------
 say "$PC: $INCLUDE above [core]"
-if [ "$SWAPPED" -eq 1 ] || grep -qxF "$INCLUDE" "$PC"; then
+if grep -qxF "$INCLUDE" "$PC"; then
   ok "already included"
 elif [ ! -f "$DRAM_DIR/dram.db" ] && [ "$DRY" -eq 0 ]; then
   warn "$DRAM_DIR/dram.db does not exist yet — NOT adding the Include (pacman -Sy would fail on it)."
@@ -216,11 +167,6 @@ else
     first="$(grep -nE '^(\[[a-z]+\]|Include = /etc/pacman.d/dram.conf)' "$PC" | grep -v ':\[options\]$' | head -1)"
     case "$first" in *dram.conf*) ok "inserted ($first)" ;; *) warn "Include landed after another repo: $first — move it by hand" ;; esac
   fi
-fi
-
-if [ "$MIGRATE" -eq 1 ]; then
-  say "pacman -Sy (the [dram] database under its new name)"
-  run pacman -Sy && ok "synced" || failed "pacman -Sy failed"
 fi
 
 say "Done."

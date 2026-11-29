@@ -185,10 +185,7 @@ and backups, and the [dram] package repo. Every command answers --help.
   help, -h, --help        this text
 
 Shims kept for muscle memory: sysupdate = dram update, upgrade = dram update
---clean (interactive shells only), dram-switch = dram switch. On a host set up
-before 2026-10-06 the first dram command moves the old rice state directories
-(~/.config/rice, ~/.local/state/rice, ~/.cache/rice{,-pkgs}) to their dram names,
-file by file, once (decisions/0007).
+--clean (interactive shells only), dram-switch = dram switch.
 
 needs:  bash, git, nix and home-manager, pacman and pacman-contrib; by command
         flatpak, borgmatic, snapper, efibootmgr, sbctl; this repo at ~/git/dotfiles
@@ -2354,7 +2351,7 @@ see: docs/records/handbook/10-teardown.md
 invoked by: by hand
 
 ```
-usage: dram-builder-setup.sh [--dry-run] [--refresh] [--migrate-from-rice]
+usage: dram-builder-setup.sh [--dry-run] [--refresh]
 
 Makes cabin the build host for the [dram] package repo: installs
 packages/roles/builder.txt (devtools, diffoscope), creates the clean chroot
@@ -2368,13 +2365,6 @@ Afterwards: dram pkgs build && dram pkgs publish (as pj, not root).
   --refresh       also `pacman -Syu` the existing chroot root (network-heavy;
                   makechrootpkg -u already updates the working copy per build,
                   so a plain re-run leaves the root alone)
-  --migrate-from-rice   the builder was set up under the [rice] name (until
-                  2026-10-06): mv /srv/rice to /srv/dram and rename rice.db* /
-                  rice.files* inside it to dram.* (signatures stay valid), mv the
-                  chroot /var/lib/archbuild/rice-x86_64 to dram-x86_64, add the
-                  "pj dram packages" uid to the signing key as the builder user
-                  and make it primary, re-export keys/dram-repo.asc; prints the
-                  commit command. Then the normal steps.
   -n, --dry-run   no root needed; print what would change
   -h, --help      this text
 
@@ -2713,7 +2703,7 @@ see:    docs/security/network/networkmanager.md
 invoked by: by hand
 
 ```
-usage: pacman-dram-repo.sh [--dry-run] [--migrate-from-rice]
+usage: pacman-dram-repo.sh [--dry-run]
 
 Enables the [dram] package repo on this host: imports and locally signs the
 key in keys/dram-repo.asc, writes /etc/pacman.d/dram.conf ([dram], SigLevel =
@@ -2729,11 +2719,6 @@ BOTH hosts after any change to the key — a new expiry, an added or revoked
 uid: pacman-key --add re-imports the new packets, pacman's keyring keeps the
 old ones otherwise. Afterwards: dram update.
 
-  --migrate-from-rice   the repo was [rice] until 2026-10-06: swap the Include
-                  line to dram.conf in place, drop rice.conf, mv /var/lib/rice-repo
-                  to /var/lib/dram-repo and rename rice.db* / rice.files* inside
-                  it to dram.* (plain renames; the detached signatures stay
-                  valid), then the normal steps and a final pacman -Sy
   -n, --dry-run   no root needed; print what would change
   -h, --help      this text
 

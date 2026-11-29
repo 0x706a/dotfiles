@@ -8,7 +8,7 @@ Each command in them exists in this repo and answers `--help`.
 The install and first-boot path ran end to end in the VM tests (`tests/install-vm.sh`, `tests/bootstrap-vm.sh`) before the chapters were written; the rest ran on a host or as a dry run.
 The machines and their names are on the [Platforms](../../platforms/README.md) page.
 
-The command was called `rice` until 2026-10-06; `dram` is the same tool under its new name, and it moves the old state directories itself ([decision 0007](../../../decisions/0007-rename-rice-to-dram.md)).
+The command was called `rice` until 2026-10-06; `dram` is the same tool under its new name ([decision 0007](../../../decisions/0007-rename-rice-to-dram.md)).
 
 ## Three commands to know first
 

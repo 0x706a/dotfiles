@@ -68,21 +68,6 @@ pkgbuilds/*/PKGBUILD.aur
 pkgbuilds/*/*.aur
 pkgbuilds/*/*.rej
 pkgbuilds/*/*.orig
-# the same under pkgs/, the folder's old name, so the builder's leftovers there stay
-# ignored until every host has moved past the rename (decisions/0028-tidy-names.md)
-pkgs/*/src/
-pkgs/*/pkg/
-pkgs/*/*.pkg.tar.*
-pkgs/*/*.deb
-pkgs/*/*.AppImage
-pkgs/*/*.zip
-pkgs/*/*.tar.zst
-pkgs/*/*.tar.xz
-pkgs/*/*.sig
-pkgs/*/PKGBUILD.aur
-pkgs/*/*.aur
-pkgs/*/*.rej
-pkgs/*/*.orig
 
 # git-hooks.nix writes this (a symlink into the store) when `nix develop` installs the hook
 .pre-commit-config.yaml

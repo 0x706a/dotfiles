@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: dram-builder-setup.sh [--dry-run] [--refresh] [--migrate-from-rice]
+# usage: dram-builder-setup.sh [--dry-run] [--refresh]
 #
 # Makes cabin the build host for the [dram] package repo: installs
 # packages/roles/builder.txt (devtools, diffoscope), creates the clean chroot
@@ -13,13 +13,6 @@
 #   --refresh       also `pacman -Syu` the existing chroot root (network-heavy;
 #                   makechrootpkg -u already updates the working copy per build,
 #                   so a plain re-run leaves the root alone)
-#   --migrate-from-rice   the builder was set up under the [rice] name (until
-#                   2026-10-06): mv /srv/rice to /srv/dram and rename rice.db* /
-#                   rice.files* inside it to dram.* (signatures stay valid), mv the
-#                   chroot /var/lib/archbuild/rice-x86_64 to dram-x86_64, add the
-#                   "pj dram packages" uid to the signing key as the builder user
-#                   and make it primary, re-export keys/dram-repo.asc; prints the
-#                   commit command. Then the normal steps.
 #   -n, --dry-run   no root needed; print what would change
 #   -h, --help      this text
 #
@@ -30,18 +23,17 @@
 # see: docs/toolchain/packaging/README.md
 
 set -uo pipefail
-DRY=0 MIGRATE=0 REFRESH=0 RC=0
+DRY=0 REFRESH=0 RC=0
 for a in "$@"; do
   case "$a" in
     --dry-run | -n) DRY=1 ;;
     --refresh) REFRESH=1 ;;
-    --migrate-from-rice) MIGRATE=1 ;;
     -h | --help)
       sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
-      echo "usage: dram-builder-setup.sh [--dry-run] [--refresh] [--migrate-from-rice]" >&2
+      echo "usage: dram-builder-setup.sh [--dry-run] [--refresh]" >&2
       exit 2
       ;;
   esac
@@ -79,81 +71,6 @@ HOST="$(cat /etc/hostname 2>/dev/null || hostname)"
 [ "$HOST" = "$BUILDER_HOST" ] || die "this host is '$HOST'; the builder is '$BUILDER_HOST' (DRAM_BUILDER_HOST=$HOST to override — one builder, one key)"
 id "$BUILDER_USER" >/dev/null 2>&1 || die "no such user: $BUILDER_USER"
 BUILDER_GROUP="$(id -gn "$BUILDER_USER")"
-
-# --- 0) --migrate-from-rice: the names of before 2026-10-06 ---------------------
-# Same rename rule as system/pacman-dram-repo.sh: plain renames, re-pointed
-# symlinks, signatures untouched. The user-level dirs (~/.config/rice -> dram)
-# are the user's own `dram switch`; the signing key gets a second uid so the
-# PACKAGER string in bin/pkgs.sh ("pj dram packages") matches a uid on it.
-rename_repo_files() { # <dir>: rice.db* and rice.files* -> dram.db* / dram.files*
-  local f base new target
-  for f in "$1"/rice.db* "$1"/rice.files*; do
-    [ -e "$f" ] || [ -L "$f" ] || continue
-    base="$(basename "$f")"
-    new="$1/dram${base#rice}"
-    if [ -L "$f" ]; then
-      target="$(readlink "$f")"
-      # the link must belong to the builder: rsync (as $BUILDER_USER) re-sets its group on every publish/sync
-      run ln -sfn "dram${target#rice}" "$new" && run chown -h "$BUILDER_USER:$BUILDER_GROUP" "$new" && run rm -f "$f" && ok "$base -> dram${base#rice} (link -> dram${target#rice})" \
-        || failed "could not rename $base"
-    else
-      run mv -n "$f" "$new" && ok "$base -> dram${base#rice}" || failed "could not rename $base"
-    fi
-  done
-}
-as_builder() { # run a command as the builder user, with the tty for pinentry
-  if [ "$DRY" -eq 1 ]; then
-    printf '  \033[2m[dry-run] (as %s) %s\033[0m\n' "$BUILDER_USER" "$*"
-  elif [ "$(id -un)" = "$BUILDER_USER" ]; then
-    "$@"
-  else runuser -u "$BUILDER_USER" -- env GPG_TTY="$(tty 2>/dev/null || true)" "$@"; fi
-}
-if [ "$MIGRATE" -eq 1 ]; then
-  say "Migrating the builder from its [rice] names (until 2026-10-06) to [dram]"
-  OLD_STAGE=/srv/rice OLD_CHROOT=/var/lib/archbuild/rice-x86_64
-  if [ -d "$OLD_STAGE" ] && [ ! -e "$STAGE" ]; then
-    run mv "$OLD_STAGE" "$STAGE" && ok "$OLD_STAGE -> $STAGE" || failed "could not move $OLD_STAGE"
-    if [ "$DRY" -eq 1 ]; then rename_repo_files "$OLD_STAGE"; else rename_repo_files "$STAGE"; fi
-  elif [ -d "$STAGE" ]; then
-    ok "$STAGE already in place"
-    rename_repo_files "$STAGE"
-  else
-    warn "neither $OLD_STAGE nor $STAGE exists — step 3 below creates $STAGE empty"
-  fi
-  if [ -d "$OLD_CHROOT" ] && [ ! -e "$CHROOT" ]; then
-    run mv "$OLD_CHROOT" "$CHROOT" && ok "$OLD_CHROOT -> $CHROOT" || failed "could not move $OLD_CHROOT"
-  elif [ -d "$CHROOT" ]; then ok "$CHROOT already in place"; else ok "no chroot yet — step 2 creates it"; fi
-  MHOME="$(getent passwd "$BUILDER_USER" | cut -d: -f6)"
-  MKEY=""
-  for f in "$MHOME/.config/dram/gpgkey" "$MHOME/.config/rice/gpgkey"; do
-    [ -s "$f" ] && MKEY="$(tr -d '[:space:]' <"$f")" && break
-  done
-  NEW_UID="pj dram packages <github.project@pseudoaddress.com>"
-  if [ -z "$MKEY" ]; then
-    warn "no signing key fingerprint in $MHOME/.config/{dram,rice}/gpgkey — skipping the gpg uid step"
-  elif [ "$DRY" -eq 0 ] && as_builder gpg --batch --with-colons --list-keys "$MKEY" 2>/dev/null | grep -qF ":$NEW_UID:"; then
-    ok "key $MKEY already carries the uid \"$NEW_UID\""
-  else
-    say "Signing key $MKEY: add the uid \"$NEW_UID\" and make it primary (as $BUILDER_USER; pinentry may ask for the passphrase)"
-    if as_builder gpg --quick-add-uid "$MKEY" "$NEW_UID" && as_builder gpg --quick-set-primary-uid "$MKEY" "$NEW_UID"; then
-      ok "uid added and primary"
-    else
-      failed "gpg refused (no pinentry under sudo?). Run as $BUILDER_USER, not root:"
-      echo "    gpg --quick-add-uid $MKEY \"$NEW_UID\""
-      echo "    gpg --quick-set-primary-uid $MKEY \"$NEW_UID\""
-    fi
-  fi
-  if [ -n "$MKEY" ]; then
-    say "Re-export the public key to keys/dram-repo.asc (as $BUILDER_USER) and commit it"
-    if [ "$DRY" -eq 1 ]; then
-      as_builder sh -c "gpg --armor --export $MKEY > $REPO/keys/dram-repo.asc"
-    else
-      as_builder sh -c "gpg --armor --export $MKEY > $REPO/keys/dram-repo.asc" && ok "wrote keys/dram-repo.asc" || failed "could not re-export keys/dram-repo.asc"
-    fi
-    echo "    git -C $REPO commit -m 'keys: dram-repo.asc — signing key re-exported with the dram uid' keys/dram-repo.asc"
-    echo "    then on every host (after a push): sudo bash system/pacman-dram-repo.sh   (pacman-key --add re-imports the new uid)"
-  fi
-fi
 
 # --- 1) packages --------------------------------------------------------------
 say "Builder packages (packages/roles/builder.txt)"

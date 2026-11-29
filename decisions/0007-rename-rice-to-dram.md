@@ -89,3 +89,4 @@ Nothing checks the word itself.
 
 - 2026-10-06: accepted; the user layer renamed on both hosts, with shims for one release; the root-level moves run once per host.
 - 2026-10-07: the four `rice*` shims removed, shipped in the release after v2026.10.7.
+- 2026-11-28: `migrate_rice_dirs` in `dram`, `--migrate-from-rice` in `system/pacman-dram-repo.sh` and `system/dram-builder-setup.sh`, and `dram doctor`'s warning about `/etc/pacman.d/rice.conf` removed: both Arch hosts moved their state long ago.

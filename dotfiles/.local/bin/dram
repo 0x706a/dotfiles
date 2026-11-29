@@ -49,10 +49,7 @@
 #   help, -h, --help        this text
 #
 # Shims kept for muscle memory: sysupdate = dram update, upgrade = dram update
-# --clean (interactive shells only), dram-switch = dram switch. On a host set up
-# before 2026-10-06 the first dram command moves the old rice state directories
-# (~/.config/rice, ~/.local/state/rice, ~/.cache/rice{,-pkgs}) to their dram names,
-# file by file, once (decisions/0007).
+# --clean (interactive shells only), dram-switch = dram switch.
 #
 # needs:  bash, git, nix and home-manager, pacman and pacman-contrib; by command
 #         flatpak, borgmatic, snapper, efibootmgr, sbctl; this repo at ~/git/dotfiles
@@ -316,38 +313,6 @@ platform_guard() {
     die "this is WSL, but modules/hosts/$HOST.nix is a metal host (it sets no form = \"wsl\"): the distro is named after Windows. Give it its own name — [network] hostname=<host>-wsl in /etc/wsl.conf (system/wsl/wsl.conf), then from Windows: wsl.exe --terminate <distro> — docs/platforms/wsl/README.md"
   fi
   die "modules/hosts/$HOST.nix is a WSL clone (form = \"wsl\"), but this is not WSL: is /etc/hostname right? (decisions/0021)"
-}
-
-# ------------------------------------------------------- rice -> dram ----
-# The command was `rice` until 2026-10-06 (decisions/0007-rename-rice-to-dram.md).
-# The per-user directories move ONCE, here, before anything reads or writes
-# them: modules/core.nix writes dram/facts.lua and dram/location on the switch,
-# so this runs first; gpgkey, peer, release, channel, builds/ and last-switch
-# keep their names inside. Idempotent: a missing old dir or an existing new one
-# is a no-op. The system side (/etc/pacman.d, /var/lib/dram-repo, /srv/dram) is
-# root's: system/pacman-dram-repo.sh --migrate-from-rice.
-migrate_rice_dirs() {
-  local old new f cache="${XDG_CACHE_HOME:-$HOME/.cache}"
-  for old in "$HOME/.config/rice" "$HOME/.local/state/rice" "$cache/rice" "$cache/rice-pkgs"; do
-    [ -d "$old" ] || continue
-    new="$(dirname "$old")/dram${old##*/rice}"
-    if [ ! -e "$new" ]; then
-      mv "$old" "$new" && ok "moved $old -> $new (rice is now dram)"
-      continue
-    fi
-    # both exist (modules/core.nix or `dram channel` created the new dir first):
-    # carry over every entry the new side lacks, then drop the old dir when empty
-    for f in "$old"/* "$old"/.[!.]*; do
-      [ -e "$f" ] || continue
-      [ -e "$new/${f##*/}" ] || mv "$f" "$new/"
-    done
-    if rmdir "$old" 2>/dev/null; then
-      ok "merged $old into $new (rice is now dram)"
-    else
-      warn "$old still holds entries that also exist in $new — compare them and remove $old by hand"
-    fi
-  done
-  return 0
 }
 
 # ---------------------------------------------------------------- switch ----
@@ -616,8 +581,7 @@ cmd_receive() {
 update_usage() {
   cat <<'EOF'
 usage: dram update [--check] [--full] [--clean] [--no-switch]
-  --check      read-only (apart from the one-time rice->dram state rename every dram
-               command performs): pending repo ([dram] included)/flatpak updates, and
+  --check      read-only: pending repo ([dram] included)/flatpak updates, and
                whether pacman -Syu resolves them ("blocked: <pacman's reason>" when not),
                the channel target ("dram: <current> -> <target> (N commits)" or
                "dram: up to date"), then build (not switch) the dram. Exit 7 when
@@ -1213,21 +1177,21 @@ sync_pkgver() {
   fi
   echo "$v"
 }
-# doctor_plugins <recipes dir>: Hyprland plugins are ABI-bound to the Hyprland they were
+# doctor_plugins: Hyprland plugins are ABI-bound to the Hyprland they were
 # built against. A plugin package installs $PLUGINS_BUILT_FOR/<pkgname>.built-for, the
 # hyprland pkgver of its build, which is compared with the installed hyprland (the plugin
 # is stale until rebuilt) and with the one Arch's sync databases offer (rebuild before the
 # upgrade brings it). A package from before the file is read by its hyprland= pin: the
 # installed package's depends, else its PKGBUILD's.
 doctor_plugins() {
-  local pk="$1" f hv sv pin pkg how hit=0 bad=0 seen=" "
+  local f hv sv pin pkg how hit=0 bad=0 seen=" "
   hv="$(pkgver hyprland)"
   if [ -z "$hv" ]; then
     dskip "hyprland not installed — plugin/Hyprland version match"
     return 0
   fi
   sv="$(sync_pkgver hyprland)"
-  for f in "$PLUGINS_BUILT_FOR"/*.built-for "$REPO/$pk"/*/PKGBUILD; do
+  for f in "$PLUGINS_BUILT_FOR"/*.built-for "$REPO"/pkgbuilds/*/PKGBUILD; do
     [ -f "$f" ] || continue
     if [[ "$f" == *.built-for ]]; then
       pkg="$(basename "$f" .built-for)" how="built for"
@@ -1253,7 +1217,7 @@ doctor_plugins() {
     fi
   done
   if [ "$hit" -eq 0 ]; then
-    dskip "no Hyprland plugin package installed, and no $pk/*/PKGBUILD depends on hyprland"
+    dskip "no Hyprland plugin package installed, and no pkgbuilds/*/PKGBUILD depends on hyprland"
   elif [ "$bad" -eq 0 ]; then dok "every Hyprland plugin is built for hyprland ${hv%-*}, the installed one${sv:+ and the one Arch offers}"; fi
   return 0
 }
@@ -1289,24 +1253,20 @@ doctor_supply() {
   else dskip "pacman not on PATH — integrity checks need an Arch host"; fi
 
   # 2) every foreign package is accounted for: it is in the recipes' manifest.txt (our
-  #    [dram] repo). Converse: listed but absent. The recipes are read from pkgbuilds/,
-  #    or from pkgs/ in a checkout from before the rename, so a dram from either layout
-  #    reads a checkout of the other.
-  local pk=pkgbuilds
-  [ -f "$REPO/pkgbuilds/manifest.txt" ] || pk=pkgs
-  local manifest="$REPO/$pk/manifest.txt"
+  #    [dram] repo). Converse: listed but absent.
+  local manifest="$REPO/pkgbuilds/manifest.txt"
   if ! have pacman; then
     dskip "foreign packages (no pacman)"
   elif [ ! -f "$manifest" ]; then
-    dskip "foreign packages: no pkgbuilds/manifest.txt (or pkgs/manifest.txt)"
+    dskip "foreign packages: no pkgbuilds/manifest.txt"
   else
     local known foreign
     known="$(names_of "$manifest")"
     foreign="$(pacman -Qqm 2>/dev/null | sed 's/-debug$//' | sort -u)"
     out="$(comm -23 <(echo "$foreign") <(echo "$known") | grep .)"
     if [ -n "$out" ]; then
-      for f in $out; do dwarn "unaccounted foreign package: $f" "vendor it into $pk/, or remove it"; done
-    else dok "every foreign package (pacman -Qm) is in $pk/manifest.txt"; fi
+      for f in $out; do dwarn "unaccounted foreign package: $f" "vendor it into pkgbuilds/, or remove it"; done
+    else dok "every foreign package (pacman -Qm) is in pkgbuilds/manifest.txt"; fi
     local installed
     installed="$(pacman -Qq 2>/dev/null | sort -u)"
     out="$(comm -13 <(echo "$installed") <(echo "$known") | grep .)"
@@ -1314,14 +1274,12 @@ doctor_supply() {
   fi
 
   # 3) the Hyprland plugins against the hyprland they were built for
-  doctor_plugins "$pk"
+  doctor_plugins
   # 3b) [dram] signing key: pacman rejects signatures from an expired key
   #     (SigLevel Required), so warn 90 days out. The repo file is what both
   #     hosts imported (/etc/pacman.d/gnupg needs root to read); colon field 7
-  #     of the pub line is the expiry epoch, empty when the key never expires. The key is
-  #     keys/dram-repo.asc, or pkgs/dram.asc in a checkout from before the rename.
+  #     of the pub line is the expiry epoch, empty when the key never expires.
   local key=keys/dram-repo.asc kasc kexp kdays
-  [ -f "$REPO/$key" ] || key=pkgs/dram.asc
   kasc="$REPO/$key"
   if ! have gpg || [ ! -f "$kasc" ]; then
     dskip "[dram] signing key expiry (no gpg or no $key)"
@@ -1336,7 +1294,7 @@ doctor_supply() {
       else dok "[dram] signing key valid for $kdays more days"; fi
     fi
   fi
-  # 3c) lib32 twins of core packages ($pk/lib32-*): informational when the
+  # 3c) lib32 twins of core packages (pkgbuilds/lib32-*): informational when the
   #     32-bit build is behind its 64-bit package — harmless, never a warning;
   #     rebuild when convenient.
   local b v32 v64 behind="" twins=0
@@ -1351,7 +1309,7 @@ doctor_supply() {
     if [ "$twins" -eq 0 ]; then
       dskip "no lib32-{libcap,audit,libnsl} installed here"
     elif [ -n "$behind" ]; then
-      dinfo "lib32 behind core: $behind — rebuild when convenient (bump it per $pk/<pkg>/PIN, then dram pkgs build <pkg> on cabin; docs/toolchain/packaging/README.md)"
+      dinfo "lib32 behind core: $behind — rebuild when convenient (bump it per pkgbuilds/<pkg>/PIN, then dram pkgs build <pkg> on cabin; docs/toolchain/packaging/README.md)"
     else dok "lib32-{libcap,audit,libnsl} match their core packages"; fi
   fi
   # 4) data that must be pinned: yazi flavors (rev), editor extensions (@version).
@@ -1382,9 +1340,7 @@ doctor_supply() {
   if [ ! -f "$rconf" ] && [ "$(platform)" = wsl ]; then
     dinfo "no [dram] in a WSL clone (v1): its plan leaves the [dram] names out (packages/wsl-skip.tsv)"
   elif [ ! -f "$rconf" ]; then
-    if [ -f /etc/pacman.d/rice.conf ]; then
-      dwarn "[dram] repo is still configured under its pre-2026-10-06 name (/etc/pacman.d/rice.conf, /var/lib/rice-repo)" "sudo bash system/pacman-dram-repo.sh --migrate-from-rice"
-    elif [ -f "$manifest" ]; then dinfo "[dram] repo not configured on this host ($rconf missing) — system/pacman-dram-repo.sh"; else dskip "[dram] repo not set up (Phase 2)"; fi
+    if [ -f "$manifest" ]; then dinfo "[dram] repo not configured on this host ($rconf missing) — system/pacman-dram-repo.sh"; else dskip "[dram] repo not set up (Phase 2)"; fi
   else
     if grep -qE '^[[:space:]]*SigLevel[[:space:]]*=.*Required.*DatabaseRequired' "$rconf"; then dok "[dram] SigLevel = Required DatabaseRequired"; else dwarn "[dram] repo stanza does not require package + database signatures" "edit $rconf: SigLevel = Required DatabaseRequired"; fi
     if [ -e "$rdb.sig" ]; then dok "[dram] database is signed ($rdb.sig)"; else dwarn "[dram] database signature $rdb.sig missing" "on cabin: dram pkgs publish (repo-add -s); then bin/sync-dram-repo.sh from the Mac"; fi
@@ -1395,7 +1351,7 @@ doctor_supply() {
       if [ "$n" -eq 0 ]; then
         dwarn "[dram] repo is empty or unreadable on this host (pacman -Sl dram)" "bin/sync-dram-repo.sh from the Mac; then sudo pacman -Syu"
       elif [ -f "$manifest" ] && [ "$n" -ne "$m" ]; then
-        dwarn "[dram] repo has $n package(s), $pk/manifest.txt lists $m" "on cabin: dram pkgs build && dram pkgs publish; then bin/sync-dram-repo.sh from the Mac"
+        dwarn "[dram] repo has $n package(s), pkgbuilds/manifest.txt lists $m" "on cabin: dram pkgs build && dram pkgs publish; then bin/sync-dram-repo.sh from the Mac"
       else dok "[dram] repo serves $n package(s)$([ -f "$manifest" ] && echo " = manifest")"; fi
     fi
   fi
@@ -2885,9 +2841,6 @@ cmd_help() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; }
 
 cmd="${1:-help}"
 [ $# -gt 0 ] && shift
-# the one-time rice -> dram rename runs before ANY command touches state (version,
-# channel, pkgs and the bar's badge read the dram paths directly)
-case "$cmd" in help | -h | --help) ;; *) migrate_rice_dirs ;; esac
 case "$cmd" in
   switch) cmd_switch "$@" ;;
   update) cmd_update "$@" ;;

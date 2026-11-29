@@ -225,7 +225,7 @@ mkdir -p "$PLUGINS_BUILT_FOR" "$REPO/pkgbuilds"
 echo 0.57.2 >"$PLUGINS_BUILT_FOR/hyprland-plugin-hyprfocus.built-for"
 plugins() { # plugins <installed> <offered>: D_WARN after doctor_plugins
   HV="$1" SV="$2" D_WARN=0
-  doctor_plugins pkgbuilds >"$T/doc" 2>&1
+  doctor_plugins >"$T/doc" 2>&1
 }
 plugins 0.57.2-1 0.57.2-1
 expect_eq "plugins built for the installed and the offered hyprland: no warning" "$D_WARN" 0

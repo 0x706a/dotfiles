@@ -149,3 +149,4 @@ Two pages had names their branch did not: the Windows look's page was `docs/desi
 - 2026-10-20: the page for `dram` on Windows merged into `docs/platforms/windows/dram-ps1.md`.
 - 2026-10-20: the boot screens' palette, themes and generator gathered in `system/boot-screens/`, and the Plymouth theme's page moved into its folder ([D214](log.md#d214)).
 - 2026-10-20: the Windows look's and the System hooks' pages named for their branches, and `bin/serve-repo.sh` renamed `bin/serve-clone.sh`.
+- 2026-11-28: `dram doctor`'s fallbacks to `pkgs/manifest.txt` and `pkgs/dram.asc` and the `pkgs/*/` lines of `.gitignore` removed: every host passes through the checkpoint v2026.10.31, whose `dram` reads both layouts, before it reaches a build without them. Makepkg leftovers in a `pkgs/` folder on the builder now show as untracked files; delete the folder.
