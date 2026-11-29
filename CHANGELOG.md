@@ -5,6 +5,16 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 A commit's `Changelog:` trailer picks its group, and `bin/release.sh --help` says how.
 
+## v2026.11.6 (2026-11-29)
+
+The docs are written to be understood: a glossary, a how-it-works page, runbooks that say when, what, how to tell it worked and how to undo, and a symptom index; dram's help text is truthful and rollback --list marks old records.
+
+### Fixed
+- dram: rollback --list marks the running build in a record from before the epoch suffix
+- dram: backup on a host without borgmatic points to its btrbk backups
+- bin, system: help that counted two hosts says every host; dram-snapshot names system/pacman-hooks/
+- dram: --help says what backup, doctor --boot, update --full and pacnew do
+
 ## v2026.11.5 (2026-11-29)
 
 A game kept windowed floats at 1920x1080, centred, instead of being tiled.
