@@ -6,7 +6,7 @@ Seventeen palettes share the Letterpress design, and one command switches each a
 Each palette lives in four hand-written files, and generators turn them into the files each app reads.
 The Arch hosts switch between all 17, and the boot chain keeps a palette of its own.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Palettes](../../../dotfiles/.config/themes/README.md) | the 17 themes, 15 files each, and the accent contract | `dotfiles/.config/themes/` | yes |
 | [Generators](generators.md) | write the GTK, rofi, kitty, btop, cava, browser, VSCodium and yazi files from the palettes | `bin/gen-*.py`, `bin/check-themes.py` | yes, with Python 3 |
@@ -16,7 +16,7 @@ The Arch hosts switch between all 17, and the boot chain keeps a palette of its 
 | [Browser and mail](../../../dotfiles/.librewolf/README.md) | LibreWolf's and Thunderbird's chrome on paper | `dotfiles/.librewolf/`, `dotfiles/.thunderbird-chrome/` | yes |
 | [yazi](../../../dotfiles/.config/yazi/README.md) | the file manager's 17 flavors | `dotfiles/.config/yazi/` | yes |
 
-## How the branches fit
+## How the parts fit
 
 ```text
 themes/<id>/waybar.css, palette.lua, meta.sh, kitty.conf     hand-written

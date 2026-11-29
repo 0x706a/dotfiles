@@ -1,6 +1,6 @@
 # Decision log
 
-[Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
+[Docs](../docs/README.md) › [Decisions](README.md) › Log
 
 Every numbered decision behind this repo, D1 to D244, one section each.
 A number is permanent: it is never reused or renumbered.

@@ -1,11 +1,11 @@
 # Toolchain
 
-[Organization](../README.md) › Toolchain
+[Docs](../README.md) › Toolchain
 
 Toolchain is the software a machine runs on top of its base system: the developer's kit, the packages I build and sign myself, and the profiles a host takes for a job.
 An Arch host gets it through the roles in its host file (`modules/hosts/<host>.nix`), and `install/lib/roles.sh` turns each role into the package lists below.
 
-| Division | Covers |
+| Topic | Covers |
 |---|---|
 | [Development](development/README.md) | the dev role: languages, VSCodium, rootless Podman, the homelab kit, local models |
 | [Packaging](packaging/README.md) | the signed `[dram]` repo, `pkgbuilds/`, the AUR policy, Flatpak |
@@ -82,4 +82,4 @@ Change the default in `modules/desktop.nix` and switch.
 | [0015](../../decisions/0015-containers-podman.md) | rootless Podman by default, Docker by opt-in |
 | [0016](../../decisions/0016-emulation-set-and-flatpak.md) | an emulator set like EmuDeck's, from Flathub where Arch has none |
 
-The [decision log](../../decisions/log.md) holds the smaller rulings, and each division page links the rows it relies on.
+The [decision log](../../decisions/log.md) holds the smaller rulings, and each topic page links the rows it relies on.

@@ -1,12 +1,12 @@
 # Operations
 
-[Organization](../README.md) › Operations
+[Docs](../README.md) › Operations
 
 Operations runs the machines from day to day: `dram` on each host, the releases and pushes that carry a commit from the Mac to the hosts, the backups, and the checks that run before any of it.
 I edit and release on lodge, the Mac.
 The hosts apply what they receive, and the Mac does not run Home Manager or `dram` for them.
 
-| Division | Covers |
+| Topic | Covers |
 |---|---|
 | [dram CLI](dram/README.md) | `dram` on Arch: each subcommand, its shims and its completion |
 | [Releases and pushes](releases/README.md) | builds, releases, channels, the previous build, pushes to the hosts, the `[dram]` repo's sync, host records |

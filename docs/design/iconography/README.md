@@ -7,7 +7,7 @@ The bar carries none, and the terminal draws glyphs from one icon font.
 The pointer is GNOME's Adwaita, and a "pj" seal stands for me where a system wants a picture.
 Windows redrew each app's own icon in the accent until it left on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | The icon rule | keeps icon glyphs out of the bar and down to one font in the terminal | `bin/check-waybar.py`, `dotfiles/.config/kitty/kitty.conf` | yes, the check is plain Python |
 | The pointer | Adwaita's cursors | `dotfiles/.config/hypr/hyprland.lua`, `dotfiles/.local/bin/dram-theme` | yes |

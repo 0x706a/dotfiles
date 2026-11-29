@@ -1,6 +1,6 @@
 # 0028: A file is named for its subject, and every rename is listed here
 
-[Office of Records](../docs/records/README.md) · accepted 2026-10-20
+[Office of Records](../docs/README.md) · accepted 2026-10-20
 
 Tests, tools and folders take the name of what they cover or do, and this record lists each rename with its old name, so an old name in a dated page, an installed copy or a host's state can still be traced.
 

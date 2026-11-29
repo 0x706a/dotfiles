@@ -6,7 +6,7 @@ The programmer's kit: editors, toolchains, rootless containers, the homelab tool
 Each part is a role, so a host takes only what it uses.
 Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every host, role or not.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | Dev kit | editors, toolchains, debuggers, `gh`, `uv` | `packages/roles/dev.txt`, `modules/dev.nix` | the list, yes; `modules/dev.nix` after replacing my git identity and signing keys |
 | Editor | VSCodium with Open Remote - SSH, secrets in the keyring | `pkgbuilds/vscodium-bin/`, `dotfiles/.config/codium-flags.conf` | yes, with its `[dram]` recipe |

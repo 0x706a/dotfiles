@@ -5,7 +5,7 @@
 The surfaces I work in: the Hyprland session, the bar, the launchers and notes, the terminal and its prompt, and the screens before the desktop.
 On the Arch hosts each of them reads the active theme from `~/.config/themes/current`.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Hyprland](../../../dotfiles/.config/hypr/README.md) | the session: monitors, autostart, motion, the lock screen, the grain shader | `dotfiles/.config/hypr/` | yes, after replacing the monitors |
 | [Keybinds](keybinds.md) | each bind, generated from `hyprland.lua` | `dotfiles/.local/bin/keybind-cheatsheet.sh` | with Hyprland |
@@ -20,7 +20,7 @@ On the Arch hosts each of them reads the active theme from `~/.config/themes/cur
 | [Boot screens](boot-screens.md) | rEFInd, Plymouth and ly in the house palette | [`system/boot-screens/`](../../../system/boot-screens/README.md): [`refind-letterpress/`](../../../system/boot-screens/refind-letterpress/README.md), [`plymouth-letterpress/`](../../../system/boot-screens/plymouth-letterpress/README.md), `house-palette.sh` | yes |
 | [Case display](../../../pkgbuilds/dram-case-display/README.md) | the CPU and GPU temperatures on cabin's case panel | `pkgbuilds/dram-case-display/` | with the same panel |
 
-## How the branches fit
+## How the parts fit
 
 `modules/desktop.nix` links each configuration into `~/.config`, and `hyprland.lua` starts the session's pieces: Waybar, swaync, swayosd, the wallpaper and the login toast.
 Each piece imports its colors from `themes/current`, so `dram theme` restarts or signals it ([Switcher](../themes/switcher.md)).

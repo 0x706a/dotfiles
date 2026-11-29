@@ -5,7 +5,7 @@
 Serif everywhere: one display face, one face for text and the interface, one mono, one icon font, and one italic voice that appears only large.
 The faces are the same in every theme.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | House fonts | the five faces and the surfaces each one sets | `modules/desktop.nix`, `packages/roles/desktop.txt`, [`dotfiles/.local/share/fonts/`](../../../dotfiles/.local/share/fonts/README.md) | yes: they are packages and one tracked file |
 | fontconfig | the generic families, the Cyrillic fallback, libadwaita's names | `modules/desktop.nix` | yes, as the XML it writes |

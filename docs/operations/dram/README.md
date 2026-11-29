@@ -6,11 +6,11 @@
 It runs on every Arch host.
 A Windows PC ran `dram.ps1` under the same name until Windows left this repo on 2026-11-28; the tag `windows-final` keeps it ([D222](../../../decisions/log.md#d222)).
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | dram on Arch | the command, its two shims and its bash completion | `dotfiles/.local/bin/dram`, `dram-switch`, `sysupdate`, `dotfiles/.local/share/bash-completion/completions/dram` | no: it reads this repo's layout ([its README](../../../dotfiles/.local/bin/README.md)) |
 
-## How the branches fit
+## How the parts fit
 
 `modules/cli.nix` links `dram`, `dram-switch` and `sysupdate` into `~/.local/bin` on every host, desktop or not.
 `modules/shell.nix` links the completion, and the `bash-completion` package loads it on the first `dram <Tab>`.

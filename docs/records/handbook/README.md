@@ -1,6 +1,6 @@
 # Handbook
 
-[Office of Records](../README.md) › Handbook
+[Docs](../../README.md) › Handbook
 
 Eleven chapters that take a machine from a blank disk to a `dram` host and back out again, in the order the work happens: the ISO, `install/arch-install.sh`, the roles, `dram apply`, Secure Boot, the first login.
 They are written for someone with a machine, the Arch ISO and this repo.
@@ -47,9 +47,9 @@ dram update --check    # what is pending, nothing changed; exit 7 = nothing at a
 
 ## The reference pages
 
-The depth behind each chapter lives in the directorates of [the org chart](../../README.md):
+The depth behind each chapter lives in [the topic pages](../../README.md):
 
-| Directorate | For |
+| Topic | For |
 |---|---|
 | [Platforms](../../platforms/README.md) | the machines, and how Arch is installed and kept |
 | [Design](../../design/README.md) | Letterpress: the themes, the fonts, the bars, the boot screens, the keybinds |

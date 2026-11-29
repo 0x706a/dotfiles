@@ -4,7 +4,7 @@
 
 The `dram` command, its two shims, and the other user scripts each host links into `~/.local/bin`.
 `dram` updates, applies, themes and checks a host.
-The other scripts belong to the divisions in the table below, and each one's header is its documentation and its `--help`.
+The other scripts belong to the topics in the table below, and each one's header is its documentation and its `--help`.
 
 | | |
 |---|---|
@@ -46,7 +46,7 @@ A Python program never hides behind `.sh`: `dram-theme-auto` and `rec` are Pytho
 
 ## Files
 
-| File | What it does | Branch |
+| File | What it does | Page |
 |---|---|---|
 | `dram` | updates, applies, themes and checks the host | [dram CLI](../../../docs/operations/dram/README.md) |
 | `dram-switch` | shim for `dram switch` | [dram CLI](../../../docs/operations/dram/README.md) |

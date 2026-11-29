@@ -29,7 +29,7 @@ A single script carries its facts in its header; this page indexes them and desc
 
 `dram apply` runs the scripts as role hooks from `apply-hooks.tsv`, copies the files listed in `files.tsv`, and enables the units listed in `units.tsv`; `dram doctor` reports drift from all three ([System hooks](../docs/platforms/arch/system-hooks.md)).
 
-| Entry | What it does | Branch |
+| Entry | What it does | Page |
 |---|---|---|
 | `apply-hooks.tsv`, `files.tsv`, `units.tsv` | the hooks, the `/etc` files and the units each role takes | [System hooks](../docs/platforms/arch/system-hooks.md) |
 | `maintenance.sh`, [`pacman-hooks/50-pkglist.hook`](pacman-hooks/README.md), `pacman-hooks/70-proton-pass-sandbox.hook`, `pacman-contrib.conf`, `reflector.conf`, `reflector-tolerant.conf` | pacman's upkeep, its timers and hooks | [System hooks](../docs/platforms/arch/system-hooks.md) |

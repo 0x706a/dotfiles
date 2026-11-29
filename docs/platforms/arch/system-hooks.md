@@ -28,7 +28,7 @@ Rows run from top to bottom, and `dram apply --dry-run` passes `--dry-run` to ev
 | when | `pre` runs before the package install, `post` after it |
 
 The `ask` rows are the ones where a mistake costs remote access or a boot: the firewall, the Secure Boot keys, the disk unlock, the boot chain, the builder.
-The hooks this division owns:
+The hooks these pages cover:
 
 | Hook | Role | Mode | What it does |
 |---|---|---|---|

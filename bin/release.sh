@@ -34,7 +34,7 @@
 #   -h, --help     this text
 #
 # A security fix that must not wait on the documentation: when only check.sh's
-# documentation guards fail (§6 links and paths, §22 the org chart, §24 private words),
+# documentation guards fail (§6 links and paths, §22 the REUSE paths, §24 private words),
 #   CHECK_DOCS=warn bin/release.sh -m "<summary>"
 # turns their findings into warnings for that run; every other check and the flake's
 # evaluation still gate. Read the warnings: a §24 finding is a private word in tracked

@@ -3,9 +3,9 @@
 [Platforms](../README.md) › Arch Linux
 
 Arch is the primary OS on cabin and lantern, and on campfire once it is installed.
-This division installs it from a blank disk, decides which packages each host gets, converges the system layer with `dram apply`, and owns the boot chain from the firmware to the greeter.
+These pages install it from a blank disk, decides which packages each host gets, converges the system layer with `dram apply`, and owns the boot chain from the firmware to the greeter.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Install](install.md) | puts Arch on a blank disk from the ISO, then bootstraps it into a dram host at first boot | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/` | yes, after changing the user, time zone and mirrors ([install/README.md](../../../install/README.md)) |
 | [Disks](disks.md) | cabin's four disks: the pools on the NVMe pair, the SATA SSDs for backups and bulk storage, their fstab lines, and laying a SATA disk out again | `system/disks-setup.sh`, `system/sata-disk.sh` | yes, after changing the labels and mount points ([system/README.md](../../../system/README.md)) |
@@ -13,7 +13,7 @@ This division installs it from a blank disk, decides which packages each host ge
 | [System hooks](system-hooks.md) | what `dram apply` converges beside the packages: the role scripts, files in `/etc`, enabled units, pacman hooks and timers | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/` | `maintenance.sh` does; the tables need `dram` ([system/README.md](../../../system/README.md)) |
 | [Boot chain](boot-chain.md) | rEFInd in front of signed UKIs, the Plymouth splash, the ly greeter, snapshots with their own boot entries | `system/boot-screens-setup.sh` and the scripts it runs, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/uki-presets.sh` | yes, on the UKI layout the installer makes |
 
-## How the branches fit
+## How the parts fit
 
 `install/arch-install.sh` writes the disk layout, a UKI booted by systemd-boot, the user and the host file with its roles.
 At first boot `install/bootstrap.sh` runs `dram apply`, which reads the roles through `install/lib/roles.sh`, installs each list the host takes, then runs the role hooks of `system/apply-hooks.tsv` from top to bottom.
@@ -33,7 +33,7 @@ A declarative system layer would mean NixOS.
 `flake.nix` builds one Home Manager configuration per file in `modules/hosts/`, named `<user>@<host>` ([decision 0006](../../../decisions/0006-flake-layout.md)).
 A host file sets flags only: its name, login, roles, GPU vendor and whether it is a laptop.
 `modules/laptop.nix` and `modules/gpu.nix` turn the flags into configuration, so no setting is copied between host files ([decision 0004](../../../decisions/0004-module-split.md)).
-Every module, its job and the branch that documents it are listed in [modules/README.md](../../../modules/README.md).
+Every module, its job and the page that documents it are listed in [modules/README.md](../../../modules/README.md).
 
 ## Hosts
 

@@ -1,6 +1,6 @@
 # Design
 
-[Organization](../README.md) › Design
+[Docs](../README.md) › Design
 
 Letterpress styles the desktop like a printed page.
 Each theme has a paper color, a body ink and one accent ink.
@@ -13,7 +13,7 @@ Not used: Material You color extraction (matugen), neon or CRT effects, 20 px ro
 The Arch hosts carry all of it, and the boot chain keeps one fixed house palette.
 Windows took the same palette wherever an app let it, until Windows left on 2026-11-28 ([D229](../../decisions/log.md#d229)).
 
-| Division | Covers |
+| Topic | Covers |
 |---|---|
 | [Themes](themes/README.md) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper |
 | [Typography](typography/README.md) | the house fonts, the size of each surface, fontconfig, Russian text |

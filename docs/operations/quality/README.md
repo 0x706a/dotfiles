@@ -6,7 +6,7 @@ What checks the repo before anything reaches a host.
 `bin/check.sh` runs on the Mac, on each host through `dram check`, and in CI on each push to GitHub.
 `bin/release.sh` cuts no release unless it passes.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | Repo checks | the invariants, without Nix, on the Mac's bash 3.2 or a host, in numbered sections that the script's header lists | `bin/check.sh` and its helpers | no: each section knows this repo's layout |
 | Tests | the tiers T0 to T4: static checks, real packages in a container, installs in a VM, a rollback drill, hardware smoke; an upgrade rehearsed on a replica of a host | `tests/` | the harness, in parts ([tests](../../../tests/README.md)) |
@@ -15,7 +15,7 @@ What checks the repo before anything reaches a host.
 | CI | `nix flake check` and `bin/check.sh` on each push; the daily upgrade canary against Arch's live repos | `.github/workflows/check.yml`, `.github/workflows/canary.yml` | yes, a GitHub Actions workflow |
 | Lint and format | the statix lints, treefmt's formatters, the editor settings | `statix.toml`, `treefmt.toml`, `.editorconfig` | yes |
 
-## How the branches fit
+## How the parts fit
 
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
 `bin/check.sh` runs the T0 tests itself, each in the section of what it tests, and the checkers and the generators' `--check` modes in theirs.

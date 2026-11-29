@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""usage: check-docs.py [--strict] [--list] [map|reuse|links|see|private ...] [-- <file> ...]
+"""usage: check-docs.py [--strict] [reuse|links|see|private ...] [-- <file> ...]
 
 Checks that the documentation holds together, with the standard library only.
 
-  map      every tracked path matches a rule of docs/map.tsv other than the catch-all;
-           every rule places at least one path (a rule that matches nothing, or whose
-           every path a later rule takes, is reported); every directorate and division
-           of the chart has its page; every page a rule names exists
   reuse    every path pattern of REUSE.toml matches a tracked file
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
@@ -20,18 +16,17 @@ Checks that the documentation holds together, with the standard library only.
            addresses, serial numbers, mail addresses and any other term its owner lists
            in <git dir>/info/private.tsv, outside the repo, since a list in the repo
            would publish what it guards; a clone without that file checks nothing
-  (none)   all five
+  (none)   all four
 
   --strict      findings are failures (FAIL lines, exit 1); without it they are warnings
-  --list        map: print every tracked path with its directorate, division and branch
   -- <file>...  links, see, private: only these files
   -h, --help    this text
 
-Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (map, reuse)
-and §24 (private) run this, in the mode its DOCS_GUARDS switch sets.
+Output lines start with FAIL, WARN or OK; bin/check.sh §6 (links, see), §22 (reuse) and
+§24 (private) run this, in the mode its DOCS_GUARDS switch sets.
 
 exit: 0 no failures · 1 failures (with --strict) · 2 bad usage
-see: docs/map.tsv, REUSE.toml, docs/records/style.md, docs/records/README.md
+see: REUSE.toml, docs/records/style.md, docs/README.md
 """
 import os
 import posixpath
@@ -41,7 +36,6 @@ import sys
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAP = "docs/map.tsv"
 REUSE = "REUSE.toml"
 SELF = "bin/check-docs.py"
 
@@ -78,7 +72,7 @@ ARCHIVED = (
     )),
     # the generated pages and the org chart, which left master after the release v2026.11.2
     ("v2026.11.2", (
-        "docs/catalogue.md",
+        "docs/catalogue.md", "docs/map.tsv",
     )),
 )
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",
@@ -340,112 +334,6 @@ def check_see(paths, files, report):
     return "%d header(s) with a see: line, %d repo path(s) on them" % (n_files, n_refs)
 
 
-# --------------------------------------------------------------------------- the map
-def compile_pattern(pat):
-    anchored = "/" in pat.rstrip("/")
-    p = pat.strip("/") if pat != "/" else ""
-    out, i = "", 0
-    while i < len(p):
-        if p.startswith("**/", i):
-            out, i = out + "(?:.*/)?", i + 3
-        elif p.startswith("**", i):
-            out, i = out + ".*", i + 2
-        elif p[i] == "*":
-            out, i = out + "[^/]*", i + 1
-        elif p[i] == "?":
-            out, i = out + "[^/]", i + 1
-        else:
-            out, i = out + re.escape(p[i]), i + 1
-    head = "^" if anchored else "^(?:.*/)?"
-    # a pattern that names a directory also covers everything under it
-    return re.compile(head + out + "(?:/.*)?$")
-
-
-def load_map(report):
-    chart, rules = {}, []
-    path = os.path.join(ROOT, MAP)
-    if not os.path.isfile(path):
-        report("%s is missing" % MAP)
-        return chart, rules
-    with open(path, encoding="utf-8") as fh:
-        for n, raw in enumerate(fh, 1):
-            line = raw.rstrip("\n")
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            cols = line.split("\t")
-            if line.startswith("="):
-                if len(cols) != 3:
-                    report("%s:%d: a chart row is =<directorate>[/<division>]<TAB><title><TAB><page>" % (MAP, n))
-                    continue
-                chart[cols[0][1:]] = (cols[1], cols[2], n)
-                continue
-            if len(cols) != 5:
-                report("%s:%d: a rule is <pattern><TAB><directorate><TAB><division><TAB><branch><TAB><page>" % (MAP, n))
-                continue
-            rules.append((cols[0], compile_pattern(cols[0]), cols[1], cols[2], cols[3], cols[4], n))
-    return chart, rules
-
-
-def check_map(paths, files, report, listing=False):
-    chart, rules = load_map(report)
-    if not rules:
-        return "no rules"
-    missing = {}  # page -> the map lines that name it
-    for node, (title, page, n) in chart.items():
-        if page != "-" and not paths.exists(page):
-            missing.setdefault(page, []).append(n)
-    catch_all = rules[0]
-    for r in rules:
-        pat, _, d, div, br, page, n = r
-        node = d if div == "-" else "%s/%s" % (d, div)
-        if d not in chart or node not in chart:
-            report("%s:%d: %s names %s, which the chart does not have" % (MAP, n, pat, node))
-        if page != "-" and not paths.exists(page):
-            missing.setdefault(page, []).append(n)
-    for page in sorted(missing):
-        lines = missing[page]
-        report("%s does not exist (named on %d line(s) of %s, the first %d)" % (page, len(lines), MAP, lines[0]))
-    unmapped = []
-    matched = {}  # map line -> how many paths the rule matches
-    taken = {}  # map line -> the lines of the rules that win the paths it matches
-    won = set()  # the map lines that place at least one path
-    for f in files:
-        hits = [r for r in rules if r[1].match(f)]
-        r = hits[-1] if hits else None  # the last rule that matches places the path
-        if listing:
-            print("%s\t%s" % (f, "\t".join(r[2:5]) if r else "-"))
-        if r is None or r is catch_all:
-            unmapped.append(f)
-        if r is not None:
-            won.add(r[6])
-        for h in hits:
-            matched[h[6]] = matched.get(h[6], 0) + 1
-            taken.setdefault(h[6], set()).add(r[6])
-    # a rule that places nothing: a pattern a rename left behind, or a row that a later,
-    # broader row overrides; the catch-all places nothing by design
-    for r in rules[1:]:
-        pat, n = r[0], r[6]
-        if n in won:
-            continue
-        if not matched.get(n):
-            report("%s:%d: %s matches no tracked path" % (MAP, n, pat))
-        else:
-            by = sorted(taken[n])
-            shown = ", ".join(str(x) for x in by[:4]) + (", ..." if len(by) > 4 else "")
-            report("%s:%d: %s places none of the %d path(s) it matches: later rows win them (%s %s)"
-                   % (MAP, n, pat, matched[n], "line" if len(by) == 1 else "lines", shown))
-    if unmapped:
-        groups = {}
-        for f in unmapped:
-            groups.setdefault(posixpath.dirname(f) or ".", []).append(posixpath.basename(f))
-        for d in sorted(groups):
-            names = groups[d]
-            shown = ", ".join(names[:6]) + (" and %d more" % (len(names) - 6) if len(names) > 6 else "")
-            report("unmapped (only the catch-all row matches): %s/: %s" % (d, shown))
-    return "%d tracked path(s), %d chart node(s), %d rule(s); %d unmapped" % (
-        len(files), len(chart), len(rules), len(unmapped))
-
-
 # --------------------------------------------------------------------------- REUSE.toml
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ESCAPE = re.compile(r"\\(.)")  # a TOML basic string's escapes: \\ is one backslash
@@ -573,7 +461,7 @@ def check_private(files, report):
 
 # --------------------------------------------------------------------------- main
 def main(argv):
-    strict = listing = False
+    strict = False
     checks, only = [], None
     args = list(argv)
     while args:
@@ -583,16 +471,14 @@ def main(argv):
             return 0
         if a == "--strict":
             strict = True
-        elif a == "--list":
-            listing = True
         elif a == "--":
             only = args
             args = []
-        elif a in ("map", "reuse", "links", "see", "private"):
+        elif a in ("reuse", "links", "see", "private"):
             checks.append(a)
         else:
             usage("unknown argument: %s" % a)
-    checks = checks or ["map", "reuse", "links", "see", "private"]
+    checks = checks or ["reuse", "links", "see", "private"]
     os.chdir(ROOT)
     files = tracked()
     paths = Paths(files)
@@ -603,9 +489,7 @@ def main(argv):
     total = 0
     for c in checks:
         found = []
-        if c == "map":
-            summary = check_map(paths, files, found.append, listing)
-        elif c == "reuse":
+        if c == "reuse":
             summary = check_reuse(files, found.append)
         elif c == "links":
             summary = check_links(paths, scope, found.append)

@@ -62,12 +62,9 @@
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. (retired: the WSL clones' plans left with Windows on 2026-11-28, kept at the tag
 #      windows-final, decisions/log.md#d224)
-#  22. the org chart: docs/map.tsv places every tracked path, and every rule places at
-#      least one; every directorate and division of the chart has its page
-#      (bin/check-docs.py map); every path pattern of REUSE.toml matches a tracked file
-#      (bin/check-docs.py reuse)
-#  23. the generated records pages are current: decisions/README.md and the chart in
-#      README.md and docs/README.md (bin/gen-org-doc.py)
+#  22. every path pattern of REUSE.toml matches a tracked file (bin/check-docs.py reuse)
+#  23. the decision index is current: decisions/README.md (bin/gen-org-doc.py), whose
+#      records and log decisions each name a topic it knows
 #  24. no private words in tracked text (bin/check-docs.py private): addresses, serial
 #      numbers, mail addresses and other terms the clone's own list names, outside the repo
 #  25. pushes: a host's bundle (bin/push-host.sh) and the installer's clone
@@ -717,25 +714,20 @@ else
   fail "tests/case-display.py:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
-# --- 22) the org chart: every tracked path has a place (docs/map.tsv) -----------------
-# The last matching row of docs/map.tsv places a path in a directorate, a division and a
-# branch; a path that only the catch-all row matches is unmapped, and a row other than the
-# catch-all that places no path is left over from a rename or shadowed by a later row.
-# Every directorate and division of the chart, and every page a row names, must exist.
-# REUSE.toml's path patterns go stale the same way when a file moves. DOCS_GUARDS sets warn
-# or fail. `python3 bin/check-docs.py map --list` prints every path with its place.
-sec "22. the org chart: docs/map.tsv places every tracked path; REUSE.toml names only tracked paths (bin/check-docs.py map reuse; $DOCS_GUARDS)"
-docs_check map reuse
+# --- 22) REUSE.toml names only tracked paths -------------------------------------------
+# A path pattern of REUSE.toml goes stale when the file it names moves, and the file then
+# loses the license REUSE.toml gave it. DOCS_GUARDS sets warn or fail.
+sec "22. REUSE.toml names only tracked paths (bin/check-docs.py reuse; $DOCS_GUARDS)"
+docs_check reuse
 
-# --- 23) the generated records pages ---------------------------------------------------
+# --- 23) the decision index -------------------------------------------------------------
 # decisions/README.md is written from each record's title and status line and the open
-# decisions of decisions/log.md; the chart in README.md and docs/README.md from
-# docs/map.tsv. Each must equal what its generator writes.
-sec "23. generated records pages: decisions/README.md, the chart in README.md and docs/README.md"
+# decisions of decisions/log.md, and must equal what its generator writes.
+sec "23. the decision index: decisions/README.md (bin/gen-org-doc.py)"
 if out="$(python3 -I bin/gen-org-doc.py --check 2>&1)"; then
-  ok "decisions/README.md and the charts in README.md and docs/README.md are current"
+  ok "decisions/README.md is current"
 else
-  fail "a generated records page is stale — python3 bin/gen-org-doc.py:"
+  fail "decisions/README.md is stale, or a record or log decision is malformed — python3 bin/gen-org-doc.py:"
   printf '%s\n' "$out" | head -15 | sed 's/^/      /'
 fi
 

@@ -13,7 +13,7 @@ Each bash and Python script answers `--help` with its own header, and the script
 | Script | What it checks | In `check.sh` |
 |---|---|---|
 | `check.sh` | the repo's invariants, without Nix, on the Mac (bash 3.2) or a host | it is the gate; `dram check` runs it |
-| `check-docs.py` | relative links, anchors, backticked repo paths and `see:` lines; the org chart in `docs/map.tsv`; the paths of `REUSE.toml`; private words | §6, §22, §24 |
+| `check-docs.py` | relative links, anchors, backticked repo paths and `see:` lines; the paths of `REUSE.toml`; private words | §6, §22, §24 |
 | `check-pkgnames.py` | every name of the pacman lists resolves in core, extra, multilib or `[dram]` | §3, with `CHECK_PKGDB=1` |
 | `check-pkgdeps.py` | every dependency and versioned conflict of the `[dram]` recipes holds against core, extra, multilib and `[dram]`, by alpm's version rules | §12, with `CHECK_PKGDB=1`; its test `tests/pkgdeps-offline.py` always |
 | `check-register.py` | every installed name has a verdict in `packages/register.tsv` | §15 |
@@ -26,7 +26,7 @@ Each bash and Python script answers `--help` with its own header, and the script
 |---|---|---|
 | `gen-browser-css.py`, `gen-gtk-css.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
 | `gen-avatar.sh` | the "pj" seal, the account picture, in `dotfiles/.local/share/dram/avatar/` | by hand, after a change to the seal |
-| `gen-org-doc.py` | `decisions/README.md` and the chart in `README.md` and `docs/README.md` | §23 (`--check`) |
+| `gen-org-doc.py` | `decisions/README.md`, from the decision records and the log | §23 (`--check`) |
 
 One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-assets.py`](../system/boot-screens/README.md) renders the boot screens' PNGs and each desktop PC's name, by hand, and §11 fails a desktop host without its name.
 
@@ -60,4 +60,4 @@ These paths are read by code that runs outside this folder, so a rename here cha
 
 `bin/check.sh` §13 runs `--help` for each `bin/*.sh` and `bin/*.py`.
 It reads this folder's top level only, so a script in a subfolder of `bin/` has no `--help` check.
-Each script names its own documentation on its `see:` line, and `docs/map.tsv` places each one in the chart.
+Each script names its own documentation on its `see:` line.

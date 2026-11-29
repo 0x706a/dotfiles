@@ -6,7 +6,7 @@ What an Arch host trusts between power-on and the greeter: firmware holding my S
 lantern also unlocks its disk with the TPM2, bound to the Secure Boot state.
 The keys, the revocation list, the firmware and the boot order are Arch's alone: since 2026-11-28 no other OS shares a machine with it ([D223](../../../decisions/log.md#d223)).
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Secure Boot](secure-boot.md) | creates the keys, signs systemd-boot and the UKIs, enrolls my keys and Microsoft's in Setup Mode | `system/secureboot-setup.sh` | yes, with sbctl and a systemd-boot and UKI layout at `/efi` |
 | [Enforcement test](secure-boot.md#prove-it-is-enforced) | proves the firmware refuses an unsigned image from the internal disk | `system/secureboot-test.sh` | yes |
@@ -16,7 +16,7 @@ The keys, the revocation list, the firmware and the boot order are Arch's alone:
 The TPM2 unlock's other half, a YubiKey as the backup unlock, is on the [YubiKeys](../identity/yubikeys.md#lanterns-disk) page.
 The boot chain itself (rEFInd in front, systemd-boot behind it, snapshots as boot entries) is a Platforms page: [the boot chain](../../platforms/arch/boot-chain.md).
 
-## How the branches fit
+## How the parts fit
 
 `dram apply` runs `uki-presets.sh` before `secureboot-setup.sh`, so a new kernel's UKI exists before anything signs it.
 sbctl's own pacman and mkinitcpio hooks re-sign every registered file after an update, and systemd-boot is signed at the source, so `bootctl update` stays signed.

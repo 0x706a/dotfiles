@@ -7,14 +7,14 @@ Host-to-host backups have been paused since 2026-10-10, until the NAS arrives ([
 `dram.backup.enable` is off by default, so a host has no borgmatic configuration and no timer, and the Mac pulls nothing.
 Those pieces stay in the repo for the day the NAS arrives, and the eva drive keeps an offline copy by hand.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | btrbk to the backup disk | snapshots cabin's subvolumes every night and sends them to its backup disk, incrementally | `system/btrbk/`, `system/disks-setup.sh`, `packages/roles/local-backup.txt` | yes, after naming your own pools and target in `btrbk.conf` ([system/btrbk/README.md](../../../system/btrbk/README.md)) |
 | borgmatic | backs up each host daily to a peer over ssh, encrypted | `modules/backup.nix` | yes, a Home Manager module: replace the peer, the paths and the passphrase source |
 | The Mac's pull | copies each host's Borg repository to the Mac under the Borg lock | `bin/pull-backups.sh`, scheduled by `bin/mac-launchd.sh` | yes, with ssh and rsync on the Mac, borg and rsync on the hosts |
 | The offline copy | an encrypted Borg archive of the irreplaceable set on the eva drive, and a plain mirror of this repo | `system/backup-eva.sh` | yes, after changing the drive's label and the source list |
 
-## How the branches fit
+## How the parts fit
 
 cabin's btrbk runs at midnight and writes to the backup disk in the same box; that copy survives a mistake, a broken system pool and a reinstall, not the box.
 When host-to-host backups run, each host's borgmatic writes to the other host at 03:00, and the Mac pulls both repositories at 06:00.

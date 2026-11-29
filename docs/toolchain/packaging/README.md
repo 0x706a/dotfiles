@@ -6,13 +6,13 @@ Packaging decides where each program comes from, and builds the ones Arch does n
 cabin builds every AUR-origin package once, in a throwaway chroot, signs it, and each Arch host installs it with pacman from the `[dram]` repo.
 No host builds anything as its user, and nothing from the AUR runs with a sudo ticket ([decision 0005](../../../decisions/0005-own-package-repo.md)).
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | The `[dram]` repo | vendored recipes, clean-chroot builds, signatures, publishing | [`pkgbuilds/`](../../../pkgbuilds/README.md), `bin/pkgs.sh`, `system/dram-builder-setup.sh`, `system/pacman-dram-repo.sh`, `bin/sync-dram-repo.sh` | yes, with your own key and builder |
 | [Flatpak](flatpak.md) | vendor binaries and verified emulators, each in a least-privilege sandbox | `system/flatpak-setup.sh`, [`packages/flatpak/`](../../../packages/flatpak/README.md) | yes |
 | Role lists | which names each role installs, per source | [`packages/roles/`](../../../packages/roles/README.md), `packages/uv/` | yes |
 
-## How the branches fit
+## How the parts fit
 
 Each name a host installs comes from one of these sources.
 A pacman name lives in one list only, and `bin/check.sh` §3 fails on a duplicate.

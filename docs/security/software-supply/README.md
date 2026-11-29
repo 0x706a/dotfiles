@@ -6,7 +6,7 @@ What gets onto a host, and through which channel: Arch's signed repos, my own si
 Every installed name has a verdict against three rules, and every download the repo makes itself is pinned by a hash, a commit or a key.
 The Arch hosts carry all of it.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Register](register.md) | one verdict per installed name against FOSS, Origin and Community, and the waivers | `packages/register.tsv`, `bin/check-register.py` | yes: the checker, with your own rows |
 | [Integrity](integrity.md) | asks whether what is on disk is what the packages shipped, and whether a binary could have come from its source | `dram doctor --supply`, `bin/repro.sh` | `bin/repro.sh` yes, on Arch |
@@ -30,7 +30,7 @@ The `[dram]` repo itself (the vendored recipes, the build chroot, the signing ke
 A recipe update shows its diff in `dram pkgs update`, and that diff gets read.
 What would have caught every AUR incident of 2025 and 2026: an unexplained extra file in `source=`, any change to an `.install` file, `sudo`, `/tmp`, `npm install` or `curl` in a build or install step, and a maintainer change on a package you did not expect to change.
 
-## How the branches fit
+## How the parts fit
 
 The register decides what may be installed.
 The pins fix which bytes arrive.

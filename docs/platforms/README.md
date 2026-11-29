@@ -1,6 +1,6 @@
 # Platforms
 
-[Organization](../README.md) › Platforms
+[Docs](../README.md) › Platforms
 
 The operating systems this repo installs and keeps in step.
 Arch Linux runs on the machines themselves, and the Mac is where I edit and release.
@@ -8,12 +8,12 @@ Arch is the primary OS.
 Every other system on a machine boots from its own firmware entry and leaves Arch's boot order alone.
 Windows 11 was rendered from the same flake, with an Arch clone in WSL 2 on each Windows PC, until Windows left cabin on 2026-11-28: the tag `windows-final` keeps that work, and a Windows PC managed here again starts from it ([D222](../../decisions/log.md#d222)).
 
-| Division | Covers |
+| Topic | Covers |
 |---|---|
 | [Arch Linux](arch/README.md) | the disk installer and first-boot bootstrap, cabin's four disks, roles and package lists, the system hooks `dram apply` runs, the boot chain, the host records |
 | [macOS](macos/README.md) | lodge, the Mac where I edit, check and release |
 
-Windows, WSL clone and Bench OSes are retired divisions: they own no page any more and keep the decisions they made ([the index](../../decisions/README.md#by-division)).
+Windows, the WSL clone and the bench OSes have no page any more; their decisions keep those names as their topic ([the index](../../decisions/README.md)).
 
 ## The fleet
 
@@ -63,4 +63,4 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
 | [0029](../../decisions/0029-cabin-four-disks.md) | cabin is Arch on four disks: the SATA SSDs back up and hold bulk | accepted 2026-11-28 |
 | [0030](../../decisions/0030-mac-user-layer.md) | The Mac takes the hosts' terminal through Home Manager alone, after macOS 27 | accepted 2026-11-28 |
 
-The smaller decisions behind each division are rows of the [decision log](../../decisions/log.md).
+The smaller decisions behind each topic are rows of the [decision log](../../decisions/log.md).

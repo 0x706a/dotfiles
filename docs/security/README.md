@@ -1,12 +1,12 @@
 # Security
 
-[Organization](../README.md) › Security
+[Docs](../README.md) › Security
 
 What each machine trusts: two YubiKeys, its own Secure Boot keys next to Microsoft's, a default-deny firewall, and packages that passed the software register.
 The Arch hosts carry all of it.
 The Windows PCs and the WSL clones carried their part until Windows left on 2026-11-28; the tag `windows-final` keeps it ([D222](../../decisions/log.md#d222)).
 
-| Division | Covers |
+| Topic | Covers |
 |---|---|
 | [Identity](identity/README.md) | the YubiKeys, SSH keys, secrets in sops |
 | [Boot trust](boot-trust/README.md) | Secure Boot with my keys and Microsoft's, signed UKIs, lantern's TPM2 unlock |
@@ -16,7 +16,7 @@ The Windows PCs and the WSL clones carried their part until Windows left on 2026
 ## Threat model
 
 The hosts sit on a home LAN behind a UniFi gateway and offer nothing to the internet.
-The threats that shape this directorate are a compromised device on the LAN, a stolen laptop, leaked credentials, and a malicious update to something installed.
+The threats that shape these pages are a compromised device on the LAN, a stolen laptop, leaked credentials, and a malicious update to something installed.
 A password typed over SSH all day was the most concrete exposure on 2026-10-05, so credentials come first: keys-only SSH, a YubiKey after the password, secrets that never sit in the repo in plaintext.
 Disk encryption is on the laptop only.
 cabin is a desktop at home, and its disks stay unencrypted ([D3](../../decisions/log.md#d3)).
@@ -30,7 +30,7 @@ cabin is a desktop at home, and its disks stay unencrypted ([D3](../../decisions
 
 ## Decisions
 
-| Record | Decision | Division |
+| Record | Decision | Topic |
 |---|---|---|
 | [0011](../../decisions/0011-disk-boot-secure-boot-snapshots.md) | btrfs and snapper, signed UKIs, Secure Boot with sbctl and Microsoft's keys | Boot trust |
 | [0013](../../decisions/0013-software-rules-and-waivers.md) | Every package passes three rules or carries a waiver | Software supply |

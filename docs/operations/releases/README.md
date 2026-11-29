@@ -6,14 +6,14 @@ How a commit on the Mac becomes what a host runs.
 A build is a commit, a release is a tagged build with release notes, a channel decides which build a host follows, and the previous build is one command away.
 The vocabulary is the Steam Deck's, and the hosts are the Arch machines.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | Releases | tags the next `vYYYY.MM.N`, writes its `CHANGELOG.md` section, pushes it to every host | `bin/release.sh` | yes, with `bin/push-host.sh` and a check script to gate on |
 | Channels | decides whether a host follows the newest release or the newest push | `dram channel`, `dram update` | no: part of `dram` |
 | Pushes | carries commits and tags to the hosts as a git bundle, and the `[dram]` repo from the builder to the other hosts | `bin/push-host.sh`, `bin/sync-dram-repo.sh` | each script's header says ([Pushes](pushes.md)) |
 | Host records | writes a host's packages, units and `/etc` copies into `inventory/<host>/`, compares two hosts, forgets a retired one | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` | yes, with ssh and an `inventory/<host>/` layout |
 
-## How the branches fit
+## How the parts fit
 
 The hosts have no git remote.
 `bin/release.sh` gates on `bin/check.sh` and on the flake's evaluation, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).

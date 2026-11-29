@@ -7,13 +7,13 @@ Every Arch host takes the SSH half, and a host with the desktop role takes the s
 lantern also unlocks its disk with a key.
 The Mac keeps its own software key for now.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [YubiKeys](yubikeys.md) | enrols each key for SSH, git signing, the second factor after the password, sops, and lantern's disk | `bin/yubikey.sh`, `system/yubikey-setup.sh`, `system/pam-u2f.conf`, `system/u2f-selftest.py`, `system/fido2-enroll.sh`, `keys/` ([README](../../../keys/README.md)) | yes: the PAM line and the self-test stand alone; the rest wants the repo's layout |
 | [SSH](ssh.md) | keys-only sshd on every host, the YubiKeys' keys in a root-owned keys file, an SSH client that offers the YubiKey first | `system/harden.sh` (its sshd part), `keys/ssh.pub`, `dotfiles/.ssh/` ([README](../../../dotfiles/.ssh/README.md)) | yes |
 | [Secrets](secrets.md) | sops-nix: one age key per host and per YubiKey, ciphertext in the repo, plaintext only in tmpfs | `modules/secrets.nix`, `.sops.yaml`, `secrets/` ([README](../../../secrets/README.md)), `system/secrets-bootstrap.sh` | yes, with your own recipients |
 
-## How the branches fit
+## How the parts fit
 
 One enrolment puts three credentials on each YubiKey: a resident SSH key, a pam-u2f credential and an age identity.
 Their public halves are the repo's: `keys/ssh.pub`, `keys/pam-u2f.txt` and the `# yubikey:` recipients in `.sops.yaml`.

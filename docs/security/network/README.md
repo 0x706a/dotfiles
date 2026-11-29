@@ -5,7 +5,7 @@
 How a host meets the network: a default-deny firewall that admits SSH and LocalSend from the LAN only, a hardened kernel and sshd, DNS over TLS, WireGuard home from outside, and NetworkManager on the machines I sit at.
 Every Arch host on its own hardware takes the firewall and the hardening; hosts with the desktop role take NetworkManager.
 
-| Branch | What it does | Code | Copy alone |
+| Part | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Firewall](firewall.md) | default-deny nftables: SSH and LocalSend from the LAN, one file per role opening, Docker's forwarding | `system/nftables.conf` | yes, after setting `define LAN` to your subnet |
 | [Host hardening](hardening.md) | installs the firewall, makes sshd keys-only, sets sysctl limits, DNS over TLS, faillock and sudo, the greeter's no-empty-password rule | `system/harden.sh` | yes, on Arch |
@@ -13,7 +13,7 @@ Every Arch host on its own hardware takes the firewall and the hardening; hosts 
 | [VPN](vpn.md) | WireGuard to the UniFi gateway, with no account anywhere | the `vpn` and `vpn-down` aliases in `modules/shell.nix` | yes |
 | [NetworkManager](networkmanager.md) | NetworkManager on desktops and laptops, systemd-networkd and iwd on headless hosts | `system/network-setup.sh`, `system/networkmanager/dram.conf` | yes |
 
-## How the branches fit
+## How the parts fit
 
 `harden.sh` installs `nftables.conf`, the sshd drop-in and resolved's DNS-over-TLS file in one run, so the firewall and the server it guards change together.
 A role that takes traffic in writes its own file into `/etc/nftables.d/` (the recorder's OBS and SRT, Steam Remote Play, libvirt's DHCP and DNS), and the ruleset includes every file there.
