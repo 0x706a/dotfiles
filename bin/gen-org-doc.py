@@ -165,11 +165,16 @@ def index_page(recs, entries):
     o.append("")
     o.append("[Docs](../docs/README.md) › Decisions")
     o.append("")
-    o.append("Why the repo is the way it is, kept in two forms.")
-    o.append("A decision record explains one larger choice: its context, the alternatives, "
-             "the consequences, and the check that fails when it stops holding.")
-    o.append("The [decision log](log.md) holds every numbered decision, one or two sentences "
-             "each, with its status and the record or code that carries it.")
+    o.append("Why the repo is the way it is: each choice I made, with the reason for it.")
+    o.append("Read it when a page or a line of code makes you ask why; each topic's index in "
+             "[the docs](../docs/README.md) also lists the decisions behind it.")
+    o.append("")
+    o.append("The choices come in two forms.")
+    o.append("A [decision record](../docs/glossary.md#adr) explains one larger choice: its "
+             "context, the alternatives, the consequences, and the check that fails when it "
+             "stops holding.")
+    o.append("The [decision log](log.md) holds every numbered [decision](../docs/glossary.md#decision), "
+             "one or two sentences each, with its status and the record or code that carries it.")
     o.append("A number of either kind is never reused, and a superseded decision stays, "
              "linked to its successor.")
     o.append("")

@@ -3,9 +3,12 @@
 
 [Docs](../docs/README.md) › Decisions
 
-Why the repo is the way it is, kept in two forms.
-A decision record explains one larger choice: its context, the alternatives, the consequences, and the check that fails when it stops holding.
-The [decision log](log.md) holds every numbered decision, one or two sentences each, with its status and the record or code that carries it.
+Why the repo is the way it is: each choice I made, with the reason for it.
+Read it when a page or a line of code makes you ask why; each topic's index in [the docs](../docs/README.md) also lists the decisions behind it.
+
+The choices come in two forms.
+A [decision record](../docs/glossary.md#adr) explains one larger choice: its context, the alternatives, the consequences, and the check that fails when it stops holding.
+The [decision log](log.md) holds every numbered [decision](../docs/glossary.md#decision), one or two sentences each, with its status and the record or code that carries it.
 A number of either kind is never reused, and a superseded decision stays, linked to its successor.
 
 ## Records
