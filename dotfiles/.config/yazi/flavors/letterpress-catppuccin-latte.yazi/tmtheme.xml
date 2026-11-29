@@ -22,7 +22,7 @@
           <key>foreground</key>
           <string>#4c4f69</string>
           <key>caret</key>
-          <string>#1e66f5</string>
+          <string>#ac4001</string>
           <key>invisibles</key>
           <string>#6c7187</string>
           <key>lineHighlight</key>
@@ -87,7 +87,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#1e66f5</string>
+          <string>#ac4001</string>
         </dict>
       </dict>
       <dict>
@@ -168,7 +168,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#1e66f5</string>
+          <string>#ac4001</string>
         </dict>
       </dict>
       <dict>
@@ -225,7 +225,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#1e66f5</string>
+          <string>#ac4001</string>
         </dict>
       </dict>
       <dict>
@@ -262,7 +262,7 @@
         <key>settings</key>
         <dict>
           <key>foreground</key>
-          <string>#1e66f5</string>
+          <string>#ac4001</string>
           <key>fontStyle</key>
           <string>bold</string>
         </dict>

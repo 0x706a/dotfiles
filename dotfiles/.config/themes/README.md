@@ -123,7 +123,7 @@ Each theme names its accent in six places, all with the same hex, and `bin/check
 
 `hyprland.lua` falls back to `active1` and `active2` when a theme has no `accent`.
 One exception is written into the checker: solarized-paper's OSD bar is `#826200`, its darker yellow, in place of `#b58900`, so the bar reads on the light paper.
-The accent is the color each theme already used for the active border: vermilion `#c0442b` for washi, ochre for cassette, amber `#b58900` for solarized-paper, blue for the two Catppuccin themes.
+The accent is the color each theme already used for the active border: vermilion `#c0442b` for washi, ochre for cassette, amber `#b58900` for solarized-paper, Catppuccin's Peach for the two Catppuccin themes, darkened on Latte as its other hues are.
 
 ## What each theme file controls
 

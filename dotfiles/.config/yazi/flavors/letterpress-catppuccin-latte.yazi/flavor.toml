@@ -2,10 +2,10 @@
 # Every key is one yazi 26.9.1 ships in yazi-config/preset/theme-dark.toml. No bg = the terminal's paper.
 
 [mgr]
-cwd = { fg = "#1e66f5", bold = true }
+cwd = { fg = "#ac4001", bold = true }
 
 # Find
-find_keyword  = { fg = "#1e66f5", bold = true, underline = true }
+find_keyword  = { fg = "#ac4001", bold = true, underline = true }
 find_position = { fg = "#5f6276", bg = "reset", italic = true }
 
 # Symlink
@@ -14,28 +14,28 @@ symlink_target = { fg = "#5f6276", italic = true }
 # Marker — a 1-cell rule in the margin: selected = accent, copied = yellow, cut = red
 marker_copied   = { fg = "#895712", bg = "#895712" }
 marker_cut      = { fg = "#c60e36", bg = "#c60e36" }
-marker_marked   = { fg = "#2c5fcb", bg = "#2c5fcb" }
-marker_selected = { fg = "#1e66f5", bg = "#1e66f5" }
+marker_marked   = { fg = "#7c2e01", bg = "#7c2e01" }
+marker_selected = { fg = "#ac4001", bg = "#ac4001" }
 marker_symbol   = "│"
 
 # Count — a coloured figure on the surface tint, not a filled badge
 count_copied   = { fg = "#895712", bg = "#ccd0da", bold = true }
 count_cut      = { fg = "#c60e36", bg = "#ccd0da", bold = true }
-count_selected = { fg = "#1e66f5", bg = "#ccd0da", bold = true }
+count_selected = { fg = "#ac4001", bg = "#ccd0da", bold = true }
 
 # Border — one hairline grey
 border_symbol = "│"
 border_style  = { fg = "#b5b8c2" }
 
 [tabs]
-active   = { fg = "#1e66f5", bold = true }
+active   = { fg = "#ac4001", bold = true }
 inactive = { fg = "#5f6276" }
 sep_inner = { open = "", close = "" }
 sep_outer = { open = "", close = "" }
 
 # Mode — a plain bold word, no powerline pill
 [mode]
-normal_main = { fg = "#1e66f5", bold = true }
+normal_main = { fg = "#ac4001", bold = true }
 normal_alt  = { fg = "#5f6276" }
 select_main = { fg = "#895712", bold = true }
 select_alt  = { fg = "#5f6276" }
@@ -44,8 +44,8 @@ unset_alt   = { fg = "#5f6276" }
 
 # The cursor row — accent ink on the surface tint, never reversed video
 [indicator]
-parent  = { fg = "#2c5fcb", bg = "#ccd0da" }
-current = { fg = "#1e66f5", bg = "#ccd0da", bold = true }
+parent  = { fg = "#7c2e01", bg = "#ccd0da" }
+current = { fg = "#ac4001", bg = "#ccd0da", bold = true }
 preview = { bg = "#ccd0da" }
 padding = { open = "", close = "" }
 
@@ -56,21 +56,21 @@ sep_right = { open = "", close = "" }
 
 # Permissions
 perm_sep   = { fg = "#6c7187" }
-perm_type  = { fg = "#1e66f5" }
+perm_type  = { fg = "#ac4001" }
 perm_read  = { fg = "#5f6276" }
 perm_write = { fg = "#5f6276" }
 perm_exec  = { fg = "#2d701e" }
 
 # Progress
 progress_label  = { fg = "#4c4f69", bold = true }
-progress_normal = { fg = "#1e66f5", bg = "#828aa0" }
+progress_normal = { fg = "#ac4001", bg = "#828aa0" }
 progress_error  = { fg = "#c60e36", bg = "#828aa0" }
 
 [which]
 border          = { fg = "#b5b8c2" }
 cols            = 3
 mask            = {}
-cand            = { fg = "#1e66f5" }
+cand            = { fg = "#ac4001" }
 rest            = { fg = "#6c7187" }
 desc            = { fg = "#4c4f69" }
 separator       = "  "
@@ -78,17 +78,17 @@ separator_style = { fg = "#6c7187" }
 
 [confirm]
 border     = { fg = "#b5b8c2" }
-title      = { fg = "#1e66f5", bold = true }
+title      = { fg = "#ac4001", bold = true }
 body       = {}
 list       = {}
-btn_yes    = { fg = "#1e66f5", bold = true }
+btn_yes    = { fg = "#ac4001", bold = true }
 btn_no     = { fg = "#5f6276" }
 btn_labels = [ "  [Y]es  ", "  (N)o  " ]
 
 [spot]
 border   = { fg = "#b5b8c2" }
-title    = { fg = "#1e66f5", bold = true }
-tbl_col  = { fg = "#1e66f5" }
+title    = { fg = "#ac4001", bold = true }
+tbl_col  = { fg = "#ac4001" }
 tbl_cell = { fg = "#4c4f69", bg = "#ccd0da" }
 
 [notify]
@@ -101,18 +101,18 @@ icon_error = "×"
 
 [pick]
 border   = { fg = "#b5b8c2" }
-active   = { fg = "#1e66f5", bold = true }
+active   = { fg = "#ac4001", bold = true }
 inactive = {}
 
 [input]
 border   = { fg = "#b5b8c2" }
-title    = { fg = "#1e66f5", bold = true }
+title    = { fg = "#ac4001", bold = true }
 value    = {}
 selected = { bg = "#828aa0" }
 
 [cmp]
 border   = { fg = "#b5b8c2" }
-active   = { fg = "#1e66f5", bg = "#ccd0da" }
+active   = { fg = "#ac4001", bg = "#ccd0da" }
 inactive = {}
 icon_file    = "·"
 icon_folder  = "/"
@@ -120,14 +120,14 @@ icon_command = ":"
 
 [tasks]
 border  = { fg = "#b5b8c2" }
-title   = { fg = "#1e66f5", bold = true }
-hovered = { fg = "#1e66f5", bg = "#ccd0da" }
+title   = { fg = "#ac4001", bold = true }
+hovered = { fg = "#ac4001", bg = "#ccd0da" }
 
 [help]
 border  = { fg = "#b5b8c2" }
-chord   = { fg = "#1e66f5" }
+chord   = { fg = "#ac4001" }
 action  = { fg = "#4c4f69" }
-hovered = { fg = "#1e66f5", bg = "#ccd0da", bold = true }
+hovered = { fg = "#ac4001", bg = "#ccd0da", bold = true }
 
 # File-specific styles — first match wins
 [filetype]
@@ -138,7 +138,7 @@ rules = [
 	{ url = "*/", is = "dummy", fg = "#c60e36", italic = true },
 	# Symlinks are italic, in whatever colour the ink is
 	{ url = "*", is = "link", italic = true },
-	{ url = "*/", is = "link", fg = "#2c5fcb", italic = true },
+	{ url = "*/", is = "link", fg = "#7c2e01", italic = true },
 	# Executables
 	{ url = "*", is = "exec", fg = "#2d701e" },
 	# Image
@@ -150,7 +150,7 @@ rules = [
 	# Virtual file system
 	{ mime = "vfs/{absent,stale}", fg = "#6c7187" },
 	# Directories
-	{ url = "*/", fg = "#2c5fcb", bold = true },
+	{ url = "*/", fg = "#7c2e01", bold = true },
 ]
 
 # No icons: Letterpress sets its chrome in words, not Nerd-font glyphs

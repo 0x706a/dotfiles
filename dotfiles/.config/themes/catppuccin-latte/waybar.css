@@ -1,7 +1,8 @@
 /* Catppuccin Latte — waybar palette (imported by waybar/style.css)
  * Accents darkened from stock latte so foreground icons/text hit ~4.5:1
  * WCAG contrast on the light bar background (crust). Stock latte accents
- * sat at 2-3:1 and were hard to see. */
+ * sat at 2-3:1 and were hard to see. The one accent is that darkened peach:
+ * stock #fe640b is 2.6:1 on base. */
 @define-color base     #eff1f5;
 @define-color mantle   #e6e9ef;
 @define-color crust    #dce0e8;
@@ -22,4 +23,4 @@
 @define-color red      #c60e36;
 @define-color mauve    #7f2bee;
 @define-color pink     #b51c8c;
-@define-color accent   #1e66f5;   /* the ONE accent ink (Letterpress) */
+@define-color accent   #ac4001;   /* the ONE accent ink (Letterpress) */
