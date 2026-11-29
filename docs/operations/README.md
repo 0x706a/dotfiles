@@ -76,5 +76,4 @@ host:  dram update -> dram doctor
 - 2026-10-13: the repo has no remote, so CI has never run and the hosts receive everything from the Mac.
 - 2026-10-13: backups stay paused until the NAS, and the Crucial P2 still holds keepers to copy off.
 - 2026-11-28: cabin's btrbk is declared; its first run is by hand, and nothing backs up `/data/bulk`.
-- 2026-10-13: the bash completion offers `dram update --aur-only`, which no longer exists.
 - 2026-10-13: `bin/check.sh` §6 does not read pages under `docs/<directorate>/`.

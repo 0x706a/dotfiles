@@ -228,9 +228,3 @@ On the Mac, `bash bin/check.sh` runs the same checks without Nix ([Quality](../q
 The daily and monthly routine is handbook [chapter 3](../../records/handbook/03-cadence.md).
 Updating, versions and rollback are [chapter 4](../../records/handbook/04-update-version-rollback.md).
 When a command fails, start with [chapter 11](../../records/handbook/11-troubleshooting.md).
-
-## Status
-
-As of 2026-10-13:
-
-- The bash completion offers `dram update --aur-only`, which no longer exists.

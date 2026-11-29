@@ -13,7 +13,7 @@ _dram() {
     return 0
   fi
   case "$cmd" in
-    update) mapfile -t COMPREPLY < <(compgen -W "--check --full --clean --aur-only --no-switch" -- "$cur") ;;
+    update) mapfile -t COMPREPLY < <(compgen -W "--check --full --clean --no-switch" -- "$cur") ;;
     pkgs) mapfile -t COMPREPLY < <(compgen -W "check update build publish log list" -- "$cur") ;;
     doctor) mapfile -t COMPREPLY < <(compgen -W "--boot --brief --supply" -- "$cur") ;;
     theme)
