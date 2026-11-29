@@ -20,28 +20,74 @@ host:  dram update -> dram doctor
 
 ## Common tasks
 
-| To | Run | Read |
+Each command answers `--help` with its flags, and `dram <command> --help` works for every subcommand (`bin/check.sh` §13 keeps both true).
+These tables say which command to reach for and what to know before running it.
+
+### Update and roll back a host
+
+| To | Run, and what to know | Read |
 |---|---|---|
-| update a host | `dram update`; `--check` previews it, exit 7 means nothing is pending | [dram CLI](dram/README.md#dram-update), handbook [3](../records/handbook/03-cadence.md) and [4](../records/handbook/04-update-version-rollback.md) |
-| apply the flake after editing `modules/` | `dram switch` | [dram CLI](dram/README.md#dram-switch) |
-| see what a host runs | `dram version` | [Releases and pushes](releases/README.md#the-identity-file) |
-| cut a release | `bin/release.sh --dry-run`, then `bin/release.sh -m "<summary>"`, on the Mac | [Releases and pushes](releases/README.md#builds-and-releases), handbook [4](../records/handbook/04-update-version-rollback.md) |
-| push without a release | `bin/push-host.sh <user>@<address>` | [Pushes](releases/pushes.md) |
-| go back to the previous build | `dram rollback`; `dram builds` lists the last five | [Releases and pushes](releases/README.md#the-previous-build) |
-| make a host match the repo | `dram apply --dry-run`, then `dram apply` | [dram CLI](dram/README.md#dram-apply) |
-| edit a dotfile | edit it under `dotfiles/`, where the host's link points, and commit | [dotfiles/](../../dotfiles/README.md) |
-| change the theme | `dram theme` | [Design › Themes](../design/themes/README.md), handbook [6](../records/handbook/06-theme-and-look.md) |
-| add an app | its line in `packages/roles/<role>.txt` and its row in `packages/register.tsv`, then `dram apply` on each host with the role; `dram update` never reads the lists | [packages/roles/](../../packages/roles/README.md), handbook [7](../records/handbook/07-packages.md#adding-or-removing-an-official-package) |
-| update a vendored package | `dram pkgs update <name>`, `build`, `publish` on cabin, then `bin/sync-dram-repo.sh` | [Toolchain › Packaging](../toolchain/packaging/README.md), [Pushes](releases/pushes.md#the-dram-repo) |
+| update a host | `dram update`: the keyring, `paccache`, `pacman -Syu` with `[dram]`, `flatpak update`, then the checkout of the channel's target, `dram switch` and `dram doctor --brief`; `sysupdate` runs the same | [dram CLI](dram/README.md#dram-update), handbook [3](../records/handbook/03-cadence.md) and [4](../records/handbook/04-update-version-rollback.md) |
+| see what is pending, and change nothing | `dram update --check`; exit 7 means nothing at all is pending | [dram CLI](dram/README.md#dram-update) |
+| update and clean up | `dram update --clean` also expires Home Manager generations older than 7 days and collects garbage; the `upgrade` alias runs it, in an interactive shell only | [dram CLI](dram/README.md#dram-update) |
+| update and bump the flake's inputs | `dram update --full` also runs `nix flake update`, and puts `flake.lock` back when the new build fails to switch | [dram CLI](dram/README.md#dram-update) |
+| update and leave the user layer | `dram update --no-switch` | [dram CLI](dram/README.md#dram-update) |
+| apply the flake after editing `modules/` | `dram switch` (`dram-switch` runs the same); never bare `home-manager switch` | [dram CLI](dram/README.md#dram-switch) |
+| see what a host runs | `dram version`; `--json` for scripts | [Releases and pushes](releases/README.md#the-identity-file) |
+| follow releases, or each push | `dram channel stable` follows the newest `v*` tag, `dram channel main` follows `master` as pushed | [Channels](releases/README.md#channels) |
+| read the release notes | `dram changelog`, `dram changelog <tag>` or `dram changelog --since <tag>` | [Version, channel and changelog](dram/README.md#version-channel-and-changelog) |
+| go back to the previous build | `dram rollback` checks out the previous build and activates its generation, and prints, never runs, the `pacman -U` lines for the packages that differ; `dram builds` lists the recorded builds, and `dram rollback <n>` goes n generations back | [Releases and pushes](releases/README.md#the-previous-build) |
+| go back to a system snapshot | `dram rollback --system` lists them; `dram rollback --system <n>` makes snapshot n the root at the next boot | [dram CLI](dram/README.md#dram-rollback), handbook [4](../records/handbook/04-update-version-rollback.md) |
 | fix a host after an update | `dram doctor`, then `dram rollback` | handbook [11](../records/handbook/11-troubleshooting.md), [a host that fell behind](releases/README.md#a-host-that-fell-behind) |
-| set up a new machine | the installer from the Arch ISO | handbook [1](../records/handbook/01-install.md) and [2](../records/handbook/02-first-login.md) |
-| retire or rename a host | `system/decommission.sh --plan`, `bin/forget-host.sh --plan` | handbook [10](../records/handbook/10-teardown.md) and [9](../records/handbook/09-move-or-rename.md) |
+
+### Release from the Mac
+
+| To | Run, and what to know | Read |
+|---|---|---|
+| check the repo | `bash bin/check.sh` on the Mac, `dram check` on a host | [Quality](quality/README.md) |
+| cut a release | `bin/release.sh --dry-run`, then `bin/release.sh -m "<summary>"`: a clean tree, `bin/check.sh` and the flake's evaluation gate it, then it writes the `CHANGELOG.md` section, tags, and pushes to each host with `dram.address`; `--checkpoint` marks a build every host passes through | [Releases and pushes](releases/README.md#builds-and-releases), handbook [4](../records/handbook/04-update-version-rollback.md) |
+| push without a release | `bin/push-host.sh <user>@<address>` | [Pushes](releases/pushes.md) |
+
+### Change what a host has
+
+| To | Run, and what to know | Read |
+|---|---|---|
+| make a host match the repo | `dram apply --dry-run`, then `dram apply`: the packages of its roles, never `-Syu`, the units, and the hooks of `system/apply-hooks.tsv`, `system/maintenance.sh` among them | [dram CLI](dram/README.md#dram-apply) |
+| see what a system script would do | `--dry-run`: each writer in `system/` and `install/bootstrap.sh` takes it without root, except the opt-in `backup-eva.sh` | [handbook](../records/handbook/README.md) |
+| edit a dotfile | edit it under `dotfiles/`, where the host's link points, and commit | [dotfiles/](../../dotfiles/README.md) |
+| add an app | its line in `packages/roles/<role>.txt` and its row in `packages/register.tsv`, then `dram apply` on each host with the role; `dram update` never reads the lists | [packages/roles/](../../packages/roles/README.md), handbook [7](../records/handbook/07-packages.md#adding-or-removing-an-official-package) |
+| update a vendored package | `dram pkgs update <name>`, `build`, `publish` on cabin, then `bin/sync-dram-repo.sh`; the next `dram update` installs it | [Toolchain › Packaging](../toolchain/packaging/README.md), [Pushes](releases/pushes.md#the-dram-repo) |
+| check the `[dram]` recipes | `dram pkgs check`: the manifest, the pins, and no name that shadows an official package | [Toolchain › Packaging](../toolchain/packaging/README.md) |
+
+### Look and lock
+
+| To | Run, and what to know | Read |
+|---|---|---|
+| change the theme | `dram theme`, or `SUPER+T`, opens the picker; `dram theme <name>` takes the name on the bar or the id, and `dram theme --list` shows both | [Switcher](../design/themes/switcher.md), handbook [6](../records/handbook/06-theme-and-look.md) |
+| follow the sun | `dram-theme-auto`, which a user timer runs every 10 minutes and at login: it moves between washi and washi-day and drives the night light, and leaves a theme picked by hand alone | [Day and night](../design/themes/switcher.md#day-and-night) |
+| turn the night light on now | `SUPER+ALT+N` (`nightlight.sh`); the second press hands it back to the sun | [The night light](../design/themes/switcher.md#the-night-light) |
+| pick another wallpaper | `SUPER+SHIFT+W` (`wallpaper-menu.sh`); `quote-wallpaper.sh` renders the quote wallpaper again | [Wallpaper](../design/themes/wallpaper.md) |
+| regenerate a theme's files after a palette change | `bin/gen-*.py`, then commit the output; `dram theme` only links files | [Generators](../design/themes/generators.md) |
+| lock the screen | `SUPER+L`; hypridle locks after 30 minutes idle, suspends a laptop on battery then, and turns the screens off after 45 | `dotfiles/.config/hypr/hypridle.conf` |
+| log out, suspend, reboot or shut down | `SUPER+X` or `SUPER+M` opens the power menu | [Keybinds](../design/shell-and-bars/keybinds.md) |
+
+### Back up, keep secrets, check trust
+
+| To | Run, and what to know | Read |
+|---|---|---|
 | back up or restore a file | on cabin, `sudo btrbk list backups` and a copy out of `/backup/cabin`; elsewhere the snapshots and a copy by hand until the NAS | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
+| make the offline copy on eva | the `backup-eva` alias, with the drive plugged in | [Backups](backups/README.md) |
 | keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/identity/README.md), handbook [8](../records/handbook/08-secrets.md) |
 | reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/network/README.md) |
+| check a host's health | `dram doctor` reads and changes nothing, and each warning names its fix; `--brief` shows only the warnings, `--boot` adds the boot chain | [dram CLI](dram/README.md#dram-doctor) |
 | check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/software-supply/README.md) |
-| check the repo | `bash bin/check.sh` on the Mac, `dram check` on a host | [Quality](quality/README.md) |
-| find the command for a job | | [Commands](../commands.md): which command when, and each script's `--help` |
+
+### Machines
+
+| To | Run, and what to know | Read |
+|---|---|---|
+| set up a new machine | the installer from the Arch ISO | handbook [1](../records/handbook/01-install.md) and [2](../records/handbook/02-first-login.md) |
+| retire or rename a host | `system/decommission.sh --plan`, `bin/forget-host.sh --plan` | handbook [10](../records/handbook/10-teardown.md) and [9](../records/handbook/09-move-or-rename.md) |
 
 ## Rules that have cost a machine
 
