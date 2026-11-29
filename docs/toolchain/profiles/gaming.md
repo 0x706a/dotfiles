@@ -139,7 +139,7 @@ In the game: `fps_max 0` (or 400 and up), V-Sync off, NVIDIA Reflex on.
 | Setting | Value | Why |
 |---|---|---|
 | `general.allow_tearing` | `true` | lets `immediate` windows tear, for the lowest latency |
-| window rule `games-fullscreen` | `fullscreen + immediate` for `cs2` and `steam_app_*` | real fullscreen, frames presented at once |
+| window rule `games-fullscreen` | `fullscreen + immediate` for `cs2` and `steam_app_*`, except the app ids `~/.config/dram/windowed-games.lua` returns (`return { "<appid>" }`, the host's own file, outside the repo) | real fullscreen, frames presented at once; a listed game keeps its own windowed setting |
 | `misc:vrr` | `0`, the default | tearing wins over VRR here: Hyprland bounces between the two modes (discussion #13244) |
 | `render:direct_scanout` | `0`, the default | the 0.56 black-screen regression; to try: `direct_scanout = 2` with `render.quirks.skip_non_kms_dmabuf_formats = true`, reverted if fullscreen goes black |
 | `__GL_THREADED_OPTIMIZATIONS`, `__GL_SYNC_TO_VBLANK`, `__GL_YIELD` | not set | GL-only knobs; CS2 is Vulkan |

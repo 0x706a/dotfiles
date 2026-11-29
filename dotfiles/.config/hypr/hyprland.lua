@@ -704,9 +704,27 @@ hl.window_rule({
 -- "fullscreen windowed", which Hyprland treats as an ordinary window - so the bar
 -- stays on top of them. Make them real fullscreen: the bar is covered, the
 -- idle-inhibit rule below applies, and SUPER+F still toggles it off.
+-- A game this host keeps windowed is left out by its Steam app id, so its own video
+-- setting decides: ~/.config/dram/windowed-games.lua returns the ids, `return { "<appid>" }`,
+-- this host's own choice and kept out of the repo, as monitors.lua is. The match is RE2,
+-- which has no lookahead, so the ids are left out through the initial class, negated.
+local WINDOWED_GAMES = (function()
+  local ok, t = pcall(dofile, os.getenv("HOME") .. "/.config/dram/windowed-games.lua")
+  local ids = {}
+  if ok and type(t) == "table" then
+    for _, id in ipairs(t) do
+      if tostring(id):match("^%d+$") then ids[#ids + 1] = tostring(id) end
+    end
+  end
+  return ids
+end)()
+local gamesMatch = { class = "^(cs2|steam_app_\\d+)$" }
+if #WINDOWED_GAMES > 0 then
+  gamesMatch.initial_class = "negative:^steam_app_(" .. table.concat(WINDOWED_GAMES, "|") .. ")$"
+end
 hl.window_rule({
     name  = "games-fullscreen",
-    match = { class = "^(cs2|steam_app_\\d+)$" },
+    match = gamesMatch,
     fullscreen = true,
     immediate  = true,   -- present frames immediately (tearing) for lowest input latency
 })
