@@ -65,6 +65,27 @@
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
 
+# The sections, in file order; each starts at a "# ---- <name> ----" banner:
+#   setup          PATH, the paths, the output helpers (say, ok, warn, die, run, ask)
+#   release model  builds, tags, channels and checkpoints; the build records; the slot
+#                  switch (checkout_target)
+#   libs           install/lib/detect.sh and install/lib/roles.sh, loaded once
+#   switch         cmd_switch: home-manager switch for <user>@<host>
+#   version        cmd_version: the running build
+#   channel        cmd_channel: what dram update follows
+#   changelog      cmd_changelog: sections of CHANGELOG.md
+#   update         cmd_update and its helpers; the banner lists its steps in order
+#   doctor         cmd_doctor, its output helpers (sec, dok, dwarn, dinfo, dskip,
+#                  dlist) and one doctor_* function per section of the report
+#   misc           cmd_theme, cmd_check, cmd_pacnew
+#   rollback       cmd_rollback: the previous build, a Home Manager generation, or a
+#                  snapper snapshot
+#   backup         cmd_backup: borgmatic
+#   apply          cmd_apply, the readers of what a host declares, doctor_declared
+#   harvest        cmd_harvest: inventory/<host>/ from this machine
+#   dispatch       cmd_builds, cmd_help, and the case that runs a command
+
+# ----------------------------------------------------------------- setup ----
 set -uo pipefail
 
 # Nix's bin directories even when no login shell put them on PATH (`ssh host dram update`
@@ -108,7 +129,7 @@ ask() { # ask "question" -> 0 for yes; non-interactive = no
 # A build is a commit; a release is an annotated tag vYYYY.MM.N cut by
 # bin/release.sh on the Mac and carried to the hosts by bin/push-host.sh (the
 # hosts have no remote: master and the tags arrive in the bundle). The checkout
-# IS the live config (~/.local/bin and ~/.config are symlinks into it), so
+# is the live config (~/.local/bin and ~/.config are symlinks into it), so
 # `git checkout <target>` is the slot switch. ~/.config/dram/release names the
 # build that was last activated; ~/.config/dram/channel says what `dram update`
 # follows. Steam Deck vocabulary throughout (docs/operations/releases/README.md).
@@ -130,7 +151,7 @@ badge_refresh() { # the bar's updates badge caches its answer; drop it and ask f
   rm -f "$UPDATES_CACHE".*
   pkill -RTMIN+8 -x waybar 2>/dev/null || true
 }
-channel() { # stable once a release exists, main before (today's hosts keep working)
+channel() { # the channel file's stable or main; with no file, stable once a v* tag exists, else main
   local c
   if [ -f "$CHANNEL_FILE" ]; then
     # tolerate case/whitespace; anything else is a corrupt file, fall back loudly
@@ -146,7 +167,7 @@ channel() { # stable once a release exists, main before (today's hosts keep work
   if [ -n "$(latest_tag)" ]; then echo stable; else echo main; fi
 }
 channel_desc() { [ "$(channel)" = stable ] && echo 'the latest release tag' || echo 'master, the newest push from the Mac'; }
-channel_target() { # the ref the channel resolves to on the LOCAL refs; '' when there is none yet
+channel_target() { # the ref the channel resolves to on the local refs; '' when there is none yet
   case "$(channel)" in
     stable) latest_tag ;;
     main) g rev-parse -q --verify master >/dev/null 2>&1 && echo master ;;
@@ -217,7 +238,7 @@ builds_newest_first() { # the recorded build directories (names), newest first b
 # previous pkgs.txt is exactly what `dram rollback` needs then. BUILD_STAGE holds the
 # record of the running build until it is filed.
 BUILD_STAGE="$STATE/builds.taken"
-snapshot_build() { # snapshot_build <dir>: the RUNNING build (identity, pacman -Q, HM generation) into <dir>; exit 1 when a write fails
+snapshot_build() { # snapshot_build <dir>: the running build (identity, pacman -Q, HM generation) into <dir>; exit 1 when a write fails
   local d="$1" line
   rm -rf "$d" && mkdir -p "$d" || return 1
   if [ -f "$RELEASE" ]; then cp "$RELEASE" "$d/release" || return 1; else write_release "$d/release" || return 1; fi
@@ -237,7 +258,7 @@ file_build() { # file_build <dir>: the snapshot becomes builds/<BUILD_ID>.<epoch
   builds_newest_first | tail -n +6 | while read -r old; do rm -rf "${BUILDS:?}/$old"; done
   echo "${d##*/}" # the record's directory name: <BUILD_ID>.<epoch>
 }
-record_build() { # snapshot the RUNNING build and file it at once (dram rollback); prints the record's name
+record_build() { # snapshot the running build and file it at once (dram rollback); prints the record's name
   snapshot_build "$BUILD_STAGE" && file_build "$BUILD_STAGE"
 }
 checkout_refuse_dirty() { # die over uncommitted edits to tracked files: the slot switch would carry them along or lose them
@@ -280,7 +301,7 @@ libs_load() { # the shared readers, once: install/lib/detect.sh and install/lib/
 }
 
 # ---------------------------------------------------------------- switch ----
-# WHY NOT bare `home-manager switch`: it ignores the flake, reads
+# Why not bare `home-manager switch`: it ignores the flake, reads
 # ~/.config/home-manager/home.nix, and once tore down every dotfile symlink.
 # The flake has one output per machine; the host comes from /etc/hostname.
 # Dated backup suffix: a fixed "bak" refuses the second time a file collides.
@@ -290,6 +311,8 @@ usage: dram switch [home-manager switch args]
   applies the flake for <user>@<host> with a dated -b bak-<stamp>; extra args go to home-manager
 EOF
 }
+# dram switch: a new Home Manager generation for <user>@<host> (~/.config, ~/.local/bin, the
+# user units); when it goes through, ~/.config/dram/release names the build it came from
 cmd_switch() {
   case "${1:-}" in -h | --help)
     switch_usage
@@ -313,6 +336,7 @@ usage: dram version [--json]
   0.0.0-dev), build id (<commit date>.<sha>), channel, Home Manager generation
 EOF
 }
+# dram version: prints the running build from ~/.config/dram/release; changes nothing
 cmd_version() {
   case "${1:-}" in
     "" | --json) ;;
@@ -362,6 +386,8 @@ usage: dram channel [stable|main|--target]
   --target   one line for scripts: "<channel> <target> <commits>" (0 = the checkout is the target)
 EOF
 }
+# dram channel: prints the channel, or writes stable|main to ~/.config/dram/channel; the
+# checkout moves at the next dram update, never here
 cmd_channel() {
   local ch t p n
   case "${1:-}" in
@@ -407,6 +433,7 @@ usage: dram changelog [vX | --since vX]
   --since vX  every section newer than vX
 EOF
 }
+# dram changelog: prints sections of CHANGELOG.md; changes nothing
 cmd_changelog() {
   local f="$REPO/CHANGELOG.md" mode=latest want=""
   case "${1:-}" in
@@ -442,11 +469,23 @@ cmd_changelog() {
 }
 
 # ---------------------------------------------------------------- update ----
-# Omarchy-style order, pacman-wiki-correct: keyring first (only when it is
-# actually behind), trim the cache BEFORE
-# downloading (what is left is the offline downgrade path), one full -Syu,
-# then everything that depends on the new packages: the checkout of the new
-# build last, just before its switch.
+# cmd_update runs these steps in order. UPDATE_STEP names the one running; a run that
+# stops leaves it in $STATE/last-update-failed (on_exit, record_update_failure).
+#    0) plan      the channel target and a checkpoint on the way, the refusal over
+#                 uncommitted edits, the record of the running build (UPDATE_STEP lock,
+#                 plan, record); the system is not touched yet
+#    1) sudo      one password prompt, kept fresh for the whole run
+#    2) keyring   archlinux-keyring first, only when it is behind
+#    3) cache     paccache -rk2 before the download: what is kept is the offline downgrade path
+#    4) pacman    one pacman -Syu for the official repos and [dram]; then the record of
+#                 step 0 is filed under builds/
+#    5) flatpak   6) pacnew   7) orphans (asked)
+#    8) checkout  the slot switch to the target of step 0, only now that the packages it
+#                 was made for are in
+#    9) switch    dram switch unless --no-switch (--full: nix flake update first)
+#       cleanup   --clean: old Home Manager generations and the nix store
+#   10) reboot?   11) dram doctor --brief
+# --check previews instead, and returns before step 0 with nothing changed.
 update_usage() {
   cat <<'EOF'
 usage: dram update [--check] [--full] [--clean] [--no-switch]
@@ -602,6 +641,8 @@ reboot_needed() { # prints reasons, one per line; exit 0 if any
   if [ -n "$hpid" ] && [[ "$(readlink "/proc/$hpid/exe" 2>/dev/null)" == *"(deleted)"* ]]; then
     reasons+=("the running Hyprland binary was replaced (hyprland updated)")
   fi
+  # dram update writes the marker when nvidia-utils or hyprland changed; one older than
+  # this boot is spent
   if [ -f "$STATE/reboot-required" ]; then
     local boot
     boot="$(date -d "$(uptime -s)" +%s 2>/dev/null || echo 0)"
@@ -613,6 +654,8 @@ reboot_needed() { # prints reasons, one per line; exit 0 if any
   printf '%s\n' "${reasons[@]}"
 }
 
+# dram update: upgrades the packages, moves the checkout to the channel target and
+# switches, in the steps listed at the banner above; --check changes nothing
 cmd_update() {
   local CLEAN=0 FULL=0 CHECK=0 NO_SWITCH=0 a
   for a in "$@"; do
@@ -698,7 +741,7 @@ cmd_update() {
   trap on_exit EXIT
   [ -e "$PACMAN_LOCK" ] && die "$PACMAN_LOCK exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
 
-  # --- 0) the plan: the target, a checkout that can move, the running build ----
+  # --- 0) plan: the target, a checkout that can move, the running build ----------
   # The system steps run first, and the checkout moves only after pacman -Syu went
   # through. The checkout is the live configuration (~/.config and ~/.local/bin link
   # into it), so a refused upgrade must leave the dotfiles, this dram, the build
@@ -734,15 +777,17 @@ cmd_update() {
   snapshot_build "$BUILD_STAGE" || die "could not record the running build in $BUILD_STAGE (pacman -Q, or a write to $STATE failed) — nothing was changed"
   ok "taken: $(release_get VERSION_ID "$BUILD_STAGE/release"), generation $(cut -d' ' -f1 "$BUILD_STAGE/hm-generation"); filed under builds/ once the upgrade has gone through"
 
+  # --- 1) sudo ----------------------------------------------------------------
   UPDATE_STEP=sudo
   sudo_keepalive
 
+  # the versions before the upgrade, for the reboot marker after it
   local hypr_before nv_before
   hypr_before="$(pkgver hyprland)"
   nv_before="$(pkgver nvidia-utils)"
 
-  # --- 1) keyring, only when it is actually behind -------------------------
-  # A stale keyring is THE cause of "signature is unknown trust" mid-upgrade.
+  # --- 2) keyring, only when it is behind ------------------------------------
+  # A stale keyring is the usual cause of "signature is unknown trust" mid-upgrade.
   # `pacman -Qu pkg` compares the local version with the sync DB; -Sy for a
   # single package is only ever done for archlinux-keyring, never otherwise.
   UPDATE_STEP=keyring
@@ -753,20 +798,20 @@ cmd_update() {
     ok "archlinux-keyring is current"
   fi
 
-  # (no news step: archlinux.org is unreachable from this LAN — handbook ch 11 §5;
-  #  nothing else reads the news either)
+  # (No news step: archlinux.org does not answer from this LAN, handbook chapter 11 §5,
+  # and nothing else reads the news either.)
 
-  # --- 2) cache trim BEFORE downloading ------------------------------------
+  # --- 3) cache trim, before the download --------------------------------------
   # Keep 2 versions of everything: the cache is the offline downgrade path
   # (`pacman -U /var/cache/pacman/pkg/<old>`), so it is trimmed, never wiped.
   UPDATE_STEP=cache
   say "Package cache (keep the last 2 versions of each package)"
   if have paccache; then run sudo paccache -rk2; else warn "paccache missing — sudo pacman -S pacman-contrib"; fi
 
-  # --- 3) the upgrade: official repos + [dram] in ONE transaction -------------
-  # [dram] is an ordinary signed sync repo, so pacman upgrades it with the rest;
-  # paru left the hosts 2026-10-10 (decisions/0013: Community): anything from the
-  # AUR is vendored into pkgbuilds/ and built on the builder.
+  # --- 4) the upgrade: the official repos and [dram] in one transaction ---------
+  # [dram] is an ordinary signed sync repo, so pacman upgrades it with the rest. There
+  # is no AUR helper (decisions/0013): a package from the AUR is vendored into
+  # pkgbuilds/ and built on the builder.
   UPDATE_STEP=pacman
   say "Upgrading system software (official repos + [dram]) via pacman -Syu"
   errf="$(mktemp "${TMPDIR:-/tmp}/dram-update.XXXXXX")" || errf=/dev/null
@@ -785,14 +830,14 @@ cmd_update() {
   fi
   badge_refresh # waybar custom/updates
 
-  # --- 4b) Flatpak apps (Vesktop, LocalSend — docs/toolchain/packaging/flatpak.md) ---------------
+  # --- 5) Flatpak apps (docs/toolchain/packaging/flatpak.md) --------------------
   UPDATE_STEP=flatpak
   if have flatpak; then
     say "Flatpak apps (flatpak update)"
     run sudo flatpak update -y --noninteractive || warn "flatpak update failed — run it by hand"
   fi
 
-  # --- 4) pacnew / pacsave ---------------------------------------------------
+  # --- 6) pacnew / pacsave ---------------------------------------------------
   UPDATE_STEP=pacnew
   say "Config files pacman could not merge (*.pacnew / *.pacsave)"
   if have pacdiff; then
@@ -808,7 +853,7 @@ cmd_update() {
     warn "pacdiff missing — sudo pacman -S pacman-contrib"
   fi
 
-  # --- 5) orphans (asked, never silent) --------------------------------------
+  # --- 7) orphans (asked, never silent) --------------------------------------
   UPDATE_STEP=orphans
   say "Orphaned packages (installed as deps, needed by nothing)"
   local -a ORPHANS
@@ -824,14 +869,15 @@ cmd_update() {
     ok "none"
   fi
 
-  # --- 6) reboot needed? -----------------------------------------------------
+  # --- for 10): the reboot marker, when nvidia-utils or hyprland changed --------
+  # reboot_needed reads it, for dram doctor too, until the next boot.
   if [ "$nv_before" != "$(pkgver nvidia-utils)" ] && [ -n "$nv_before" ]; then
     echo "nvidia-utils changed $nv_before -> $(pkgver nvidia-utils)" >"$STATE/reboot-required"
   elif [ "$hypr_before" != "$(pkgver hyprland)" ] && [ -n "$hypr_before" ]; then
     echo "hyprland changed $hypr_before -> $(pkgver hyprland)" >"$STATE/reboot-required"
   fi
 
-  # --- 7a) the slot switch: the checkout moves to the target planned in 0) -------
+  # --- 8) the slot switch: the checkout moves to the target planned in 0) -----
   UPDATE_STEP=checkout
   if [ -n "$target" ]; then
     say "Checkout"
@@ -850,7 +896,7 @@ cmd_update() {
     fi
   fi
 
-  # --- 7) the dram (Home Manager flake) --------------------------------------
+  # --- 9) the switch: the user layer (Home Manager flake) ----------------------
   # --full bumps the pinned inputs first. Safe: the rebuild is atomic (a failed
   # build leaves the current generation active), and a breaking newer nixpkgs
   # gets flake.lock restored to the last-good pins.
@@ -874,7 +920,7 @@ cmd_update() {
     fi
   fi
 
-  # --- 8) optional cleanup --------------------------------------------------
+  # --- --clean: old generations and the store ----------------------------------
   UPDATE_STEP=cleanup
   if [ "$CLEAN" -eq 1 ]; then
     say "Cleanup: old Home Manager generations + nix store (conservative, 7 days)"
@@ -892,6 +938,7 @@ cmd_update() {
   fi
   UPDATE_STEP=""
   badge_refresh
+  # --- 10) reboot? 11) dram doctor --brief ------------------------------------
   local why
   say "Reboot?"
   if why="$(reboot_needed)"; then
@@ -913,11 +960,12 @@ cmd_update() {
   say "Done."
 }
 
-# ----------------------------------------------------------------- doctor ----
+# ---------------------------------------------------------------- doctor ----
 # Read-only. Every warning names the command that fixes it. --brief prints
 # only warnings (this is what `dram update` runs at the end). --supply runs
 # only the provenance/integrity section (docs/security/software-supply/integrity.md). Exit 1 if any
-# warning fired, so it is usable from scripts.
+# warning fired, so it is usable from scripts. The helpers below print nothing but the
+# warnings under --brief (D_BRIEF); cmd_apply prints its lists with dlist too.
 D_BRIEF=0 D_BOOT=0 D_SUPPLY=0 D_WARN=0
 sec() { [ "$D_BRIEF" -eq 1 ] || printf '\n\033[1m%s\033[0m\n' "$*"; }
 dok() { [ "$D_BRIEF" -eq 1 ] || ok "$*"; }
@@ -1058,7 +1106,7 @@ doctor_supply() {
     # Unprivileged: root-only files report "Permission denied"/"failed to
     # calculate" — not tampering. mtime/permission/GID-only lines come from
     # post-install hooks (ucode, journal, jvm symlinks) — info at most. What
-    # counts is CONTENT: checksum, size or symlink-target mismatch. Known,
+    # counts is content: checksum, size or symlink-target mismatch. Known,
     # explained rewrites are excluded by path (see docs/security/software-supply/integrity.md):
     #   /usr/share/pkgconfig/hyprland.pc  the retired hyprpm patched it for header builds
     #   /usr/share/icons/Papirus*          papirus-folders recolours the links
@@ -1103,9 +1151,10 @@ doctor_supply() {
   # 3) the Hyprland plugins against the hyprland they were built for
   doctor_plugins
   # 3b) [dram] signing key: pacman rejects signatures from an expired key
-  #     (SigLevel Required), so warn 90 days out. The repo file is what both
-  #     hosts imported (/etc/pacman.d/gnupg needs root to read); colon field 7
+  #     (SigLevel Required), so warn 90 days out. The repo file is what every
+  #     host imported (/etc/pacman.d/gnupg needs root to read); colon field 7
   #     of the pub line is the expiry epoch, empty when the key never expires.
+  #     The fingerprint in the fix is the key's, as system/pacman-dram-repo.sh pins it.
   local key=keys/dram-repo.asc kasc kexp kdays
   kasc="$REPO/$key"
   if ! have gpg || [ ! -f "$kasc" ]; then
@@ -1217,6 +1266,8 @@ usage: dram doctor [--boot] [--brief] [--supply]
              the full report and --brief include it
 EOF
 }
+# dram doctor: the health report, one section per doctor_* function; changes nothing,
+# exit 1 when a warning fired
 cmd_doctor() {
   local a
   for a in "$@"; do
@@ -1367,7 +1418,7 @@ cmd_doctor() {
       n="$(age_days "$(date -d "$gd" +%s)")"
       local cfg_ts
       cfg_ts="$(git -C "$REPO" log -1 --format=%ct -- modules flake.nix flake.lock 2>/dev/null || echo 0)"
-      # A switch that produced an IDENTICAL closure creates no new generation, so
+      # A switch that produced an identical closure creates no new generation, so
       # compare the commit against the last successful `dram switch` (state file,
       # seconds) when there is one, else against the generation date (minute
       # resolution, 60 s tolerance).
@@ -1395,7 +1446,7 @@ cmd_doctor() {
     fi
   fi
   # Host facts (modules/core.nix -> ~/.config/dram/facts.lua, the dram.* flags of
-  # modules/hosts/<h>.nix) must describe THIS machine: hostName vs /etc/hostname,
+  # modules/hosts/<h>.nix) must describe this machine: hostName vs /etc/hostname,
   # gpu vs the PCI vendor of the display controller(s) (install/lib/detect.sh's rule).
   local facts="$HOME/.config/dram/facts.lua" fv dv
   if [ -f "$facts" ]; then
@@ -1567,8 +1618,8 @@ doctor_boot_sdboot() {
   if have efibootmgr; then
     out="$(efibootmgr 2>/dev/null)"
     first="$(awk '/^BootOrder:/{split($2,a,","); print a[1]}' <<<"$out")"
-    # rEFInd fronts the UKIs when system/refind-setup.sh put it there (2026-10-12);
-    # otherwise systemd-boot is first
+    # rEFInd fronts the UKIs where system/refind-setup.sh put it; otherwise systemd-boot
+    # is first
     if grep -qiE "^Boot${first}\*? rEFInd" <<<"$out"; then
       if grep -qiE "^Boot[0-9A-F]{4}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: rEFInd boots first (Boot$first), systemd-boot is there behind it"; else dwarn "efibootmgr: rEFInd boots first but there is no Linux Boot Manager entry to fall back to" "sudo bootctl install  (then sudo bash $REPO/system/secureboot-setup.sh)"; fi
     elif grep -qiE "^Boot${first}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: systemd-boot boots first (Boot$first)"; else dwarn "efibootmgr: the first boot entry is neither rEFInd nor systemd-boot ($(grep "^Boot${first}" <<<"$out" | cut -c1-60))" "sudo bash $REPO/system/refind-setup.sh  (or: sudo efibootmgr -o <rEFInd>,<Linux Boot Manager>,…; efibootmgr shows the numbers)"; fi
@@ -1779,7 +1830,8 @@ doctor_case_display() {
 }
 
 # ------------------------------------------------------------------ misc ----
-# dram-theme lives next to this script (both are repo files); resolve it there so
+# dram theme: execs dram-theme, which repoints ~/.config/themes/current and reloads the
+# apps. It lives next to this script (both are repo files); resolve it there so
 # `dram theme` works before the first switch put ~/.local/bin on PATH
 cmd_theme() { exec "$(dirname "$(readlink -f "$0")")/dram-theme" "$@"; }
 
@@ -1791,6 +1843,7 @@ no_args() { # no_args <command> "$@": the subcommand takes no arguments; exit 2 
   return 2
 }
 
+# dram check: bin/check.sh, then nix flake check where nix exists; changes nothing
 cmd_check() {
   case "${1:-}" in -h | --help)
     echo "usage: dram check   (bin/check.sh, then nix flake check where nix exists)"
@@ -1811,6 +1864,8 @@ cmd_check() {
   return "$rc"
 }
 
+# dram pacnew: pacdiff over the *.pacnew and *.pacsave files; what you merge or remove
+# changes under /etc
 cmd_pacnew() {
   case "${1:-}" in -h | --help)
     echo "usage: dram pacnew   (pacdiff -s: view, merge or remove each *.pacnew and *.pacsave; DIFFPROG, else vim -d)"
@@ -1819,10 +1874,12 @@ cmd_pacnew() {
   esac
   no_args pacnew "$@" || return 2
   have pacdiff || die "pacdiff missing — sudo pacman -S pacman-contrib"
-  # -s: pacdiff sudo's itself for the merge/rm, so vim runs as root only on the file
+  # -s: pacdiff takes sudo for each move and removal and sudoedit for a merge, so this
+  # runs as the user
   DIFFPROG="${DIFFPROG:-vim -d}" exec pacdiff -s
 }
 
+# -------------------------------------------------------------- rollback ----
 rollback_usage() {
   cat <<'EOF'
 usage: dram rollback [N | --list | --system [N]]
@@ -1837,6 +1894,7 @@ usage: dram rollback [N | --list | --system [N]]
              to finish). decisions/0011
 EOF
 }
+# dram rollback --list: the recorded builds under $BUILDS, newest first
 list_builds() {
   local d id cur
   cur="$(release_get BUILD_ID)"
@@ -1846,7 +1904,7 @@ list_builds() {
   }
   printf '    %-30s %-14s %-9s %-5s %s\n' record version commit gen recorded
   for d in $(builds_newest_first); do
-    id="${d%.*}" # <BUILD_ID>.<epoch> -> BUILD_ID (older records have no suffix)
+    id="${d%.*}" # <BUILD_ID>.<epoch> -> BUILD_ID
     printf '    %-30s %-14s %-9s %-5s %s%s\n' "$d" "$(release_get VERSION_ID "$BUILDS/$d/release")" \
       "$(short_sha "$(cat "$BUILDS/$d/commit" 2>/dev/null)" 2>/dev/null || cut -c1-7 "$BUILDS/$d/commit")" \
       "$(cut -d' ' -f1 "$BUILDS/$d/hm-generation" 2>/dev/null)" "$(date -r "$BUILDS/$d" +%Y-%m-%dT%H:%M)" \
@@ -1854,7 +1912,7 @@ list_builds() {
   done
 }
 previous_build() { # the newest record that differs from what runs now: commit, generation (by store path) or packages
-  # Generation ids are compared by PATH: re-activating an old generation mints a
+  # Generation ids are compared by store path: re-activating an old generation mints a
   # new id for the same store path (nix-env --set), so ids never match after a rollback.
   local d cur_path
   cur_path="$(gen_path)"
@@ -1887,6 +1945,8 @@ print_pkg_diff() { # print_pkg_diff <pkgs.txt of the target build>: the pacman -
   done < <(awk 'NR == FNR { want[$1] = 1; next } !($1 in want) { print }' "$f" <(pacman -Q 2>/dev/null) | sort)
   return 0
 }
+# dram rollback with no argument: records the running build, then moves the checkout and
+# the generation back to the newest record that differs; prints the pacman lines only
 rollback_build() {
   local id d commit gen path when
   [ -f "$RELEASE" ] || die "no $RELEASE — the running build is unknown; dram switch writes it, dram update records builds"
@@ -1929,6 +1989,8 @@ rollback_build() {
   echo
   ok "back on $(release_get VERSION_ID) build $(release_get BUILD_ID). Forward again: dram rollback (to the build just recorded) or dram update"
 }
+# dram rollback: the previous build, N Home Manager generations back, or a snapper
+# snapshot as the new root (--system N); each asks before it changes anything
 cmd_rollback() {
   local n="${1:-}" line path when
   case "$n" in
@@ -1993,6 +2055,7 @@ cmd_rollback() {
   ok "generation from $when is active. Forward again: dram switch"
 }
 
+# ---------------------------------------------------------------- backup ----
 backup_usage() {
   cat <<'EOF'
 usage: dram backup [run|list|check|restore <path>]
@@ -2006,6 +2069,8 @@ usage: dram backup [run|list|check|restore <path>]
   restore <path>   extract <path> from the latest archive into /tmp/dram-restore/
 EOF
 }
+# dram backup: borgmatic run, list, check or restore; restore writes only under
+# /tmp/dram-restore
 cmd_backup() {
   case "${1:-run}" in
     run | list | check | restore) ;;
@@ -2056,8 +2121,8 @@ cmd_backup() {
   esac
 }
 
-# --------------------------------------------------------------- apply ----
-# `dram apply` converges the SYSTEM layer to what the repo declares for this host
+# ----------------------------------------------------------------- apply ----
+# `dram apply` converges the system layer to what the repo declares for this host
 # (decisions/0008): the packages of base + hardware + roles (install/lib/roles.sh)
 # + the [dram] install set, the units in system/units.tsv, the role hooks in
 # system/apply-hooks.tsv. It never upgrades (`dram update` does) and refuses to
@@ -2105,7 +2170,7 @@ apply_roles() {
 }
 
 # role_match <spec> <roles>: a system/*.tsv role column against apply_roles' output: a role
-# or base, "!role" (every host WITHOUT it), or several joined by "," that must all hold
+# or base, "!role" (every host without it), or several joined by "," that must all hold
 # ("college,!desktop": a host with college and without the desktop role)
 role_match() {
   local term rest="$1,"
@@ -2133,7 +2198,8 @@ apply_declared() {
     for f in $(host_package_files "$REPO" "$HOST" "$cpu" "$form" $gpus); do
       grep -hvE '^[[:space:]]*(#|$)' "$f" 2>/dev/null
     done
-    # the builder role is dram-builder-setup.sh's at install time, but it is declared
+    # host_package_files leaves out builder.txt, which system/dram-builder-setup.sh
+    # installs itself at install time; it is still this host's, so it counts here
     role_files "$REPO" "$HOST" | grep '/builder\.txt$' | xargs -r grep -hvE '^[[:space:]]*(#|$)'
     # every host gets the [dram] every-host set (the names a packages list claims came in
     # above, with their role)
@@ -2180,7 +2246,7 @@ apply_units_todo() {
   roles="$(apply_roles)"
   while IFS=$'\t' read -r unit role _; do
     [ -n "$unit" ] || continue
-    # "!role": every host WITHOUT that role; "!desktop": the headless hosts (networkd)
+    # "!role": every host without that role; "!desktop": the headless hosts (networkd)
     role_match "$role" "$roles" || continue
     systemctl is-enabled --quiet "$unit" 2>/dev/null || echo "$unit"
   done <<<"$rows"
@@ -2194,6 +2260,8 @@ apply_files_drift() {
   while IFS=$'\t' read -r src dst role hook; do
     [ -n "$src" ] || continue
     role_match "$role" "$roles" || continue
+    # system/maintenance.sh writes the creator role's v4l2loopback files only once
+    # v4l2loopback-dkms is installed; before that their absence is no drift
     [ "$role" = creator ] && ! pacman -Q v4l2loopback-dkms >/dev/null 2>&1 && continue
     cmp -s "$REPO/$src" "$dst" 2>/dev/null || printf '%s\t%s\n' "$dst" "$hook"
   done <<<"$rows"
@@ -2265,6 +2333,9 @@ apply_unsynced_repos() {
   done
 }
 
+# dram apply: converges the system layer to this host's roles with sudo: installs the
+# declared packages, enables the declared units, runs the role hooks; --prune also
+# removes, --dry-run changes nothing; writes $STATE/apply-last
 cmd_apply() {
   local dry=0 prune=0 yes=0 rollout=0 a
   for a in "$@"; do
@@ -2462,8 +2533,9 @@ doctor_declared() {
   return 0
 }
 
-# Local counterpart of bin/harvest.sh (which only runs over ssh from the Mac):
-# writes the same inventory/<host>/ files from THIS machine.
+# --------------------------------------------------------------- harvest ----
+# dram harvest: the local counterpart of bin/harvest.sh (which runs over ssh from the
+# Mac): rewrites inventory/<host>/ in the checkout from this machine; commits nothing
 cmd_harvest() {
   case "${1:-}" in -h | --help)
     echo "usage: dram harvest   (writes inventory/$HOST/: packages, units, /etc copies, hardware.txt)"
@@ -2502,7 +2574,8 @@ cmd_harvest() {
     echo "gpu:        $(lspci 2>/dev/null | grep -iE 'vga|3d' | cut -d: -f3- | xargs)"
     echo "kernel:     $(uname -r)"
     echo "boot mode:  $([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)"
-    # systemd-boot hosts (installed since 2026-10) say so in the install facts; the ESP is /efi there
+    # a host install/arch-install.sh made says BOOTLOADER=systemd-boot in its install
+    # facts; its ESP is /efi
     if grep -qs '^BOOTLOADER=systemd-boot' /etc/dram/install-facts.env; then
       echo "bootloader: systemd-boot $(pacman -Q systemd 2>/dev/null | awk '{print $2}') (UKIs, $(pacman -Q sbctl 2>/dev/null | paste -sd' '))"
     else
@@ -2522,7 +2595,8 @@ cmd_harvest() {
   echo "    commit when it looks right: git -C $REPO commit -m 'inventory/$HOST: harvest' inventory/$HOST"
 }
 
-cmd_builds() { # = dram rollback --list
+# -------------------------------------------------------------- dispatch ----
+cmd_builds() { # dram builds = dram rollback --list
   case "${1:-}" in -h | --help)
     echo "usage: dram builds   (the recorded builds, newest first; = dram rollback --list)"
     return 0
@@ -2532,9 +2606,11 @@ cmd_builds() { # = dram rollback --list
   cmd_rollback --list
 }
 
+# dram help: the header at the top of this file, line 2 to the first blank line
 cmd_help() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; }
 
-# Sourced (tests/dram-*.sh), dram only defines its functions and settings; run, it dispatches.
+# Sourced (tests/dram-*.sh, tests/sata-disks.sh), dram only defines its functions and
+# settings; run, it dispatches.
 [ "${BASH_SOURCE[0]}" = "$0" ] || return 0
 
 cmd="${1:-help}"
