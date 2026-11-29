@@ -1,4 +1,4 @@
-# Kanagawa — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# Kanagawa Dragon — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
 # One line: dram-theme replaces the `palette = [...]` line with sed.
 [color-palette]
-palette = ["#7e9cd8", "#c34043", "#98bb6c", "#e6c384", "#957fb8"]
+palette = ["#c4746e", "#87a987", "#e6c384", "#8ba4b0", "#a292a3"]

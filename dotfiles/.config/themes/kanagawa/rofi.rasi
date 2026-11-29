@@ -3,14 +3,14 @@
    Edit the template (rofi/theme.rasi.tmpl) or the palette, then re-run the
    generator — never this file by hand. */
 * {
-    bg:        #1f1f28f5;
-    bg-alt:    #2a2a37;
-    surface:   #363646;
-    fg:        #dcd7ba;
-    muted:     #c8c093;
-    accent:    #7e9cd8;
-    red:       #c34043;
-    hairline:  #dcd7ba2e;
+    bg:        #181616f5;
+    bg-alt:    #282727;
+    surface:   #393836;
+    fg:        #c5c9c5;
+    muted:     #a6a69c;
+    accent:    #c4746e;
+    red:       #e82424;
+    hairline:  #c5c9c52e;
 
     background-color: transparent;
     text-color: @fg;

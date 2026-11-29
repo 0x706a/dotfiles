@@ -7,26 +7,26 @@
  * !important on color-scheme (the --lp-* names are ours alone and need none). */
 :root {
   color-scheme: dark !important;
-  --lp-base: #1f1f28;
-  --lp-mantle: #181820;
-  --lp-crust: #16161d;
-  --lp-surface0: #2a2a37;
-  --lp-surface1: #363646;
-  --lp-view: #181820;
-  --lp-raised: #2a2a37;
-  --lp-text: #dcd7ba;
-  --lp-subtext: #c8c093;
-  --lp-overlay: #727169;
-  --lp-accent: #7e9cd8;
-  --lp-accent-dim: #5b709c;
-  --lp-accent-fg: #16161d;
-  --lp-red: #c34043;
-  --lp-green: #98bb6c;
+  --lp-base: #181616;
+  --lp-mantle: #12120f;
+  --lp-crust: #0d0c0c;
+  --lp-surface0: #282727;
+  --lp-surface1: #393836;
+  --lp-view: #12120f;
+  --lp-raised: #282727;
+  --lp-text: #c5c9c5;
+  --lp-subtext: #a6a69c;
+  --lp-overlay: #737c73;
+  --lp-accent: #c4746e;
+  --lp-accent-dim: #8d544f;
+  --lp-accent-fg: #0d0c0c;
+  --lp-red: #e82424;
+  --lp-green: #87a987;
   --lp-yellow: #e6c384;
-  --lp-blue: #7e9cd8;
-  --lp-rule: rgba(220, 215, 186, 0.18);
-  --lp-shade: rgba(220, 215, 186, 0.10);
-  --lp-hover: rgba(220, 215, 186, 0.08);
-  --lp-active: rgba(220, 215, 186, 0.14);
-  --lp-faint: rgba(220, 215, 186, 0.55);
+  --lp-blue: #8ba4b0;
+  --lp-rule: rgba(197, 201, 197, 0.18);
+  --lp-shade: rgba(197, 201, 197, 0.10);
+  --lp-hover: rgba(197, 201, 197, 0.08);
+  --lp-active: rgba(197, 201, 197, 0.14);
+  --lp-faint: rgba(197, 201, 197, 0.55);
 }

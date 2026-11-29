@@ -194,7 +194,7 @@ Licenses checked on GitHub on 2026-10-13.
 | `ember` | mine, an original palette: near-black charcoal, ash ink, an amber accent | MIT |
 | `everforest` | Everforest Dark Medium (sainnhe/everforest) | MIT |
 | `gruvbox-dark` | Gruvbox (morhetz/gruvbox) | MIT/X11, as its README states |
-| `kanagawa` | Kanagawa Wave (rebelot/kanagawa.nvim) | MIT |
+| `kanagawa` | Kanagawa Dragon (rebelot/kanagawa.nvim) | MIT |
 | `kraft` | mine, an original palette: brown kraft paper, cream ink, a safety-orange stamp | MIT |
 | `nord` | Nord (nordtheme/nord) | MIT |
 | `oxocarbon` | Oxocarbon (nyoom-engineering/oxocarbon.nvim) | MIT |

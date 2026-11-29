@@ -1,22 +1,22 @@
-/* Kanagawa Wave — waybar palette (imported by waybar/style.css) */
-@define-color base     #1f1f28;
-@define-color mantle   #181820;
-@define-color crust    #16161d;
-@define-color text     #dcd7ba;
-@define-color subtext  #c8c093;
-@define-color overlay  #727169;
-@define-color surface0 #2a2a37;
-@define-color surface1 #363646;
-@define-color blue     #7e9cd8;
-@define-color lavender #9cabca;
+/* Kanagawa Dragon — waybar palette (imported by waybar/style.css) */
+@define-color base     #181616;
+@define-color mantle   #12120f;
+@define-color crust    #0d0c0c;
+@define-color text     #c5c9c5;
+@define-color subtext  #a6a69c;
+@define-color overlay  #737c73;
+@define-color surface0 #282727;
+@define-color surface1 #393836;
+@define-color blue     #8ba4b0;
+@define-color lavender #8992a7;
 @define-color sapphire #7fb4ca;
-@define-color sky      #a3d4d5;
-@define-color teal     #7aa89f;
-@define-color green    #98bb6c;
+@define-color sky      #7aa89f;
+@define-color teal     #8ea4a2;
+@define-color green    #87a987;
 @define-color yellow   #e6c384;
-@define-color peach    #ffa066;
+@define-color peach    #b6927b;
 @define-color maroon   #e46876;
-@define-color red      #c34043;
-@define-color mauve    #957fb8;
-@define-color pink     #d27e99;
-@define-color accent   #7e9cd8;   /* the ONE accent ink (Letterpress) */
+@define-color red      #e82424;
+@define-color mauve    #a292a3;
+@define-color pink     #938aa9;
+@define-color accent   #c4746e;   /* the ONE accent ink (Letterpress) */

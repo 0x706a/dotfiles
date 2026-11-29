@@ -1,5 +1,5 @@
---color=bg+:#2d4f67,bg:#1f1f28,spinner:#d27e99,hl:#7fb4ca
---color=fg:#dcd7ba,header:#ffa066,info:#727169,pointer:#d27e99
---color=marker:#d27e99,fg+:#dcd7ba,prompt:#7fb4ca,hl+:#7fb4ca
---color=selected-bg:#2d4f67
---color=border:#54546d,label:#dcd7ba
+--color=bg+:#393836,bg:#181616,spinner:#a292a3,hl:#c4b28a
+--color=fg:#c5c9c5,header:#b6927b,info:#737c73,pointer:#c4746e
+--color=marker:#a292a3,fg+:#c5c9c5,prompt:#c4746e,hl+:#c4b28a
+--color=selected-bg:#282727
+--color=border:#625e5a,label:#c5c9c5

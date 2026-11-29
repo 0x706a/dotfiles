@@ -1,10 +1,10 @@
--- Kanagawa Wave — Hyprland palette (loaded by hyprland.lua via dofile)
+-- Kanagawa Dragon — Hyprland palette (loaded by hyprland.lua via dofile)
 return {
-    accent     = "rgba(7e9cd8ee)",  -- the ONE accent ink: active border, waybar №, cursor
-    accent_dim = "rgba(5b709cee)",  -- same ink, darker: far end of the border gradient
-    active1  = "rgba(7e9cd8ee)",  -- crystalBlue
-    active2  = "rgba(957fb8ee)",  -- oniViolet
+    accent     = "rgba(c4746eee)",  -- the ONE accent ink: active border, waybar №, cursor
+    accent_dim = "rgba(8d544fee)",  -- same ink, darker: far end of the border gradient
+    active1  = "rgba(c4746eee)",  -- dragonRed
+    active2  = "rgba(b6927bee)",  -- dragonOrange
     angle    = 45,
-    inactive = "rgba(363646aa)",  -- sumiInk5
-    shadow   = "rgba(16161daa)",  -- sumiInk0
+    inactive = "rgba(393836aa)",  -- dragonBlack5
+    shadow   = "rgba(0d0c0caa)",  -- dragonBlack0
 }

@@ -1,4 +1,4 @@
-# Kanagawa Wave — non-include theme metadata (sourced by dram-theme)
+# Kanagawa Dragon — non-include theme metadata (sourced by dram-theme)
 GTK_THEME_NAME="adw-gtk3-dark"   # adw-gtk3 (pacman adw-gtk-theme), recoloured by gtk.css/gtk3.css
 COLOR_SCHEME="prefer-dark"
 BAT_THEME="ansi"
