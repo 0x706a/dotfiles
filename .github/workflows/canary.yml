@@ -1,0 +1,186 @@
+# The upgrade canary: does today's Arch still take what this repo declares? check.yml
+# checks the tree, which is pinned, so it cannot see Arch move; this reads Arch's live
+# repos once a day. The case that made it: from 2026-10-29 [extra] had hyprland 0.57.0
+# while both Hyprland plugin recipes pinned hyprland=0.56.2, and `pacman -Syu` refused on
+# every host until the pins moved on 2026-11-28. The plugins pin no version now; any other
+# recipe or host set that Arch moves past fails here the same day
+# (docs/toolchain/packaging/README.md §5).
+#   versions  bin/check-pkgdeps.py: every [dram] recipe's dependencies against today's
+#             core, extra and multilib, by alpm's version rules
+#   hosts     tests/host-packages-container.sh in archlinux:base: each Arch host's whole
+#             declared set through `pacman -Sp`, with a stand-in [dram] made from the recipes
+#   report    one open issue labelled canary: opened, or commented on, when a job fails,
+#             closed when both pass; it warns when flake.lock's nixpkgs is over 30 days old
+# Actions are pinned to a commit (tag in the comment), as in check.yml; the report uses the
+# runner's own gh. The logs are public: they print package names and versions, which
+# packages/ and pkgbuilds/ publish already, and nothing from a host.
+name: canary
+
+on:
+  schedule:
+    - cron: "41 4 * * *" # daily, 04:41 UTC; a scheduled run can start hours late
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one run at a time, so two runs cannot both open an issue
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  versions:
+    name: "[dram] recipes against today's repos (bin/check-pkgdeps.py)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      lines: ${{ steps.check.outputs.lines }}
+      lock: ${{ steps.lock.outputs.lock }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # the step records its lines and exit status and passes; the verdict step fails the job,
+      # so the lines reach the report either way
+      - name: bin/check-pkgdeps.py
+        id: check
+        run: |
+          set -uo pipefail
+          rc=0
+          python3 -I bin/check-pkgdeps.py >"$RUNNER_TEMP/versions.txt" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/versions.txt"
+          eof="EOF_${RANDOM}${RANDOM}${RANDOM}"
+          {
+            echo "rc=$rc"
+            echo "lines<<$eof"
+            cat "$RUNNER_TEMP/versions.txt"
+            echo "$eof"
+          } >>"$GITHUB_OUTPUT"
+      - name: flake.lock's nixpkgs by its lastModified (warns past 30 days)
+        id: lock
+        continue-on-error: true # a note for the issue; it never fails the version check
+        run: |
+          python3 -I - <<'PY'
+          import json, os, time
+          with open("flake.lock", encoding="utf-8") as f:
+              lock = json.load(f)
+          try:
+              node = lock["nodes"]["root"]["inputs"]["nixpkgs"]
+              modified = lock["nodes"][node]["locked"]["lastModified"]
+          except (KeyError, TypeError):
+              note = "flake.lock has no nixpkgs input with a lastModified to read"
+          else:
+              days = int((time.time() - modified) / 86400)
+              when = time.strftime("%Y-%m-%d", time.gmtime(modified))
+              note = ""
+              if days > 30:
+                  note = "flake.lock's nixpkgs is %d days old (%s): dram update --full on a host bumps it" % (days, when)
+          if note:
+              print("::warning::" + note)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("lock=%s\n" % note)
+          PY
+      - name: the verdict
+        if: steps.check.outputs.rc != '0'
+        env:
+          RC: ${{ steps.check.outputs.rc }}
+        run: |
+          echo "bin/check-pkgdeps.py exited ${RC:-without a status}"
+          exit 1
+
+  hosts:
+    name: each Arch host's packages resolve (pacman -Sp in archlinux:base)
+    runs-on: ubuntu-latest
+    container: archlinux:base # rebuilt weekly upstream; the test brings it to today with -Syu
+    timeout-minutes: 30
+    outputs:
+      lines: ${{ steps.resolve.outputs.lines }}
+    steps:
+      # no git in the image: checkout downloads the commit through the REST API instead
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: tests/host-packages-container.sh
+        id: resolve
+        run: |
+          set -uo pipefail
+          rc=0
+          bash tests/host-packages-container.sh 2>&1 | tee "$RUNNER_TEMP/hosts.txt" || rc=$?
+          eof="EOF_${RANDOM}${RANDOM}${RANDOM}"
+          {
+            echo "rc=$rc"
+            echo "lines<<$eof"
+            # the result lines; the log's last lines when the test stopped without one
+            grep -E '^(ok|FAIL) ' "$RUNNER_TEMP/hosts.txt" || tail -n 10 "$RUNNER_TEMP/hosts.txt"
+            echo "$eof"
+          } >>"$GITHUB_OUTPUT"
+      - name: the verdict
+        if: steps.resolve.outputs.rc != '0'
+        env:
+          RC: ${{ steps.resolve.outputs.rc }}
+        run: |
+          echo "tests/host-packages-container.sh exited ${RC:-without a status}"
+          exit 1
+
+  report:
+    name: the canary issue
+    needs: [versions, hosts]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: open, comment on or close the issue labelled canary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSIONS: ${{ needs.versions.result }}
+          VERSIONS_LINES: ${{ needs.versions.outputs.lines }}
+          HOSTS: ${{ needs.hosts.result }}
+          HOSTS_LINES: ${{ needs.hosts.outputs.lines }}
+          LOCK: ${{ needs.versions.outputs.lock }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUNBOOK: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/docs/toolchain/packaging/README.md#5-how-dram-update-uses-it
+        run: |
+          set -euo pipefail
+          day="$(date -u +%F)"
+          open="$(gh issue list --label canary --state open --json number --jq '.[0].number // empty')"
+          if [ "$VERSIONS" = success ] && [ "$HOSTS" = success ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "Green again on $day: every [dram] recipe holds against today's repos, and every Arch host's packages resolve. $RUN_URL"
+            fi
+            exit 0
+          fi
+          # cancelled counts as failed (a job past its timeout, or a run stopped by hand: the
+          # next green run closes the issue); skipped does not
+          bad() { [ "$1" = failure ] || [ "$1" = cancelled ]; }
+          if ! bad "$VERSIONS" && ! bad "$HOSTS"; then
+            echo "versions: $VERSIONS, hosts: $HOSTS: nothing to report"
+            exit 0
+          fi
+          section() { # section <title> <result> <lines>
+            printf '### %s: %s\n\n' "$1" "$2"
+            if [ -n "$3" ]; then
+              printf '```\n%s\n```\n\n' "$3"
+            else
+              printf '%s\n\n' "No lines: the job stopped before its check. The run's log has the rest."
+            fi
+          }
+          {
+            printf '%s\n\n' "The upgrade canary failed on $day: today's Arch would not take what this repo declares, so \`dram update\` would stop on the hosts. Run: $RUN_URL"
+            section "[dram] recipes against today's repos (bin/check-pkgdeps.py)" "$VERSIONS" "$VERSIONS_LINES"
+            section "each Arch host's packages (tests/host-packages-container.sh)" "$HOSTS" "$HOSTS_LINES"
+            printf '%s\n' "A [dram] recipe that no longer fits is fixed and rebuilt before any host runs dram update: $RUNBOOK"
+            if [ -n "$LOCK" ]; then printf '\n> [!WARNING]\n> %s\n' "$LOCK"; fi
+          } >"$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$RUNNER_TEMP/body.md"
+          else
+            title="canary: an Arch host's packages no longer resolve against today's repos"
+            if bad "$VERSIONS"; then title="canary: a [dram] recipe no longer fits today's Arch repos"; fi
+            gh label create canary --color B60205 --description "the daily upgrade canary failed" --force
+            gh issue create --title "$title" --label canary --body-file "$RUNNER_TEMP/body.md"
+          fi

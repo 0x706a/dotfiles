@@ -871,10 +871,11 @@ see: docs/map.tsv, REUSE.toml, docs/records/style.md, docs/records/README.md
 
 ### `check-pkgdeps.py`
 
-invoked by: `bin/check.sh` §12 with `CHECK_PKGDB=1`; `tests/pkgdeps-offline.py` (`bin/check.sh` §12)
+invoked by: `bin/check.sh` §12 with `CHECK_PKGDB=1`; `tests/pkgdeps-offline.py` (`bin/check.sh` §12); daily in `.github/workflows/canary.yml`, `--stubs` through `tests/host-packages-container.sh`
 
 ```
 usage: check-pkgdeps.py [--db-dir DIR | --refresh | --mirror URL] [--pkgbuilds DIR]
+       check-pkgdeps.py --stubs DIR [--pkgbuilds DIR]
 
 Checks that the [dram] recipes still fit Arch's repos. Every depends, makedepends
 and checkdepends of every pkgbuilds/*/.SRCINFO, with their _x86_64 forms, must be
@@ -887,7 +888,8 @@ had 0.57.0), `pacman -Syu` refuses on every host; this sees it the day the repos
 change. Prints one "ok: ..." line, or a line per broken constraint:
   FAIL <recipe>: <field> <constraint>: the repos have <version> (<repo>)
 The databases are downloaded as bin/check-pkgnames.py does it, into
-~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory.
+~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory. --stubs
+writes a stand-in [dram] for pacman to resolve against instead.
 
   --db-dir DIR      read DIR/core.db, DIR/extra.db and DIR/multilib.db; download
                     nothing (an Arch Linux Archive day, a test's fixtures)
@@ -896,13 +898,19 @@ The databases are downloaded as bin/check-pkgnames.py does it, into
                     archlinux.org, which this LAN cannot reach
   --pkgbuilds DIR   the recipes to read (default this repo's pkgbuilds/), such as
                     an older tree unpacked with git archive
+  --stubs DIR       check nothing: write DIR/<pkgname>/PKGBUILD for each [dram]
+                    package, with its name, version, arch, depends, provides,
+                    conflicts and replaces and no files, for makepkg to build a
+                    stand-in repo from (tests/host-packages-container.sh); DIR must
+                    be empty or absent
   -h, --help        this text
 
 needs:  python3; network access to an Arch mirror unless --db-dir; bin/check-pkgnames.py
 alone:  yes, for any directory of .SRCINFO files, with bin/check-pkgnames.py beside it
-here:   bin/check.sh §12 when CHECK_PKGDB=1; tests/pkgdeps-offline.py (T0)
-exit:   0 every constraint holds · 1 a constraint is broken, or a database cannot be
-        read · 2 bad usage
+here:   bin/check.sh §12 when CHECK_PKGDB=1; tests/pkgdeps-offline.py (T0); daily in
+        .github/workflows/canary.yml, which also runs --stubs
+exit:   0 every constraint holds, or the stubs are written · 1 a constraint is broken,
+        a database cannot be read, or DIR is not empty · 2 bad usage
 see:    docs/toolchain/packaging/README.md, docs/operations/quality/README.md
 ```
 

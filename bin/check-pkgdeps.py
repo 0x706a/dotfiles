@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """usage: check-pkgdeps.py [--db-dir DIR | --refresh | --mirror URL] [--pkgbuilds DIR]
+       check-pkgdeps.py --stubs DIR [--pkgbuilds DIR]
 
 Checks that the [dram] recipes still fit Arch's repos. Every depends, makedepends
 and checkdepends of every pkgbuilds/*/.SRCINFO, with their _x86_64 forms, must be
@@ -12,7 +13,8 @@ had 0.57.0), `pacman -Syu` refuses on every host; this sees it the day the repos
 change. Prints one "ok: ..." line, or a line per broken constraint:
   FAIL <recipe>: <field> <constraint>: the repos have <version> (<repo>)
 The databases are downloaded as bin/check-pkgnames.py does it, into
-~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory.
+~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory. --stubs
+writes a stand-in [dram] for pacman to resolve against instead.
 
   --db-dir DIR      read DIR/core.db, DIR/extra.db and DIR/multilib.db; download
                     nothing (an Arch Linux Archive day, a test's fixtures)
@@ -21,13 +23,19 @@ The databases are downloaded as bin/check-pkgnames.py does it, into
                     archlinux.org, which this LAN cannot reach
   --pkgbuilds DIR   the recipes to read (default this repo's pkgbuilds/), such as
                     an older tree unpacked with git archive
+  --stubs DIR       check nothing: write DIR/<pkgname>/PKGBUILD for each [dram]
+                    package, with its name, version, arch, depends, provides,
+                    conflicts and replaces and no files, for makepkg to build a
+                    stand-in repo from (tests/host-packages-container.sh); DIR must
+                    be empty or absent
   -h, --help        this text
 
 needs:  python3; network access to an Arch mirror unless --db-dir; bin/check-pkgnames.py
 alone:  yes, for any directory of .SRCINFO files, with bin/check-pkgnames.py beside it
-here:   bin/check.sh §12 when CHECK_PKGDB=1; tests/pkgdeps-offline.py (T0)
-exit:   0 every constraint holds · 1 a constraint is broken, or a database cannot be
-        read · 2 bad usage
+here:   bin/check.sh §12 when CHECK_PKGDB=1; tests/pkgdeps-offline.py (T0); daily in
+        .github/workflows/canary.yml, which also runs --stubs
+exit:   0 every constraint holds, or the stubs are written · 1 a constraint is broken,
+        a database cannot be read, or DIR is not empty · 2 bad usage
 see:    docs/toolchain/packaging/README.md, docs/operations/quality/README.md
 """
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
@@ -35,6 +43,7 @@ see:    docs/toolchain/packaging/README.md, docs/operations/quality/README.md
 
 import importlib.util
 import os
+import shlex
 import sys
 import tarfile
 
@@ -56,7 +65,8 @@ def usage(code):
 
 
 def parse_args(argv):
-    opts = {"db_dir": None, "refresh": False, "mirror": None, "pkgbuilds": os.path.join(ROOT, "pkgbuilds")}
+    opts = {"db_dir": None, "refresh": False, "mirror": None, "stubs": None,
+            "pkgbuilds": os.path.join(ROOT, "pkgbuilds")}
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -64,7 +74,7 @@ def parse_args(argv):
             usage(0)
         elif a == "--refresh":
             opts["refresh"] = True
-        elif a in ("--db-dir", "--mirror", "--pkgbuilds") and i + 1 < len(argv):
+        elif a in ("--db-dir", "--mirror", "--pkgbuilds", "--stubs") and i + 1 < len(argv):
             opts[a[2:].replace("-", "_")] = argv[i + 1]
             i += 1
         else:
@@ -72,6 +82,8 @@ def parse_args(argv):
         i += 1
     if opts["db_dir"] and (opts["refresh"] or opts["mirror"]):
         usage(2)  # a directory is read as it is: nothing to refresh, no mirror
+    if opts["stubs"] and (opts["db_dir"] or opts["refresh"] or opts["mirror"]):
+        usage(2)  # the stubs read no database
     opts["mirror"] = (opts["mirror"] or "https://geo.mirror.pkgbuild.com").rstrip("/")
     return opts
 
@@ -198,6 +210,11 @@ def shown(offer):
     return "%s (%s)" % (version if version is not None else "no version", where)
 
 
+def listed(cands):
+    more = ", ..." if len(cands) > SHOWN else ""
+    return ", ".join(shown(o) for o in cands[:SHOWN]) + more
+
+
 # --- the recipes ------------------------------------------------------------------------
 def read_srcinfo(path):
     """(base, packages) of a .SRCINFO: base maps each key of the pkgbase section to its
@@ -240,11 +257,12 @@ def read_recipes(pkgbuilds):
         epoch = (base.get("epoch") or [""])[0]
         version = "%s%s-%s" % (epoch + ":" if epoch not in ("", "0") else "",
                                (base.get("pkgver") or [""])[0], (base.get("pkgrel") or [""])[0])
-        keys = NEEDS + ("conflicts", "provides")
+        keys = NEEDS + ("conflicts", "provides", "replaces")
         pkgs = []
         for name, section in packages:
-            pkgs.append((name, {k: effective(base, section, k) + effective(base, section, k + "_" + ARCH)
-                                for k in keys}))
+            got = {k: effective(base, section, k) + effective(base, section, k + "_" + ARCH) for k in keys}
+            got["arch"] = effective(base, section, "arch")
+            pkgs.append((name, got))
         recipes.append((d, version, pkgs))
     return recipes
 
@@ -278,9 +296,34 @@ def check(recipes, offers):
     return fails, n
 
 
-def listed(cands):
-    more = ", ..." if len(cands) > SHOWN else ""
-    return ", ".join(shown(o) for o in cands[:SHOWN]) + more
+def write_stubs(recipes, out):
+    """One PKGBUILD per [dram] package with no files: what a repo database records of it
+    (name, version, arch, depends, provides, conflicts, replaces) and nothing else."""
+    if os.path.isdir(out) and os.listdir(out):
+        print("error: %s is not empty" % out, file=sys.stderr)
+        sys.exit(1)
+    n = 0
+    for recipe, version, pkgs in recipes:
+        epoch, ver, rel = evr(version)
+        for name, keys in pkgs:
+            arch = keys["arch"] or ["any"]
+            if "any" not in arch and ARCH not in arch:
+                continue  # never in the x86_64 repo
+            lines = ["# a stand-in for the [dram] package %s (pkgbuilds/%s): metadata, no files" % (name, recipe),
+                     "pkgname=%s" % shlex.quote(name), "pkgver=%s" % shlex.quote(ver),
+                     "pkgrel=%s" % shlex.quote(rel or "1")]
+            if epoch != "0":
+                lines.append("epoch=%s" % shlex.quote(epoch))
+            lines.append("pkgdesc=%s" % shlex.quote("stand-in for the [dram] package " + name))
+            for key in ("arch", "depends", "provides", "conflicts", "replaces"):
+                values = arch if key == "arch" else keys[key]
+                lines.append("%s=(%s)" % (key, " ".join(shlex.quote(v) for v in values)))
+            lines += ["options=('!strip' '!debug')", "package() {", "  :", "}"]
+            os.makedirs(os.path.join(out, name))
+            with open(os.path.join(out, name, "PKGBUILD"), "w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
+            n += 1
+    print("wrote %d stand-in PKGBUILDs under %s" % (n, out))
 
 
 def main():
@@ -293,6 +336,9 @@ def main():
     if not recipes:
         print("error: no */.SRCINFO under %s" % opts["pkgbuilds"], file=sys.stderr)
         sys.exit(1)
+    if opts["stubs"]:
+        write_stubs(recipes, opts["stubs"])
+        return
     offers = {}
     try:
         if opts["db_dir"]:

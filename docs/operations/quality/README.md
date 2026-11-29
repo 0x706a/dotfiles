@@ -12,7 +12,7 @@ What checks the repo before anything reaches a host.
 | Tests | the tiers T0 to T4: static checks, real packages in a container, installs in a VM, a rollback drill, hardware smoke | `tests/` | the harness, in parts ([tests](../../../tests/README.md)) |
 | The register checker | each installed name has a verdict against the FOSS, Origin and Community rules | `bin/check-register.py`, `bin/check-pkgnames.py` | yes, with a register of your own |
 | The generators' checks | each generated file matches what its generator writes | `--check` modes, listed below | with each generator |
-| CI | `nix flake check` and `bin/check.sh` on each push | `.github/workflows/check.yml` | yes, a GitHub Actions workflow |
+| CI | `nix flake check` and `bin/check.sh` on each push; the daily upgrade canary against Arch's live repos | `.github/workflows/check.yml`, `.github/workflows/canary.yml` | yes, a GitHub Actions workflow |
 | Lint and format | the statix lints, treefmt's formatters, the editor settings | `statix.toml`, `treefmt.toml`, `.editorconfig` | yes |
 
 ## How the branches fit
@@ -54,6 +54,11 @@ To change a generated file, edit its source, run the generator, and commit both 
 `.github/workflows/check.yml` runs the same two gates as a host: `nix flake check --all-systems --no-build` and `bin/check.sh`.
 Its actions are pinned to a commit, and shfmt is a pinned binary checked by sha256.
 A weekly run catches drift in the inputs.
+
+`.github/workflows/canary.yml` runs every day against what Arch serves that day, which the pinned tree cannot show.
+It runs `bin/check-pkgdeps.py` on the `[dram]` recipes, and `tests/host-packages-container.sh` in an `archlinux:base` container: there `pacman -Sp` resolves each Arch host's whole declared set in one transaction, against a stand-in `[dram]` built from the recipes.
+A failure opens an issue labelled `canary`, or comments on the open one, and a green run closes it.
+Arch moving past a recipe's pin, as `hyprland` 0.57.0 did on 2026-10-29, opens that issue on the day, before any host's `pacman -Syu` refuses.
 
 ## Operating it
 

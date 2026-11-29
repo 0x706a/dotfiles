@@ -16,7 +16,7 @@ The tests behind the tiers T0 to T4: static checks anywhere, real packages in a 
 | Tier | Proves | Where |
 |---|---|---|
 | T0 | the static checks: `bin/check.sh` with shellcheck and shfmt, the T0 tests against stand-ins in a temp directory, and `nix flake check` for each host | any machine with bash; Nix in a container on the Mac |
-| T1 | real packages: each role's list resolves, and the hooks work against Arch's own files | a throwaway amd64 Arch container under Colima |
+| T1 | real packages: each Arch host's declared set resolves in one transaction against today's repos and a stand-in `[dram]`, and the hooks work against Arch's own files | a throwaway amd64 Arch container: under Colima on the Mac, and `archlinux:base` in the daily canary |
 | T2 | a whole install: the pinned ISO, `install/arch-install.sh` unattended, the first boot with checks over ssh; T2-SB adds Secure Boot, and T2b runs `install/bootstrap.sh` on the result | QEMU on the Mac |
 | T3 | the rollback drill: a package installed, its snapshot's boot entry booted, the system rolled back to it | the same VM |
 | T4 | smoke tests on hardware: Gaming Mode on NVIDIA, a game, each emulator with an owned dump, OBS into the recorder, Windows booting with Secure Boot on | the machines themselves |
@@ -28,7 +28,7 @@ A VM cannot show Gaming Mode on NVIDIA or an emulator's speed, which is what T4 
 | Tier | Needs |
 |---|---|
 | T0 | bash, git and python3; bsdtar and curl for `windows-push.sh`; ruby for `windows-units.sh` (its YAML check, as `bin/winget-diff.rb`), and for its parse step PowerShell 7 if present, else docker answering on Colima for `ps-parse.sh` (the image `nixos/nix:latest`; the network once per nixpkgs revision, to build PowerShell into the volume `dram-nix-cache`); no network otherwise and no root |
-| T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` for `linux/amd64`; pacman's download sandbox does not run under Rosetta, so the T1 tests turn it off inside the container |
+| T1 | Colima and the docker CLI on the Mac, the image `archlinux:latest` (or `archlinux:base`) for `linux/amd64`; pacman's download sandbox does not run under Rosetta or in a CI container, so the T1 tests turn it off inside the container; the network, for the mirror |
 | T2, T3 | Homebrew's QEMU (x86_64 under TCG on Apple silicon), the Secure Boot build of edk2's OVMF, swtpm, python3's `http.server`; the ISO that `install/get-iso.sh` fetches and checks against `install/iso.pin`; room under `~/vm-bench`, capped at 150 GB |
 | `windows-vm.sh` | cabin's KVM, with qemu, edk2-ovmf, swtpm and mtools from the `sysadmin` role, openssh, and a Windows 11 ISO; `--converge` also needs a clean checkout with a current render, what the push needs (git, scp, curl, bsdtar), and 127.0.0.1:2222 free |
 | `windows-dsc3.sh` | what `bin/render-windows.sh` needs (Colima and the `nixos/nix` image on the Mac, or Nix), ruby and python3; no Python package, no network beyond the render's |
@@ -44,6 +44,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 ## How it is wired here
 
 - `bin/check.sh` runs the T0 tests: §12 `pkgdeps-offline.py`, §13 `dram-checkpoint.sh`, §15 `register-waivers.sh`, §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`, §25 `push-bundle.sh`.
+- `.github/workflows/canary.yml` runs `host-packages-container.sh` every day in GitHub Actions, beside `bin/check-pkgdeps.py`, and opens an issue when either fails.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - [`fixtures/`](fixtures/README.md) holds a small render for `windows-push.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
 - [`schemas/dsc/`](schemas/README.md) holds DSC's configuration document schema and the resources' schemas that `windows-dsc3.sh` validates against, each file's source and sha256 in `schemas.pin`.
@@ -55,7 +56,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 | Test | Tier | Covers | Runs |
 |---|---|---|---|
-| `pkgdeps-offline.py` | T0 | `bin/check-pkgdeps.py`: alpm's version rules against pacman's own vercmp cases (and pacman's `vercmp` where it is installed), then the check on recipes and sync databases built in a temp directory, the Hyprland pin of 2026-10-28 and 10-29 among them | `bin/check.sh` §12 |
+| `pkgdeps-offline.py` | T0 | `bin/check-pkgdeps.py`: alpm's version rules against pacman's own vercmp cases (and pacman's `vercmp` where it is installed), then the check on recipes and sync databases built in a temp directory, the Hyprland pin of 2026-10-28 and 10-29 among them; the stand-in PKGBUILDs of `--stubs` | `bin/check.sh` §12 |
 | `dram-checkpoint.sh` | T0 | `dram update`'s checkpoint search: counted from the switched build, so a run that failed after its checkout still passes through the checkpoint (`dotfiles/.local/bin/dram`) | `bin/check.sh` §13 |
 | `register-waivers.sh` | T0 | the waiver dates of `bin/check-register.py` against a register of its own, with `--today`: a warning with the date from 30 days before, still in date on the day, a failure from the day after | `bin/check.sh` §15 |
 | `gaming-switch.sh` | T0 | Gaming Mode's session names and one-shot autologin (`pkgbuilds/dram-gaming-mode`, `system/ly-setup.sh`) | `bin/check.sh` §16 |
@@ -67,6 +68,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 | `windows-dsc3.sh` | none | a host's documents in DSC 3's form (`windows/render-dsc3.nix`): rendered beside the build, the same units as the committed 0.2 build by `bin/winget-diff.rb --v3`, valid against DSC's configuration document schema and each resource's schema (`schemas/dsc/`) | by hand on the Mac, before a host switches to DSC 3 |
 | `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgbuilds/dram-case-display`) | `bin/check.sh` §20 |
 | `push-bundle.sh` | T0 | what a push and the installer's clone carry: `install/lib/bundle.sh`, `bin/push-host.sh` against a stand-in ssh and `bin/serve-clone.sh --out`, in a repo with tags `master` does not reach; only `master` and its own tags travel, and a `--tags` bundle is refused | `bin/check.sh` §25 |
+| `host-packages-container.sh` | T1 | each Arch host's declared set (what `dram apply` declares there) through `pacman -Sp` in one transaction, from an empty package database, against today's mirror and a stand-in `[dram]` that `bin/check-pkgdeps.py --stubs` and makepkg make from the recipes; `--list` prints the sets anywhere | daily in `.github/workflows/canary.yml`; by hand in the container |
 | `yubikey-container.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
 | `install-vm.sh`, `install-vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
 | `bootstrap-vm.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand on the Mac, an hour or more |

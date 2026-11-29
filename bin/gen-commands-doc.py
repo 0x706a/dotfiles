@@ -132,7 +132,8 @@ INVOKED = {
     "check-waybar.py": "`bin/check.sh` §10",
     "check-themes.py": "`bin/check.sh` §14",
     "check-pkgnames.py": "`bin/check.sh` §3 with `CHECK_PKGDB=1`",
-    "check-pkgdeps.py": "`bin/check.sh` §12 with `CHECK_PKGDB=1`; `tests/pkgdeps-offline.py` (`bin/check.sh` §12)",
+    "check-pkgdeps.py": "`bin/check.sh` §12 with `CHECK_PKGDB=1`; `tests/pkgdeps-offline.py` (`bin/check.sh` §12); "
+                        "daily in `.github/workflows/canary.yml`, `--stubs` through `tests/host-packages-container.sh`",
     "check-docs.py": "`bin/check.sh` §6 (`links see`), §22 (`map reuse`) and §24 (`private`)",
     "gen-catalogue.py": "`bin/check.sh` §23 (`--check`); by hand after a module README's fact box changes",
     "gen-org-doc.py": "`bin/check.sh` §23 (`--check`); by hand after `docs/map.tsv`, a decision record or `decisions/log.md` changes",

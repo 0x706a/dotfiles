@@ -145,6 +145,8 @@ The Mac's copy doubles as the backup of the signed repo off the builder.
 paru left the hosts on 2026-10-10 ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)).
 What the AUR used to carry is vendored into `pkgbuilds/`, or swapped: the GTK themes for adw-gtk3, LocalSend and Vesktop for Flatpaks, Spotify for `spotify-launcher`.
 `checkupdates`, behind the bar's update count and `dram update --check`, covers `[dram]` too.
+It lists what is pending but does not resolve the transaction: a recipe with a versioned dependency that Arch has moved past (the plugins' `hyprland=0.56.2` from 2026-10-29) holds up `pacman -Syu` on every host.
+The upgrade canary (`.github/workflows/canary.yml`) opens an issue labelled `canary` the day that happens, and `CHECK_PKGDB=1 bash bin/check.sh` fails §12 on the Mac (`bin/check-pkgdeps.py`).
 `dram doctor --supply` checks that each `pacman -Qm` name is in `pkgbuilds/manifest.txt`.
 
 On a new machine, phase 2 of `install/bootstrap.sh` runs `system/pacman-dram-repo.sh` when `keys/dram-repo.asc` exists, installs `dram pkgs list --install` (the set every host gets), then runs `dram apply` again for the `[dram]` names a role lists.

@@ -10,7 +10,8 @@ sync databases built in a temp directory: the Hyprland pin of 2026-10 passing
 against the 10-28 repos and failing against 10-29, a pkgrel that counts only when
 the constraint names one, epochs, [dram] recipes and their provides as providers
 (an unversioned provides meets only a bare name), sonames, multilib, a split
-package's overrides, versioned conflicts, names no repo has, and bad usage.
+package's overrides, versioned conflicts, names no repo has, and bad usage; and
+--stubs, whose PKGBUILDs bash reads back as each package's metadata.
 bin/check.sh runs it (section 12) as `python3 -I tests/pkgdeps-offline.py`.
 
 exit: 0 every check passed · 1 a check failed
@@ -236,6 +237,35 @@ with tempfile.TemporaryDirectory() as TMP:
               "depends libother:"]
     for needle in quiet:
         check("no line for %s" % needle, not any(needle in s for s in lines), out)
+
+    # --stubs: a PKGBUILD per package that bash reads back as the recipe's metadata
+    write_recipes(rules, {"epoched": srcinfo("epoched", "2.0", "3", ["epoch = 1", "replaces = old-epoched"])})
+    stubs = os.path.join(TMP, "stubs")
+    rc, out, err = run("--stubs", stubs, "--pkgbuilds", rules)
+    check("--stubs writes a PKGBUILD per package, the split ones apart", rc == 0 and sorted(os.listdir(stubs)) == sorted(
+        ["conflicting", "epochs", "epoched", "missing", "needsubrel", "provider", "relok", "relpin", "sonames",
+         "split-a", "split-b", "subrel", "viaprov"]), (rc, out, err, os.listdir(stubs) if rc == 0 else ""))
+    want = {
+        "split-a": "split-a||1-1|x86_64|foo|||",
+        "split-b": "split-b||1-1|x86_64||||",
+        "subrel": "subrel||1.0-1.1|x86_64|split-a split-b|||",
+        "epoched": "epoched|1|2.0-3|x86_64||||old-epoched",
+        "provider": "provider||1-1|x86_64|viaprov|libthing=2.1 libother libge>=3||",
+        "conflicting": "conflicting||1-1|x86_64|||qux>=3 quux<2 code conflicting<2|",
+        "missing": "missing||1-1|x86_64|nosuch nosuch64|||",
+    }
+    read = "source \"$1\"; IFS=' '; printf '%s|%s|%s|%s|%s|%s|%s|%s\\n' \"$pkgname\" \"${epoch:-}\" \"$pkgver-$pkgrel\" " \
+           "\"${arch[*]}\" \"${depends[*]}\" \"${provides[*]}\" \"${conflicts[*]}\" \"${replaces[*]}\""
+    got = {}
+    for name in want:
+        r = subprocess.run(["bash", "-c", read, "_", os.path.join(stubs, name, "PKGBUILD")], capture_output=True, text=True)
+        got[name] = r.stdout.strip() if r.returncode == 0 else "exit %d: %s" % (r.returncode, r.stderr.strip())
+    check("bash reads each stand-in back: name, epoch, version, arch, depends, provides, conflicts, replaces",
+          got == want, {k: v for k, v in got.items() if v != want[k]})
+    rc, out, err = run("--stubs", stubs, "--pkgbuilds", rules)
+    check("--stubs into a directory that is not empty: exit 1", rc == 1 and "not empty" in err, (rc, out, err))
+    rc, out, err = run("--stubs", os.path.join(TMP, "stubs2"), "--db-dir", repos)
+    check("--stubs with --db-dir exits 2", rc == 2, (rc, out, err))
 
     # bad usage and unreadable databases
     rc, out, err = run("--help")
