@@ -601,9 +601,9 @@ gone through. A run that stops, at any step (a failed switch too), leaves
 bar's badge and the welcome toast show it. A release tagged "checkpoint" on the
 way from the switched build is applied first, even when an earlier failed run
 left the checkout past it; run dram update again after it. In a WSL clone a
-newer bundle staged in
-C:\ProgramData\dram (bin/push-host.sh --wsl) is received first (dram receive),
-and "reboot" means restarting the distro after /etc/wsl.conf changed.
+newer bundle staged in C:\ProgramData\dram (bin/push-host.sh --wsl) is received
+first (dram receive), and "reboot" means restarting the distro after
+/etc/wsl.conf changed.
 EOF
 }
 
