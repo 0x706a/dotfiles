@@ -2,9 +2,11 @@
 
 [Operations](../README.md) › Releases and pushes
 
-How a commit on the Mac becomes what a host runs.
-A build is a commit, a release is a tagged build with release notes, a channel decides which build a host follows, and the previous build is one command away.
+How a commit on the Mac becomes what a host runs, and how a host that missed some of it catches up.
+Read it to understand what `dram update` moves a host to, and for the two catch-up runbooks at the end: [a host that missed releases](#a-host-that-missed-releases) and [a host that fell behind](#a-host-that-fell-behind).
+A [build](../../glossary.md) is a commit, a [release](../../glossary.md) is a tagged build with release notes, a [channel](../../glossary.md) decides which build a host follows, and the previous build is one command away.
 The vocabulary is the Steam Deck's, and the hosts are the Arch machines.
+The steps to update, roll back and cut a release are [handbook chapter 4](../../records/handbook/04-update-version-rollback.md).
 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
@@ -17,7 +19,7 @@ The vocabulary is the Steam Deck's, and the hosts are the Arch machines.
 
 The hosts have no git remote.
 `bin/release.sh` gates on `bin/check.sh` and on the flake's evaluation, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).
-On a host, `dram update` resolves the channel's target among those tags and checks it out ([dram CLI](../dram/README.md#dram-update)).
+On a host, `dram update` resolves the channel's target among those tags, runs `pacman -Syu`, and checks the target out only once the upgrade has gone through ([dram CLI](../dram/README.md#dram-update)).
 
 ```text
 Mac:  edit, commit -> bin/check.sh -> bin/release.sh -> bin/push-host.sh (bundle: master + tags)
@@ -99,7 +101,7 @@ When the checkout has moved past the switched build, the card says so: the build
 | Channel | `dram update` follows | For |
 |---|---|---|
 | `stable` | the highest `v*` tag on the host's local refs | a host that runs only cut releases |
-| `main` | `master` as last pushed from the Mac | the canary, or a host being worked on |
+| `main` | `master` as last pushed from the Mac | a host that takes each push first, or one being worked on |
 
 `dram channel` prints the channel and its target, and `dram channel stable` or `dram channel main` writes the file.
 Without the file the channel is `stable` once a tag exists on the host, and `main` before.
@@ -174,66 +176,108 @@ The build part of the badge is read from local git each time.
 | a read-only root, `steamos-readonly disable` to touch it | none | pacman owns the packages, and `system/maintenance.sh` converges `/etc` |
 | the image as the unit of update | the commit, with pacman as a separate stream | Arch updates packages continuously; the repo pins its own content and `flake.lock`, and `dram update` runs both streams in one command |
 | "previous build" boots the other slot | `dram rollback`: the previous commit and generation, and printed `pacman -U` lines | the package side cannot be atomic without a second root, so it is made explicit, and the cache keeps two versions of each package |
-| `steamos-select-branch` with rel, rc, beta and main | `dram channel stable` or `main` | two channels cover two kinds of host: a canary on `main` and hosts that run only releases |
+| `steamos-select-branch` with rel, rc, beta and main | `dram channel stable` or `main` | two channels cover two kinds of host: one on `main` that takes each push first, and hosts that run only releases |
 | an update server (`steamos-atomupd`) | `bin/push-host.sh` from the Mac, tags in the bundle | the hosts have no remote, and the Mac is the source of truth |
 
 System snapshots fill part of the gap since 2026-10-11: `dram rollback --system` makes a snapper snapshot the new root ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md)).
 
+## A host that missed releases
+
+Use it when a host was off or out of reach while one or more releases were cut, so `bin/release.sh` could not push to it.
+The `[dram]` repo reaches a host by its own route, `bin/sync-dram-repo.sh`, so a host that missed a release may also hold `[dram]` packages older than the build it is moving to.
+You need the Mac, the builder (cabin) and the host up, and a terminal on the host's own screen.
+
+Do not run `dram update` on the host before step 1.
+lantern, offline for v2026.11.3, still had the Hyprland plugins pinned to `hyprland=0.56.2` in its `[dram]` copy, and its `pacman -Syu` would refuse.
+
+1. On the Mac, carry the `[dram]` repo first.
+   ```sh
+   bash bin/sync-dram-repo.sh
+   ```
+2. On the Mac, push the commits and the tags.
+   ```sh
+   bin/push-host.sh <user>@<address>
+   ```
+3. On the host, see what is pending: no `blocked:` line, and `via checkpoint vX first` when a [checkpoint](../../glossary.md) lies on the way.
+   ```sh
+   dram update --check
+   ```
+4. On the host, update; once more when it ends with `checkpoint vX reached, run dram update again`.
+   ```sh
+   dram update
+   ```
+5. On the host, install what the missed releases added to its roles, since `dram update` never reads the package lists.
+   ```sh
+   dram apply --dry-run
+   dram apply
+   ```
+
+It worked when `dram doctor` shows no `behind channel` and no `stopped at` line, and `dram version` names the newest release.
+To undo it, `dram rollback` returns to the build before the update, and `dram rollback --system` to the packages before it ([handbook chapter 4](../../records/handbook/04-update-version-rollback.md)).
+`tests/upgrade-rehearsal.sh --host <host>` on cabin rehearses the upgrade first, from the host's last [harvest](../../glossary.md).
+
 ## A host that fell behind
 
-A host that is days or weeks behind needs only `dram update`, with `dram update --check` as the preview.
-This procedure is for a host months behind, where the transaction is too big to risk on an ssh session.
+Use it for a host months behind, where the transaction is too big to risk on an ssh session.
+A host days or weeks behind needs only `dram update`, with `dram update --check` as the preview.
+You need another network for the Arch news, such as a phone's hotspot: archlinux.org is unreachable from this LAN, and the VPN leaves through the same home address ([handbook chapter 11](../../records/handbook/11-troubleshooting.md)).
+
+Do not empty `/var/cache/pacman/pkg` until the host works again: it holds the old versions for a downgrade.
+
+1. Check that no transaction runs, or was cut off: `pgrep -a pacman` prints nothing, and there is no lock file.
+   ```sh
+   pgrep -a pacman; ls /var/lib/pacman/db.lck
+   ```
+2. Update the keyring first, since a stale one fails the signatures.
+   ```sh
+   sudo pacman -Sy archlinux-keyring
+   ```
+3. Record what the host has, to rebuild or roll back from.
+   ```sh
+   pacman -Qqe > ~/explicit.txt
+   pacman -Q > ~/all-versions.txt
+   ```
+4. Find the blockers with a dry run.
+   ```sh
+   sudo pacman -Su --print --print-format '%n'
+   ```
+   A package that pins `=exact-version` of another vetoes the whole transaction.
+   `sudo pacman -Rdd <pkg>` removes only the pinning package, without its dependants; rebuild or replace it afterwards.
+5. Read the Arch news from the other network, and check each manual intervention against what is installed: months of Arch carry several.
+6. Run the upgrade detached, so it survives a dropped ssh session.
+   ```sh
+   sudo systemd-run --unit=arch-upgrade \
+     --property=StandardOutput=file:/tmp/upgrade.log \
+     --property=StandardError=append:/tmp/upgrade.log \
+     --property=TimeoutStartSec=infinity \
+     pacman -Su --noconfirm --noprogressbar --disable-download-timeout
+   ```
+7. Follow it until it ends.
+   ```sh
+   systemctl is-active arch-upgrade
+   tail -f /tmp/upgrade.log
+   systemctl show arch-upgrade -p Result -p ExecMainStatus
+   ```
+8. Check and finish: the boot chain, the merges, the user layer, the record.
+   ```sh
+   dram doctor --boot   # dkms per kernel, pacnew, orphans, failed units, the ESP, a reboot needed
+   dram pacnew          # merge each file; do not take the new one blindly
+   dram switch          # the Home Manager layer
+   dram harvest         # then commit inventory/<host>/
+   ```
+9. Reboot: the running kernel's modules were replaced on disk.
+
+It worked when `systemctl show arch-upgrade -p Result` prints `Result=success`, and after the reboot `dram doctor --boot` shows no warning.
+To undo it, the cache holds the old versions (`sudo pacman -U /var/cache/pacman/pkg/<file>`), `~/all-versions.txt` lists them, and the pre snapshot of the transaction boots from the menu (`dram rollback --system`).
+
 I first used it on cabin on 2026-10-05, about four months and 638 packages behind.
-
-Before the upgrade, in order:
-
-```sh
-pgrep -a pacman; ls /var/lib/pacman/db.lck   # a transaction already running, or one interrupted?
-sudo pacman -Sy archlinux-keyring           # the keyring first: a stale one fails the signatures
-pacman -Qqe > ~/explicit.txt                # what you have, to rebuild or roll back from
-pacman -Q > ~/all-versions.txt
-sudo pacman -Su --print --print-format '%n' # the dry run that finds the blockers
-```
-
-Read the Arch news first, from another network such as a phone hotspot.
-archlinux.org is unreachable from this LAN, and the VPN leaves through the same home address ([handbook chapter 11](../../records/handbook/11-troubleshooting.md)).
-Months of Arch carry manual interventions, so check each news item against what is installed.
-Keep `/var/cache/pacman/pkg` until the host works again: it holds the old versions for a downgrade.
-
-Run the upgrade detached, so it survives a dropped ssh session:
-
-```sh
-sudo systemd-run --unit=arch-upgrade \
-  --property=StandardOutput=file:/tmp/upgrade.log \
-  --property=StandardError=append:/tmp/upgrade.log \
-  --property=TimeoutStartSec=infinity \
-  pacman -Su --noconfirm --noprogressbar --disable-download-timeout
-systemctl is-active arch-upgrade
-tail -f /tmp/upgrade.log
-systemctl show arch-upgrade -p Result -p ExecMainStatus
-```
-
-Then check and finish:
-
-```sh
-dram doctor --boot   # dkms per kernel, pacnew, orphans, failed units, the ESP, a reboot needed
-dram pacnew          # merge each file; do not take the new one blindly
-dram switch          # the Home Manager layer
-dram harvest         # then commit inventory/<host>/
-```
-
-Reboot afterwards: the running kernel's modules were replaced on disk.
-
-A package that pins `=exact-version` of another vetoes the whole transaction.
-On 2026-10-05 `lib32-audit` and `qemu-block-gluster` stopped the upgrade that way:
+`lib32-audit` and `qemu-block-gluster` stopped that upgrade:
 
 ```text
 :: installing audit (4.2.1-1) breaks dependency 'audit=4.1.4' required by lib32-audit
 :: installing qemu-common (11.1.1-4) breaks dependency 'qemu-common=11.0.1-1' required by qemu-block-gluster
 ```
 
-`pacman -Rdd <pkg>` removes only the pinning package, without its dependants, and the upgrade then goes through.
-Rebuild or replace the package afterwards.
 Since 2026-10-06 the packages that came from the AUR are vendored, reviewed and built once into the signed `[dram]` repo, so a host no longer builds them itself ([Packaging](../../toolchain/packaging/README.md)).
 
 ## Operating it
