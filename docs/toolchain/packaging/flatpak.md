@@ -158,6 +158,7 @@ The Vesktop manifest passes the cursor in (`XCURSOR_PATH` into `/run/host/user-s
 |---|---|---|
 | Vesktop is blurry, or runs under XWayland | `flatpak run --env=ELECTRON_OZONE_PLATFORM_HINT=wayland dev.vencord.Vesktop` looks right | change `[Environment]` in its override |
 | Vesktop lists no camera | `flatpak info --show-permissions dev.vencord.Vesktop` lacks `devices=all` | put `devices=all;` back in the override |
+| Vesktop opens and closes after about 13 seconds, or shows a black window | `flatpak run dev.vencord.Vesktop` prints `Failed to start Vesktop: Error: Uncaught TypeError: … is not a constructor`: the Vencord files under `~/.var/app/dev.vencord.Vesktop/config/vesktop/sessionData/vencordFiles/` are older than the Discord client (cabin, 2026-11-28: files from 2026-10-11 under Vesktop 1.7.2) | close Vesktop, then `flatpak run dev.vencord.Vesktop --repair` downloads them again; the login and settings stay. Vencord updates from the tray, and this desktop has none |
 | a Flatpak has no launcher entry | `echo $XDG_DATA_DIRS` lacks the export directories | log out and in after `dram switch` |
 | a system override drifted | `diff` it against the repo file | `sudo bash system/flatpak-setup.sh` |
 
