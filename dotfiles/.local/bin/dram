@@ -2094,7 +2094,7 @@ cmd_backup() {
   fi
   have borgmatic || die "borgmatic missing — it is in packages/base.txt; dram update"
   if [ ! -f "$HOME/.config/borgmatic.d/main.yaml" ] && [ "${1:-run}" != restore ]; then
-    die "backups are paused on this host until the NAS (decisions/0014): no borgmatic config. A host opts in with dram.backup.enable = true + backupPeer in its host file"
+    die "host-to-host backups (borgmatic) are paused until the NAS (decisions/0014): no borgmatic config here. A host with the local-backup role backs up nightly with btrbk instead: sudo btrbk list latest (docs/operations/backups/README.md)"
   fi
   case "${1:-run}" in
     run) exec borgmatic --verbosity 1 ;;
