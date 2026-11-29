@@ -16,7 +16,7 @@ The vocabulary is the Steam Deck's, and the hosts are the Arch machines, the WSL
 ## How the branches fit
 
 The hosts have no git remote.
-`bin/release.sh` gates on `bin/check.sh`, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).
+`bin/release.sh` gates on `bin/check.sh` and on the flake's evaluation, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).
 On a host, `dram update` resolves the channel's target among those tags and checks it out ([dram CLI](../dram/README.md#dram-update)).
 A WSL clone gets the same bundle through its Windows PC, and a Windows PC gets its own release from `bin/push-windows.sh` ([Pushes](pushes.md)).
 
@@ -39,11 +39,15 @@ bin/release.sh --dry-run                      # the next tag, the CHANGELOG sect
 bin/release.sh -m "one line: what this is"    # commit CHANGELOG.md, tag, push to every host
 bin/release.sh -m "<summary>" --checkpoint    # a build every host must pass through (below)
 bin/release.sh -m "<summary>" --no-push       # tag only; bin/push-host.sh later
+bin/release.sh -m "<summary>" --no-eval       # no Nix and Colima down: the annotation says so
 ```
 
 It runs these steps in order:
 
 1. It checks that the tree is clean, on `master`, and that `bash bin/check.sh` passes.
+   Then the flake must evaluate: `nix flake check --all-systems --no-build`, with Nix where it is installed, else in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), fed the commit's files on stdin and caching its downloads in the docker volume `dram-nix-cache`, as `bin/render-windows.sh` renders.
+   With neither Nix nor an answering docker it refuses; `--no-eval` releases anyway and adds `released without flake evaluation` to the tag's annotation.
+   A dry run evaluates nothing, so it needs neither, and says what a release would evaluate with.
 2. It computes the next tag for this month from the existing `v*` tags.
 3. It writes a section at the top of `CHANGELOG.md`: the tag, the date, the summary, and the commits since the previous tag.
    The commits are grouped Removed, Added, Changed, Fixed and Security by each commit's `Changelog:` trailer; a commit without one is Changed, and `Changelog: skip` leaves it out ([Changelog](../../records/changelog.md)).

@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# usage: release.sh -m "<summary>" [--dry-run] [--checkpoint] [--no-push]
+# usage: release.sh -m "<summary>" [--dry-run] [--checkpoint] [--no-push] [--no-eval]
 #
 # Cuts a release on the Mac. A build is a commit; a release is an annotated
 # tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
-#   1. the tree is clean, on master, and `bash bin/check.sh` is green
+#   1. the tree is clean, on master, `bash bin/check.sh` is green, and the flake
+#      evaluates: `nix flake check --all-systems --no-build`, with Nix where it is
+#      installed, else in a throwaway nixos/nix container under Colima
+#      (decisions/log.md#d26; DOCKER_CONTEXT, default colima), fed the commit's files
+#      on stdin, since Colima shares only $HOME, and its downloads cached in the docker
+#      volume dram-nix-cache, as bin/render-windows.sh renders. With neither Nix nor
+#      an answering docker it refuses, unless --no-eval
 #   2. the next tag for today: vYYYY.MM.N, N = 1 + the highest N this month
 #   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
 #      then the commits since the previous tag grouped Removed, Added, Changed,
@@ -20,15 +26,22 @@
 #   -m <summary>   one line for the tag annotation and the CHANGELOG section (required unless --dry-run)
 #   --checkpoint   a build every host must pass through: the word "checkpoint"
 #                  goes into the annotation and `dram update` stops at it
-#   --dry-run      print the tag, the CHANGELOG section and the push targets; change nothing
+#   --dry-run      print the tag, the CHANGELOG section and the push targets; change
+#                  nothing, and evaluate nothing: it names what a release would evaluate
+#                  with, and needs no Nix or docker
 #   --no-push      commit and tag, skip the pushes (bin/push-host.sh later)
+#   --no-eval      skip the flake evaluation (no Nix, and Colima down); the annotation
+#                  gets the line "released without flake evaluation"
 #   -h, --help     this text
 #
-# needs:  git, ssh; bin/check.sh, bin/push-host.sh, install/lib/roles.sh; runs on the Mac
+# needs:  git, ssh; Nix, or docker answering on Colima with the image nixos/nix:latest
+#         (not for --dry-run or --no-eval); bin/check.sh, bin/push-host.sh,
+#         install/lib/roles.sh; runs on the Mac
 # alone:  yes, with a push script and a check script of your own; releases are cut
 #         from master and the hosts' addresses come from modules/hosts/*.nix
 # here:   by hand on the Mac; CHANGELOG.md is its output, and dram changelog reads it
-# exit:   0 ok · 1 dirty tree, not on master, check.sh failed, nothing new, or a push failed · 2 bad usage
+# exit:   0 ok · 1 dirty tree, not on master, check.sh failed, the flake did not evaluate
+#         or nothing here can evaluate it, nothing new, or a push failed · 2 bad usage
 # see:    docs/operations/releases/README.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
@@ -42,7 +55,7 @@ case "${1:-}" in
 esac
 set -euo pipefail
 
-SUMMARY="" DRY=0 CHECKPOINT=0 PUSH=1
+SUMMARY="" DRY=0 CHECKPOINT=0 PUSH=1 EVAL=1
 while [ $# -gt 0 ]; do
   case "$1" in
     -m)
@@ -53,6 +66,7 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY=1 ;;
     --checkpoint) CHECKPOINT=1 ;;
     --no-push) PUSH=0 ;;
+    --no-eval) EVAL=0 ;;
     *)
       sed -n '2s/^# \{0,1\}//p' "$0" >&2
       exit 2
@@ -89,6 +103,54 @@ if bash bin/check.sh >"$CHECKLOG" 2>&1; then
 else
   tail -15 "$CHECKLOG"
   die "bin/check.sh failed — fix it first (log: $CHECKLOG)"
+fi
+
+# The flake evaluates: bin/check.sh needs no Nix, so a Home Manager module or a host file
+# that does not evaluate passes it and would reach every host. Nix here, else the nixos/nix
+# container under Colima (decisions/log.md#d26), as bin/render-windows.sh renders.
+evaluator() {
+  if command -v nix >/dev/null 2>&1; then
+    echo nix
+  elif command -v docker >/dev/null 2>&1 && docker --context "${DOCKER_CONTEXT:-colima}" info >/dev/null 2>&1; then
+    echo docker
+  fi
+}
+flake_check() {
+  if [ "$1" = nix ]; then
+    nix --extra-experimental-features 'nix-command flakes' flake check --all-systems --no-build "$REPO"
+  else
+    # the commit's files as one tar on the container's stdin (Colima shares only $HOME): the
+    # tree is clean, so HEAD is the build the release tags, but for CHANGELOG.md, which no
+    # Nix file reads
+    git archive --format=tar HEAD \
+      | docker --context "${DOCKER_CONTEXT:-colima}" run --rm -i -v dram-nix-cache:/root/.cache/nix nixos/nix:latest \
+        sh -c 'mkdir -p /repo && tar -xf - -C /repo && nix --extra-experimental-features "nix-command flakes" flake check --all-systems --no-build path:/repo'
+  fi
+}
+EVALUATOR=""
+[ "$EVAL" -eq 0 ] || EVALUATOR="$(evaluator)"
+where="with Nix here"
+[ "$EVALUATOR" != docker ] || where="in the nixos/nix container under Colima"
+if [ "$EVAL" -eq 0 ]; then
+  warn "--no-eval: the flake is not evaluated; the tag annotation says so"
+elif [ "$DRY" -eq 1 ]; then
+  if [ -n "$EVALUATOR" ]; then
+    ok "the flake: a release evaluates it $where (nix flake check --all-systems --no-build); a dry run does not"
+  else
+    warn "the flake: no Nix here and docker does not answer on Colima, so a release would refuse — colima start, or --no-eval"
+  fi
+elif [ -z "$EVALUATOR" ]; then
+  die "the flake cannot be evaluated: no Nix here, and docker does not answer on Colima (context ${DOCKER_CONTEXT:-colima}). colima start and release again, or pass --no-eval to release without the evaluation (the annotation says so)"
+else
+  EVALLOG="$(mktemp "${TMPDIR:-/tmp}/release-eval.XXXXXX")"
+  if flake_check "$EVALUATOR" >"$EVALLOG" 2>&1; then
+    ok "the flake evaluates $where (nix flake check --all-systems --no-build)"
+    rm -f "$EVALLOG"
+  else
+    rc=$?
+    tail -15 "$EVALLOG"
+    die "nix flake check $where failed (exit $rc) — fix it first; a container that did not start (exit 125 and up) wants Colima (log: $EVALLOG)"
+  fi
 fi
 
 # --- 2) the next tag -------------------------------------------------------------------
@@ -173,6 +235,12 @@ ANNOT="$SUMMARY"
 [ "$CHECKPOINT" -eq 1 ] && ANNOT="$SUMMARY
 
 checkpoint: every host must pass through this build before a later one."
+# what a release skipped is read off the tag itself (git tag -n9, git show vX)
+if [ "$EVAL" -eq 0 ]; then
+  ANNOT="$ANNOT
+
+released without flake evaluation (--no-eval): nix flake check did not run on this build."
+fi
 printf '%s\n' "$ANNOT" | sed 's/^/    /'
 
 # --- 4) push targets (listed before the commit so --dry-run shows them) ----------------

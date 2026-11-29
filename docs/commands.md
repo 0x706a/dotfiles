@@ -34,7 +34,7 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | know if a newer build is out | `dram update --check` | `dram: <current> -> <target> (N commits)` or `dram: up to date`; **exit 7 when nothing at all is pending** (packages, Flatpaks, dram) — the SteamOS convention. The welcome toast and the bar badge say the same |
 | follow releases or the newest push | `dram channel stable` / `dram channel main` | **stable** = the latest `v*` tag, **main** = `master` as pushed from the Mac; `dram update` checks the target out before it touches packages. Default: stable once a tag exists |
 | read the release notes | `dram changelog [vX | --since vX]` | the matching sections of `CHANGELOG.md` |
-| cut a release | `bin/release.sh -m "<summary>"` (Mac) | clean tree + `check.sh` green → next `vYYYY.MM.N` → `CHANGELOG.md` section → annotated tag → `push-host.sh` to every host with `dram.address`; `--dry-run` shows it all, `--checkpoint` marks a build every host must pass through |
+| cut a release | `bin/release.sh -m "<summary>"` (Mac) | clean tree + `check.sh` green + the flake evaluates (`nix flake check --all-systems --no-build`, in the `nixos/nix` container on the Mac) → next `vYYYY.MM.N` → `CHANGELOG.md` section → annotated tag → `push-host.sh` to every host with `dram.address`; `--dry-run` shows it all without evaluating, `--checkpoint` marks a build every host must pass through, `--no-eval` releases without the evaluation and says so in the annotation |
 | go back to the previous build | `dram rollback` | checks out the previous build's commit, activates its Home Manager generation, **prints** (never runs) the `sudo pacman -U /var/cache/pacman/pkg/…` lines for packages that differ; `dram rollback --list` = `dram builds` shows the last 5 recorded builds |
 
 ### Theme
@@ -1874,11 +1874,17 @@ see:    docs/operations/releases/pushes.md, docs/platforms/windows/dram-ps1.md,
 invoked by: by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)
 
 ```
-usage: release.sh -m "<summary>" [--dry-run] [--checkpoint] [--no-push]
+usage: release.sh -m "<summary>" [--dry-run] [--checkpoint] [--no-push] [--no-eval]
 
 Cuts a release on the Mac. A build is a commit; a release is an annotated
 tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
-  1. the tree is clean, on master, and `bash bin/check.sh` is green
+  1. the tree is clean, on master, `bash bin/check.sh` is green, and the flake
+     evaluates: `nix flake check --all-systems --no-build`, with Nix where it is
+     installed, else in a throwaway nixos/nix container under Colima
+     (decisions/log.md#d26; DOCKER_CONTEXT, default colima), fed the commit's files
+     on stdin, since Colima shares only $HOME, and its downloads cached in the docker
+     volume dram-nix-cache, as bin/render-windows.sh renders. With neither Nix nor
+     an answering docker it refuses, unless --no-eval
   2. the next tag for today: vYYYY.MM.N, N = 1 + the highest N this month
   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
      then the commits since the previous tag grouped Removed, Added, Changed,
@@ -1895,15 +1901,22 @@ tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
   -m <summary>   one line for the tag annotation and the CHANGELOG section (required unless --dry-run)
   --checkpoint   a build every host must pass through: the word "checkpoint"
                  goes into the annotation and `dram update` stops at it
-  --dry-run      print the tag, the CHANGELOG section and the push targets; change nothing
+  --dry-run      print the tag, the CHANGELOG section and the push targets; change
+                 nothing, and evaluate nothing: it names what a release would evaluate
+                 with, and needs no Nix or docker
   --no-push      commit and tag, skip the pushes (bin/push-host.sh later)
+  --no-eval      skip the flake evaluation (no Nix, and Colima down); the annotation
+                 gets the line "released without flake evaluation"
   -h, --help     this text
 
-needs:  git, ssh; bin/check.sh, bin/push-host.sh, install/lib/roles.sh; runs on the Mac
+needs:  git, ssh; Nix, or docker answering on Colima with the image nixos/nix:latest
+        (not for --dry-run or --no-eval); bin/check.sh, bin/push-host.sh,
+        install/lib/roles.sh; runs on the Mac
 alone:  yes, with a push script and a check script of your own; releases are cut
         from master and the hosts' addresses come from modules/hosts/*.nix
 here:   by hand on the Mac; CHANGELOG.md is its output, and dram changelog reads it
-exit:   0 ok · 1 dirty tree, not on master, check.sh failed, nothing new, or a push failed · 2 bad usage
+exit:   0 ok · 1 dirty tree, not on master, check.sh failed, the flake did not evaluate
+        or nothing here can evaluate it, nothing new, or a push failed · 2 bad usage
 see:    docs/operations/releases/README.md
 ```
 

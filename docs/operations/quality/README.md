@@ -54,7 +54,7 @@ A weekly run catches drift in the inputs.
 
 ## Operating it
 
-Before a release: `bash bin/check.sh` on the Mac, which `bin/release.sh` runs again.
+Before a release: `bash bin/check.sh` on the Mac, which `bin/release.sh` runs again before it evaluates the flake.
 On a host: `dram check`.
 The tests' commands and run times are in [tests/README.md](../../../tests/README.md).
 

@@ -315,6 +315,7 @@ bin/release.sh --dry-run                 # the next tag, the CHANGELOG section, 
 bin/release.sh -m "one line: what this is"
 bin/release.sh -m "…" --checkpoint       # every host must pass through this one
 bin/release.sh -m "…" --no-push          # tag only; bin/push-host.sh pj@<address> later
+bin/release.sh -m "…" --no-eval          # no Nix and Colima down: the annotation says so
 ```
 
 The dry run on 2026-10-06, two commits after the first tag:
@@ -347,8 +348,13 @@ The dry run on 2026-10-06, two commits after the first tag:
 That output is from 2026-10-06.
 Since 2026-10-13 the section's heading reads `## v2026.10.2 (2026-10-06)`, and its groups are Removed, Added, Changed, Fixed and Security, picked by each commit's `Changelog:` trailer; a commit without one is Changed (`docs/records/changelog.md`).
 
-The real run, in order: the tree is clean and on `master` and `bash
-bin/check.sh` is green (exit 1 otherwise); the next `vYYYY.MM.N` is one above
+The real run, in order: the tree is clean and on `master`, `bash bin/check.sh`
+is green, and the flake evaluates, with
+`nix flake check --all-systems --no-build` in the `nixos/nix` container under
+Colima on the Mac (exit 1 otherwise, and exit 1 when neither Nix nor Colima's
+docker answers, unless `--no-eval`, which writes
+`released without flake evaluation` into the annotation); the next
+`vYYYY.MM.N` is one above
 the highest N this month; `CHANGELOG.md` gets that section at the top, the
 commits since the previous tag in their groups; the file is committed as `release vX: <summary>`; the
 annotated tag goes on that commit; `bin/push-host.sh pj@<address>` runs for
