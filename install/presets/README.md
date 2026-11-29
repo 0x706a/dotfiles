@@ -9,7 +9,7 @@ The disk layouts `install/arch-install.sh` installs, one per kind of machine.
 
 | Preset | Host | Layout |
 |---|---|---|
-| `bench.env` | cabin | NVMe 1: ESP 4 GiB, a 512 GiB system pool and a data pool; NVMe 2 (`--work-disk`): the work pool; no LUKS ([decision 0017](../../decisions/0017-cabin-bench-layout.md)) |
+| `bench.env` | cabin | NVMe 1: ESP 4 GiB, a 512 GiB system pool and a data pool; NVMe 2 (`--work-disk`): the work pool; no LUKS; the SATA SSDs are not the installer's ([decision 0029](../../decisions/0029-cabin-four-disks.md)) |
 | `laptop.env` | lantern | ESP 4 GiB, LUKS2 and one btrfs pool, a swapfile the size of RAM for hibernation |
 | `desktop.env` | campfire, and other single-disk desktops | ESP 4 GiB, a 256 GiB system pool and a data pool on the rest, no LUKS |
 | `admin.env` | none yet | a homelab admin box: ESP 2 GiB, LUKS2 and one btrfs pool, zram only |

@@ -16,4 +16,6 @@ system/pacman-hooks/zz-dram-snap-post.hook	/etc/pacman.d/hooks/zz-dram-snap-post
 system/dram-snapshot.sh	/usr/local/lib/dram/dram-snapshot	base	system/snapshots-setup.sh
 system/initcpio/dram-volatile	/etc/initcpio/install/dram-volatile	base	system/snapshots-setup.sh
 system/udev/70-dram-re-lab.rules	/etc/udev/rules.d/70-dram-re-lab.rules	re-lab	system/re-lab-setup.sh
+system/btrbk/btrbk.conf	/etc/btrbk/btrbk.conf	local-backup	system/disks-setup.sh
+system/btrbk/btrbk-service.conf	/etc/systemd/system/btrbk.service.d/dram.conf	local-backup	system/disks-setup.sh
 system/networkmanager/dram.conf	/etc/NetworkManager/conf.d/dram.conf	desktop	system/network-setup.sh

@@ -103,7 +103,8 @@ checks"), `docs/security/software-supply/integrity.md` (every `supply` line), `d
 | Both keys lost: no sudo on any desktop host | — | `docs/security/identity/yubikeys.md`, "Both keys gone: the break-glass" (from the ISO, empty `/etc/dram/u2f_mappings`) |
 | `sops`: `Failed to get the data key required to decrypt the SOPS file` | this host's age key is not a recipient yet: `age-keygen -y ~/.config/sops/age/keys.txt` vs `.sops.yaml` | chapter 8, "Adding a host"; meanwhile `SOPS_AGE_KEY_FILE=~/.config/sops/age/yubikey-primary.txt sops …` decrypts with a key |
 | `sops-nix.service result: failed` | `journalctl --user -u sops-nix`; `ls -l ~/.config/sops/age/keys.txt` (0600) | key missing → `bash system/secrets-bootstrap.sh`; key not a recipient → the row above, then `dram switch` |
-| `dram doctor`: `backups are paused until the NAS (decisions/0014): no borgmatic config on this host` | — | information, not a fault (chapter 5). The Borg rows come back with the NAS: `docs/operations/backups/README.md` |
+| `dram doctor`: `host-to-host backups are paused until the NAS (decisions/0014): no borgmatic config on this host` | — | information, not a fault (chapter 5). The Borg rows come back with the NAS: `docs/operations/backups/README.md` |
+| `dram doctor`: `the newest backup of <source> in /backup/cabin is <n> days old`, or `/backup is not mounted` | `systemctl status btrbk.service`, `journalctl -u btrbk.service -n 50`, `lsblk -f` | a dead or unplugged backup disk: reseat it, `sudo mount /backup`; then `sudo btrbk -v run` (chapter 5 §4) |
 
 ## 5. Network
 

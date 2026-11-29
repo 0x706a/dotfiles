@@ -23,8 +23,8 @@
 =platforms/arch	Arch Linux	docs/platforms/arch/README.md
 =platforms/windows	Windows	-
 =platforms/wsl	WSL clone	-
+=platforms/bench	Bench OSes	-
 =platforms/macos	macOS	docs/platforms/macos/README.md
-=platforms/bench	Bench OSes	docs/platforms/bench/README.md
 =design	Design	docs/design/README.md
 =design/themes	Themes	docs/design/themes/README.md
 =design/typography	Typography	docs/design/typography/README.md
@@ -72,7 +72,6 @@ bin/check-docs.py	records	-	checks	docs/records/README.md
 docs/platforms/	platforms	-	-	docs/platforms/README.md
 docs/platforms/arch/	platforms	arch	-	docs/platforms/arch/README.md
 docs/platforms/macos/	platforms	macos	-	docs/platforms/macos/README.md
-docs/platforms/bench/	platforms	bench	-	docs/platforms/bench/README.md
 # Arch Linux: the user layer, the installer, roles and lists, the system layer, snapshots, hosts
 /flake.nix	platforms	arch	user-layer	docs/platforms/arch/README.md
 modules/	platforms	arch	user-layer	docs/platforms/arch/README.md
@@ -98,9 +97,10 @@ system/snapper/	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/snapshots-setup.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/dram-snapshot.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/pacman-hooks/*dram-snap-*.hook	platforms	arch	snapshots	docs/platforms/arch/README.md
-# macOS and the bench
+system/disks-setup.sh	platforms	arch	disks	docs/platforms/arch/README.md
+system/sata-disk.sh	platforms	arch	disks	docs/platforms/arch/README.md
+# macOS
 bin/mac-launchd.sh	platforms	macos	lodge	docs/platforms/macos/README.md
-system/bench-disk.sh	platforms	bench	bench-disk	docs/platforms/bench/README.md
 
 # --- Design -----------------------------------------------------------------------------
 docs/design/	design	-	-	docs/design/README.md
@@ -302,6 +302,8 @@ install/lib/bundle.sh	operations	releases	pushes	docs/operations/releases/README
 modules/backup.nix	operations	backups	borgmatic	docs/operations/backups/README.md
 bin/pull-backups.sh	operations	backups	mac-pull	docs/operations/backups/README.md
 system/backup-eva.sh	operations	backups	offline-copy	docs/operations/backups/README.md
+system/btrbk/	operations	backups	btrbk	docs/operations/backups/README.md
+packages/roles/local-backup.txt	operations	backups	btrbk	docs/operations/backups/README.md
 # Quality: the repo checks, the tests, CI
 bin/check.sh	operations	quality	repo-checks	docs/operations/quality/README.md
 /.gitignore	operations	quality	repo-checks	docs/operations/quality/README.md

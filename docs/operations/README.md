@@ -10,7 +10,7 @@ The hosts apply what they receive, and the Mac does not run Home Manager or `dra
 |---|---|
 | [dram CLI](dram/README.md) | `dram` on Arch, the command reference |
 | [Releases and pushes](releases/README.md) | builds, releases, channels, the previous build, pushes to the hosts, the `[dram]` repo's sync, host records |
-| [Backups](backups/README.md) | borgmatic host to host, the Mac's pull, the eva drive; paused until the NAS |
+| [Backups](backups/README.md) | cabin's nightly btrbk backups to its own disk; borgmatic host to host and the Mac's pull, paused until the NAS; the eva drive |
 | [Quality](quality/README.md) | `bin/check.sh`, the tests and their tiers, the register checker, the generators' checks, CI |
 
 ```text
@@ -36,7 +36,7 @@ host:  dram update -> dram doctor
 | fix a host after an update | `dram doctor`, then `dram rollback` | handbook [11](../records/handbook/11-troubleshooting.md), [a host that fell behind](releases/README.md#a-host-that-fell-behind) |
 | set up a new machine | the installer from the Arch ISO | handbook [1](../records/handbook/01-install.md) and [2](../records/handbook/02-first-login.md) |
 | retire or rename a host | `system/decommission.sh --plan`, `bin/forget-host.sh --plan` | handbook [10](../records/handbook/10-teardown.md) and [9](../records/handbook/09-move-or-rename.md) |
-| back up or restore a file | paused until the NAS; the snapshots and a copy by hand until then | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
+| back up or restore a file | on cabin, `sudo btrbk list backups` and a copy out of `/backup/cabin`; elsewhere the snapshots and a copy by hand until the NAS | [Backups](backups/README.md), handbook [5](../records/handbook/05-backup-restore.md) |
 | keep a secret, use the YubiKeys | sops-nix; `dram yubikey` | [Security › Identity](../security/identity/README.md), handbook [8](../records/handbook/08-secrets.md) |
 | reach home from outside | `vpn`, `vpn-down` | [Security › Network](../security/network/README.md) |
 | check what is trusted | `dram doctor --supply`, `bin/repro.sh` | [Security › Software supply](../security/software-supply/README.md) |
@@ -66,7 +66,8 @@ host:  dram update -> dram doctor
 |---|---|
 | [0007](../../decisions/0007-rename-rice-to-dram.md) | the command's name, `dram` |
 | [0008](../../decisions/0008-system-layer-converge.md) | `dram apply` converges the system layer |
-| [0014](../../decisions/0014-backups-paused-until-nas.md) | backups paused until the NAS |
+| [0014](../../decisions/0014-backups-paused-until-nas.md) | host-to-host backups paused until the NAS |
+| [0029](../../decisions/0029-cabin-four-disks.md) | cabin's nightly btrbk backups to its own SATA disk |
 | [D26](../../decisions/log.md#d26) | Nix on the Mac runs in a throwaway container under Colima |
 | [D47](../../decisions/log.md#d47), [D50](../../decisions/log.md#d50) | eva is never wiped; the old disks go once emptied |
 
@@ -74,5 +75,6 @@ host:  dram update -> dram doctor
 
 - 2026-10-13: the repo has no remote, so CI has never run and the hosts receive everything from the Mac.
 - 2026-10-13: backups stay paused until the NAS, and the Crucial P2 still holds keepers to copy off.
+- 2026-11-28: cabin's btrbk is declared; its first run is by hand, and nothing backs up `/data/bulk`.
 - 2026-10-13: the bash completion offers `dram update --aur-only`, which no longer exists.
 - 2026-10-13: `bin/check.sh` §6 does not read pages under `docs/<directorate>/`.

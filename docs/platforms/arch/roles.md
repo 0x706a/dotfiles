@@ -56,6 +56,7 @@ The `builder` role is the exception to "a role is a list": `system/dram-builder-
 | chat | voice and IRC: Mumble and Halloy, the apps only | cabin, lantern |
 | telephony | the Yate lab | cabin, lantern |
 | builder | the `[dram]` package builder | cabin |
+| local-backup | nightly btrbk backups to a disk of the host's own ([Backups](../../operations/backups/README.md)) | cabin |
 
 What each role installs, and why, is on [Toolchain](../../toolchain/README.md): the standard app set of the desktop role, the developer's kit, and one page per profile.
 

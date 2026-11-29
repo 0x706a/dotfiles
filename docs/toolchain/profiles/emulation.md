@@ -186,5 +186,5 @@ If that changes, the decision comes back with a waiver row.
 ## Keep the irreplaceable files
 
 BIOS images, keys and dumps unique to a console (a PS2's `nvm`, an Xbox's MCPX ROM, a Wii's NAND backup) cannot be dumped again if the console dies.
-Backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so copy `/data/emulation/bios` and each console's NAND and keys backup to the offline drive yourself.
+On cabin, btrbk copies `/data/emulation` to the backup disk every night, but in the same box ([Backups](../../operations/backups/README.md)), and host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so copy `/data/emulation/bios` and each console's NAND and keys backup to the offline drive yourself.
 **Never** put them in git or any shared place.

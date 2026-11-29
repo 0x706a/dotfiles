@@ -1404,6 +1404,7 @@ cmd_doctor() {
   else dwarn "no ~/.config/dram/facts.lua" "dram switch  (modules/core.nix writes it)"; fi
 
   sec "backup"
+  doctor_backup_local
   local bm="$HOME/.config/borgmatic.d/main.yaml" peer=""
   if [ -f "$bm" ]; then
     peer="$(grep -oE 'ssh://[^/]+' "$bm" | head -1 | sed 's|ssh://||; s|.*@||')"
@@ -1424,7 +1425,7 @@ print(a[-1]["start"] if a else "")' 2>/dev/null)"
         else dwarn "no archives in the repo on $peer (or repo not initialised)" "borgmatic repo-create --encryption repokey-blake2; dram backup run"; fi
       fi
     else dwarn "backup peer ${peer:-?} unreachable (backups skip quietly while it is off)" "wake $peer; dram backup run"; fi
-  else dinfo "backups are paused until the NAS (decisions/0014): no borgmatic config on this host"; fi
+  else dinfo "host-to-host backups are paused until the NAS (decisions/0014): no borgmatic config on this host"; fi
   local f keyfile="$HOME/.ssh/id_ed25519"
   for f in $keyfile $([ -f "$bm" ] && echo "$HOME/.config/borgmatic/passphrase"); do
     if [ -e "$f" ]; then
@@ -1462,6 +1463,87 @@ print(a[-1]["start"] if a else "")' 2>/dev/null)"
   doctor_declared
   doctor_supply
   doctor_finish
+}
+
+# --- the local backups: btrbk to the backup disk (decisions/0029) ----------------------
+# btrbk runs as root from btrbk.timer and writes into /backup/<host>, root's alone. The
+# timer, its last run, the mounts and their free space are readable as the user; the
+# backups themselves only when sudo needs no prompt (sudo -v first). A backup is named
+# <snapshot_name>.<YYYYMMDD>T<HHMM> (btrbk's timestamp_format long), and the config's
+# snapshot_name lines say which sources there are. DRAM_BTRBK_CONF, DRAM_BACKUP_MNT and
+# DRAM_BULK_MNT stand in for the paths in tests.
+
+# days_from_civil <YYYY> <MM> <DD>: days since 1970-01-01, in shell arithmetic (no date -d)
+days_from_civil() {
+  local y=$((10#$1)) m=$((10#$2)) d=$((10#$3)) era yoe doy
+  [ "$m" -le 2 ] && y=$((y - 1))
+  era=$(((y >= 0 ? y : y - 399) / 400))
+  yoe=$((y - era * 400))
+  doy=$(((153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1))
+  echo $((era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468))
+}
+
+doctor_backup_local() {
+  local conf="${DRAM_BTRBK_CONF:-/etc/btrbk/btrbk.conf}" bmnt="${DRAM_BACKUP_MNT:-/backup}" bulk="${DRAM_BULK_MNT:-/data/bulk}"
+  local role=0 r last n target names name list stamp today y m d mp used free fix
+  grep -q '"local-backup"' "$REPO/modules/hosts/$HOST.nix" 2>/dev/null && role=1
+  if [ "$role" -eq 1 ]; then
+    if systemctl is-enabled -q btrbk.timer 2>/dev/null && systemctl is-active -q btrbk.timer 2>/dev/null; then dok "btrbk.timer enabled: the nightly backup to $bmnt"; else dwarn "btrbk.timer is not enabled and waiting: no nightly backup to $bmnt" "dram apply  (system/units.tsv enables it)"; fi
+    r="$(systemctl show -p Result --value btrbk.service 2>/dev/null)"
+    [ -z "$r" ] || [ "$r" = success ] || dwarn "btrbk.service's last run ended in $r" "journalctl -u btrbk.service -n 50; sudo btrbk -v run"
+    # the timer's stamp outlives a reboot (Persistent=true); with --timestamp=unix it reads @<seconds>
+    last="$(systemctl show -p LastTriggerUSec --value --timestamp=unix btrbk.timer 2>/dev/null)"
+    case "$last" in
+      @[0-9]*)
+        n=$((($(date +%s) - ${last#@}) / 86400))
+        [ "$n" -le 2 ] || dwarn "btrbk.timer last fired $n days ago" "systemctl list-timers btrbk.timer; journalctl -u btrbk.service -n 50"
+        ;;
+    esac
+    if [ ! -r "$conf" ]; then
+      dwarn "no $conf: btrbk has nothing to do" "dram apply  (system/disks-setup.sh installs it)"
+    else
+      target="$(awk '$1 == "target" { print $2; exit }' "$conf")"
+      names="$(awk '$1 == "snapshot_name" { print $2 }' "$conf")"
+      if ! sudo -n true 2>/dev/null; then
+        dinfo "the backups in $target need root to list: sudo -v, then dram doctor again"
+      elif ! list="$(sudo -n ls -1 "$target" 2>/dev/null)"; then
+        dwarn "$target cannot be listed: is $bmnt mounted?" "lsblk -f; sudo bash $REPO/system/disks-setup.sh"
+      else
+        read -r y m d <<<"$(date +'%Y %m %d')"
+        today="$(days_from_civil "$y" "$m" "$d")"
+        for name in $names; do
+          stamp="$(printf '%s\n' "$list" | sed -n "s/^$name\.\([0-9]\{8\}\)T[0-9]\{4\}\(_[0-9]*\)\{0,1\}$/\1/p" | sort | tail -1)"
+          if [ -z "$stamp" ]; then
+            dwarn "no backup of $name in $target yet" "sudo btrbk -v run  (the first run: docs/operations/backups/README.md)"
+            continue
+          fi
+          n=$((today - $(days_from_civil "${stamp:0:4}" "${stamp:4:2}" "${stamp:6:2}")))
+          if [ "$n" -gt 2 ]; then dwarn "the newest backup of $name in $target is $n days old ($stamp)" "journalctl -u btrbk.service -n 50; sudo btrbk -v run"; else dok "$name: newest backup in $target from $stamp"; fi
+        done
+      fi
+    fi
+  fi
+  # the SATA disks' mounts, where this host's fstab has them (system/disks-setup.sh)
+  for mp in "$bmnt" "$bulk"; do
+    if ! findmnt -sn "$mp" >/dev/null 2>&1; then
+      [ "$mp" = "$bmnt" ] && [ "$role" -eq 1 ] && dwarn "$bmnt is not in /etc/fstab: btrbk has no disk to write to" "sudo bash $REPO/system/disks-setup.sh  (dram apply runs it)"
+      continue
+    fi
+    if ! findmnt -n -M "$mp" >/dev/null 2>&1; then
+      dwarn "$mp is not mounted: its SATA disk is missing or failed" "lsblk -f; journalctl -b -u $(systemd-escape -p --suffix=mount "$mp" 2>/dev/null); sudo mount $mp"
+      continue
+    fi
+    used="$(df -P "$mp" 2>/dev/null | awk 'NR == 2 { sub(/%/, "", $5); print $5 }')"
+    case "$used" in '' | *[!0-9]*)
+      dok "$mp mounted"
+      continue
+      ;;
+    esac
+    free=$((100 - used))
+    fix="move something off $mp"
+    [ "$mp" = "$bmnt" ] && fix="sudo btrbk list backups; keep fewer (target_preserve in system/btrbk/btrbk.conf) or move to a bigger disk"
+    if [ "$free" -lt 15 ]; then dwarn "$mp has $free % free" "$fix"; else dok "$mp mounted, $free % free"; fi
+  done
 }
 
 # --- boot on a machine install/arch-install.sh made (decisions/0011) -----------------

@@ -226,8 +226,9 @@ Always-on: `sudo systemctl enable --now wg-quick@home`. A desktop on the LAN nee
 ## 13. Backups: paused
 
 Host-to-host Borg backups and the Mac's nightly pull are **off until the NAS arrives**
-(`decisions/0014-backups-paused-until-nas.md`): `dram doctor` says `backups are
-paused until the NAS`. Until then the data pools (`/data/*`, kept across reinstalls) and the
+(`decisions/0014-backups-paused-until-nas.md`): `dram doctor` says `host-to-host backups are
+paused until the NAS`. cabin backs itself up to its own SATA disk every night with btrbk,
+whose first run is by hand (chapter 5 §4). Elsewhere the data pools (`/data/*`, kept across reinstalls) and the
 git repos (this one, `~/documents/vault`, `~/documents/finance`, pulled to the Mac) are what survives a disk.
 
 ## Done when

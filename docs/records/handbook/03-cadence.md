@@ -4,7 +4,7 @@ What to run, how often, what healthy output looks like, and which timer already
 does it. Nothing updates unattended: the timers trim, re-rank mirrors, scan and
 snapshot; `dram update` is yours. Every pacman transaction takes a pre/post snapshot of
 `/` and a boot entry for it (`decisions/0011-disk-boot-secure-boot-snapshots.md`).
-Backups are paused until the NAS (`decisions/0014-backups-paused-until-nas.md`). Depth: `docs/platforms/arch/system-hooks.md` (every timer and
+cabin's btrbk backs up to its own SATA disk at midnight (`decisions/0029-cabin-four-disks.md`); host-to-host backups are paused until the NAS (`decisions/0014-backups-paused-until-nas.md`). Depth: `docs/platforms/arch/system-hooks.md` (every timer and
 hook), `docs/operations/dram/README.md` (every subcommand), `docs/commands.md` (which command when).
 
 ## Before you start

@@ -10,7 +10,7 @@ Adding a host is adding its file ([The host file](../../docs/platforms/arch/inst
 
 | File | Host |
 |---|---|
-| `cabin.nix` | the bench: an AMD and NVIDIA desktop with every role but the opt-in ml-cuda |
+| `cabin.nix` | the desktop, AMD and NVIDIA, with every role but the opt-in ml-cuda |
 | `lantern.nix` | the laptop |
 | `campfire.nix` | the recorder, a desktop not installed yet |
 

@@ -6,7 +6,7 @@ and Hyprland behind ly. The same steps install any machine; where cabin, lantern
 campfire differ, the step says so. The decisions behind it: `decisions/0010-install-path.md`
 (the install script), `decisions/0011-disk-boot-secure-boot-snapshots.md` (disk, boot,
 Secure Boot, snapshots), `decisions/0009-roles-and-host-shape.md` (roles),
-`decisions/0017-cabin-bench-layout.md` (cabin's four disks, also `docs/platforms/bench/README.md`).
+`decisions/0029-cabin-four-disks.md` (cabin's four disks, also `docs/platforms/arch/disks.md`).
 
 ## Before you start
 
@@ -57,6 +57,10 @@ Enter setup (Del or F2 on most boards):
 | TPM | on (fTPM on AMD, PTT on Intel) | the laptop's disk unlock |
 
 Save, and boot the stick from the one-time boot menu (F12 on most boards, F11 on MSI): its UEFI entry.
+
+cabin: its two SATA SSDs, `dram-backup` and `dram-bulk`, are Arch's too, but the installer
+is never given them, so they keep the backups and the bulk storage across a reinstall; a new
+one is laid out from Arch afterwards with `system/sata-disk.sh` (`docs/platforms/arch/disks.md`).
 
 ## 3. Boot the ISO and get online
 
@@ -123,7 +127,7 @@ and every command it would run as `[dry-run] …`. Read the disk lines. Then the
 per machine:
 
 ```sh
-# cabin — two NVMe; the SATA disks are refused or untouched
+# cabin — two NVMe; the SATA disks (dram-backup, dram-bulk) are not touched
 bash install/arch-install.sh --preset bench --hostname cabin \
   --disk /dev/disk/by-id/nvme-<NVMe 1> --work-disk /dev/disk/by-id/nvme-<NVMe 2>
 # lantern — its login is ranger (modules/hosts/lantern.nix)
@@ -284,7 +288,8 @@ sudo ls /efi/EFI/Linux/                      # arch-linux.efi, arch-linux-fallba
 ```
 
 Expected now, not defects: `[dram]` names reported missing until the repo is synced
-(chapter 7), the yubikeys section until chapter 2, and `backups are paused until the NAS`.
+(chapter 7), the yubikeys section until chapter 2, and `host-to-host backups are paused until the NAS`;
+on cabin, `no backup of home in /backup/cabin yet` until btrbk's first run (chapter 5 §4).
 
 ## Done when
 

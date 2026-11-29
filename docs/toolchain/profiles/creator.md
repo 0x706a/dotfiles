@@ -126,7 +126,7 @@ If `/dev/video10` is missing after a reboot, `dkms status` and `sudo modprobe v4
 A raw hour takes about 13 to 15 GB: the 1440p60 HEVC screen, the webcam and four audio tracks.
 Recordings go to `/data/recordings`, its own subvolume on the data pool.
 `system/creator-setup.sh`, a `dram apply` hook, gives it to the main user and links it as `~/videos/recordings`, where `SUPER+SHIFT+R`'s clips land too.
-Backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so a raw take exists once: keep a second copy of anything you cannot record again.
+On cabin, btrbk copies `/data/recordings` to the backup disk every night, in the same box ([Backups](../../operations/backups/README.md)); host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so on another host a raw take exists once: keep a second copy of anything you cannot record again.
 
 Kdenlive with proxies edits 1440p and 4K.
 Finals render with the CPU encoders (x264, x265, SVT-AV1), and NVENC is for drafts.

@@ -35,6 +35,7 @@ The hooks this division owns:
 | `system/maintenance.sh` | base | auto | the pacman upkeep below |
 | `system/snapshots-setup.sh` | base | auto | snapper, the snapshot pacman hooks, a boot entry per snapshot ([Boot chain](boot-chain.md#snapshots)) |
 | `system/uki-presets.sh` | base | auto | a UKI for every installed kernel |
+| `system/disks-setup.sh` | base | auto | the SATA disks by label into fstab, `nofail`; with `local-backup`, btrbk's pool mounts and files ([Disks](disks.md)) |
 | `system/boot-screens-setup.sh` | desktop | ask | rEFInd, the splash, the greeter, one Hyprland session ([Boot chain](boot-chain.md)) |
 
 The firewall, Secure Boot, TPM2 and YubiKey rows are [Security](../../security/README.md)'s; the `[dram]` repo, Flatpak, builder and role setup rows are [Toolchain](../../toolchain/README.md)'s.

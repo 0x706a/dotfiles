@@ -534,19 +534,19 @@ Decided 2026-10-12 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), 
 
 Proposed: on the bench disk each OS gets its own ESP, Arch keeps the firmware's boot variables, installs run in a VM first, and the order is Debian, NixOS, then Fedora 45.
 
-Open since 2026-10-12 · Platforms › Bench OSes · [ADR 0017](0017-cabin-bench-layout.md)
+Superseded by [ADR 0029](0029-cabin-four-disks.md) on 2026-11-28 · Platforms · [ADR 0017](0017-cabin-bench-layout.md)
 
 ### D82
 
 Proposed: NixOS signs its boot files with its own db key.
 
-Open since 2026-10-12 · Platforms › Bench OSes · [ADR 0017](0017-cabin-bench-layout.md)
+Superseded by [ADR 0029](0029-cabin-four-disks.md) on 2026-11-28 · Platforms · [ADR 0017](0017-cabin-bench-layout.md)
 
 ### D83
 
 The bench OSes start on nouveau for the GPU.
 
-Decided 2026-10-12 · Platforms › Bench OSes · [ADR 0017](0017-cabin-bench-layout.md)
+Superseded by [ADR 0029](0029-cabin-four-disks.md) on 2026-11-28 · Platforms · [ADR 0017](0017-cabin-bench-layout.md)
 
 ### D84
 
@@ -768,7 +768,7 @@ Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · `pac
 
 Proposed: the TeamSpeak 6 Flatpak on the bench falls under TeamSpeak's waiver ([D46](#d46)).
 
-Open since 2026-10-12 · Security › Software supply · no register row yet
+Superseded by [ADR 0029](0029-cabin-four-disks.md) on 2026-11-28 · Security › Software supply · no register row
 
 ### D120
 

@@ -8,6 +8,7 @@ This division installs it from a blank disk, decides which packages each host ge
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Install](install.md) | puts Arch on a blank disk from the ISO, then bootstraps it into a dram host at first boot | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/` | yes, after changing the user, time zone and mirrors ([install/README.md](../../../install/README.md)) |
+| [Disks](disks.md) | cabin's four disks: the pools on the NVMe pair, the SATA SSDs for backups and bulk storage, their fstab lines, and laying a SATA disk out again | `system/disks-setup.sh`, `system/sata-disk.sh` | yes, after changing the labels and mount points ([system/README.md](../../../system/README.md)) |
 | [Roles](roles.md) | turns a host file and the detected hardware into the package lists the host installs | `modules/hosts/`, `install/lib/roles.sh`, `packages/*.txt`, `packages/roles/*.txt` | yes, with your own lists ([packages/README.md](../../../packages/README.md)) |
 | [System hooks](system-hooks.md) | what `dram apply` converges beside the packages: the role scripts, files in `/etc`, enabled units, pacman hooks and timers | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/` | `maintenance.sh` does; the tables need `dram` ([system/README.md](../../../system/README.md)) |
 | [Boot chain](boot-chain.md) | rEFInd in front of signed UKIs, the Plymouth splash, the ly greeter, snapshots with their own boot entries | `system/boot-screens-setup.sh` and the scripts it runs, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/uki-presets.sh` | yes, on the UKI layout the installer makes |
@@ -38,7 +39,7 @@ Every module, its job and the branch that documents it are listed in [modules/RE
 
 | Host | Record |
 |---|---|
-| cabin | [inventory/cabin/README.md](../../../inventory/cabin/README.md): board, disks, boot, the case display, monitors |
+| cabin | [inventory/cabin/README.md](../../../inventory/cabin/README.md): board, disks ([Disks](disks.md)), boot, the case display, monitors |
 | lantern | [inventory/lantern/README.md](../../../inventory/lantern/README.md): the laptop's old install, until the reinstall |
 | campfire | [inventory/campfire/README.md](../../../inventory/campfire/README.md): not installed yet |
 

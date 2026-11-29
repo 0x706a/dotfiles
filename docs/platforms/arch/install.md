@@ -12,7 +12,7 @@ Two scripts take a machine from a blank disk to a dram host.
 | Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/roles.sh`, `install/lib/bundle.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-clone.sh`, `system/locale-setup.sh` |
 | Runs on | every Arch host |
 | Needs | the Arch ISO 2026.10.01 that `install/iso.pin` names, tested 2026-10 in the VM tests and on cabin |
-| Decided in | [decision 0010](../../../decisions/0010-install-path.md) (the script), [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (disk, boot, snapshots), [decision 0017](../../../decisions/0017-cabin-bench-layout.md) (cabin's disks) |
+| Decided in | [decision 0010](../../../decisions/0010-install-path.md) (the script), [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (disk, boot, snapshots), [decision 0029](../../../decisions/0029-cabin-four-disks.md) (cabin's disks) |
 
 ## How it works
 
@@ -33,7 +33,7 @@ It records what it did in `/etc/dram/install-facts.env`, which bootstrap reads i
 | Preset | For | Layout |
 |---|---|---|
 | `desktop` | campfire and other single-disk desktops | ESP 4 GiB at `/efi`, a btrfs system pool of 256 GiB, a btrfs data pool on the rest, no LUKS |
-| `bench` | cabin ([decision 0017](../../../decisions/0017-cabin-bench-layout.md)) | NVMe 1: ESP 4 GiB, system pool 512 GiB, data pool; NVMe 2: one work pool; no LUKS |
+| `bench` | cabin ([decision 0029](../../../decisions/0029-cabin-four-disks.md)) | NVMe 1: ESP 4 GiB, system pool 512 GiB, data pool; NVMe 2: one work pool; no LUKS |
 | `laptop` | lantern | ESP 4 GiB, LUKS2 with btrfs on the rest, a swapfile the size of RAM for hibernation |
 | `admin` | a homelab admin box | ESP 2 GiB, LUKS2 with one btrfs pool |
 | `vm-test` | the VM install test (`tests/install-vm.sh`) | ESP 1 GiB, a 12 GiB system pool and a data pool, serial console |
@@ -41,7 +41,7 @@ It records what it did in `/etc/dram/install-facts.env`, which bootstrap reads i
 The data pool (`/data/games`, `/data/emulation`, `/data/recordings`) and cabin's work pool (`/data/vm`, `/data/ml`, `/data/scratch`, containers) are separate filesystems, so a reinstall could keep them.
 The installer still wipes every disk it is given: copy what matters off first ([handbook chapter 5](../../records/handbook/05-backup-restore.md)).
 
-cabin's Arch goes on its two NVMe disks, from the ISO:
+cabin's Arch goes on its two NVMe disks, from the ISO; its two SATA SSDs, the backups and the bulk storage, are never given to the installer and keep what they hold ([Disks](disks.md)):
 
 ```sh
 bash install/arch-install.sh --preset bench --hostname cabin --user pj \

@@ -1983,31 +1983,6 @@ exit:   0 ok · 1 drive not mounted or borg failed · 2 bad usage
 see:    docs/operations/backups/README.md
 ```
 
-### `bench-disk.sh`
-
-invoked by: by hand
-
-```
-usage: bench-disk.sh --disk PATH [--dry-run] [--yes-wipe SERIAL]
-
-Lays out cabin's test-bench disk (the 2 TB SATA SSD, decisions/0017) from Arch, before
-Debian, Fedora and NixOS are installed onto it: GPT with a 2 GiB FAT32 boot partition the
-three share (label BENCH-ESP) and one empty partition per OS (GPT names bench-debian,
-bench-fedora, bench-nixos, ~500 GiB each) plus bench-spare (the rest, for the next one).
-Each installer then only picks its partition and mounts BENCH-ESP without formatting it
-(docs/platforms/bench/README.md). Wipes the disk: it is listed, a disk holding Windows or Arch's own ESP
-(/efi) is refused, and you type its serial. Root, unless --dry-run.
-
-  --disk PATH        the 2 TB SATA SSD, ideally /dev/disk/by-id/ata-...
-  --slot-gib N       size of each OS partition (default 500)
-  --yes-wipe SERIAL  confirm without the prompt (tests)
-  -n, --dry-run      print the commands
-  -h, --help         this text
-
-exit: 0 ok · 1 refused or a step failed · 2 bad usage
-see: decisions/0017-cabin-bench-layout.md, docs/platforms/bench/README.md
-```
-
 ### `boot-screens-setup.sh`
 
 invoked by: by hand
@@ -2091,6 +2066,43 @@ only for /srv/dram and the chroot.
 
 exit: 0 ok · 1 refused (no terminal, name mismatch, not a dram host) · 2 bad usage
 see: docs/records/handbook/10-teardown.md
+```
+
+### `disks-setup.sh`
+
+invoked by: by hand
+
+```
+usage: disks-setup.sh [--dry-run]
+
+Mounts the SATA SSDs that system/sata-disk.sh lays out, each found by its btrfs label
+and written to /etc/fstab by UUID (decisions/0029): dram-bulk's @bulk subvolume at
+/data/bulk, owned by the main user, and dram-backup's top level at /backup, root's
+alone (0700), with the directory /backup/<host> for this host's backups. Both lines
+carry nofail and a 10 s device timeout, so a dead or missing SATA disk never holds up
+a boot. On a host with the local-backup role it also makes the top level of each pool
+system/btrbk/btrbk.conf names reachable at /run/btrbk/<label> (an automount of
+subvolid=5, unmounted after 10 idle minutes), with btrbk's snapshot directory
+btrbk_snapshots at each top level, and installs btrbk.conf and the btrbk.service
+drop-in from system/btrbk/ (system/files.tsv; system/units.tsv enables the timer).
+
+Each fstab line it owns sits under a marker comment, "# dram disks-setup: <key> ...".
+A correct line is left alone, a stale one is replaced where it stands, and every other
+line is kept as it is; a mount point that already has a line of its own is skipped
+with a warning, and so is a label that two filesystems carry. A disk that is absent is
+skipped with a note, and its line, if there is one, stays. The new fstab must pass
+findmnt --verify before it replaces the old one, which is kept as fstab.bak-<stamp>;
+then systemctl daemon-reload, and what it added is mounted. Idempotent; a `dram apply`
+hook on every host (system/apply-hooks.tsv). Root, unless --dry-run.
+
+  -n, --dry-run   print what would change, fstab as a diff
+  -h, --help      this text
+
+env: DRAM_USER (default: the sudo caller, else pj), DRAM_HOST (default: /etc/hostname);
+     for tests, DRAM_FSTAB (default /etc/fstab) and DRAM_ROOT (default empty: a prefix
+     for the directories and files it writes)
+exit: 0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
+see: decisions/0029-cabin-four-disks.md, docs/platforms/arch/disks.md, docs/operations/backups/README.md
 ```
 
 ### `dram-builder-setup.sh`
@@ -2598,6 +2610,39 @@ Run by system/boot-screens-setup.sh (a `dram apply` hook). Root, unless --dry-ru
 exit: 0 ok · 1 not root, no UKIs on the ESP, Secure Boot on without sbctl keys, or a
       step failed · 2 bad usage
 see: docs/platforms/arch/boot-chain.md
+```
+
+### `sata-disk.sh`
+
+invoked by: by hand
+
+```
+usage: sata-disk.sh --role bulk|backup --disk PATH [--dry-run] [--yes-wipe SERIAL]
+
+Lays out one of cabin's SATA SSDs again, from Arch, in the shape both were given on
+2026-11-28 (decisions/0029): a GPT with one Linux partition from 1 MiB to the end,
+named for the role, and on it a btrfs filesystem of the same label.
+  bulk    dram-bulk, with the subvolume @bulk owned by the main user; system/disks-setup.sh
+          mounts it at /data/bulk
+  backup  dram-backup, its top level root's alone (0700) with the directory <host>/
+          (root, 0700) in it; system/disks-setup.sh mounts the top level at /backup, and
+          btrbk writes into /backup/<host>
+It wipes the disk, so it lists it first and refuses one with anything on it mounted or
+in use, one that carries a dram-* or an ESP label (a disk of this layout already, or
+Arch's), one that holds Arch's ESP, and one that holds NTFS or BitLocker; then it wants
+the disk's serial typed. It uses sfdisk, which an installed host has, where
+install/arch-install.sh uses sgdisk from the ISO. Root, unless --dry-run. Afterwards
+`dram apply` (or sudo bash system/disks-setup.sh) mounts it.
+
+  --role bulk|backup  what the disk becomes
+  --disk PATH         the whole disk, ideally /dev/disk/by-id/ata-...
+  --yes-wipe SERIAL   confirm the wipe without the prompt (tests)
+  -n, --dry-run       print the commands; the refusals still apply
+  -h, --help          this text
+
+env: DRAM_USER (default: the sudo caller, else pj), DRAM_HOST (default: /etc/hostname)
+exit: 0 ok · 1 refused or a step failed · 2 bad usage
+see: decisions/0029-cabin-four-disks.md, docs/platforms/arch/disks.md
 ```
 
 ### `secrets-bootstrap.sh`

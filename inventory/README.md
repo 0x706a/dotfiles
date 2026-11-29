@@ -43,7 +43,7 @@ The one line that depends on where it runs is `session:` in `hardware.txt`: `tty
 
 | Host | Record |
 |---|---|
-| [cabin](cabin/README.md) | the desktop and bench; harvested 2026-10-11 after its reinstall |
+| [cabin](cabin/README.md) | the desktop; harvested 2026-10-11 after its reinstall |
 | [lantern](lantern/README.md) | the travel laptop's old install, until it is reinstalled |
 | [campfire](campfire/README.md) | not installed |
 

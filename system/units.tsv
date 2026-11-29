@@ -21,3 +21,4 @@ bluetooth.service	desktop	Bluetooth
 pcscd.socket	desktop	smart-card access for the YubiKeys' PIV (age-plugin-yubikey, ykman piv; docs/security/identity/yubikeys.md)
 snapper-cleanup.timer	base	snapshot retention (system/snapper/root, home)
 snapper-timeline.timer	base	the /home daily/weekly snapshots
+btrbk.timer	local-backup	the nightly btrfs backups to /backup/<host> (system/btrbk/btrbk.conf, decisions/0029)

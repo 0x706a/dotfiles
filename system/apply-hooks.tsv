@@ -17,6 +17,7 @@ desktop	system/flatpak-setup.sh	auto	post	the Flathub remote, the tracked apps, 
 builder	system/dram-builder-setup.sh	ask	post	the clean build chroot and /srv/dram
 base	system/snapshots-setup.sh	auto	post	snapper configs, the dram-snapshot helper + pacman hooks, snapshot boot entries
 base	system/uki-presets.sh	auto	post	a UKI for every installed kernel (cabin's linux-lts); additive, the running kernel's UKI is not touched
+base	system/disks-setup.sh	auto	post	the SATA disks by label into fstab, nofail: dram-bulk at /data/bulk, dram-backup at /backup; with local-backup, btrbk's pool mounts and config (decisions/0029)
 base	system/secureboot-setup.sh	ask	post	sbctl keys + Microsoft's, signed systemd-boot + UKIs; enrolls only in Setup Mode
 base	system/tpm2-enroll.sh	ask	post	LUKS2 laptops: TPM2 (PCR 7) + PIN + recovery key; after Secure Boot is on
 base	system/fido2-enroll.sh	ask	post	LUKS2 laptops: the plugged-in YubiKey as a second way in beside TPM2 + PIN (one key per run)

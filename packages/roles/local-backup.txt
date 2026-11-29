@@ -1,0 +1,10 @@
+# role: local-backup: nightly btrfs backups to a disk of the host's own (decisions/0029).
+# btrbk snapshots the subvolumes system/btrbk/btrbk.conf names and sends them to
+# /backup/<host>; system/disks-setup.sh mounts the disk and installs the config, and
+# system/units.tsv enables btrbk.timer. cabin alone has it: the config names cabin's pools
+# and /backup/cabin.
+# Read by install/lib/roles.sh for every host whose modules/hosts/<name>.nix lists the role
+# in `roles` (decisions/0009). One name per line, own-line comments only; a name may appear
+# in ONE packages list (bin/check.sh §3).
+
+btrbk

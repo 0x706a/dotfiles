@@ -25,10 +25,10 @@ A number of either kind is never reused, and a superseded decision stays, linked
 | [0011](0011-disk-boot-secure-boot-snapshots.md) | btrfs with bootable snapshots, signed UKIs, and Secure Boot with my keys and Microsoft's | accepted 2026-10-11 · amended 2026-10-12 · amended 2026-11-28 | Security › Boot trust |
 | [0012](0012-gaming-mode.md) | Two gaming modes at the login screen, Big Picture in Hyprland by default | accepted 2026-10-11 | Toolchain › Profiles |
 | [0013](0013-software-rules-and-waivers.md) | Every package passes three rules or carries a waiver | accepted 2026-10-10 · amended 2026-11-28 | Security › Software supply |
-| [0014](0014-backups-paused-until-nas.md) | Host-to-host backups are paused until the NAS | accepted 2026-10-11 · amended 2026-10-19 | Operations › Backups |
+| [0014](0014-backups-paused-until-nas.md) | Host-to-host backups are paused until the NAS | accepted 2026-10-11 · amended 2026-11-28 | Operations › Backups |
 | [0015](0015-containers-podman.md) | Rootless Podman by default, Docker by role, Colima on the Mac | accepted 2026-10-11 | Toolchain › Development |
 | [0016](0016-emulation-set-and-flatpak.md) | An EmuDeck-equivalent emulator set, compliant, mostly from Flathub | accepted 2026-10-11 · amended 2026-10-11 | Toolchain › Profiles |
-| [0017](0017-cabin-bench-layout.md) | cabin is the bench, one operating system per disk | accepted 2026-10-11 · amended 2026-10-12 | Platforms › Bench OSes |
+| [0017](0017-cabin-bench-layout.md) | cabin is the bench, one operating system per disk | superseded by 0029 2026-11-28 · accepted 2026-10-11 · amended 2026-10-12 | Platforms › Arch Linux |
 | [0018](0018-one-flake-every-machine.md) | One flake for every machine | proposed 2026-10-11 · amended 2026-10-12 · amended 2026-11-28 | Platforms |
 | [0019](0019-yubikeys.md) | Two YubiKeys for SSH, the second factor, secrets and lantern's disk | accepted 2026-10-11 | Security › Identity |
 | [0020](0020-windows-from-the-flake.md) | Windows from the flake, roles rendered to winget configuration | superseded by D222 2026-11-28 · accepted 2026-10-12 · amends 0018 · amended 2026-10-19 | Platforms › Windows |
@@ -39,6 +39,7 @@ A number of either kind is never reused, and a superseded decision stays, linked
 | [0026](0026-clean-windows.md) | Clean Windows, a declared list of what it must not have | superseded by D222 2026-11-28 · accepted 2026-10-12 | Platforms › Windows |
 | [0027](0027-case-display.md) | The case display runs my own code on both OSes | accepted 2026-10-12 · amended 2026-11-28 | Design › Shell & bars |
 | [0028](0028-tidy-names.md) | A file is named for its subject, and every rename is listed here | accepted 2026-10-20 | Office of Records |
+| [0029](0029-cabin-four-disks.md) | cabin is Arch on four disks: the SATA SSDs back up and hold bulk | accepted 2026-11-28 · supersedes 0017 · amends 0014 | Platforms › Arch Linux |
 
 ## Open decisions
 
@@ -49,10 +50,7 @@ Decisions that wait on me, oldest first.
 | [D70](log.md#d70): Proposed: restore cabin's dbx from Arch, after a preflight over every binary on the ESPs, before BitLocker and before the anti-cheat tests. | 2026-10-12 | Security › Boot trust |
 | [D71](log.md#d71): Proposed: either Arch's KEK alone, so that only Arch can change db and dbx, or Arch's KEK beside Microsoft's, with Windows' opt-outs and detection. | 2026-10-12 | Security › Boot trust |
 | [D72](log.md#d72): Proposed: keep `PK.key` and `KEK.key` offline, and bring them back to cabin only for a db or KEK change. | 2026-10-12 | Security › Boot trust |
-| [D81](log.md#d81): Proposed: on the bench disk each OS gets its own ESP, Arch keeps the firmware's boot variables, installs run in a VM first, and the order is Debian, NixOS, then Fedora 45. | 2026-10-12 | Platforms › Bench OSes |
-| [D82](log.md#d82): Proposed: NixOS signs its boot files with its own db key. | 2026-10-12 | Platforms › Bench OSes |
 | [D117](log.md#d117): Proposed: efitools gets a Community waiver for the boot-trust scripts alone, re-checked in 2027-10, so the repo needs no cryptography code of its own. | 2026-10-12 | Security › Software supply |
-| [D119](log.md#d119): Proposed: the TeamSpeak 6 Flatpak on the bench falls under TeamSpeak's waiver ([D46](log.md#d46)). | 2026-10-12 | Security › Software supply |
 | [D120](log.md#d120): Proposed: the NVIDIA userspace waiver widens to the bench, and to WSL if the clone takes the ml role. | 2026-10-12 | Security › Software supply |
 | [D128](log.md#d128): Proposed: a work-mandated waiver class, like the course-mandated one ([D6](log.md#d6)), for closed tools an employer requires. | 2026-10-12 | Security › Software supply |
 
@@ -60,12 +58,11 @@ Decisions that wait on me, oldest first.
 
 | Owner | Records | Decisions |
 |---|---|---|
-| Platforms | [0018](0018-one-flake-every-machine.md) | [D222](log.md#d222), [D230](log.md#d230) |
-| Platforms › Arch Linux | [0001](0001-approach.md), [0002](0002-replication-scope.md), [0004](0004-module-split.md), [0006](0006-flake-layout.md), [0008](0008-system-layer-converge.md), [0009](0009-roles-and-host-shape.md), [0010](0010-install-path.md) | [D9](log.md#d9), [D15](log.md#d15), [D16](log.md#d16), [D17](log.md#d17), [D18](log.md#d18), [D25](log.md#d25), [D66](log.md#d66), [D210](log.md#d210), [D213](log.md#d213), [D224](log.md#d224) |
+| Platforms | [0018](0018-one-flake-every-machine.md) | [D81](log.md#d81), [D82](log.md#d82), [D83](log.md#d83), [D222](log.md#d222), [D230](log.md#d230) |
+| Platforms › Arch Linux | [0001](0001-approach.md), [0002](0002-replication-scope.md), [0004](0004-module-split.md), [0006](0006-flake-layout.md), [0008](0008-system-layer-converge.md), [0009](0009-roles-and-host-shape.md), [0010](0010-install-path.md), [0017](0017-cabin-bench-layout.md), [0029](0029-cabin-four-disks.md) | [D9](log.md#d9), [D15](log.md#d15), [D16](log.md#d16), [D17](log.md#d17), [D18](log.md#d18), [D25](log.md#d25), [D66](log.md#d66), [D210](log.md#d210), [D213](log.md#d213), [D224](log.md#d224) |
 | Platforms › Windows | [0020](0020-windows-from-the-flake.md), [0023](0023-windows-own-esp-and-boot-order.md), [0026](0026-clean-windows.md) | [D11](log.md#d11), [D44](log.md#d44), [D51](log.md#d51), [D52](log.md#d52), [D59](log.md#d59), [D63](log.md#d63), [D64](log.md#d64), [D65](log.md#d65), [D67](log.md#d67), [D68](log.md#d68), [D133](log.md#d133), [D134](log.md#d134), [D136](log.md#d136), [D139](log.md#d139), [D140](log.md#d140), [D142](log.md#d142), [D144](log.md#d144), [D152](log.md#d152), [D154](log.md#d154), [D158](log.md#d158), [D162](log.md#d162), [D165](log.md#d165), [D170](log.md#d170), [D177](log.md#d177), [D182](log.md#d182), [D185](log.md#d185), [D186](log.md#d186), [D187](log.md#d187), [D188](log.md#d188), [D191](log.md#d191), [D192](log.md#d192), [D193](log.md#d193), [D194](log.md#d194), [D195](log.md#d195), [D196](log.md#d196), [D197](log.md#d197), [D198](log.md#d198), [D199](log.md#d199), [D200](log.md#d200), [D201](log.md#d201), [D203](log.md#d203), [D204](log.md#d204), [D205](log.md#d205), [D206](log.md#d206), [D211](log.md#d211) |
 | Platforms › WSL clone | [0021](0021-wsl-clone.md) | [D54](log.md#d54), [D55](log.md#d55), [D56](log.md#d56), [D57](log.md#d57), [D58](log.md#d58), [D77](log.md#d77), [D78](log.md#d78), [D80](log.md#d80), [D141](log.md#d141), [D178](log.md#d178), [D179](log.md#d179), [D181](log.md#d181), [D228](log.md#d228) |
 | Platforms › macOS | none | [D43](log.md#d43) |
-| Platforms › Bench OSes | [0017](0017-cabin-bench-layout.md) | [D81](log.md#d81), [D82](log.md#d82), [D83](log.md#d83) |
 | Design › Themes | [0025](0025-one-look-on-every-os.md) | [D84](log.md#d84), [D87](log.md#d87), [D171](log.md#d171), [D172](log.md#d172), [D173](log.md#d173), [D183](log.md#d183), [D229](log.md#d229) |
 | Design › Typography | none | [D85](log.md#d85) |
 | Design › Iconography | none | [D88](log.md#d88), [D91](log.md#d91), [D132](log.md#d132), [D135](log.md#d135) |

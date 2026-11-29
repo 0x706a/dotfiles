@@ -1,8 +1,11 @@
 # 0017: cabin is the bench, one operating system per disk
 
-[Platforms › Bench OSes](../docs/platforms/bench/README.md) · accepted 2026-10-11 · amended 2026-10-12
+[Platforms › Arch Linux](../docs/platforms/arch/disks.md) · superseded by 0029 2026-11-28 · accepted 2026-10-11 · amended 2026-10-12
 
 Each operating system on cabin owns a disk and boots from its own ESP, and this repo manages only Arch there; the cost is four disks and the firmware menu or rEFInd to switch.
+
+Superseded on 2026-11-28 by [0029](0029-cabin-four-disks.md): the bench was never installed, the SATA SSDs are Arch's backup and bulk disks, and test systems will run in VMs on cabin's KVM.
+The record below is kept as it was decided.
 
 ## Context
 
@@ -26,7 +29,7 @@ Windows is waived (FOSS rule) because not everything runs on Linux ([D148](log.m
   firmware menu or `dram boot-to windows|debian|fedora|nixos` (a one-time `BootNext`).
 - **Install order:** Windows first, on its disk alone (Windows Setup puts its boot files on
   any ESP it finds); Arch with `install/arch-install.sh --preset bench --disk <NVMe 1>
-  --work-disk <NVMe 2>`; then `system/bench-disk.sh` lays out the SATA 2 TB disk from Arch;
+  --work-disk <NVMe 2>`; then `bench-disk.sh` lays out the SATA 2 TB disk from Arch;
   then Debian, Fedora, NixOS onto their labelled partitions, each mounting `BENCH-ESP`
   unformatted.
 - **Secure Boot** stays on: Debian and Fedora boot through Microsoft-signed shim (the
@@ -69,3 +72,4 @@ Decided: the bench starts on the open-source nouveau GPU driver ([D83](log.md#d8
 
 - 2026-10-11: accepted: I chose the layout; the Arch half passes the VM install test with `--bench`.
 - 2026-10-12: amended: Windows' own ESP made in place ([0023](0023-windows-own-esp-and-boot-order.md)); rEFInd in front again ([0011](0011-disk-boot-secure-boot-snapshots.md)); the bench changes above proposed.
+- 2026-11-28: superseded by [0029](0029-cabin-four-disks.md): the 870 EVO holds the backups and the MX500 bulk storage; the bench page and `bench-disk.sh` went, and the bench's open proposals with them.

@@ -2,14 +2,14 @@
 
 [Platforms](../../docs/platforms/README.md) › [Host records](../README.md) › cabin
 
-The desktop: every role but ml-cuda, the `[dram]` package builder, and the bench for every operating system ([decision 0017](../../decisions/0017-cabin-bench-layout.md)).
-Arch was reinstalled from a blank disk on 2026-10-11; Windows 11 ran beside it on its own disk from 2026-10-12 until that disk was wiped on 2026-11-28.
+The desktop: every role but ml-cuda, the `[dram]` package builder, and Arch on all four of its disks, one of them for its own nightly backups ([decision 0029](../../decisions/0029-cabin-four-disks.md)).
+Arch was reinstalled from a blank disk on 2026-10-11; Windows 11 ran beside it on its own disk from 2026-10-12 until that disk was wiped and reused on 2026-11-28.
 
 | | |
 |---|---|
 | Board | MSI B550 (MS-7C56), BIOS 07/22/2026; Del for setup, F7 for advanced, F11 for the boot menu |
 | CPU / GPU | AMD Ryzen 9 5950X (no integrated GPU) / NVIDIA RTX 3080 Ti (`nvidia-open`, `nvidia-open-lts`; early KMS, `nvidia_drm.modeset=1`) |
-| Disks | 990 PRO 2 TB (the CPU's slot, PCIe 4): ESP 4 GiB at `/efi`, btrfs system pool 512 GiB, data pool; 990 EVO Plus 2 TB (the chipset's slot, PCIe 3): the work pool; 870 EVO 2 TB SATA: the bench, blank until `system/bench-disk.sh`; MX500 1 TB SATA: Windows 11 with its own ESP, labeled WIN-ESP ([Bench OSes](../../docs/platforms/bench/README.md)) |
+| Disks | 990 PRO 2 TB (the CPU's slot, PCIe 4): ESP 4 GiB at `/efi`, btrfs system pool `dram-sys` 512 GiB, data pool `dram-data`; 990 EVO Plus 2 TB (the chipset's slot, PCIe 3): the work pool `dram-work`; 870 EVO 2 TB SATA: `dram-backup`, its top level at `/backup`, btrbk's nightly backups in `/backup/cabin`; MX500 1 TB SATA: `dram-bulk`, `@bulk` at `/data/bulk`, with what was kept from Windows in `archive/cabin-win-2026-11-28/`; both SATA SSDs laid out by hand on 2026-11-28, each a GPT with one partition named like its btrfs label ([Disks](../../docs/platforms/arch/disks.md)) |
 | Boot | rEFInd in front of systemd-boot, signed UKIs for `linux` and `linux-lts` with their fallbacks and snapshot entries ([Boot chain](../../docs/platforms/arch/boot-chain.md)); Secure Boot with my keys, Microsoft's and the board's, Secure Boot Preset "Maximum Security": an unsigned USB image and an unsigned ESP loader are refused (`system/secureboot-test.sh`) |
 | TPM | AMD fTPM, unused (no disk encryption); systemd 262's NvPCR units fail, an upstream issue that `dram doctor` shows as `[i]` |
 | Network | NetworkManager, wired `enp42s0`, a fixed address on the home LAN (a UniFi reservation); `system/harden.sh` ran on 2026-10-13: the default-deny ruleset with SSH and LocalSend from the LAN only, sshd keys-only (`docs/security/network/firewall.md`) |

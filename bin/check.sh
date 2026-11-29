@@ -37,7 +37,9 @@
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers;
 #      dram's checkpoint search, its update order and failure record, and the inputs
-#      dram apply plans from (tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh)
+#      dram apply plans from (tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh);
+#      cabin's SATA disks: disks-setup.sh, sata-disk.sh and the doctor's backup section
+#      (tests/sata-disks.sh)
 #  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
 #      hardcoded nowhere under dotfiles/.config; every committed theme output is
 #      what its generator renders from the tracked themes (the seven theme
@@ -464,7 +466,7 @@ fi
 # with a `usage:` first line; a bogus flag must exit 2 (dram-switch forwards its
 # flags by contract and is excepted). Then docs/commands.md must equal what
 # bin/gen-commands-doc.py renders from the headers.
-sec "13. every script answers --help (stub PATH); docs/commands.md is up to date; tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh (T0)"
+sec "13. every script answers --help (stub PATH); docs/commands.md is up to date; tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh, sata-disks.sh (T0)"
 STUB="$(mktemp -d)"
 for b in ssh hyprctl rofi home-manager borgmatic pacman notify-send; do
   printf '#!/bin/sh\nexit 0\n' >"$STUB/$b"
@@ -523,8 +525,9 @@ done
 }
 rm -rf "$SANDBOX" "$STUB"
 [ "$bad" -eq 0 ] && ok "$n dram subcommands: --help exits 0 with a usage: line; a bogus flag exits 2 and writes nothing"
-# dram sourced: its checkpoint search, dram update against stand-ins, dram apply's inputs
-for t in dram-checkpoint dram-update dram-apply; do
+# dram sourced: its checkpoint search, dram update against stand-ins, dram apply's inputs;
+# the SATA disks' hook, their layout script and the doctor's backup section
+for t in dram-checkpoint dram-update dram-apply sata-disks; do
   if out="$(bash "tests/$t.sh" 2>&1)"; then
     ok "$(tail -1 <<<"$out")"
   else

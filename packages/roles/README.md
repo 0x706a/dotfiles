@@ -65,6 +65,7 @@ Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-p
 | `dump-kit` | reading discs and images | `dump-kit.txt` | | cabin, lantern | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `emulation` | emulators | `emulation.txt` | `emulation.txt` | cabin | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `gaming` | Steam and Gaming Mode | `gaming.txt` | | cabin, lantern | [Gaming](../../docs/toolchain/profiles/gaming.md) |
+| `local-backup` | nightly btrbk backups to a disk of the host's own | `local-backup.txt` | | cabin | [Backups](../../docs/operations/backups/README.md) |
 | `ml` | local models | `ml.txt` | | cabin | [Development](../../docs/toolchain/development/README.md) |
 | `ml-cuda` | the CUDA toolkit, by opt-in | `ml-cuda.txt` | | none | [Development](../../docs/toolchain/development/README.md) |
 | `office` | tasks, notes, money | `office.txt` | | cabin, lantern | [Office](../../docs/toolchain/profiles/office.md) |
