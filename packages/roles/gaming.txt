@@ -39,3 +39,5 @@ wine-gecko
 # fail); WoW add-ons through WowUp ([dram], the official AppImage, D217)
 umu-launcher
 wowup-bin
+# Hytale (waived, D219) is no package: dotfiles/.local/bin/hytale installs Hypixel's Flatpak bundle,
+# pinned by sha256, into the system installation

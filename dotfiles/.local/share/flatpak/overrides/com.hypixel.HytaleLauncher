@@ -1,0 +1,15 @@
+# com.hypixel.HytaleLauncher — the Hytale launcher: Hypixel's own Flatpak bundle, not on
+# Flathub, installed by dotfiles/.local/bin/hytale from a pinned sha256 (decisions/log.md, D219).
+# Least-privilege override on top of the bundle's metadata; `flatpak-metadata(5)` format.
+# Policy: docs/toolchain/packaging/flatpak.md. Same two homes as the other files here (the
+# directory linked to ~/.local/share/flatpak/overrides, copied to /var/lib/flatpak/overrides/).
+#
+# Bundle grants kept:   network (sign-in, the launcher's and the game's updates, play), ipc,
+#                       x11 and wayland with fallback-x11 (its launcher is reported to draw
+#                       wrong on Wayland and right on XWayland), pulseaudio, devices=all
+#                       (the GPU and controllers).
+# Never granted:        host, home: the bundle asks for no folder, and a later bundle that
+#                       does gets none from this file.
+
+[Context]
+filesystems=!host;!home;

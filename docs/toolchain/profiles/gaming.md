@@ -7,7 +7,7 @@ Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in t
 
 | | |
 |---|---|
-| Code | `packages/roles/gaming.txt`, `packages/winget/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
+| Code | `packages/roles/gaming.txt`, `packages/winget/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.local/bin/battlenet`, `dotfiles/.local/bin/hytale`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
 | Runs on | cabin and lantern; cabin-win for the Windows launchers |
 | Needs | Steam, gamescope, ly 1.4.1, polkit, a Vulkan GPU |
 | Decided in | [decision 0012](../../../decisions/0012-gaming-mode.md), [D19](../../../decisions/log.md#d19) |
@@ -181,6 +181,19 @@ Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../de
 | Prefix | `~/games/battlenet` (= `/data/games/battlenet`, the games subvolume) | `BATTLENET_PREFIX` moves it; Battle.net's own default, `C:\Program Files (x86)`, stays inside the prefix |
 | Add-ons | `wowup-bin` 2.25.5 from `[dram]` (`pkgbuilds/wowup-bin/`, the official AppImage, pinned by its release digest) | add the folder `~/games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_` in WowUp; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry off in its settings, as on cabin-win |
 | Updates | Battle.net and the games update themselves inside the prefix; umu-launcher and WowUp's shell come with `dram update`, and umu moves to a newer GE-Proton itself; WowUp's interface loads newer signed bundles itself | a Battle.net update that breaks under Wine is usually fixed by the next GE-Proton; `PROTONPATH=GE-Proton<version> battlenet` pins one |
+
+## Hytale
+
+Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); cabin-win has it from winget.
+
+| Piece | Where | Detail |
+|---|---|---|
+| Launcher | Hypixel's Flatpak bundle `com.hypixel.HytaleLauncher` (waived, D219), which is not on Flathub, installed by `hytale` (`dotfiles/.local/bin/hytale`) | the first `hytale`, in a terminal, downloads the bundle of the pinned launcher version to `~/.cache/dram/hytale/`, checks its sha256 and installs it into the system installation, with Flathub's `org.gnome.Platform` 49 as its runtime; polkit asks for the password once; after that `hytale` or the launcher's own menu entry starts it, and `hytale --install` installs the bundle again |
+| Game | `~/.var/app/com.hypixel.HytaleLauncher/data/Hytale/` | sign in to the Hytale account in the launcher, then Install |
+| Sandbox | the bundle's own grants: the network, X11 and Wayland, audio and every device, and no folder | `dotfiles/.local/share/flatpak/overrides/com.hypixel.HytaleLauncher` keeps host and home out; should the launcher draw wrong on Wayland, `sockets=!wayland;` there puts it on XWayland |
+| Updates | the launcher updates itself and the game; `dram update` updates the runtime | the bundle has no remote, so `flatpak update` leaves it alone; a fresh install after Hypixel moves to a newer launcher needs a new pin, and `hytale --help` has the steps |
+
+`dram doctor` accepts this one Flatpak from outside Flathub.
 
 ## On Windows
 

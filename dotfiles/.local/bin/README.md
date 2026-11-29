@@ -33,7 +33,7 @@ Set `DRAM_REPO` when your checkout is not at `~/git/dotfiles`.
 ## How it is wired here
 
 - `modules/cli.nix` links `dram`, `dram-switch` and `sysupdate` on every host, desktop or not.
-- `modules/desktop.nix`, `theme.nix`, `laptop.nix`, `creator.nix`, `office.nix` and `dev.nix` link the other scripts file by file, so this README stays in the repo.
+- `modules/desktop.nix`, `theme.nix`, `laptop.nix`, `creator.nix`, `office.nix`, `gaming.nix` and `dev.nix` link the other scripts file by file, so this README stays in the repo.
 - `modules/shell.nix` links the completion, `dotfiles/.local/share/bash-completion/completions/dram`.
 - `bin/check.sh` §4 lints each bash script here, and §13 runs each script's `--help` and each `dram` subcommand's.
 - `bin/gen-commands-doc.py` copies each header into [Commands](../../../docs/commands.md).
@@ -76,6 +76,7 @@ A Python program never hides behind `.sh`: `dram-theme-auto` and `rec` are Pytho
 | `welcome.sh` | the login toast | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
 | `gamemode.sh` | turns the desktop's effects off for a game | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `battlenet` | the gaming role's Battle.net, through umu-launcher in `~/games/battlenet` | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
+| `hytale` | the gaming role's Hytale launcher: installs Hypixel's Flatpak bundle, pinned by sha256, then starts it | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `office-init` | the office role's first run: the vault and the ledger | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `re-lab-tools` | the re-lab role's per-user tools | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `rec` | OBS recording on the recorder, over obs-websocket | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |

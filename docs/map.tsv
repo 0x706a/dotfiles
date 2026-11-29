@@ -289,6 +289,8 @@ system/gaming-setup.sh	toolchain	profiles	gaming	docs/toolchain/profiles/README.
 dotfiles/.config/gamemode.ini	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.config/hypr/gaming.lua	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/gamemode.sh	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
+dotfiles/.local/bin/battlenet	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
+dotfiles/.local/bin/hytale	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 pkgbuilds/dram-gaming-mode/	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 windows/units/battle-net.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 windows/units/jagex-launcher.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md

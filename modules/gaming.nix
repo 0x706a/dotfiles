@@ -61,5 +61,8 @@ in
     # launcher and Gaming Mode's non-Steam shortcuts.
     home.file.".local/bin/battlenet".source = dram.link ".local/bin/battlenet";
     xdg.dataFile."applications/battlenet.desktop".source = dram.link ".local/share/applications/battlenet.desktop";
+    # Hytale (D219): `hytale` installs Hypixel's Flatpak bundle, pinned by sha256, on its first
+    # run and starts the launcher; the bundle's own desktop entry starts it after that.
+    home.file.".local/bin/hytale".source = dram.link ".local/bin/hytale";
   };
 }

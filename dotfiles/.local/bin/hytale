@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# usage: hytale [--install]
+#
+# The Hytale launcher on Arch (decisions/log.md, D219): Hypixel's own Linux build, a Flatpak
+# bundle that is not on Flathub. The first run downloads the bundle this script pins into
+# ~/.cache/dram/hytale, checks its sha256 and installs it into the system installation, as
+# every Flatpak here (polkit asks once); its runtime, org.gnome.Platform, comes from the
+# Flathub remote. Every run starts the launcher, which copies itself into
+# ~/.var/app/com.hypixel.HytaleLauncher/data/Hytale, updates itself there, and installs and
+# updates the game. The bundle has no remote to update from; `dram update` updates its runtime.
+#
+#   --install     install the pinned bundle again (a new pin or a broken launcher; the game stays)
+#   -h, --help    this text
+#
+# A new pin: read "version" from https://launcher.hytale.com/version/release/launcher.json,
+# fetch https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-<version>.flatpak,
+# read its metadata (strings <file> | grep -A12 '^\[Application\]') for the runtime and the
+# [Context] it asks for, and set VERSION and SHA256 in this script. Hypixel serves only the
+# current version: an old pin answers 404, and nothing is installed.
+#
+# needs:  flatpak with the flathub remote (system/flatpak-setup.sh), curl, sha256sum (coreutils)
+# alone:  yes: nothing here names a host
+# here:   modules/gaming.nix links it for the gaming role; the bundle's own desktop entry starts
+#         the launcher once it is installed
+# exit:   0 ok · 1 flatpak missing, or the download, the checksum or the install failed · 2 bad usage
+# see:    docs/toolchain/profiles/gaming.md
+
+# SPDX-FileCopyrightText: 2026 Patrick Jordan
+# SPDX-License-Identifier: MIT
+
+INSTALL=0
+case "${1:-}" in
+  "") ;;
+  --install) INSTALL=1 ;;
+  -h | --help)
+    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    sed -n '2s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+    ;;
+esac
+set -uo pipefail
+APP=com.hypixel.HytaleLauncher
+# the pin (2026-11-28): the launcher version of Hypixel's bundle, and the bundle's sha256
+VERSION=2026.11.23-8717529
+SHA256=71a8eb14c674a3a97b953b344fda26bfefef6bc552d048036b700a483a21f4a6
+url="https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-$VERSION.flatpak"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dram/hytale"
+bundle="$cache/hytale-launcher-$VERSION.flatpak"
+
+command -v flatpak >/dev/null || {
+  echo "hytale: flatpak not found (it comes with the desktop role: dram apply)" >&2
+  exit 1
+}
+if [ "$INSTALL" -eq 1 ] || ! flatpak info --system "$APP" >/dev/null 2>&1; then
+  mkdir -p "$cache" || exit 1
+  if [ ! -f "$bundle" ]; then
+    echo "hytale: fetching Hypixel's launcher bundle $VERSION"
+    if ! curl -fL --proto '=https' --tlsv1.2 -o "$bundle.part" "$url"; then
+      rm -f "$bundle.part"
+      echo "hytale: the download failed; a 404 means Hypixel has moved past $VERSION: set a new pin (hytale --help)" >&2
+      exit 1
+    fi
+    mv "$bundle.part" "$bundle" || exit 1
+  fi
+  if ! printf '%s  %s\n' "$SHA256" "$bundle" | sha256sum -c --quiet -; then
+    rm -f "$bundle"
+    echo "hytale: the bundle does not match the pinned sha256; it is deleted and nothing is installed" >&2
+    exit 1
+  fi
+  # -y without --noninteractive: polkit has to be able to ask for the password
+  flatpak install --system -y --reinstall --bundle "$bundle" || {
+    echo "hytale: flatpak install failed" >&2
+    exit 1
+  }
+fi
+exec flatpak run "$APP"

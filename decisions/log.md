@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D215, one section each.
+Every numbered decision behind this repo, D1 to D219, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, and D215 the PC's name in their corner.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, and D219 Hytale there.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1493,3 +1493,15 @@ Lutris's per-game installer scripts are what this gives up: a quirk they handled
 `system/maintenance.sh` names a swapped-out package that comes back as another package's dependency, with what needs it, instead of suggesting `pacman -Rns`, which would refuse.
 
 Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`lutris`, `umu-launcher`, `manual:battle.net`), `packages/roles/gaming.txt`, `dotfiles/.local/bin/battlenet`, `modules/gaming.nix`, `system/maintenance.sh`
+
+### D219
+
+Hytale's waiver ([D99](#d99)) extends to cabin's Arch with the same re-check date, 2027-10-12, through Hypixel's own Linux build: a Flatpak bundle, `com.hypixel.HytaleLauncher`, that is not on Flathub and that Hypixel publishes at launcher.hytale.com with no remote, no signature and no checksum of its own.
+`dotfiles/.local/bin/hytale` downloads the bundle of one launcher version, checks it against the sha256 the script pins, and installs it into the system installation, as every Flatpak here, with polkit asking once; a Flatpak remote added by `system/flatpak-setup.sh` was the other way, and Hypixel offers none.
+The bundle's runtime is Flathub's `org.gnome.Platform` 49 (the GNOME Foundation, US), which passes the three rules and which `dram update` keeps current; its sandbox asks for the network, X11 and Wayland, audio and every device but for no folder, and its override keeps host and home out should a later bundle ask.
+The bundle never updates itself: its origin remote has no URL, which Flatpak treats as disabled.
+Its wrapper copies the launcher into `~/.var/app/com.hypixel.HytaleLauncher/data/Hytale/`, where the launcher updates itself from launcher.hytale.com, each build listed with its sha256 in `launcher.json`, and installs and updates the game, so the pin covers the first launcher only, as WowUp's covers its shell ([D217](#d217)).
+Hypixel serves only the current version, so the pin moves by hand when a fresh install needs it, and `dram doctor` accepts this one app from outside Flathub.
+As with Battle.net, the script comes with the gaming role and installs nothing until it is run.
+
+Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`winget:HypixelStudios.Hytale`), `dotfiles/.local/bin/hytale`, `modules/gaming.nix`, `dotfiles/.local/share/flatpak/overrides/com.hypixel.HytaleLauncher`, `docs/toolchain/profiles/gaming.md`

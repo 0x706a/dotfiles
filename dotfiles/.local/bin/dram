@@ -1149,9 +1149,11 @@ doctor_supply() {
     fi
   fi
 
-  # 6) Flatpak: Flathub only, both for apps and remotes
+  # 6) Flatpak: Flathub only, both for apps and remotes. The one exception is Hytale's launcher,
+  # Hypixel's own bundle (D219, dotfiles/.local/bin/hytale): its origin remote has no URL, so
+  # Flatpak counts it as disabled and `flatpak remotes` does not list it.
   if have flatpak; then
-    out="$(timeout 20 flatpak list --app --columns=application,origin 2>/dev/null | awk '$2 != "flathub" && NF { print $1 " (" $2 ")" }')"
+    out="$(timeout 20 flatpak list --app --columns=application,origin 2>/dev/null | awk '$2 != "flathub" && $1 != "com.hypixel.HytaleLauncher" && NF { print $1 " (" $2 ")" }')"
     if [ -n "$out" ]; then dwarn "flatpak app(s) not from flathub: $(echo "$out" | paste -sd' ')" "flatpak uninstall <app>; flatpak install flathub <app>"; else dok "every flatpak app comes from flathub"; fi
     out="$(timeout 20 flatpak remotes --columns=name 2>/dev/null | grep -vE '^(flathub)?$' | paste -sd' ')"
     if [ -n "$out" ]; then dwarn "flatpak remote(s) other than flathub: $out" "flatpak remote-delete <name>"; else dok "flatpak remotes: flathub only"; fi

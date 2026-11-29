@@ -299,6 +299,38 @@ exit: 0 ok · 1 launch failed · 2 bad usage
 see: dotfiles/.config/gsimplecal/README.md
 ```
 
+### `hytale`
+
+invoked by: by hand
+
+```
+usage: hytale [--install]
+
+The Hytale launcher on Arch (decisions/log.md, D219): Hypixel's own Linux build, a Flatpak
+bundle that is not on Flathub. The first run downloads the bundle this script pins into
+~/.cache/dram/hytale, checks its sha256 and installs it into the system installation, as
+every Flatpak here (polkit asks once); its runtime, org.gnome.Platform, comes from the
+Flathub remote. Every run starts the launcher, which copies itself into
+~/.var/app/com.hypixel.HytaleLauncher/data/Hytale, updates itself there, and installs and
+updates the game. The bundle has no remote to update from; `dram update` updates its runtime.
+
+  --install     install the pinned bundle again (a new pin or a broken launcher; the game stays)
+  -h, --help    this text
+
+A new pin: read "version" from https://launcher.hytale.com/version/release/launcher.json,
+fetch https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-<version>.flatpak,
+read its metadata (strings <file> | grep -A12 '^\[Application\]') for the runtime and the
+[Context] it asks for, and set VERSION and SHA256 in this script. Hypixel serves only the
+current version: an old pin answers 404, and nothing is installed.
+
+needs:  flatpak with the flathub remote (system/flatpak-setup.sh), curl, sha256sum (coreutils)
+alone:  yes: nothing here names a host
+here:   modules/gaming.nix links it for the gaming role; the bundle's own desktop entry starts
+        the launcher once it is installed
+exit:   0 ok · 1 flatpak missing, or the download, the checksum or the install failed · 2 bad usage
+see:    docs/toolchain/profiles/gaming.md
+```
+
 ### `kb-layout.sh`
 
 invoked by: **SUPER + ALT + SPACE** — keyboard layout en/ru; **ALT + SHIFT_L** — keyboard layout en/ru (Alt+Shift); **SHIFT + ALT_L** — keyboard layout en/ru (Shift+Alt); bar: `hyprland/language` (on-click)

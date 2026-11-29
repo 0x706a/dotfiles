@@ -25,6 +25,7 @@ Each emulator's override grants `/data/emulation` and removes host, home and rem
 
 Not Flatpak: LibreWolf (its profile, the keyring and extension IPC), VSCodium (Remote - SSH, the keyring, `~/git`), Steam (`pressure-vessel` is its own sandbox) and anything `dram-theme` themes.
 The Jagex Launcher stays a `[dram]` package: Flathub has no Jagex Launcher, as of 2026-10-06 ([Gaming](../profiles/gaming.md)).
+Hytale's launcher is the one Flatpak from outside Flathub: Hypixel's own bundle, pinned by sha256 and installed into the system installation by `hytale` ([Gaming](../profiles/gaming.md#hytale), [D219](../../../decisions/log.md#d219)).
 
 ## How it works
 
