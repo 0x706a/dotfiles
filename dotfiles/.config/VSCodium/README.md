@@ -17,7 +17,7 @@ The seed of VSCodium's `settings.json`: the theme's Letterpress color theme, Mon
   `packages/roles/dev.txt` installs it.
 - Monaspace Xenon for the editor and the terminal, with Symbols Nerd Font Mono for icon glyphs and Noto Color Emoji ([Typography](../../../docs/design/typography/README.md)).
   The workbench's own font follows the desktop's, Literata, as each Electron window does.
-- The [letterpress-themes](../../.vscode/extensions/letterpress-themes/README.md) extension, which holds the 17 color themes the `workbench.colorTheme` line names.
+- The [letterpress-themes](../../.vscode/extensions/letterpress-themes/README.md) extension, which holds the 23 color themes the `workbench.colorTheme` line names.
 - Not needed: Nix, Home Manager or `dram`.
   Without `dram theme` the color theme stays the seed's, `Letterpress — Boulevardier`, which is washi's.
 

@@ -80,7 +80,7 @@ RENDERED = set()  # every output this run rendered, relative to the repo
 
 PUBLISHER = "pj"
 NAME = "letterpress-themes"
-VERSION = "2026.10.6"   # semver x.y.z; bump when the set or the mapping changes
+VERSION = "2026.11.29"   # semver x.y.z; bump when the set or the mapping changes
 LABEL = "Letterpress — "  # + MENU_NAME from meta.sh
 
 NEEDED = ["base", "mantle", "crust", "text", "subtext", "overlay", "surface0", "surface1",

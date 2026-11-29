@@ -51,6 +51,16 @@ sed_i() {
 # Themes are shown by their MENU_NAME (meta.sh) — a drink from the bar, never
 # the upstream palette name. The directory name stays the stable id used by
 # symlinks, scripts and dram-theme-auto; both forms are accepted on the CLI.
+# fold_name <text>: lower case and the accents dropped, so "cafe au lait" finds "Café au Lait"
+# (bash's own substitution, byte for byte: it works under the Mac's bash 3.2 too)
+fold_name() {
+  local s
+  s="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  s="${s//à/a}" s="${s//á/a}" s="${s//â/a}" s="${s//ä/a}" s="${s//ç/c}" s="${s//è/e}" s="${s//é/e}"
+  s="${s//ê/e}" s="${s//ë/e}" s="${s//í/i}" s="${s//î/i}" s="${s//ï/i}" s="${s//ñ/n}" s="${s//ó/o}"
+  s="${s//ô/o}" s="${s//ö/o}" s="${s//ú/u}" s="${s//û/u}" s="${s//ü/u}" s="${s//É/e}"
+  printf '%s' "$s"
+}
 menu_name() {
   local n
   n="$(sed -n 's/^MENU_NAME="\([^"]*\)".*/\1/p' "$THEMES_DIR/$1/meta.sh" 2>/dev/null | head -1)"
@@ -66,7 +76,7 @@ resolve_theme() { # alias or dir -> dir; exit 1 when it names no theme
       printf '%s\n' "$d"
       return 0
     }
-    [ "$(menu_name "$d" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$want" | tr '[:upper:]' '[:lower:]')" ] && {
+    [ "$(fold_name "$(menu_name "$d")")" = "$(fold_name "$want")" ] && {
       printf '%s\n' "$d"
       return 0
     }
@@ -269,7 +279,7 @@ if [ -n "$YAZI_FLAVOR" ] && [ -f "$YAZI_THEME" ]; then
 fi
 
 # VS Code: keep the editor color theme in lockstep with the dram. VSCODIUM_THEME
-# is "Letterpress — <MENU_NAME>", one of the 17 themes the local extension
+# is "Letterpress — <MENU_NAME>", one of the 23 themes the local extension
 # pj.letterpress-themes contributes (bin/gen-vscode-themes.py; linked at
 # ~/.vscode-oss/extensions by desktop.nix). settings.json is JSONC (it has //
 # comments) so we CANNOT json-parse it — patch the single "workbench.colorTheme"
