@@ -26,7 +26,7 @@ dram update --check    # what is pending, nothing changed; exit 7 = nothing at a
 | 7 | [Packages](07-packages.md) | add or remove a package, vendor or update one in the `[dram]` repo, start that repo on a fresh builder, add a Flatpak |
 | 1 | [Install](01-install.md) | install any machine from the pinned ISO: the firmware, `install/arch-install.sh`, `install/bootstrap.sh` phase by phase, Secure Boot, the laptop's TPM2 |
 | 2 | [First login](02-first-login.md) | do the steps no installer can: the host's key, its state back to the Mac, the YubiKeys, groups, Bridge, browsers, Proton Pass, the roles' first runs, VPN |
-| 6 | [Theme and look](06-theme-and-look.md) | switch among the seventeen drinks, follow the sun, change the wallpaper and fonts, add a theme |
+| 6 | [Theme and look](06-theme-and-look.md) | switch among the twenty-three drinks, follow the sun, change the wallpaper and fonts, add a theme |
 | 8 | [Secrets](08-secrets.md) | add a secret, add, re-key or remove a host, recover from a lost key |
 | 9 | [Move or rename](09-move-or-rename.md) | move to a new LAN or time zone, or give a host a new name without losing its secrets |
 | 10 | [Teardown](10-teardown.md) | reinstall a host under its own name, retire a host, a YubiKey, every machine or the Mac, and know what can never be undone |

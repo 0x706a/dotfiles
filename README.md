@@ -49,7 +49,7 @@ Each one's README opens with a [fact box](docs/glossary.md#fact-box): what the p
 | Piece | Where | Needs |
 |---|---|---|
 | Letterpress Waybar masthead | [`dotfiles/.config/waybar/`](dotfiles/.config/waybar/README.md) | Waybar under Hyprland, four fonts, a palette file, three scripts |
-| 17 themes and their generators | [`dotfiles/.config/themes/`](dotfiles/.config/themes/README.md), [`bin/gen-*.py`](bin/README.md#generators) | Python 3 |
+| 23 themes and their generators | [`dotfiles/.config/themes/`](dotfiles/.config/themes/README.md), [`bin/gen-*.py`](bin/README.md#generators) | Python 3 |
 | rEFInd and Plymouth themes | [`system/boot-screens/refind-letterpress/`](system/boot-screens/refind-letterpress/README.md), [`system/boot-screens/plymouth-letterpress/`](system/boot-screens/plymouth-letterpress/README.md) | rEFInd, Plymouth |
 | Firewall and host hardening | [`system/nftables.conf`](system/nftables.conf), [`system/harden.sh`](system/harden.sh) | Arch, nftables |
 | Secure Boot with your own keys | [`system/secureboot-setup.sh`](system/secureboot-setup.sh), [`system/secureboot-test.sh`](system/secureboot-test.sh) | sbctl, systemd-boot |

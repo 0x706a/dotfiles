@@ -66,6 +66,6 @@ For the whole picture first, read [How it works](how-it-works.md).
 | Term | Means | Read more |
 |---|---|---|
 | <a id="letterpress"></a>Letterpress | the look: a printed page, one accent color, and words where other desktops put icons | [Design](design/README.md) |
-| <a id="theme"></a>theme | one of the 17 color sets of the look; the bar names each for a drink, such as Boulevardier, and `dram theme` takes that name or its id, `washi` | [Themes](design/README.md#themes) |
+| <a id="theme"></a>theme | one of the 23 color sets of the look; the bar names each for a drink, such as Boulevardier, and `dram theme` takes that name or its id, `washi` | [Themes](design/README.md#themes) |
 | <a id="decision"></a>decision | a numbered entry, `D1` onward, in `decisions/log.md`: one choice and the reason for it | [Decisions](../decisions/README.md) |
 | <a id="adr"></a>ADR | a decision record: a longer page in `decisions/` for a choice with real alternatives, such as `0029` | [Decisions](../decisions/README.md) |

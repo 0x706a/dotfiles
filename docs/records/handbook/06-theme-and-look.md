@@ -5,7 +5,7 @@
 How to switch the [theme](../../glossary.md), follow the sun, change the wallpaper and the fonts, and add a theme or change one color everywhere.
 Use it for the look of a host; a desktop that will not start after a switch is in chapter 11 §1.
 The desktop is Letterpress: a printed page with one body ink and one accent ink per theme, serif type, hairlines instead of pills, and no icons in the bar.
-Seventeen color themes share that design and are named after drinks.
+Twenty-three color themes share that design and are named after drinks.
 One command switches everything that lives in `$HOME`; the boot chain keeps a fixed house palette on purpose.
 
 ## Before you start
@@ -15,25 +15,31 @@ One command switches everything that lives in `$HOME`; the boot chain keeps a fi
   If it does not, `dram theme washi` makes it; Hyprland needs it to start.
 - The four font families are present: `fc-list | grep -iE 'fraunces|literata|monaspace|garamond'` prints lines for all four; if one is missing, see [Fonts](#fonts).
 
-## The seventeen drinks
+## The twenty-three drinks
 
 `dram theme --list` prints the bar name and the directory id of every theme.
 Either form works on the command line (`dram theme "Old Fashioned"` and `dram theme cassette` are the same); scripts and the `current` link use the id.
 
 | On the menu | id | light or dark |
 |---|---|---|
+| Aperol Spritz | `terracotta` | light |
 | Aviation | `tokyo-night` | dark |
 | Bellini | `washi-day` | light |
 | Blue Lagoon | `aqua` | dark |
 | Boulevardier | `washi` | dark |
+| Brandy Alexander | `parchment` | light |
+| Café au Lait | `sepia` | light |
 | Clover Club | `soft-color` | dark |
 | Dry Martini | `oxocarbon` | dark |
 | Espresso Martini | `catppuccin-mocha` | dark |
 | Gin and Tonic | `crt` | dark |
 | Gold Rush | `solarized-paper` | light |
+| Hot Toddy | `ember` | dark |
+| Irish Coffee | `walnut` | dark |
 | Jack Rose | `rose-pine` | dark |
 | Last Word | `everforest` | dark |
 | Old Fashioned | `cassette` | dark |
+| Paper Plane | `kraft` | dark |
 | Rob Roy | `mountains` | dark |
 | Rusty Nail | `gruvbox-dark` | dark |
 | Umeshu | `kanagawa` | dark |

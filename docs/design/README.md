@@ -4,7 +4,7 @@
 
 [Letterpress](../glossary.md) is the look of the Arch desktops: each screen is set like a printed page, with one accent color and words where other desktops put icons.
 Type does the work that pills, blur and icons do elsewhere.
-Seventeen color [themes](../glossary.md) share the design, and one command, `dram theme`, moves every app to another theme at once.
+Twenty-three color [themes](../glossary.md) share the design, and one command, `dram theme`, moves every app to another theme at once.
 
 | Topic | Covers |
 |---|---|
@@ -61,13 +61,13 @@ The Arch hosts switch between all 17, and the boot chain keeps a palette of its 
 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
-| [Palettes](../../dotfiles/.config/themes/README.md) | the 17 themes, 15 files each, and the accent contract | `dotfiles/.config/themes/` | yes |
+| [Palettes](../../dotfiles/.config/themes/README.md) | the 23 themes, 15 files each, and the accent contract | `dotfiles/.config/themes/` | yes |
 | [Generators](themes/generators.md) | write the GTK, rofi, kitty, btop, cava, browser, VSCodium, yazi and Halloy files from the palettes, and check the palettes' schema and contrast | `bin/gen-*.py`, `bin/check-themes.py`, `bin/new-theme.py` | yes, with Python 3 |
 | [Switcher](themes/switcher.md) | `dram theme`, day and night, the night light | `dotfiles/.local/bin/dram-theme`, `dram-theme-auto`, `nightlight.sh` | yes |
 | [Wallpaper](themes/wallpaper.md) | the quote wallpaper | `dotfiles/.local/bin/quote-wallpaper.sh`, [`dotfiles/.config/quote-wallpaper/`](../../dotfiles/.config/quote-wallpaper/README.md) | yes |
-| [Editor](../../dotfiles/.vscode/extensions/letterpress-themes/README.md) | VSCodium's 17 Letterpress themes as one local extension | `dotfiles/.vscode/extensions/letterpress-themes/` | yes |
+| [Editor](../../dotfiles/.vscode/extensions/letterpress-themes/README.md) | VSCodium's 23 Letterpress themes as one local extension | `dotfiles/.vscode/extensions/letterpress-themes/` | yes |
 | [Browser and mail](../../dotfiles/.librewolf/README.md) | LibreWolf's and Thunderbird's chrome on paper | `dotfiles/.librewolf/`, `dotfiles/.thunderbird-chrome/` | yes |
-| [yazi](../../dotfiles/.config/yazi/README.md) | the file manager's 17 flavors | `dotfiles/.config/yazi/` | yes |
+| [yazi](../../dotfiles/.config/yazi/README.md) | the file manager's 23 flavors | `dotfiles/.config/yazi/` | yes |
 | [Halloy](../../dotfiles/.config/halloy/README.md) | the IRC client's themes, one per palette, with the chat role | `dotfiles/.config/halloy/` | yes |
 
 ```text
@@ -92,23 +92,29 @@ washi is the house theme: the boot chain's palette comes from it.
 
 | On the bar | id | Paper | Accent |
 |---|---|---|---|
-| Absinthe Drip | `crt` | dark, `#050a0a` | `#22dddd` |
+| Aperol Spritz | `terracotta` | light, `#f4cfb2` | `#a23817` |
 | Aviation | `tokyo-night` | dark, `#1a1b26` | `#7aa2f7` |
 | Bellini | `washi-day` | light, `#f3ead9` | `#c0442b` |
-| Black Manhattan | `oxocarbon` | dark, `#161616` | `#33b1ff` |
+| Blue Lagoon | `aqua` | dark, `#0d1117` | `#5ac8fa` |
 | Boulevardier | `washi` | dark, `#1c140f` | `#c0442b` |
-| Espresso Martini | `catppuccin-mocha` | dark, `#1e1e2e` | `#89b4fa` |
+| Brandy Alexander | `parchment` | light, `#f0e3c6` | `#98430a` |
+| Café au Lait | `sepia` | light, `#e3d9c6` | `#7a4529` |
+| Clover Club | `soft-color` | dark, `#2b304d` | `#ff9a8b` |
+| Dry Martini | `oxocarbon` | dark, `#161616` | `#33b1ff` |
+| Espresso Martini | `catppuccin-mocha` | dark, `#1e1e2e` | `#fab387` |
+| Gin and Tonic | `crt` | dark, `#050a0a` | `#22dddd` |
 | Gold Rush | `solarized-paper` | light, `#fdf6e3` | `#b58900` |
-| Hakushu Highball | `kanagawa` | dark, `#1f1f28` | `#7e9cd8` |
+| Hot Toddy | `ember` | dark, `#14100d` | `#eb9a3a` |
+| Irish Coffee | `walnut` | dark, `#4b2821` | `#e8aa4f` |
 | Jack Rose | `rose-pine` | dark, `#191724` | `#c4a7e7` |
 | Last Word | `everforest` | dark, `#2d353b` | `#a7c080` |
 | Old Fashioned | `cassette` | dark, `#0b0906` | `#9a8a5a` |
-| Pisco Sour | `soft-color` | dark, `#2b304d` | `#ff9a8b` |
-| Rob Roy | `mountains` | dark, `#1a1814` | `#7c907a` |
-| Rusty Nail | `gruvbox-dark` | dark, `#282828` | `#83a598` |
-| Southside | `aqua` | dark, `#0d1117` | `#5ac8fa` |
+| Paper Plane | `kraft` | dark, `#3d2b1c` | `#ff7f2a` |
+| Rob Roy | `mountains` | dark, `#1a1814` | `#b98962` |
+| Rusty Nail | `gruvbox-dark` | dark, `#282828` | `#fe8019` |
+| Umeshu | `kanagawa` | dark, `#181616` | `#c4746e` |
 | Vesper | `nord` | dark, `#2e3440` | `#88c0d0` |
-| White Russian | `catppuccin-latte` | light, `#eff1f5` | `#1e66f5` |
+| White Russian | `catppuccin-latte` | light, `#eff1f5` | `#ac4001` |
 
 ## Shell and bars
 
