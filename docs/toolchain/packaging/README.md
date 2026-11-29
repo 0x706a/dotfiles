@@ -204,7 +204,7 @@ Plugins are compiled against Hyprland's exact ABI, but both plugin packages carr
 Each package writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for` (one line, the pkgver without pkgrel), and `hyprland.lua` loads a plugin only while that equals `hl.version()`, the running Hyprland.
 
 ```sh
-dram update --check                          # shows hyprland pending
+dram update --check                          # shows hyprland pending; "blocked:" while a plugin's pin holds it back
 # in pkgbuilds/hyprland-plugin-hyprfocus/PKGBUILD and pkgbuilds/hyprland-plugin-hyprtasking/PKGBUILD:
 #   pkgver=<new hyprland version>; _commit=<per PIN>; for the same version rebuilt, raise pkgrel
 #   (hyprfocus: the hyprland-plugins commit the AUR hyprland-plugins package pins for that

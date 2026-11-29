@@ -114,6 +114,7 @@ A refused upgrade leaves the checkout, the build record and the switched build a
 It refuses, before pacman runs, when tracked files have uncommitted edits, and says how to commit, stash or discard them; untracked and ignored files stay out of the way.
 
 `dram update --check` adds one line, `dram: <current> -> <target> (N commits)` or `dram: up to date`.
+It also resolves the pending upgrade, `pacman -Sup` against a private copy of the sync databases, and prints `blocked: <pacman's reason>` when `pacman -Syu` would refuse it.
 It exits 7 when nothing at all is pending (no package, no Flatpak, no build), the convention of SteamOS's `steamos-update check`.
 Exit 0 means there is something to apply, and any other exit is the builder's own status: read its output.
 

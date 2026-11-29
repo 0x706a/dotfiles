@@ -69,7 +69,7 @@ The first names the running build; [the identity file](../releases/README.md#the
 
 ```sh
 dram update              # everything below
-dram update --check      # read-only: what is pending; exit 7 when nothing is
+dram update --check      # read-only: what is pending, and "blocked: <reason>" if pacman would refuse it; exit 7 when nothing is
 dram update --full       # also nix flake update; flake.lock comes back if the new pins fail to switch
 dram update --clean      # also expire Home Manager generations older than 7 days, then collect garbage
 dram update --no-switch  # skip the Home Manager switch

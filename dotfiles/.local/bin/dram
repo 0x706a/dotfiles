@@ -615,9 +615,11 @@ update_usage() {
   cat <<'EOF'
 usage: dram update [--check] [--full] [--clean] [--no-switch]
   --check      read-only (apart from the one-time rice->dram state rename every dram
-               command performs): pending repo ([dram] included)/flatpak updates, the channel target
-               ("dram: <current> -> <target> (N commits)" or "dram: up to date"),
-               then build (not switch) the dram. Exit 7 when nothing is pending.
+               command performs): pending repo ([dram] included)/flatpak updates, and
+               whether pacman -Syu resolves them ("blocked: <pacman's reason>" when not),
+               the channel target ("dram: <current> -> <target> (N commits)" or
+               "dram: up to date"), then build (not switch) the dram. Exit 7 when
+               nothing is pending.
   --full       also `nix flake update` (bump pinned nix inputs); flake.lock is
                restored if the rebuilt dram fails to switch
   --clean      also expire HM generations >7d and nix-collect-garbage
@@ -694,17 +696,49 @@ run_capturing() {
   return "$rc"
 }
 
-# upgrade_blocker: why pacman -Syu cannot resolve against the sync databases: pacman's
-# error and ":: " lines; exit 0 when it resolves. pacman -Sup needs no root and takes no
-# lock (--print), and leaves out the conflict check, so what it finds is a dependency it
-# cannot satisfy, such as a package pinned to a version Arch has left behind.
+# upgrade_blocker [<dbpath>]: why pacman -Syu cannot resolve against the sync databases in
+# <dbpath> (pacman's own by default): pacman's error and ":: " lines; exit 0 when it
+# resolves. pacman -Sup needs no root and takes no lock (--print), and leaves out the
+# conflict check, so what it finds is a dependency it cannot satisfy, such as a package
+# pinned to a version Arch has left behind.
 upgrade_blocker() {
   local out rc
-  out="$(pacman -Sup --print-format '%n' --color never --logfile /dev/null 2>&1)"
+  local -a db=()
+  [ -z "${1:-}" ] || db=(--dbpath "$1")
+  out="$(pacman -Sup --print-format '%n' --color never --logfile /dev/null ${db[@]+"${db[@]}"} 2>&1)"
   rc=$?
   [ "$rc" -eq 0 ] && return 0
   grep -E '^(error|::)' <<<"$out" || head -3 <<<"$out"
   return 1
+}
+
+# check_upgrade: dram update --check's view of pacman -Syu, changing nothing. checkupdates
+# syncs a private copy of the sync databases (CHECKUPDATES_DB: a temp dir with the local
+# database linked in, fakeroot pacman -Sy into it) and lists what is pending; the upgrade
+# is then resolved against that copy with upgrade_blocker, so a dependency nothing can
+# satisfy shows as "blocked: <pacman's reason>" before dram update meets it.
+# Exit: checkupdates' own, 0 pending · 2 nothing pending · 1 it failed.
+check_upgrade() {
+  local db rc why first
+  db="$(mktemp -d "${TMPDIR:-/tmp}/dram-check.XXXXXX")" || {
+    checkupdates
+    return
+  }
+  CHECKUPDATES_DB="$db" checkupdates
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    if why="$(upgrade_blocker "$db")"; then
+      ok "pacman -Syu resolves (pacman -Sup against the same databases)"
+    else
+      first="$(grep -m1 '^error:' <<<"$why" | sed 's/^error: //')"
+      printf 'blocked: %s\n' "${first:-$(head -1 <<<"$why")}"
+      grep -v '^error:' <<<"$why" | sed 's/^:* *//; s/^/    /'
+      warn "dram update would stop at pacman -Syu; when a [dram] package pins the version Arch is leaving (the Hyprland plugins), rebuild and publish it first (docs/toolchain/packaging/README.md §9)"
+    fi
+  fi
+  rm -f "$db/local" # the link to /var/lib/pacman/local, never what it points to
+  rm -rf "${db:?}"
+  return "$rc"
 }
 
 # note_pacman_failure <stderr file>: UPDATE_ERROR is pacman's first error line, UPDATE_DETAIL
@@ -782,9 +816,9 @@ cmd_update() {
   # --- --check: read-only preview, then stop ---------------------------------
   if [ "$CHECK" -eq 1 ]; then
     local pending=0 out
-    say "Pending repo updates (checkupdates — read-only, own temp DB)"
+    say "Pending repo updates (checkupdates into a private copy of the sync databases — read-only)"
     if have checkupdates; then
-      checkupdates
+      check_upgrade
       case $? in
         0) pending=1 ;;
         2) ok "no repo updates" ;;

@@ -129,11 +129,11 @@ dram changelog`) whenever the target is not the checkout; both read
 ## 4. `dram update --check` — is anything pending
 
 Read-only, over SSH if you like. It lists pending repo (including `[dram]`) and Flatpak
-updates, fixable CVEs, the channel target, then *builds* (never switches) the
-dram to prove the flake still evaluates:
+updates, whether `pacman -Syu` would resolve them, fixable CVEs, the channel
+target, then *builds* (never switches) the dram to prove the flake still evaluates:
 
 ```
-==> Pending repo updates (checkupdates — read-only, own temp DB)
+==> Pending repo updates (checkupdates into a private copy of the sync databases — read-only)
 [ok] no repo updates
 
 ==> Pending Flatpak updates (flatpak remote-ls --updates)
@@ -156,6 +156,16 @@ $ home-manager build --flake /home/pj/git/dotfiles#pj@lantern --extra-experiment
 | `7` | nothing at all is pending: no package, no Flatpak, no dram build | `Check done. Nothing is pending (exit 7). Nothing was changed.` |
 | `0` | something is pending; the dram line reads `dram: v2026.10.1 -> v2026.10.2 (N commits)` and/or a package list printed | `Check done. Nothing was changed.` |
 | other | the flake failed to build: `[!] dram build FAILED for pj@<host> — fix the flake before 'dram update'` | `Check done. Nothing was changed.` |
+
+With updates pending, `checkupdates` syncs a private copy of the sync
+databases (a temp directory with the local database linked in, as its own
+temp database is) and lists them; `pacman -Sup` then resolves the upgrade
+against that copy, without root, and prints `[ok] pacman -Syu resolves`, or
+pacman's reason as `blocked: failed to prepare transaction (could not satisfy
+dependencies)` with one line per broken dependency (`installing hyprland
+(0.58.0-1) breaks dependency 'hyprland=0.57.2' required by
+hyprland-plugin-hyprfocus`) and `[!] dram update would stop at pacman -Syu; …`.
+A blocked upgrade still counts as pending: exit 0.
 
 Exit 7 is the SteamOS `steamos-update check` convention: `dram update --check;
 echo rc=$?` printing `rc=7` is the healthy weekly answer. A checkpoint on the
