@@ -480,6 +480,12 @@ fi
 if [ "$HALLOY_PINNED" -eq 1 ] && pgrep -x halloy >/dev/null 2>&1 && halloy_reloads; then
   pkill -USR1 -x halloy 2>/dev/null || true
 fi
+# qutebrowser reads its colours from themes/current when config.py runs, and
+# :config-source runs it again in the open window. Only a running one is asked:
+# the command would start a browser otherwise.
+if pgrep -x qutebrowser >/dev/null 2>&1; then
+  setsid -f qutebrowser ':config-source' >/dev/null 2>&1 9>&- || true
+fi
 
 notify-send -a dram-theme "$MENU" "rofi/hyprlock pick it up on next open. GTK, Qt, Chromium, LibreWolf + Thunderbird need a restart." 2>/dev/null || true
 echo "switched to $MENU ($name)"

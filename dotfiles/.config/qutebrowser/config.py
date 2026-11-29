@@ -1,22 +1,38 @@
 # =============================================================================
-#  qutebrowser — Catppuccin Mocha + minimalist tweaks
+#  qutebrowser — the active dram theme's palette + minimalist tweaks
 #  Lives at ~/.config/qutebrowser/config.py. Reload live with  :config-source
+#  (dram-theme runs it in an open window on each switch).
 # =============================================================================
+import os
+import re
 
 config.load_autoconfig(False)   # ignore the GUI-written autoconfig.yml; this file is source of truth
 
-# ---- Catppuccin Mocha palette ----------------------------------------------
+# ---- The palette: the active theme's, Catppuccin Mocha without one ---------
+# The colours come from ~/.config/themes/current/waybar.css, the theme's master
+# palette (dotfiles/.config/themes/README.md, "The palette slots"), and light or
+# dark from its meta.sh. The Mocha values stand in for a slot the theme lacks, or
+# for the whole palette on a machine with no theme.
 p = {
-    "rosewater": "#f5e0dc", "flamingo": "#f2cdcd", "pink": "#f5c2e7",
-    "mauve": "#cba6f7", "red": "#f38ba8", "maroon": "#eba0ac",
-    "peach": "#fab387", "yellow": "#f9e2af", "green": "#a6e3a1",
-    "teal": "#94e2d5", "sky": "#89dceb", "sapphire": "#74c7ec",
-    "blue": "#89b4fa", "lavender": "#b4befe",
-    "text": "#cdd6f4", "subtext1": "#bac2de", "subtext0": "#a6adc8",
-    "overlay2": "#9399b2", "overlay1": "#7f849c", "overlay0": "#6c7086",
-    "surface2": "#585b70", "surface1": "#45475a", "surface0": "#313244",
+    "mauve": "#cba6f7", "red": "#f38ba8", "peach": "#fab387", "yellow": "#f9e2af",
+    "green": "#a6e3a1", "teal": "#94e2d5", "sky": "#89dceb", "blue": "#89b4fa",
+    "text": "#cdd6f4", "overlay": "#6c7086",
+    "surface1": "#45475a", "surface0": "#313244",
     "base": "#1e1e2e", "mantle": "#181825", "crust": "#11111b",
 }
+_theme = os.path.expanduser("~/.config/themes/current")
+try:
+    with open(os.path.join(_theme, "waybar.css"), encoding="utf-8") as _f:
+        p.update((k, v.lower()) for k, v in re.findall(r"@define-color\s+(\S+)\s+(#[0-9a-fA-F]{6})\s*;", _f.read()))
+except OSError:
+    pass
+p.setdefault("accent", p["blue"])   # the ONE accent ink (Letterpress)
+_light = False
+try:
+    with open(os.path.join(_theme, "meta.sh"), encoding="utf-8") as _f:
+        _light = re.search(r'^COLOR_SCHEME="prefer-light"', _f.read(), re.M) is not None
+except OSError:
+    pass
 
 # ---- Fonts -----------------------------------------------------------------
 # House fonts (docs/design/typography/README.md): Literata is the text/UI face (Cyrillic-safe),
@@ -40,7 +56,7 @@ c.completion.height = "33%"
 c.completion.shrink = True
 c.completion.scrollbar.width = 6
 c.content.autoplay = False
-c.colors.webpage.preferred_color_scheme = "dark"   # ask sites for their dark theme (no forced inversion)
+c.colors.webpage.preferred_color_scheme = "light" if _light else "dark"   # ask sites for the theme's scheme, no forced inversion; a restart applies it
 
 # search engines
 c.url.searchengines = {
@@ -51,12 +67,12 @@ c.url.searchengines = {
     "yt": "https://www.youtube.com/results?search_query={}",
 }
 
-# ---- Colors: Catppuccin Mocha ----------------------------------------------
+# ---- Colors: the palette above; the accent marks matches and progress -----
 # completion menu
 c.colors.completion.fg = p["text"]
 c.colors.completion.odd.bg = p["mantle"]
 c.colors.completion.even.bg = p["base"]
-c.colors.completion.category.fg = p["blue"]
+c.colors.completion.category.fg = p["accent"]
 c.colors.completion.category.bg = p["base"]
 c.colors.completion.category.border.top = p["base"]
 c.colors.completion.category.border.bottom = p["base"]
@@ -64,8 +80,8 @@ c.colors.completion.item.selected.fg = p["text"]
 c.colors.completion.item.selected.bg = p["surface1"]
 c.colors.completion.item.selected.border.top = p["surface1"]
 c.colors.completion.item.selected.border.bottom = p["surface1"]
-c.colors.completion.item.selected.match.fg = p["blue"]
-c.colors.completion.match.fg = p["blue"]
+c.colors.completion.item.selected.match.fg = p["accent"]
+c.colors.completion.match.fg = p["accent"]
 c.colors.completion.scrollbar.fg = p["text"]
 c.colors.completion.scrollbar.bg = p["base"]
 
@@ -75,12 +91,12 @@ c.colors.contextmenu.menu.fg = p["text"]
 c.colors.contextmenu.selected.bg = p["surface1"]
 c.colors.contextmenu.selected.fg = p["text"]
 c.colors.contextmenu.disabled.bg = p["mantle"]
-c.colors.contextmenu.disabled.fg = p["overlay0"]
+c.colors.contextmenu.disabled.fg = p["overlay"]
 
 # downloads
 c.colors.downloads.bar.bg = p["base"]
 c.colors.downloads.start.fg = p["base"]
-c.colors.downloads.start.bg = p["blue"]
+c.colors.downloads.start.bg = p["accent"]
 c.colors.downloads.stop.fg = p["base"]
 c.colors.downloads.stop.bg = p["teal"]
 c.colors.downloads.error.fg = p["red"]
@@ -88,7 +104,7 @@ c.colors.downloads.error.fg = p["red"]
 # hints
 c.colors.hints.fg = p["crust"]
 c.colors.hints.bg = p["yellow"]
-c.colors.hints.match.fg = p["blue"]
+c.colors.hints.match.fg = p["accent"]
 
 # keyhint
 c.colors.keyhint.fg = p["text"]
@@ -129,8 +145,8 @@ c.colors.statusbar.command.private.bg = p["mantle"]
 c.colors.statusbar.caret.fg = p["text"]
 c.colors.statusbar.caret.bg = p["mauve"]
 c.colors.statusbar.caret.selection.fg = p["text"]
-c.colors.statusbar.caret.selection.bg = p["blue"]
-c.colors.statusbar.progress.bg = p["blue"]
+c.colors.statusbar.caret.selection.bg = p["accent"]
+c.colors.statusbar.progress.bg = p["accent"]
 c.colors.statusbar.url.fg = p["text"]
 c.colors.statusbar.url.error.fg = p["red"]
 c.colors.statusbar.url.hover.fg = p["sky"]
@@ -140,7 +156,7 @@ c.colors.statusbar.url.warn.fg = p["peach"]
 
 # tabs
 c.colors.tabs.bar.bg = p["base"]
-c.colors.tabs.indicator.start = p["blue"]
+c.colors.tabs.indicator.start = p["accent"]
 c.colors.tabs.indicator.stop = p["teal"]
 c.colors.tabs.indicator.error = p["red"]
 c.colors.tabs.odd.fg = p["text"]

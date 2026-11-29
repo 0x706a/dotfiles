@@ -213,6 +213,15 @@ hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
 
 -- Palette comes from the active theme (dram-theme switches the symlink)
 local theme = dofile(os.getenv("HOME") .. "/.config/themes/current/palette.lua")
+-- A plugin that takes an ARGB int instead of the palette strings gets the theme's paper
+-- from waybar.css, the master palette: `crust`, the deepest step, as 0xffrrggbb.
+local function paper_argb(slot)
+  local f = io.open(os.getenv("HOME") .. "/.config/themes/current/waybar.css")
+  if not f then return 0xff000000 end
+  local css = f:read("*a") or ""; f:close()
+  local hex = css:match("@define%-color%s+" .. slot .. "%s+#(%x%x%x%x%x%x)")
+  return hex and tonumber("ff" .. hex, 16) or 0xff000000
+end
 
 hl.config({
     general = {
@@ -390,7 +399,7 @@ if hl.plugin ~= nil and hl.plugin.hyprtasking ~= nil then
       hyprtasking = {
         layout          = "grid",
         gap_size        = 10,
-        bg_color        = 0xff000000,   -- hyprtasking takes ARGB ints, not the palette strings
+        bg_color        = paper_argb("crust"),   -- the overview's ground: the theme's deepest paper, not black on a light theme
         border_size     = 2,
         exit_on_hovered = false,
         grid = { rows = 3, cols = 3, loop = false, layers = 1 },

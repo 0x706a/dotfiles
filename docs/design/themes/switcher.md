@@ -52,13 +52,15 @@ The picker lists the bar names in alphabetical order and shows the current one i
 | satty | its `palette = [...]` line comes from the theme's `satty.toml` |
 | LibreWolf, Thunderbird | each profile's `chrome/` gets a link to the tracked `userChrome.css` and a `letterpress-colors.css` link to `current/browser.css`; a Thunderbird profile without a `user.js` gets a copy of `user.js.default` |
 | Halloy | the root `theme` key of its `config.toml` names `letterpress-<id>`, the theme's generated file in the linked `~/.config/halloy/themes/` ([halloy](../../../dotfiles/.config/halloy/README.md#how-it-is-wired-here)) |
-| Qt | nothing: Qt apps follow GTK through `QT_QPA_PLATFORMTHEME=gtk3`, set in `hyprland.lua` |
+| qutebrowser | nothing: its `config.py` reads `current/waybar.css` and `current/meta.sh` each time it runs ([qutebrowser](../../../dotfiles/.config/qutebrowser/README.md#how-it-is-wired-here)) |
+| Qt | nothing: Qt 6 apps follow GTK through `QT_QPA_PLATFORMTHEME=gtk3`, set in `hyprland.lua`; Qt 5 apps such as Mumble keep Qt's own palette |
 
 Then the reloads.
 `quote-wallpaper.sh` renders the wallpaper in the new colors in the background, with a new quote ([Wallpaper](wallpaper.md)).
 `hyprctl reload` runs `hyprland.lua` again, which reads the new `palette.lua`.
 Waybar restarts, swayosd-server restarts if it runs, swaync reloads its style, kitty gets SIGUSR1, and cava and btop get SIGUSR2.
 A running Halloy gets SIGUSR1 when the switch wrote its theme line and `halloy --version` says 2026.10 or later, the first release that reloads on it; an older one would quit.
+A running qutebrowser gets `:config-source`, which runs its `config.py` again; one that is not running is left alone, since the command would start it.
 Waybar restarts because a running Waybar keeps the colors of its old `@import`.
 GTK caches an imported file by its path, and the path through `current` stays the same.
 The processes the switch starts close the lock's file descriptor (`9>&-`).
@@ -197,4 +199,7 @@ The routine steps, with what to look at after a switch, are in handbook chapter 
 - The boot menu, the splash and the ly greeter keep the fixed house palette ([Boot screens](../shell-and-bars/boot-screens.md)).
 - The day and night cycle knows two themes, washi and washi-day.
 - The night light has one warmth, 4000 K, for the sun's schedule and for the manual override.
-- `dotfiles/.config/qutebrowser/config.py` sets Catppuccin Mocha's colors itself and does not follow `dram theme` (2026-10-13).
+- Mumble keeps its own look.
+  A Mumble theme is a folder of compiled Qt stylesheets, 1,088 lines and 38 fixed colors in 1.5's Dark theme, picked in Mumble's settings file, which also holds its client certificate and stays out of the repo; following the theme would mean recoloring a copy of that stylesheet and an override in `~/.local/share/Mumble/Mumble/user.qss`, read only when Mumble starts.
+- Qt 5 apps keep Qt's own palette: the gtk3 platform theme passes GTK's colors to Qt 6 only.
+- Steam, Vesktop, Spotify, OBS and the Electron apps bring their own colors, and zathura, imv and mpv run on their defaults: none of them has a configuration in the repo.

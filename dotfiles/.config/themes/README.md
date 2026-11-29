@@ -88,17 +88,18 @@ Fill them from any palette and the generators do the rest.
 
 | Slot | What it is | Read by |
 |---|---|---|
-| `base` | the paper: window, bar and editor background | the generators, Waybar, swaync, nwg-drawer, gsimplecal |
-| `mantle` | one step off the paper: sidebars, inputs, the reading surface | GTK, the browser chrome, VSCodium, Halloy |
-| `crust` | the deepest step: the gradient's foot, the mail app's rail | GTK, the browser chrome, VSCodium |
-| `text` | the body ink | the generators, Waybar, swaync, nwg-drawer, gsimplecal |
+| `base` | the paper: window, bar and editor background | the generators, Waybar, swaync, nwg-drawer, gsimplecal, qutebrowser |
+| `mantle` | one step off the paper: sidebars, inputs, the reading surface | GTK, the browser chrome, VSCodium, Halloy, qutebrowser |
+| `crust` | the deepest step: the gradient's foot, the mail app's rail | GTK, the browser chrome, VSCodium, qutebrowser, Hyprland's workspace overview |
+| `text` | the body ink | the generators, Waybar, swaync, nwg-drawer, gsimplecal, qutebrowser |
 | `subtext` | the second ink: dates, captions, comments, inactive titles | Waybar, rofi, the kitty tab bar, btop, yazi, VSCodium, the browser chrome, Halloy |
-| `overlay` | the faint ink: disabled text and placeholders | btop, yazi, VSCodium, the browser chrome, Halloy |
-| `surface0` | a paper shade: the cursor row, cards, popovers on a dark page | GTK, rofi, btop, yazi, VSCodium, the browser chrome, Halloy |
-| `surface1` | a deeper shade: selected rows | rofi, btop, yazi, VSCodium, the browser chrome, Halloy |
-| `red`, `green`, `yellow` | error, success and warning | GTK, Waybar, the browser chrome, yazi, VSCodium, Halloy |
-| `blue`, `teal`, `peach`, `mauve` | syntax and file-type hues; `blue` is also the link color | VSCodium, yazi; `blue` and `mauve` Halloy's status text |
-| `maroon`, `sky`, `pink`, `lavender`, `sapphire` | the rest of Catppuccin's set | nothing reads them since the Windows look left with Windows (2026-11-28) |
+| `overlay` | the faint ink: disabled text and placeholders | btop, yazi, VSCodium, the browser chrome, Halloy, qutebrowser |
+| `surface0` | a paper shade: the cursor row, cards, popovers on a dark page | GTK, rofi, btop, yazi, VSCodium, the browser chrome, Halloy, qutebrowser |
+| `surface1` | a deeper shade: selected rows | rofi, btop, yazi, VSCodium, the browser chrome, Halloy, qutebrowser |
+| `red`, `green`, `yellow` | error, success and warning | GTK, Waybar, the browser chrome, yazi, VSCodium, Halloy, qutebrowser |
+| `blue`, `teal`, `peach`, `mauve` | syntax and file-type hues; `blue` is also the link color | VSCodium, yazi; `blue` and `mauve` Halloy's status text; `teal`, `peach` and `mauve` qutebrowser |
+| `sky` | a light blue | qutebrowser's passthrough mode and hovered links |
+| `maroon`, `pink`, `lavender`, `sapphire` | the rest of Catppuccin's set | nothing reads them since the Windows look left with Windows (2026-11-28) |
 | `accent` | the one accent ink | see [The accent contract](#the-accent-contract) |
 
 The other hand-written files repeat part of that palette in their own syntax:
@@ -191,7 +192,7 @@ Fifteen files, the same set in each theme (rule 1):
 | `MENU_NAME` | the drink: what the picker, the notifications and the bar's nameplate show |
 
 Icons and the pointer do not change with the theme: `dram-theme` sets GNOME's Adwaita for both.
-Qt has no theme file and follows GTK through `QT_QPA_PLATFORMTHEME=gtk3`.
+Qt has no theme file: Qt 6 apps take GTK's colors through Qt's gtk3 platform theme, `QT_QPA_PLATFORMTHEME=gtk3`, and Qt 5 apps such as Mumble keep Qt's own palette.
 
 ## Adding a theme
 
@@ -221,7 +222,7 @@ Qt has no theme file and follows GTK through `QT_QPA_PLATFORMTHEME=gtk3`.
 5. A ported palette: its license in `REUSE.toml` and a row in [Where the palettes come from](#where-the-palettes-come-from).
    Add the theme's row to [the themes](../../../docs/design/README.md#the-themes) in Design, and change the theme count where a page states it.
 6. `git add` the theme, its yazi flavor, its Halloy theme and `dotfiles/.vscode/extensions/letterpress-themes`, and commit them together.
-7. `dram theme <id>`, then look at the bar, a kitty window, rofi (SUPER+R), a notification (`notify-send hi`), hyprlock (SUPER+L), a GTK app, Halloy and a Qt app.
+7. `dram theme <id>`, then look at the bar, a kitty window, rofi (SUPER+R), a notification (`notify-send hi`), hyprlock (SUPER+L), a GTK app, Halloy and a Qt 6 app.
 
 It worked when `bin/gen-themes.py <id>` ends with the check's summary line and no failure, and `dram theme <id>` prints `switched to <Drink> (<id>)`.
 To undo it before the commit, delete the four paths of step 6 and run `python3 bin/gen-vscode-themes.py`.
