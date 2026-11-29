@@ -2,7 +2,7 @@
 
 [dotfiles](../README.md) › Docs
 
-The pages of this repo, by topic.
+The pages of this repo, by topic. The words they use in their own sense, such as role, hook, build and checkpoint, are in the [glossary](glossary.md).
 The code stays where the flake, `dram`, the installer and the hosts expect it, and the README in each folder says what that folder holds; the pages here explain what spans several folders.
 
 | Topic | What it covers |
