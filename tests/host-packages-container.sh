@@ -127,7 +127,10 @@ printf 'Server = %s/$repo/os/$arch\n' "$MIRROR" >/etc/pacman.d/mirrorlist
 grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
 # the stanza's blank line ends the range, as install/bootstrap.sh enables it
 grep -q '^\[multilib\]' /etc/pacman.conf || sed -i '/^#\[multilib\]/,/^$/ s/^#\(\[multilib\]\|Include\)/\1/' /etc/pacman.conf
-grep -q '^\[multilib\]' /etc/pacman.conf || broke "container: /etc/pacman.conf has no [multilib] to enable"
+# an image whose pacman.conf carries no multilib stanza at all gets one
+if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+  printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >>/etc/pacman.conf || broke "container: cannot add [multilib] to /etc/pacman.conf"
+fi
 # the keyring first, so a packager key newer than the image cannot fail the upgrade
 pacman -Sy --noconfirm --noprogressbar --needed archlinux-keyring || broke "container: pacman -Sy archlinux-keyring failed"
 pacman -Su --noconfirm --noprogressbar --needed python fakeroot || broke "container: pacman -Syu failed"
