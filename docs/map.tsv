@@ -15,6 +15,8 @@
 #   pattern  directorate  division  branch  page             a rule
 # The page is the one that documents the path: a division page, or a module's README.
 # bin/gen-org-doc.py draws the chart in README.md and docs/README.md from the chart rows.
+# A chart row whose page is "-" is a retired division: it places no path and is not drawn,
+# and the decisions it owned keep it as their owner (decisions/README.md lists them).
 
 # --- the chart -----------------------------------------------------------------------
 =platforms	Platforms	docs/platforms/README.md

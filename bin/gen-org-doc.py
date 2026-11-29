@@ -4,9 +4,10 @@
 Writes the generated parts of the organization's pages, from the files that hold the
 facts. The chart in README.md and docs/README.md (the lines between the
 `<!-- chart -->` and `<!-- /chart -->` markers) comes from the chart rows of
-docs/map.tsv. decisions/README.md, the index of the decision records, comes from the
-title and status line of each decisions/NNNN-*.md and from the sections of
-decisions/log.md: the open and held decisions, and the decisions of each division.
+docs/map.tsv; a retired division, a chart row whose page is "-", is not drawn but
+keeps the decisions it owned. decisions/README.md, the index of the decision records,
+comes from the title and status line of each decisions/NNNN-*.md and from the sections
+of decisions/log.md: the open and held decisions, and the decisions of each division.
 Deterministic: running it twice produces no diff. Needs only python3; runs on the Mac.
 bin/check.sh §23 runs it with --check.
 
@@ -80,7 +81,8 @@ def chart_table(nodes, page_dir):
     rows = ["| Directorate | Divisions |", "|---|---|"]
     tops = [(n, t, p) for n, t, p in nodes if "/" not in n]
     for n, t, p in tops:
-        divs = [(dn, dt, dp) for dn, dt, dp in nodes if dn.startswith(n + "/")]
+        # a retired division (page "-") has no page to link: it owns decisions, not a branch
+        divs = [(dn, dt, dp) for dn, dt, dp in nodes if dn.startswith(n + "/") and dp != "-"]
         cells = " · ".join("[%s](%s)" % (dt, rel(page_dir, dp)) for _, dt, dp in divs)
         rows.append("| [%s](%s) | %s |" % (t, rel(page_dir, p), cells))
     return "\n".join(rows)
