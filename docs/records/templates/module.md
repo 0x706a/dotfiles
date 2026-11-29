@@ -1,18 +1,18 @@
 # Module README
 
-[Office of Records](../README.md) › [Templates](README.md) › Module README
+[Docs](../../README.md) › Module README
 
 A module is anything someone could copy on its own: a directory, or a single file.
 A directory module gets this README; a single-file module carries the same facts in its header comment.
 
 The fact box under the lead is fixed: three rows with the labels Needs, Copy alone and License, in that order.
 Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`, as [dotfiles](../../../dotfiles/README.md) lists them), check that the app ignores a stray `README.md`, and check the list under [Where a README cannot go](#where-a-readme-cannot-go).
-A folder that is not a part someone would copy alone takes a [folder README](folder.md) instead.
+A folder that is not a part someone would copy alone takes a folder README instead: no fact box, what the folder holds and who reads it, a Contents table whose header row has words in it, and How it is wired here.
 
 ````markdown
 # <name>
 
-[<Directorate>](…) › [<Division>](…) › <Branch>
+[<Topic>](…) › <name>
 
 <What it is, in one sentence under 120 characters.
 What it looks like or does, in one or two more.>
@@ -55,7 +55,7 @@ A single-file module keeps the shell header that `--help` prints and adds three 
 # needs:  nftables, openssh, systemd-resolved, sudo; root unless --dry-run
 # alone:  set `define LAN` in nftables.conf to your subnet first, or lose SSH
 # here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv)
-# see:    docs/security/network/README.md
+# see:    docs/security/network/hardening.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT

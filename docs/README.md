@@ -30,7 +30,7 @@ The chart arranges the pages only; the code stays where the flake, `dram`, the i
 | Decision record and log | why things are the way they are | [`decisions/`](../decisions/README.md) |
 | Generated page | written by a script from the files that hold the facts | [keybinds](design/shell-and-bars/keybinds.md), [decision index](../decisions/README.md) |
 
-Each kind has a template in [`docs/records/templates/`](records/templates/README.md).
+A module README starts from [its template](records/templates/module.md).
 How the pages are written: [the style guide](records/style.md).
 
 ## Adding a branch

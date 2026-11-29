@@ -18,7 +18,7 @@ It also keeps the pieces every other directorate relies on: the map that places 
 | [Organization](../README.md) | the chart, the kinds of page, how to add a branch | `bin/gen-org-doc.py`, §23 |
 | [Decision index](../../decisions/README.md) | the records, the open decisions, the decisions of each division | `bin/gen-org-doc.py`, §23 |
 | [Style guide](style.md) | how pages, records, headers and comments are written | review |
-| [Templates](templates/README.md) | the directorate, division, branch, module README and folder README pages | review |
+| [Module template](templates/module.md) | the module README, and the folders that take none | review |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | MIT for my own work; each third-party file under its own license | review; §22 (each `REUSE.toml` path matches a tracked file); `reuse lint` where it is installed |
 
 ## Rules
