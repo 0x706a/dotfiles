@@ -1,6 +1,6 @@
 # Creator
 
-[Toolchain](../README.md) › [Profiles](README.md) › Creator
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › Creator
 
 Recording tutorials takes two machines: cabin is what's on screen, and the recorder records it from a capture card.
 Nothing of the recording runs on cabin's GPU, CPU or compositor, so it works the same in the Desktop and in both Gaming Modes.

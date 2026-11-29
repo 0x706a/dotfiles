@@ -1,6 +1,6 @@
 # Gaming
 
-[Toolchain](../README.md) › [Profiles](README.md) › Gaming
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › Gaming
 
 cabin is the gaming host: Steam with CS2, and OSRS through the Jagex Launcher, on Hyprland and an NVIDIA RTX 3080 Ti.
 Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in the ly login menu, and one way to move between them and the desktop.

@@ -1,6 +1,6 @@
 # office
 
-[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/profiles/README.md) › [Office](../../docs/toolchain/profiles/office.md)
+[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/README.md#profiles) › [Office](../../docs/toolchain/profiles/office.md)
 
 The starting points for the office role's two git repos: a Markdown notes vault and a plain-text hledger journal.
 `office-init` copies each one into `~/documents` the first time, and from then on it is your repo, outside this one.

@@ -73,13 +73,13 @@ A Python program never hides behind `.sh`: `dram-theme-auto` and `rec` are Pytho
 | `power-menu.sh` | lock, log out, suspend, reboot, shut down | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
 | `screenshot.sh` | each screenshot bind, with one naming scheme | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
 | `welcome.sh` | the login toast | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
-| `gamemode.sh` | turns the desktop's effects off for a game | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `battlenet` | the gaming role's Battle.net, through umu-launcher in `~/games/battlenet` | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `hytale` | the gaming role's Hytale launcher: installs Hypixel's Flatpak bundle, pinned by sha256, then starts it | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `office-init` | the office role's first run: the vault and the ledger | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `re-lab-tools` | the re-lab role's per-user tools | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `rec` | OBS recording on the recorder, over obs-websocket | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
-| `record-toggle.sh` | a screen recording, by hand | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
+| `gamemode.sh` | turns the desktop's effects off for a game | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `battlenet` | the gaming role's Battle.net, through umu-launcher in `~/games/battlenet` | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `hytale` | the gaming role's Hytale launcher: installs Hypixel's Flatpak bundle, pinned by sha256, then starts it | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `office-init` | the office role's first run: the vault and the ledger | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `re-lab-tools` | the re-lab role's per-user tools | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `rec` | OBS recording on the recorder, over obs-websocket | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
+| `record-toggle.sh` | a screen recording, by hand | [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
 
 ## License
 

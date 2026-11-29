@@ -1,6 +1,6 @@
 # uv
 
-[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/profiles/README.md) › [Re-lab](../../docs/toolchain/profiles/re-lab.md)
+[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/README.md#profiles) › [Re-lab](../../docs/toolchain/profiles/re-lab.md)
 
 Python tools a role installs per user with `uv tool install`, each in its own environment, for the tools pacman does not carry.
 One list per role, one `name==version` per line, with comments on lines of their own.

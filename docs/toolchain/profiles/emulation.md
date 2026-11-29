@@ -1,6 +1,6 @@
 # Emulation
 
-[Toolchain](../README.md) › [Profiles](README.md) › Emulation
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › Emulation
 
 EmuDeck's choice of emulators and its folder layout, without EmuDeck's script, and only software that passes the FOSS, Origin and Community rules.
 The `emulation` role installs the emulators on cabin; the `dump-kit` role installs the disc tools on cabin and lantern, the machine with the disc drive.

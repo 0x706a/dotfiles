@@ -1,6 +1,6 @@
 # obs
 
-[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/profiles/README.md) › [Creator](../../docs/toolchain/profiles/creator.md)
+[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/README.md#profiles) › [Creator](../../docs/toolchain/profiles/creator.md)
 
 OBS Studio scene collections and profiles for recording tutorials: one for the machine on screen, one for the recorder.
 Both record 2560×1440 at 60 fps to MKV in `/data/recordings`, with named audio tracks so an editor can redo the mix.

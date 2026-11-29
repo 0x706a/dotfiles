@@ -35,7 +35,7 @@ This folder is never linked itself, so this README stays in the repo, and each a
 |---|---|---|---|
 | `chromium-flags.conf` | `modules/desktop.nix` | Chromium's flags: Wayland, VA-API video decoding and the input method | [Toolchain](../../docs/toolchain/README.md) |
 | `codium-flags.conf` | `modules/desktop.nix` | the Electron flags the `codium` launcher reads, one per line | [The editor](../../docs/toolchain/development/README.md#the-editor) |
-| `gamemode.ini` | `modules/gpu.nix`, NVIDIA hosts | Feral GameMode's settings: the performance profile, and split-lock detection off while a game runs | [Profiles](../../docs/toolchain/profiles/README.md) |
+| `gamemode.ini` | `modules/gpu.nix`, NVIDIA hosts | Feral GameMode's settings: the performance profile, and split-lock detection off while a game runs | [Profiles](../../docs/toolchain/README.md#profiles) |
 | `spotify-launcher.conf` | `modules/desktop.nix` | spotify-launcher's TOML config, in place of a flags file | [Toolchain](../../docs/toolchain/README.md) |
 | `starship.toml` | `modules/cli.nix`, every host | the prompt | [Prompt](../../docs/design/shell-and-bars/prompt.md) |
 

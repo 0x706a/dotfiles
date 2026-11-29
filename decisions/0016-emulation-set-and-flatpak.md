@@ -1,6 +1,6 @@
 # 0016: An EmuDeck-equivalent emulator set, compliant, mostly from Flathub
 
-[Toolchain › Profiles](../docs/toolchain/profiles/README.md) · accepted 2026-10-11 · amended 2026-10-11
+[Toolchain › Profiles](../docs/toolchain/README.md#profiles) · accepted 2026-10-11 · amended 2026-10-11
 
 The emulators EmuDeck offers, minus the non-free ones, come from Arch, Flathub-verified Flatpaks or `[dram]`; the cost is a Flatpak channel beside pacman.
 

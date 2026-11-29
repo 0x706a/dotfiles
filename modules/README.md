@@ -52,9 +52,9 @@ A host file sets flags only ([decision 0004](../decisions/0004-module-split.md))
 | `theme.nix` | `dram-theme`, the editor's themes and their first-switch seed | [Themes](../docs/design/README.md#themes) |
 | `dev.nix` | git signed with SSH, delta, lazygit, direnv, ripgrep, the homelab command-line kit | [Development](../docs/toolchain/development/README.md) |
 | `ml.nix` | role ml: llama-server on loopback | [Development](../docs/toolchain/development/README.md) |
-| `gaming.nix` | role gaming: the Gaming Mode settings | [Profiles](../docs/toolchain/profiles/README.md) |
-| `creator.nix` | roles creator and recording: `rec`, the OBS templates | [Profiles](../docs/toolchain/profiles/README.md) |
-| `office.nix` | role office: `office-init`, the vault and the ledger | [Profiles](../docs/toolchain/profiles/README.md) |
+| `gaming.nix` | role gaming: the Gaming Mode settings | [Profiles](../docs/toolchain/README.md#profiles) |
+| `creator.nix` | roles creator and recording: `rec`, the OBS templates | [Profiles](../docs/toolchain/README.md#profiles) |
+| `office.nix` | role office: `office-init`, the vault and the ledger | [Profiles](../docs/toolchain/README.md#profiles) |
 | `secrets.nix` | sops-nix, behind `dram.secrets.enable` | [Secrets](../docs/security/identity/secrets.md) |
 | `backup.nix` | borgmatic between hosts, paused until the NAS | [Backups](../docs/operations/backups/README.md) |
 | `default.nix` | imports every module above | this page |

@@ -1,6 +1,6 @@
 # College
 
-[Toolchain](../README.md) › [Profiles](README.md) › College
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › College
 
 The tools for Computer Engineering coursework: circuits, digital design, maths, reports and microcontrollers.
 

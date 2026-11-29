@@ -56,7 +56,7 @@ Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-p
 | Role | For | pacman | Flatpak | Hosts | Page |
 |---|---|---|---|---|---|
 | `builder` | the `[dram]` builder | `builder.txt` | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
-| `chat` | voice and IRC | `chat.txt` | | cabin, lantern | [Profiles](../../docs/toolchain/profiles/README.md) |
+| `chat` | voice and IRC | `chat.txt` | | cabin, lantern | [Profiles](../../docs/toolchain/README.md#profiles) |
 | `college` | coursework | `college.txt` | | cabin, lantern | [College](../../docs/toolchain/profiles/college.md) |
 | `creator` | OBS and the virtual camera | `creator.txt` | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
 | `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire | [Toolchain](../../docs/toolchain/README.md) |

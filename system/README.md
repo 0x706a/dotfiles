@@ -44,7 +44,7 @@ A single script carries its facts in its header; this page indexes them and desc
 | `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/README.md#boot-trust) |
 | `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/README.md#identity) |
 | `pacman-dram-repo.sh`, `dram-builder-setup.sh`, `flatpak-setup.sh` | the `[dram]` repo, its builder, Flatpak | [Packaging](../docs/toolchain/packaging/README.md) |
-| `gaming-setup.sh`, `emulation-setup.sh`, `creator-setup.sh`, `recording-setup.sh`, `re-lab-setup.sh`, `printing-setup.sh`, `virt-setup.sh`, [`udev/`](udev/README.md), `v4l2loopback.conf`, `v4l2loopback-load.conf` | the work and play roles' setup | [Profiles](../docs/toolchain/profiles/README.md) |
+| `gaming-setup.sh`, `emulation-setup.sh`, `creator-setup.sh`, `recording-setup.sh`, `re-lab-setup.sh`, `printing-setup.sh`, `virt-setup.sh`, [`udev/`](udev/README.md), `v4l2loopback.conf`, `v4l2loopback-load.conf` | the work and play roles' setup | [Profiles](../docs/toolchain/README.md#profiles) |
 | [`btrbk/`](btrbk/README.md) | cabin's nightly btrbk backups to its backup disk: the configuration and `btrbk.service`'s drop-in | [Backups](../docs/operations/backups/README.md) |
 | `backup-eva.sh` | the optional copy to the eva drive | [Backups](../docs/operations/backups/README.md) |
 

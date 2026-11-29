@@ -1,6 +1,6 @@
 # Reverse-engineering lab
 
-[Toolchain](../README.md) › [Profiles](README.md) › Re-lab
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › Re-lab
 
 The tools to take apart console software and firmware, read and write flash chips, and watch buses, each scored against the three rules of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
 

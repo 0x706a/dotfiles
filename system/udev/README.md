@@ -1,6 +1,6 @@
 # udev
 
-[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/profiles/README.md) › [Re-lab](../../docs/toolchain/profiles/re-lab.md)
+[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/README.md#profiles) › [Re-lab](../../docs/toolchain/profiles/re-lab.md)
 
 The udev rules this repo installs into `/etc/udev/rules.d/`, one file per role that needs one.
 

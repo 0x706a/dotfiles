@@ -9,7 +9,7 @@ This folder is never linked itself, so this README stays in the repo.
 
 | Folder | Linked by | Linked | What it holds | Page |
 |---|---|---|---|---|
-| `applications/` | `modules/desktop.nix`; `modules/gaming.nix` for `battlenet.desktop` | `proton-pass.desktop`, `battlenet.desktop` | Proton Pass's desktop entry with `--password-store=gnome-libsecret`, so its session token lives in gnome-keyring, not a plain file; on a gaming host, Battle.net's entry, which runs `battlenet` | [Identity](../../../docs/security/README.md#identity), [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
+| `applications/` | `modules/desktop.nix`; `modules/gaming.nix` for `battlenet.desktop` | `proton-pass.desktop`, `battlenet.desktop` | Proton Pass's desktop entry with `--password-store=gnome-libsecret`, so its session token lives in gnome-keyring, not a plain file; on a gaming host, Battle.net's entry, which runs `battlenet` | [Identity](../../../docs/security/README.md#identity), [Toolchain › Profiles](../../../docs/toolchain/README.md#profiles) |
 | `bash-completion/completions/` | `modules/shell.nix`, every host | `dram` | the completion for `dram`, which the bash-completion package loads the first time `dram` is completed | [dram CLI](../../../docs/operations/dram/README.md) |
 | `flatpak/overrides/` | `modules/desktop.nix` | whole | one sandbox override per Flatpak app, the file named for its app id | [flatpak](../../../packages/flatpak/README.md) |
 | `fonts/` | `modules/desktop.nix` | `EBGaramond-Italic.ttf` | EB Garamond Italic and its license | [fonts](fonts/README.md) |

@@ -1,6 +1,6 @@
 # Office
 
-[Toolchain](../README.md) › [Profiles](README.md) › Office
+[Toolchain](../README.md) › [Profiles](../README.md#profiles) › Office
 
 Tasks, notes, money and documents, kept as plain text in git wherever that costs no usability.
 

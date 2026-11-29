@@ -1,6 +1,6 @@
 # 0012: Two gaming modes at the login screen, Big Picture in Hyprland by default
 
-[Toolchain › Profiles](../docs/toolchain/profiles/README.md) · accepted 2026-10-11
+[Toolchain › Profiles](../docs/toolchain/README.md#profiles) · accepted 2026-10-11
 
 ly offers a Hyprland Gaming Mode by default and gamescope's as experimental, switched by a polkit helper of my own; the cost is a vendored session pair and a switch to maintain.
 

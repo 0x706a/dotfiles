@@ -1,6 +1,6 @@
 # dram-gaming-mode
 
-[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/profiles/README.md) › [Gaming](../../docs/toolchain/profiles/gaming.md)
+[Toolchain](../../docs/toolchain/README.md) › [Profiles](../../docs/toolchain/README.md#profiles) › [Gaming](../../docs/toolchain/profiles/gaming.md)
 
 SteamOS-style sessions in the ly login menu, and a switch between them that needs no password at the machine.
 It adds Desktop and Gaming Mode, both Hyprland, beside the gamescope session, and maps Steam's "Switch to Desktop" onto ly's one-shot autologin.
