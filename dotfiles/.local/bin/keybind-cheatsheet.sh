@@ -116,38 +116,6 @@ if mode == "--markdown":
     print("|---|---|---|")
     for k, d, r in rows:
         print(f"| `{cell(k)}` | {cell(d)} | `{cell(r)}` |")
-    print()
-    print("## On Windows")
-    print()
-    print("cabin-win has no tiling manager and no bind layer of its own, so each Hyprland bind maps to what Windows or an installed app already offers; the Windows side is declared in `windows/roles/desktop.nix` (`explorer-quiet`, `letterpress-look`) and `install/windows/dram-windows/look.ps1` (PowerToys, FancyZones' Letterpress layout, Command Palette).")
-    print("The terminal's own keys are in [Terminal](terminal.md#kittys-keys).")
-    print()
-    print("| Hyprland | Does | Windows |")
-    print("|---|---|---|")
-    for h, d, w in [
-        ("SUPER + Q", "terminal", "no global chord; Windows Terminal's quake window is Win+` once `globalSummon` is bound"),
-        ("SUPER + E", "file manager", "Win+E"),
-        ("SUPER + R, SUPER + SPACE", "launcher", "Command Palette, Win+Alt+Space (`cmdpal.json`, which `look.ps1` owns)"),
-        ("SUPER + ALT + SPACE, ALT + SHIFT", "keyboard en/ru", "Win+Space, Left Alt+Shift (the `keyboard-toggle` units)"),
-        ("SUPER + L", "lock", "Win+L"),
-        ("SUPER + SHIFT + V", "clipboard history", "Win+V (`explorer-quiet` turns the history on; it never syncs to other devices)"),
-        ("SUPER + period", "emoji", "Win+."),
-        ("SUPER + equal", "calculator", "Command Palette's calculator: type `=`"),
-        ("SUPER + N, SUPER + SHIFT + N", "notifications, do not disturb", "Win+N; Focus from the same panel"),
-        ("SUPER + Tab", "window switcher", "Alt+Tab, windows only (`explorer-quiet`); Win+Tab still works with the button hidden"),
-        ("SUPER + F", "fullscreen", "Win+Up maximises; F11 in the apps that have it"),
-        ("SUPER + V", "toggle floating", "FancyZones: Shift+drag a window into a zone of the Letterpress layout, picked once per monitor in its editor (`` Win+Shift+` ``)"),
-        ("SUPER + drag", "move or resize a window", "PowerToys Grab And Move, Alt+drag (`look.ps1` turns it on; off under Game Mode)"),
-        ("Print, SUPER + Print, SUPER + SHIFT + Print", "screenshots", "Print opens the Snipping Tool (`explorer-quiet`); Win+Shift+S; Win+PrtScn saves every screen"),
-        ("SUPER + SHIFT + C", "color picker", "PowerToys Color Picker, Win+Shift+C"),
-        ("SUPER + SHIFT + X", "OCR", "PowerToys Text Extractor, Win+Shift+T (`look.ps1` turns it on)"),
-        ("SUPER + slash", "keybind cheatsheet", "PowerToys Shortcut Guide: hold Win"),
-        ("SUPER + X, SUPER + M", "power menu", "Win+X; Alt+F4 on the desktop"),
-        ("SUPER + T, SUPER + SHIFT + W", "theme, wallpaper picker", "none: one theme on Windows ([Windows look](../themes/windows-look.md#limits))"),
-        ("SUPER + ALT + N", "night light", "Settings > Display > Night light; not declarable"),
-        ("SUPER + SHIFT + B", "toggle the bar", "none; Zebar has no toggle"),
-    ]:
-        print(f"| `{cell(h)}` | {cell(d)} | {cell(w)} |")
 else:
     w = max(len(k) for k, _, _ in rows)
     for k, d, _ in rows:

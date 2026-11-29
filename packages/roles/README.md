@@ -3,7 +3,7 @@
 [Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Roles](../../docs/platforms/arch/roles.md) › Role lists
 
 One pacman package list per role: a host takes a role by naming it in its host file, and gets the role's packages.
-The same role name also names the role's lists for Flatpak, winget and uv, so one word in a host file installs everything a job needs.
+The same role name also names the role's lists for Flatpak and uv, so one word in a host file installs everything a job needs.
 
 | | |
 |---|---|
@@ -32,13 +32,12 @@ The builder role's list is the exception: `install/lib/roles.sh` leaves it out, 
 `modules/options.nix` builds the list of valid roles from the `*.txt` files here, so a role exists for Home Manager exactly when its pacman list exists.
 A role with a setup script also has a row in `system/apply-hooks.tsv`, which `dram apply` runs.
 `system/flatpak-setup.sh` installs `packages/flatpak/<role>.txt` for each role a host has ([Flatpak](../flatpak/README.md)).
-A Windows host installs `packages/winget/<role>.txt` for each role in its `windows/hosts/<host>.nix`, through the render (`bin/render-windows.sh`).
 
 The checks:
 
 - `bin/check.sh` §3 fails on an inline comment, a duplicate name or an AUR name in a list here.
 - `bin/check.sh` §11 fails on a host that names a role without a list.
-- `bin/check.sh` §15 fails on a name without a verdict in `packages/register.tsv`, for the pacman, Flatpak and winget lists alike.
+- `bin/check.sh` §15 fails on a name without a verdict in `packages/register.tsv`, for the pacman and Flatpak lists alike.
 
 ## Adding a package
 
@@ -49,31 +48,30 @@ The checks:
 5. On each host with the role, `dram update` moves to the release, and `dram apply` installs the name.
    `dram update` upgrades what is installed and does not read the lists.
 
-An AUR name is vendored into `[dram]` first, and a Windows app goes in `packages/winget/<role>.txt` instead.
-Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-packages.md#adding-or-removing-an-official-package), [an AUR package](../../docs/records/handbook/07-packages.md#adding-an-aur-package-vendor-it-into-dram) and [a Windows app](../../docs/records/handbook/07-packages.md#windows-packageswinget).
+An AUR name is vendored into `[dram]` first.
+Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-packages.md#adding-or-removing-an-official-package) and [an AUR package](../../docs/records/handbook/07-packages.md#adding-an-aur-package-vendor-it-into-dram).
 
 ## The roles
 
-| Role | For | pacman | Flatpak | winget | Hosts | Page |
-|---|---|---|---|---|---|---|
-| `builder` | the `[dram]` builder | `builder.txt` | | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
-| `chat` | voice and IRC | `chat.txt` | | `chat.txt` | cabin, cabin-win, thermos | [Profiles](../../docs/toolchain/profiles/README.md) |
-| `college` | coursework | `college.txt` | | `college.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [College](../../docs/toolchain/profiles/college.md) |
-| `creator` | OBS and the virtual camera | `creator.txt` | | `creator.txt` | cabin, campfire, cabin-win | [Creator](../../docs/toolchain/profiles/creator.md) |
-| `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire, cabin-win, thermos | [Toolchain](../../docs/toolchain/README.md) |
-| `dev` | the programmer's kit | `dev.txt` | | `dev.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [Development](../../docs/toolchain/development/README.md) |
-| `docker` | Docker, by opt-in | `docker.txt` | | | cabin | [Development](../../docs/toolchain/development/README.md) |
-| `dump-kit` | reading discs and images | `dump-kit.txt` | | | cabin, lantern | [Emulation](../../docs/toolchain/profiles/emulation.md) |
-| `emulation` | emulators | `emulation.txt` | `emulation.txt` | | cabin | [Emulation](../../docs/toolchain/profiles/emulation.md) |
-| `gaming` | Steam and Gaming Mode | `gaming.txt` | | `gaming.txt` | cabin, lantern, cabin-win | [Gaming](../../docs/toolchain/profiles/gaming.md) |
-| `ml` | local models | `ml.txt` | | | cabin | [Development](../../docs/toolchain/development/README.md) |
-| `ml-cuda` | the CUDA toolkit, by opt-in | `ml-cuda.txt` | | | none | [Development](../../docs/toolchain/development/README.md) |
-| `office` | tasks, notes, money | `office.txt` | | `office.txt` | cabin, lantern, cabin-wsl, thermos-wsl, cabin-win, thermos | [Office](../../docs/toolchain/profiles/office.md) |
-| `re-lab` | reverse engineering | `re-lab.txt` | | `re-lab.txt` | cabin, lantern, thermos-wsl, thermos | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
-| `recording` | editing on the recorder | `recording.txt` | | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
-| `sysadmin` | the homelab kit | `sysadmin.txt` | | `sysadmin.txt` | cabin, lantern, campfire, cabin-wsl, thermos-wsl, cabin-win, thermos | [Development](../../docs/toolchain/development/README.md) |
-| `telephony` | the Yate lab | `telephony.txt` | | | cabin, lantern | [Development](../../docs/toolchain/development/README.md) |
-| `wsl` | the PC's Arch clone in WSL 2 | | | `wsl.txt` | cabin-win, thermos | [WSL](../../docs/platforms/wsl/README.md) |
+| Role | For | pacman | Flatpak | Hosts | Page |
+|---|---|---|---|---|---|
+| `builder` | the `[dram]` builder | `builder.txt` | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
+| `chat` | voice and IRC | `chat.txt` | | cabin, lantern | [Profiles](../../docs/toolchain/profiles/README.md) |
+| `college` | coursework | `college.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [College](../../docs/toolchain/profiles/college.md) |
+| `creator` | OBS and the virtual camera | `creator.txt` | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
+| `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire | [Toolchain](../../docs/toolchain/README.md) |
+| `dev` | the programmer's kit | `dev.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [Development](../../docs/toolchain/development/README.md) |
+| `docker` | Docker, by opt-in | `docker.txt` | | cabin | [Development](../../docs/toolchain/development/README.md) |
+| `dump-kit` | reading discs and images | `dump-kit.txt` | | cabin, lantern | [Emulation](../../docs/toolchain/profiles/emulation.md) |
+| `emulation` | emulators | `emulation.txt` | `emulation.txt` | cabin | [Emulation](../../docs/toolchain/profiles/emulation.md) |
+| `gaming` | Steam and Gaming Mode | `gaming.txt` | | cabin, lantern | [Gaming](../../docs/toolchain/profiles/gaming.md) |
+| `ml` | local models | `ml.txt` | | cabin | [Development](../../docs/toolchain/development/README.md) |
+| `ml-cuda` | the CUDA toolkit, by opt-in | `ml-cuda.txt` | | none | [Development](../../docs/toolchain/development/README.md) |
+| `office` | tasks, notes, money | `office.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [Office](../../docs/toolchain/profiles/office.md) |
+| `re-lab` | reverse engineering | `re-lab.txt` | | cabin, lantern, thermos-wsl | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
+| `recording` | editing on the recorder | `recording.txt` | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
+| `sysadmin` | the homelab kit | `sysadmin.txt` | | cabin, lantern, campfire, cabin-wsl, thermos-wsl | [Development](../../docs/toolchain/development/README.md) |
+| `telephony` | the Yate lab | `telephony.txt` | | cabin, lantern | [Development](../../docs/toolchain/development/README.md) |
 
 The re-lab role also has per-user lists, which `re-lab-tools` installs: `packages/uv/re-lab.txt` (uv tools, `name==version`) and `packages/ghidra-extensions.tsv` (Ghidra extensions, with their sha256).
 base is no role: each host reads `packages/base.txt`, and a metal host its hardware lists too (`packages/metal.txt`, `cpu-*.txt`, `gpu-*.txt`, `laptop.txt`, `host-<host>.txt`).
@@ -83,8 +81,6 @@ A WSL clone skips the names in `packages/wsl-skip.tsv`.
 
 The pacman lists here, and `packages/flatpak/*.txt`, hold one name per line, with comments on their own lines only.
 A name lives in one list.
-
-The winget lists in `packages/winget/` hold one name per line with a prefix, `winget:`, `msstore:` or `manual:`, as [the winget README](../winget/README.md) describes.
 
 ## License
 

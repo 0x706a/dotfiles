@@ -12,9 +12,7 @@ changes or a desktop host is added or renamed; the outputs are deterministic
     python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
 The names are the desktop hosts': each modules/hosts/<h>.nix whose one-line
-roles list has "desktop" (its hostName), and each windows/hosts/<h>.nix with
-"desktop" (its pc, else its host without -win). cabin and cabin-win are one PC
-and one name, cabin.
+roles list has "desktop", by its hostName.
 
 Outputs (all under system/boot-screens/):
   plymouth-letterpress/mark.png       1x1 transparent: the splash with no name
@@ -26,7 +24,7 @@ Outputs (all under system/boot-screens/):
   refind-letterpress/icons/*.png      catppuccin mocha icons recoloured
                                       (os_* -> ink, the rest -> subtext)
   host-marks/<name>/background.png    the background with <name> bottom-left
-                                      (rEFInd, Windows' wallpaper and lock screen)
+                                      (rEFInd)
   host-marks/<name>/mark.png          <name> alone on transparent, the corner's
                                       pixels (Plymouth scales it to the screen)
 
@@ -83,7 +81,7 @@ def palette():
 
 def _first(lines, key):
     """The first `<key> = "<value>"` of the non-comment lines, as install/lib/roles.sh reads it."""
-    rx = re.compile(r'^\s*(?:dram\.|windows\.)?' + key + r'\s*=\s*(?:\[([^]]*)\]|"([^"]*)")')
+    rx = re.compile(r'^\s*(?:dram\.)?' + key + r'\s*=\s*(?:\[([^]]*)\]|"([^"]*)")')
     for ln in lines:
         m = rx.match(ln)
         if m:
@@ -92,26 +90,19 @@ def _first(lines, key):
 
 
 def names():
-    """The desktop hosts' names, sorted: Arch's hostName, Windows' pc (else host without -win)."""
+    """The desktop hosts' names, sorted: each one's hostName."""
     found = set()
-    for kind in ("modules/hosts", "windows/hosts"):
-        for f in sorted(glob.glob(os.path.join(REPO, kind, "*.nix"))):
-            with open(f) as fh:
-                lines = [l for l in fh if not l.lstrip().startswith("#")]
-            roles = _first(lines, "roles") or ""
-            if '"desktop"' not in roles:
-                continue
-            if kind == "modules/hosts":
-                name = _first(lines, "hostName")
-            else:
-                name = _first(lines, "pc")
-                if name is None:
-                    host = _first(lines, "host")
-                    name = host[:-len("-win")] if host and host.endswith("-win") else host
-            if name and NAME_RE.match(name):
-                found.add(name)
-            else:
-                print(f"!! {os.path.relpath(f, REPO)}: no name to render", file=sys.stderr)
+    for f in sorted(glob.glob(os.path.join(REPO, "modules/hosts", "*.nix"))):
+        with open(f) as fh:
+            lines = [l for l in fh if not l.lstrip().startswith("#")]
+        roles = _first(lines, "roles") or ""
+        if '"desktop"' not in roles:
+            continue
+        name = _first(lines, "hostName")
+        if name and NAME_RE.match(name):
+            found.add(name)
+        else:
+            print(f"!! {os.path.relpath(f, REPO)}: no name to render", file=sys.stderr)
     return sorted(found)
 
 

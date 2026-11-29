@@ -1,5 +1,0 @@
-distro=thermos-wsl
-user=pj
-location=C:\WSL
-host=thermos-wsl
-pc=thermos

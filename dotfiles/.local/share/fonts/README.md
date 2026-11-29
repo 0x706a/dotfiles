@@ -46,8 +46,6 @@ This file is the 2017 continuation by Octavio Pardo, version 1.003, with the ita
 The desktop role installs the nixpkgs package as well, so fontconfig sees both.
 Until 2026-10-05 the file was a copy made by hand on the laptop.
 
-Windows gets the same bytes.
-`install/windows/fonts.pin` pins this file from Google Fonts by its sha256, and the `fonts-machine` unit installs it for each account ([Fonts on Windows](../../../../docs/design/typography/README.md#fonts-on-windows)).
 `bin/gen-avatar.sh` sets [the "pj" seal](../dram/README.md) in the EB Garamond Italic that fontconfig matches.
 
 ## The file
@@ -64,7 +62,6 @@ Windows gets the same bytes.
 | `EBGaramond-Italic.ttf` | the font |
 | `OFL.txt` | the font's copyright line and the license text |
 | `modules/desktop.nix` | links the font into `~/.local/share/fonts/` |
-| `install/windows/fonts.pin` | pins the same file for Windows |
 
 ## License
 

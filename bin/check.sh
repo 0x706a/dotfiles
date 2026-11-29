@@ -2,7 +2,7 @@
 # check.sh — repo invariants that need NO nix, runnable on the Mac (bash 3.2)
 # or any host. `dram check` runs this, then `nix flake check` where nix exists.
 #
-#   1. every path under dotfiles/ that modules/**/*.nix and windows/**/*.nix name exists:
+#   1. every path under dotfiles/ that modules/**/*.nix names exists:
 #      link "..." calls, ${dram.repo}/dotfiles/... and repo + "/dotfiles/..." strings,
 #      ../dotfiles/... literals (gitignored runtime seeds excepted)
 #   2. hosts agree: modules/hosts/<h>.nix <-> inventory/<h>/ (flake.nix derives its
@@ -28,9 +28,8 @@
 #  11. every modules/hosts/<h>.nix sets dram.hostName, dram.roles (one line, every role
 #      a packages/roles/<r>.txt), dram.isLaptop, dram.gpu (no defaults in options.nix);
 #      backupPeer/backupPeerAddr only matter with dram.backup.enable (decisions/0014);
-#      every desktop host (modules/hosts and windows/hosts) has
-#      system/boot-screens/host-marks/<name>/background.png and mark.png (the name: Arch's
-#      hostName; Windows' pc, else its host without -win)
+#      every desktop host has system/boot-screens/host-marks/<hostName>/background.png
+#      and mark.png
 #  12. pkgbuilds/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check); the
 #      version check's own test (tests/pkgdeps-offline.py, T0); with CHECK_PKGDB=1, every
 #      recipe's depends, makedepends, checkdepends and versioned conflicts hold against
@@ -55,19 +54,8 @@
 #  17. recording: rec against a mock obs-websocket; dotfiles/obs/ holds no keys
 #  18. YubiKeys: keys/ssh.pub and keys/pam-u2f.txt formats, one label per key across
 #      them and .sops.yaml; the pam_u2f hook and --register-yubikey (tests/yubikey-offline.sh)
-#  19. Windows: install/windows/letterpress/ matches what bin/gen-windows-look.py renders
-#      from the palettes; every build in windows/build/ is current - the stamp: each file
-#      its inputs.json lists hashed again, the directories it read listed again
-#      (bin/render-windows.sh --check, no Nix; `nix flake check` compares the build itself,
-#      decisions/0020); every *.ps1 under install/windows and windows and every build file
-#      (the *.winget among them) is ASCII (Windows PowerShell 5.1 reads a BOM-less file as
-#      the ANSI code page); bin/push-windows.sh, install/windows/apply-windows.sh and
-#      install/lib/windows-stage.sh against a stand-in ssh/scp (tests/windows-push.sh, T0);
-#      the PowerShell's own rules read off its text - no PowerShell 7 syntax, each unit's
-#      shape, -DryRun declared, the documents YAML, the manifests JSON - then PowerShell's
-#      own parser: pwsh when it is here, else PowerShell 7 in a container under Colima,
-#      which also fails 5.1-only syntax (tests/ps-parse.sh); skipped with neither
-#      (tests/windows-units.sh, T0)
+#  19. (retired: Windows' builds and scripts left with Windows on 2026-11-28, kept at the
+#      tag windows-final, decisions/log.md#d222)
 #  20. the case display (pkgbuilds/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
 #  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
@@ -139,14 +127,14 @@ docs_check() {
 }
 
 # --- 1) link targets ------------------------------------------------------------
-sec "1. dotfile link targets (modules/ and windows/ *.nix -> dotfiles/)"
+sec "1. dotfile link targets (modules/ *.nix -> dotfiles/)"
 # Every way a Nix file names a path under dotfiles/: a link "..." call (dram.link and
 # lib.mkDefault (link ...) as well), a "${dram.repo}/dotfiles/..." or repo + "/dotfiles/..."
 # string, and a ../dotfiles/... path literal. An interpolated path is checked up to its
 # first ${ (dotfiles/obs/ for dotfiles/obs/${role}), the part a rename can break.
 dotfile_refs() {
   # shellcheck disable=SC2046 # tracked Nix paths hold no spaces
-  set -- $(git ls-files 'modules/*.nix' 'windows/*.nix')
+  set -- $(git ls-files 'modules/*.nix')
   [ "$#" -gt 0 ] || return 0
   {
     grep -ohE '(^|[^A-Za-z0-9_-])link "[^"]+"' "$@" | sed 's/.*link "//; s/"$//'
@@ -404,8 +392,8 @@ fi
 # modules/laptop.nix, gpu.nix and backup.nix branch on these; a host that forgets
 # one only fails at `nix flake check` (no default in options.nix), so catch it
 # here, nix-free. `address` has a default ("" = not pushed) and is not required.
-# The boot screens and Windows' wallpaper show each desktop host's name from a
-# rendered page, so a desktop host without its page is caught here as well.
+# The boot screens show each desktop host's name from a rendered page, so a desktop
+# host without its page is caught here as well.
 sec "11. modules/hosts/*.nix set dram.hostName, roles, isLaptop, gpu; desktop hosts have their marks"
 bad=0
 for f in modules/hosts/*.nix; do
@@ -430,22 +418,13 @@ for f in modules/hosts/*.nix; do
   done
 done
 [ "$bad" -eq 0 ] && ok "every host sets hostName, roles (all with a manifest), isLaptop, gpu"
-# the name in the corner (system/boot-screens/host-marks/<name>/): Arch's hostName, Windows'
-# pc, else its host without -win, as gen-boot-assets.py and windows/options.nix take it
+# the name in the corner (system/boot-screens/host-marks/<name>/): the host's hostName, as
+# gen-boot-assets.py takes it
 bad=0 marks=""
-for f in modules/hosts/*.nix windows/hosts/*.nix; do
+for f in modules/hosts/*.nix; do
   [ -f "$f" ] || continue
   roles_of "$f" | grep -qx desktop || continue
-  case "$f" in
-    modules/*) n="$(sed -n 's/^[[:space:]]*\(dram\.\)\{0,1\}hostName[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)" ;;
-    *)
-      n="$(sed -n 's/^[[:space:]]*\(windows\.\)\{0,1\}pc[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)"
-      if [ -z "$n" ]; then
-        n="$(sed -n 's/^[[:space:]]*\(windows\.\)\{0,1\}host[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)"
-        n="${n%-win}"
-      fi
-      ;;
-  esac
+  n="$(sed -n 's/^[[:space:]]*\(dram\.\)\{0,1\}hostName[[:space:]]*=[[:space:]]*"\([a-z][a-z0-9-]*\)".*/\2/p' "$f" | head -1)"
   if [ -z "$n" ]; then
     fail "$f has the desktop role but no name for its boot screens"
     bad=1
@@ -598,8 +577,8 @@ fi
 # rofi.rasi, btop.theme and cava.theme, the VSCodium extension's themes, the yazi
 # flavors) are committed generator output. Each generator's --check renders the
 # themes git tracks to memory and lists every file that differs. check-themes.py
-# and gen-windows-look.py --check (§19) also read only the tracked themes, so a
-# theme a host keeps untracked cannot fail `dram check` there.
+# also reads only the tracked themes, so a theme a host keeps untracked cannot fail
+# `dram check` there.
 sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current"
 hits="$(git grep -l '/home/pj' -- dotfiles/.config)"
 if [ -n "$hits" ]; then
@@ -724,52 +703,6 @@ if out="$(bash tests/yubikey-offline.sh 2>&1)"; then
   ok "$(tail -1 <<<"$out")"
 else
   fail "tests/yubikey-offline.sh:"
-  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
-fi
-
-# --- 19) Windows: the generated Letterpress files, the rendered builds, the push; ASCII ----
-sec "19. Windows: install/windows/letterpress and windows/build are current; *.ps1 and the builds are ASCII; tests/windows-push.sh and tests/windows-units.sh (T0)"
-if out="$(python3 bin/gen-windows-look.py --check 2>&1)"; then
-  ok "install/windows/letterpress matches the palettes (bin/gen-windows-look.py)"
-else
-  fail "install/windows/letterpress is stale — python3 bin/gen-windows-look.py:"
-  printf '%s\n' "$out" | head -15 | sed 's/^/      /'
-fi
-# the stamp: a build made from other inputs than the repo's is stale (decisions/0020); a
-# host file without a build too
-if out="$(bash bin/render-windows.sh --check 2>&1)"; then
-  ok "windows/build: $(tr '\n' ';' <<<"$out" | sed 's/;$//; s/;/; /g')"
-else
-  fail "windows/build is stale — bin/render-windows.sh, then commit windows/build:"
-  printf '%s\n' "$out" | head -15 | sed 's/^/      /'
-fi
-# windows/build/*/* is each build's files; a page directly under windows/build/ is never staged
-# shellcheck disable=SC2016 # the python program is single-quoted on purpose
-if out="$(git ls-files 'install/windows/*.ps1' 'windows/*.ps1' 'windows/build/*/*' | python3 -c '
-import sys
-bad = []
-for p in sys.stdin.read().split():
-    for n, line in enumerate(open(p, "rb"), 1):
-        if any(b > 127 for b in line):
-            bad.append("%s:%d" % (p, n))
-print(" ".join(bad[:10]))
-sys.exit(1 if bad else 0)
-' 2>&1)"; then
-  ok "install/windows and windows: every *.ps1 and build file is ASCII"
-else
-  fail "non-ASCII bytes in Windows sources (use [char]0x2014 and friends): $out"
-fi
-if out="$(bash tests/windows-push.sh 2>&1)"; then
-  ok "$(tail -1 <<<"$out")"
-else
-  fail "tests/windows-push.sh:"
-  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
-fi
-# the PowerShell itself, without a PC: 5.1-only syntax, the units' shape, -DryRun, YAML, JSON
-if out="$(bash tests/windows-units.sh 2>&1)"; then
-  ok "$(tail -1 <<<"$out")$(grep -q '^skip pwsh' <<<"$out" && echo ' (the PowerShell parse skipped: no pwsh, and docker does not answer on Colima)')"
-else
-  fail "tests/windows-units.sh:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
 

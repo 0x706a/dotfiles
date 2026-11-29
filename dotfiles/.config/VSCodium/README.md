@@ -41,10 +41,6 @@ On each switch `dram theme` rewrites `workbench.colorTheme` to the theme's `VSCO
 An open window reloads `settings.json` by itself.
 A change to another key of the seed reaches a host after its `settings.json` is deleted and Home Manager activates again ([Machine-state files](../../../docs/design/themes/switcher.md#machine-state-files)).
 
-On Windows, `windows/roles/desktop.nix` stages the seed as `vscodium\settings.json.default`.
-`install/windows/dram-windows/look.ps1` copies it to `%APPDATA%\VSCodium\User\settings.json` when that is missing, then sets the keys in `install/windows/letterpress/vscodium-settings.json`, which `bin/gen-windows-look.py` writes.
-The seed is a render input, so an edit to it makes both Windows builds stale until `bin/render-windows.sh` renders them again.
-
 ## The seed
 
 | Key | Value | What it does |

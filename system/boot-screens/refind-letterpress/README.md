@@ -76,9 +76,6 @@ The name is set in Fraunces at 112 px, in the subtext gray, with the variable ax
 The repo does not keep Fraunces, so a new render needs the font file passed with `--font`.
 The grain is seeded, and a run with the same font writes the same bytes.
 
-Each PC's page is also its Windows desktop wallpaper and lock screen.
-`windows/roles/desktop.nix` stages `host-marks/<pc>/background.png` as `C:\ProgramData\dram\wallpaper.png` on every Windows host with the desktop role, so a changed page is a Windows render input too (`bin/render-windows.sh`).
-
 ## The icons
 
 The 90 icons are `system/boot-screens/refind-catppuccin/assets/mocha/icons/` recolored by `gen-boot-assets.py`.

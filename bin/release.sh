@@ -8,8 +8,8 @@
 #      installed, else in a throwaway nixos/nix container under Colima
 #      (decisions/log.md#d26; DOCKER_CONTEXT, default colima), fed the commit's files
 #      on stdin, since Colima shares only $HOME, and its downloads cached in the docker
-#      volume dram-nix-cache, as bin/render-windows.sh renders. With neither Nix nor
-#      an answering docker it refuses, unless --no-eval
+#      volume dram-nix-cache. With neither Nix nor an answering docker it refuses, unless
+#      --no-eval
 #   2. the next tag for today: vYYYY.MM.N, N = 1 + the highest N this month
 #   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
 #      then the commits since the previous tag grouped Removed, Added, Changed,
@@ -122,7 +122,7 @@ fi
 
 # The flake evaluates: bin/check.sh needs no Nix, so a Home Manager module or a host file
 # that does not evaluate passes it and would reach every host. Nix here, else the nixos/nix
-# container under Colima (decisions/log.md#d26), as bin/render-windows.sh renders.
+# container under Colima (decisions/log.md#d26).
 evaluator() {
   if command -v nix >/dev/null 2>&1; then
     echo nix

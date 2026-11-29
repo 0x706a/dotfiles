@@ -67,52 +67,6 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2023 sxyazi", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "MIT"
 
-# Upstream inputs of bin/gen-windows-look.py, pinned by sha256, and the files it derives from them.
-[[annotations]]
-path = "install/windows/upstream/mumble/**"
-precedence = "override"
-SPDX-FileCopyrightText = "The authors of mumble-voip/mumble-theme"
-SPDX-License-Identifier = "Unlicense"
-
-[[annotations]]
-path = "install/windows/upstream/notepad++/**"
-precedence = "override"
-SPDX-FileCopyrightText = "The Notepad++ authors"
-SPDX-License-Identifier = "GPL-2.0-only"
-
-[[annotations]]
-path = "install/windows/letterpress/notepad++/**"
-precedence = "override"
-SPDX-FileCopyrightText = ["The Notepad++ authors", "2026 Patrick Jordan"]
-SPDX-License-Identifier = "GPL-2.0-only"
-
-[[annotations]]
-path = "install/windows/upstream/wireshark/**"
-precedence = "override"
-SPDX-FileCopyrightText = "The Wireshark authors"
-SPDX-License-Identifier = "GPL-2.0-or-later"
-
-[[annotations]]
-path = "install/windows/letterpress/wireshark/**"
-precedence = "override"
-SPDX-FileCopyrightText = ["The Wireshark authors", "2026 Patrick Jordan"]
-SPDX-License-Identifier = "GPL-2.0-or-later"
-
-# The Windows side of the case display began as motiop's antec-flux-pro-display-windows.
-[[annotations]]
-path = "install/windows/dram-windows/case-display.ps1"
-precedence = "override"
-SPDX-FileCopyrightText = ["2026 motiop", "2026 Patrick Jordan"]
-SPDX-License-Identifier = "MIT"
-
-# DSC's published schemas and winget's printed one, kept byte for byte for tests/windows-dsc3.sh
-# (tests/schemas/dsc/schemas.pin, which is mine, names each file's source).
-[[annotations]]
-path = ["tests/schemas/dsc/config/**", "tests/schemas/dsc/definitions/**", "tests/schemas/dsc/resources/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "Microsoft Corporation"
-SPDX-License-Identifier = "MIT"
-
 # Package recipes from the Arch package sources and the AUR (pkgbuilds/<name>/): each keeps
 # its source's terms; the maintainers are named in each PKGBUILD's header.
 [[annotations]]
@@ -295,17 +249,3 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = ["The ryoku-arch authors", "2026 Patrick Jordan"]
 SPDX-License-Identifier = "GPL-3.0-only"
-
-# The Zebar masthead's three IPC calls follow Zebar's GPL-3.0 client (npm zebar 3.3.1):
-# the pack's script and the generator that writes it (docs/design/shell-and-bars/zebar.md).
-[[annotations]]
-path = "install/windows/letterpress/zebar/letterpress/masthead.js"
-precedence = "override"
-SPDX-FileCopyrightText = ["glzr.io and the Zebar contributors", "2026 Patrick Jordan"]
-SPDX-License-Identifier = "GPL-3.0-only"
-
-[[annotations]]
-path = "bin/gen-windows-look.py"
-precedence = "override"
-SPDX-FileCopyrightText = ["2026 Patrick Jordan", "glzr.io and the Zebar contributors"]
-SPDX-License-Identifier = "MIT AND GPL-3.0-only"

@@ -1,5 +1,0 @@
-distro=cabin-wsl
-user=pj
-location=C:\WSL
-host=cabin-wsl
-pc=cabin

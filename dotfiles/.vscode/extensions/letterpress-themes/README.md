@@ -23,14 +23,6 @@ Its 17 themes are named `Letterpress — <bar name>`, from `Letterpress — Boul
 
 ## Copy it alone
 
-The simplest way is the VSIX that `bin/gen-windows-look.py` packs from this folder for Windows:
-
-```sh
-codium --install-extension install/windows/letterpress/pj.letterpress-themes-2026.10.6.vsix
-```
-
-To use the folder itself:
-
 1. Copy it to `~/.vscode-oss/extensions/pj.letterpress-themes/` for VSCodium, or `~/.vscode/extensions/pj.letterpress-themes/` for VS Code.
 2. If that extensions directory has no `extensions.json` yet, start the editor: it scans the folder and lists the extension itself.
 3. If `extensions.json` exists, the editor ignores a folder it does not list.
@@ -52,7 +44,6 @@ It worked when `codium --list-extensions` prints `pj.letterpress-themes` and the
 `codium-themes-install`, linked by `modules/theme.nix`, registers the link in `extensions.json`, and `dram-theme` runs it on each switch.
 `dram-theme` also sets `workbench.colorTheme` in `settings.json` to the theme's `VSCODIUM_THEME`, and pins the font keys from `settings.json.default`.
 `bin/check-themes.py`, run by `bin/check.sh` §14, fails when a theme's `VSCODIUM_THEME` is not `Letterpress — <MENU_NAME>`.
-On Windows, `bin/gen-windows-look.py` imports the generator, packs `package.json` and `themes/` into the VSIX, and `look.ps1` installs it with `codium --install-extension`.
 `package.json`'s version, 2026.10.6, is bumped by hand in the generator when the mapping changes: a run date would rewrite the file each day.
 
 To regenerate after a palette change:

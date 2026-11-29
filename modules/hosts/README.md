@@ -28,7 +28,6 @@ The file's basename is the host's name everywhere: `/etc/hostname` and `dram.hos
 | `bin/check.sh` | §2: each file has its `inventory/<host>/`; §11: each sets `hostName`, a one-line `roles`, `isLaptop` and `gpu` |
 | `bin/release.sh` | `address`, the Mac's ssh name for the host it pushes the release to |
 | `bin/push-host.sh --wsl` | a clone's `form` and `wsl.windowsHost`, the PC that receives its bundle |
-| `windows/lib.nix` | a clone's file, for the Windows PC that carries it (`windows.wsl.clone`) |
 
 Files other than `*.nix` are never read, so this README changes no host.
 `bin/forget-host.sh <host>` removes a host's file and its records together.

@@ -1,5 +1,5 @@
 {
-  description = "pj's dram: Home Manager for the Arch hosts and WSL clones, and the Windows builds";
+  description = "pj's dram: Home Manager for the Arch hosts and WSL clones";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -54,17 +54,6 @@
 
       configs = lib.genAttrs hosts mkHost; # host name -> its Home Manager configuration
 
-      # Windows (decisions/0020, docs/platforms/windows/renderer.md): one windows/hosts/<host>.nix
-      # per Windows PC,
-      # its roles on one line, lowered with lib.evalModules and rendered by bin/render-windows.sh
-      # into windows/build/<host>/ (committed; install/windows/apply-windows.sh applies it).
-      # Nothing of the Arch side reads windows/. A committed build that is not what this flake
-      # renders fails `nix flake check` at evaluation.
-      windows = import ./windows { inherit lib; };
-      windowsCheck = system: h: w:
-        if w.stale != [ ] then throw "windows/build/${h} is stale (${toString w.stale}): bin/render-windows.sh ${h}"
-        else nixpkgs.legacyPackages.${system}.runCommand "windows-${h}-render-current" { } "touch $out";
-
       # statix + deadnix on *.nix, shellcheck on every bash script, with the same
       # exclusions as bin/check.sh §4 and treefmt.toml: the vendored recipes, harvested
       # machine state, vendored theme dirs. nixfmt/shfmt/stylua are NOT hooks yet:
@@ -105,18 +94,13 @@
       # decisions/0021), so `nix flake check` builds home-cabin-wsl and home-thermos-wsl too
       homeConfigurations = lib.mapAttrs' (h: c: lib.nameValuePair "${c.config.dram.user}@${h}" c) configs;
 
-      # cabin-win's build: `nix eval .#windowsConfigurations.cabin-win.files`
-      windowsConfigurations = windows;
-
       # `nix flake check` instantiates EVERY host's module tree (home-<host>), so
       # a typo in one host's file surfaces on any machine, plus the lint hooks
-      # (pre-commit) for the system it runs on, and every Windows build against its
-      # render (windows-<host>). CI runs it --all-systems --no-build.
+      # (pre-commit) for the system it runs on. CI runs it --all-systems --no-build.
       checks = forAll (system:
         { pre-commit = preCommit system; }
         // lib.optionalAttrs (system == hostSystem)
-          (lib.mapAttrs' (h: c: lib.nameValuePair "home-${h}" c.activationPackage) configs)
-        // lib.mapAttrs' (h: w: lib.nameValuePair "windows-${h}" (windowsCheck system h w)) windows);
+          (lib.mapAttrs' (h: c: lib.nameValuePair "home-${h}" c.activationPackage) configs));
 
       # `nix fmt` -> treefmt preconfigured with nixfmt (nixpkgs' nixfmt-tree).
       # It formats *.nix only; `treefmt` (pacman) reads treefmt.toml and also

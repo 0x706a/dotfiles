@@ -61,11 +61,6 @@ They are `defaultPref` lines: each sets a default, and a value chosen in Setting
 Thunderbird has no autoconfig here, and it applies `user.js` at each start over `prefs.js`.
 A pref listed in `user.js` cannot be changed in Settings, because the next start puts it back: edit the profile's `user.js`, or `user.js.default` for profiles seeded later.
 
-On Windows, `windows/roles/desktop.nix` stages the two sheets, `librewolf.overrides.cfg`, `user.js.default` and the `browser.css` of washi, the theme the Windows look is rendered from.
-`install/windows/dram-windows/look.ps1` copies them into each LibreWolf and Thunderbird profile, and the cfg to `%USERPROFILE%\.librewolf\`.
-It rewrites a file when it differs, and seeds a Thunderbird `user.js` only where the profile has none.
-The five files are inputs of the Windows build (`windows/build/cabin-win/inputs.json`), so after a change `bin/check.sh` §19 fails until `bin/render-windows.sh` has rendered the build again.
-
 After a palette change, run the generator and commit what it writes:
 
 ```sh

@@ -24,7 +24,6 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | take a vendored package to its new AUR version | `dram pkgs update <name>` | **packaging, not updating**: edits `pkgbuilds/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it |
 | converge `/etc`, hooks, timers, services | `sudo bash system/maintenance.sh` | **convergence, not updating**: idempotent, `--dry-run` first |
 | get this repo's commits onto a host | `bin/push-host.sh pj@<host>` (Mac) | deploys the repo (tracked files only) plus the tags merged into the branch; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update` |
-| get a release onto a Windows PC | `bin/push-windows.sh <host> [--apply]` (Mac) | the flake's render and every file its manifest lists, only what changed since the PC's live release; `dram receive` there checks each sha256 and switches `C:\ProgramData\dram`, `--apply` converges, `--dry-run` changes nothing on Windows (`docs/operations/releases/pushes.md`) |
 
 ### Release
 
@@ -1106,7 +1105,7 @@ see:    docs/operations/releases/README.md
 invoked by: by hand
 
 ```
-usage: forget-host.sh [--windows] <host> [--plan | --execute [--delete-backups] [--dry-run]]
+usage: forget-host.sh <host> [--plan | --execute [--delete-backups] [--dry-run]]
 
 Mac side of retiring a host (the host side is system/decommission.sh).
 --plan (the default) prints what --execute would do and changes nothing.
@@ -1127,31 +1126,19 @@ second typed confirmation, and ~/backups/borg/on-<host>/ (the PEER's repo
 as that host stored it) is never deleted here. Peer-side steps and the
 UniFi / GitHub steps are printed for you. Nothing is committed. Runs on the
 Mac (bash 3.2).
-With --windows the host is a Windows PC (windows/hosts/<host>.nix,
-decisions/0020), and the PC goes first: bin/win.sh <host> dram forget -DryRun,
-then dram forget, while the Mac still reaches it (a PC wiped instead needs
-neither). --execute then git rms windows/hosts/<host>.nix, windows/build/<host>/,
-packages/winget/host-<host>.txt and each windows/units/<id>.ps1 only that host
-file names, prints the packages/register.tsv rows only that host used, the
-windows/packages.nix entries for its names (the render refuses an entry no list
-has), the roles no other Windows PC plays and the docs that name it, and runs
-bin/render-windows.sh --check. Its WSL clone is an Arch host of its own:
-forget-host.sh <clone>.
 
   --plan              print the plan (default)
   --execute           do it, after the typed host name
   --delete-backups    with --execute: also rm -rf ~/backups/borg/on-<peer>/<host>
   --dry-run           with --execute: print the commands, change nothing, no prompt
-  --windows           the host is a Windows PC (no backups: --delete-backups is refused)
   -h, --help          this text
 
 needs:  git, awk, sed; sops for the recipient update (it prints the command without);
-        install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh; with
-        --windows install/lib/windows-host.sh and bin/render-windows.sh
+        install/lib/roles.sh, .sops.yaml, bin/pull-backups.sh, bin/check.sh
 alone:  no: it edits this repo's host files, .sops.yaml and the pull list
 here:   by hand on the Mac, after system/decommission.sh --plan on the host
-exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh (with --windows:
-        render-windows.sh --check) failed · 2 bad usage
+exit:   0 ok · 1 refused (unknown host, name mismatch, no terminal) or check.sh failed ·
+        2 bad usage
 see:    docs/records/handbook/10-teardown.md, docs/operations/releases/README.md
 ```
 
@@ -1164,9 +1151,8 @@ usage: gen-avatar.sh [--out DIR]
 
 The "pj" account picture, distinct from the wallpaper: a Letterpress seal - "pj" in EB
 Garamond italic, paper on a vermilion disc (washi's accent #c0442b) ringed in paper, on the
-dark base #1c140f - at the sizes Windows keeps for an account picture
-(install/windows/dram-windows/account-picture.ps1) and 512 px meant for ~/.face on the Linux
-hosts (nothing installs it yet). Needs ImageMagick 7 (`magick`) and EB Garamond Italic
+dark base #1c140f - at the sizes Windows kept for an account picture (while the seal was
+cabin-win's) and 512 px meant for ~/.face on the Linux hosts (nothing installs it yet). Needs ImageMagick 7 (`magick`) and EB Garamond Italic
 (AVATAR_FONT=path, else fontconfig's match): on Arch, imagemagick, with the italic from
 dotfiles/.local/share/fonts/ that the desktop role links; on the Mac, the throwaway nixos/nix
 container (decisions/log.md#d26) with the flake's own nixpkgs:
@@ -1550,66 +1536,6 @@ exit: 0 ok · 1 a theme failed to render, or --check found a stale output · 2 b
 see: dotfiles/.vscode/extensions/letterpress-themes/README.md
 ```
 
-### `gen-windows-look.py`
-
-invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §19 (`--check`)
-
-```
-usage: gen-windows-look.py [theme] [--check]
-
-Writes install/windows/letterpress/, the Letterpress look for Windows and its apps, from the palette files Arch already uses. A dev-time generator like gen-browser-css.py: run it after editing a palette and commit the output; bin/push-windows.sh stages the directory as C:\ProgramData\dram\letterpress (install/windows/apply-windows.sh does the same), where the desktop role's units (windows/roles/desktop.nix) and dram-windows/look.ps1 put it in place (docs/design/themes/windows-look.md).
-
-    dotfiles/.config/themes/<t>/kitty.conf   color0-15, foreground, background, cursor, selection
-  + dotfiles/.config/themes/<t>/waybar.css   base mantle crust text subtext overlay surface0/1, hues
-  + dotfiles/.config/themes/<t>/palette.lua  accent, accent_dim (the ONE accent ink)
-  + dotfiles/.config/themes/<t>/meta.sh      COLOR_SCHEME (light/dark), MENU_NAME
-  + bin/gen-vscode-themes.py                 the syntax inks (readable(): >= 4.5:1 on the paper)
-                                             and the pj.letterpress-themes extension it writes
-  + install/windows/upstream/                Notepad++ v8.9.8.1 DarkModeDefault.xml (GPL-2.0),
-                                             Mumble v1.5.939 Dark.qss (Unlicense; its header names the WTFPL) and Wireshark
-                                             v4.6.9 colorfilters (GPL-2.0-or-later), recoloured by name
-  + dotfiles/.config/waybar/{config,modules}.jsonc  the masthead's layout, captions, intervals
-  = install/windows/letterpress/
-      theme                  the theme id the directory was generated from
-      wt-schemes.json        Windows Terminal fragment: every dram theme as a colour scheme
-      wt-settings.json       the keys look.ps1 owns in Windows Terminal's settings.json: the
-                             defaults, the theme, kitty's keymap (KITTY_KEYS), the new-tab menu
-      psreadline.ps1         PSReadLine and $PSStyle in the inks; dot-sourced by the profile
-      shell.ps1              the shell's theme-bound environment (BAT_THEME from meta.sh, the
-                             fzf colours of fzf.opts as FZF_DEFAULT_OPTS and _ZO_FZF_OPTS)
-      conhost.json           HKCU\Console ColorTable00-15 (the unit conhost-letterpress)
-      accent.json            accent DWORDs + AccentPalette (the unit letterpress-look)
-      vscodium-settings.json the keys look.ps1 pins in VSCodium's settings.json
-      pj.letterpress-themes-<version>.vsix   the extension, packed for `codium --install-extension`
-      powertoys.json         per utility, the colour keys of its PowerToys settings.json
-      cmdpal.json            Command Palette's colour keys (washi paper behind the list)
-      windirstat.json        WinDirStat's registry colours (tree bars, treemap highlight)
-      runelite.json          RuneLite's overlay colour, for every profile
-      vesktop/ obs/ notepad++/ mumble/ halloy/ qbittorrent/ calibre/ vortex/ mintty/
-      teamspeak/ nomacs/ wireshark/
-                             one theme (and the keys that select it) per app
-      zebar/                 the masthead: Waybar's bar as a Zebar widget pack (letterpress/:
-                             zpack.json, masthead.html/.css/.js) and settings.json starting it;
-                             look.ps1 puts both in %USERPROFILE%\.glzr\zebar
-      README.md              the directory's page; windows/lib.nix stages no Markdown, so it
-                             stays in the repo
-
-Deterministic (no dates, fixed zip timestamps, a fixed @version: VERSION below, bumped by hand),
-so --check can compare; bin/check.sh section 19 runs it. Every staged text output is ASCII, and every
-ink the TeamSpeak, nomacs and Wireshark outputs set on a paper reads at 4.5:1 or better (the
-build fails otherwise). Without a theme argument it regenerates the theme the directory was
-made from (washi, the house theme, when there is none).
-
-  theme         a theme dir id under dotfiles/.config/themes (default: the recorded one, else washi)
-  --check       write nothing; exit 1 with a diff when the directory is stale. Its Windows
-                Terminal schemes cover the themes git tracks
-  --keymap      print KITTY_KEYS as the Markdown table of docs/design/shell-and-bars/terminal.md
-  -h, --help    this text
-
-exit: 0 ok (or up to date) · 1 stale (--check) or an input failed · 2 bad usage
-see: docs/design/themes/windows-look.md
-```
-
 ### `gen-yazi-flavors.py`
 
 invoked by: by hand on the Mac after a palette change (commit the output); `bin/check.sh` §14 (`--check`)
@@ -1896,68 +1822,6 @@ exit:   0 ok · 1 dirty tree here, a refused bundle, uncommitted edits there, or
 see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
 ```
 
-### `push-windows.sh`
-
-invoked by: by hand on the Mac, for a Windows PC (`docs/operations/releases/pushes.md`); `tests/windows-push.sh` (`bin/check.sh` §19)
-
-```
-usage: push-windows.sh <host> [--apply] [--phase <list>] [--doctor] [--dry-run] [--to USER@ADDR] [--force]
-
-Puts a Windows host's release on it (decisions/0020, docs/operations/releases/pushes.md): the flake's render
-of the host (windows/build/<host>/: manifest.json and the winget documents, its release and
-commit filled in) and every file its manifest lists, staged from this commit the way
-install/windows/apply-windows.sh stages them (install/lib/windows-stage.sh: each from the
-source the manifest names - the repo, the render, the fonts and cursors of fonts.pin and
-cursors.pin, each download refused unless its sha256 is pinned). Every file's sha256 must be
-what the manifest says, so a stale render or a changed source stops here, before anything is
-copied; bin/render-windows.sh --check runs first when the renderer is in the tree. Then
-dram.ps1 on Windows takes it: `dram receive` checks every file again and switches
-C:\ProgramData\dram to the release; --apply also converges. After a receive that switched,
-the bundle of every WSL clone of this PC (modules/hosts/*.nix with form = "wsl" and
-wsl.windowsHost naming it) is staged too, through bin/push-host.sh --wsl as bin/release.sh
-does; a clone that could not be staged is a warning, not a failed push.
-
-Only what changed travels: the host's build\files.sha256 (its live release) is read first,
-and a file already there with the same sha256 is not sent; the render, the engine (dram.ps1)
-and the full list always are. They land in C:\ProgramData\dram\incoming, and the incoming
-dram.ps1 runs the receive, so the first push installs dram (dram.cmd on the machine PATH)
-and a release can change dram itself. Also staged: build\push.json (this commit's version,
-build and commit) and build\packages.tsv (the winget and Store ids the documents declare,
-each with its pinned version when the unit has one, for dram harvest, rollback and upgrade). Windows' OpenSSH runs cmd.exe: every remote command here is
-one plain cmd line, or one `powershell -File` with nothing after it.
-
-Address: --to, else address (and user) in windows/hosts/<host>.nix, else that of the WSL
-clone whose wsl.windowsHost is <host> without -win (the clone's address is its PC's). The
-host key is checked as HostKeyAlias <host> on a connection of its own (never multiplexed),
-so Arch answering at the same address is refused, not written to. Needs a clean tree.
-
-  --apply          then dram apply: each phase's documents and scripts, the desktop step
-  --phase <list>   dram apply -Phase <list> (00 debloat, 10 system, 20 user, 30 apps, 40
-                   autostart; by number or name, comma-separated): a partial apply, which
-                   dram records as one; implies --apply
-  --doctor         after the apply, dram doctor -Brief: exit 1 when it found drift
-  --dry-run        nothing on Windows changes but dram's staging area: without --apply the
-                   release is checked in incoming\ (dram receive -DryRun), not switched; with
-                   it, received, then dram apply -DryRun (winget configure test, -DryRun)
-  --to USER@ADDR   the ssh target, instead of the host files'
-  --force          dram receive -Force: a push the host's channel (stable: tagged releases
-                   only) or its computer name would refuse
-  -h, --help       this text
-
-needs:  git, ssh, scp, python3, curl, bsdtar; install/lib/windows-stage.sh,
-        install/lib/windows-host.sh and the committed render in windows/build/<host>/;
-        Windows' OpenSSH on the PC; bin/push-host.sh for the clones' bundle
-alone:  no: it stages from this repo's render and pins, for dram.ps1 on the PC
-here:   by hand on the Mac after bin/render-windows.sh; tests/windows-push.sh runs it
-        against stand-ins (bin/check.sh §19)
-env:    DRAM_WIN_SSH   extra ssh/scp options, before this script's own (for example -i KEY)
-        NO_COLOR        plain output (colour is for a terminal only)
-exit:   0 received (and applied) · 1 a check, the copy, the receive, the apply or the doctor
-        failed · 2 bad usage
-see:    docs/operations/releases/pushes.md, docs/platforms/windows/dram-ps1.md,
-        install/windows/dram-windows/dram.ps1
-```
-
 ### `release.sh`
 
 invoked by: by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)
@@ -1972,8 +1836,8 @@ tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
      installed, else in a throwaway nixos/nix container under Colima
      (decisions/log.md#d26; DOCKER_CONTEXT, default colima), fed the commit's files
      on stdin, since Colima shares only $HOME, and its downloads cached in the docker
-     volume dram-nix-cache, as bin/render-windows.sh renders. With neither Nix nor
-     an answering docker it refuses, unless --no-eval
+     volume dram-nix-cache. With neither Nix nor an answering docker it refuses, unless
+     --no-eval
   2. the next tag for today: vYYYY.MM.N, N = 1 + the highest N this month
   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
      then the commits since the previous tag grouped Removed, Added, Changed,
@@ -2014,43 +1878,6 @@ here:   by hand on the Mac; CHANGELOG.md is its output, and dram changelog reads
 exit:   0 ok · 1 dirty tree, not on master, check.sh failed, the flake did not evaluate
         or nothing here can evaluate it, nothing new, or a push failed · 2 bad usage
 see:    docs/operations/releases/README.md
-```
-
-### `render-windows.sh`
-
-invoked by: by hand on the Mac (or Arch) after a change under `windows/`, `packages/winget/` or the rice (commit `windows/build/`); `bin/check.sh` §19 (`--check`); `install/windows/apply-windows.sh` (`--check`)
-
-```
-usage: render-windows.sh [HOST...] [--check] [--lock] [--out DIR [--schema 0.2|0.3]]
-
-Renders each Windows host of windows/hosts/ (default: every one) from the flake into
-windows/build/<HOST>/ (decisions/0020, docs/platforms/windows/renderer.md): its winget
-configuration documents, one per phase and scope, manifest.json (what the converge runs, in
-order, and every file it stages with its sha256) and inputs.json (every repo file the render
-read). Commit the result: install/windows/apply-windows.sh applies a committed build and
-refuses a stale one. Nix evaluates where it is installed (Arch); on the Mac in a throwaway
-nixos/nix container under Colima (decisions/log.md#d26; DOCKER_CONTEXT, default colima), fed
-the tracked files on stdin - what a host's flake sees - with its downloads cached in the
-docker volume dram-nix-cache. When
-install/windows/fonts.pin has moved past install/windows/fonts.lock, the lock is written again
-first (the pinned downloads, cached in ~/.cache/dram/fonts; bsdtar), since Nix downloads
-nothing and the manifest lists every font file.
-
-  --check     no Nix, no network: every committed build is current (each file of its
-              inputs.json hashed again, the directories it read listed again from git, the
-              Markdown pages in them aside) and every host file has a build;
-              bin/check.sh §19 runs it
-  --lock      write install/windows/fonts.lock again even if fonts.pin has not moved
-  --out DIR   write each build to DIR/<HOST>/ instead of windows/build/<HOST>/, and check
-              nothing: a render to read beside the committed one. DIR is outside windows/,
-              and DIR/<HOST>/ empty or an earlier render (it holds a manifest.json)
-  --schema S  with --out: the documents in winget's schema S, 0.2 or 0.3 (DSC 3's document,
-              windows/render-dsc3.nix), whatever the host's windows.schema says;
-              tests/windows-dsc3.sh renders cabin-win with --schema 0.3
-  -h, --help  this text
-
-exit: 0 rendered, or current · 1 a stale build, a failed lock or a failed render · 2 bad usage
-see: windows/default.nix, docs/platforms/windows/renderer.md
 ```
 
 ### `repro.sh`
@@ -2134,36 +1961,6 @@ alone:  yes, with the two paths and the host list made your own
 here:   by hand on the Mac after each `dram pkgs publish` on the builder
 exit:   0 ok · 1 an rsync failed · 2 bad usage
 see:    docs/operations/releases/pushes.md, docs/toolchain/packaging/README.md
-```
-
-### `win.sh`
-
-invoked by: by hand on the Mac, one command on a Windows PC (`bin/win.sh cabin-win dram doctor -Brief`); `tests/windows-push.sh` (`bin/check.sh` §19)
-
-```
-usage: win.sh <host> <cmd...>
-
-Runs one command on a Windows PC over its OpenSSH, the way bin/push-windows.sh connects
-(docs/operations/releases/pushes.md): the host key under HostKeyAlias <host>, which is
-Windows' key and never Arch's at the same address, on a connection of its own (ControlMaster
-no, ControlPath none: one multiplexed master to cabin's Arch must never carry a Windows
-command), -n so the command reads no stdin, LogLevel ERROR. The address and the user come
-from windows/hosts/<host>.nix, else from the WSL clone whose wsl.windowsHost is the PC
-(install/lib/windows-host.sh), so no private ~/.ssh/config block is needed. Windows'
-OpenSSH runs cmd.exe: the words are one cmd line there, and `;` is no separator. The
-output's CRs are stripped.
-
-  bin/win.sh cabin-win dram status
-  bin/win.sh cabin-win dram doctor -Brief
-  bin/win.sh cabin-win powershell -File C:\ProgramData\dram\dram.ps1 tidy -DryRun
-  -h, --help    this text
-
-needs:  ssh; windows/hosts/<host>.nix (or a WSL clone's host file) naming the address
-alone:  yes: put user@address in TO and drop the host-file lookup
-here:   by hand on the Mac; tests/windows-push.sh runs it against a stand-in ssh (bin/check.sh §19)
-env:    DRAM_WIN_SSH   extra ssh options, before this script's own (for example -i KEY)
-exit:   the command's exit code (255: ssh could not connect) · 2 bad usage, or no address
-see:    docs/platforms/windows/dram-ps1.md, docs/operations/releases/pushes.md
 ```
 
 ### `yubikey.sh`
@@ -2529,9 +2326,7 @@ changes or a desktop host is added or renamed; the outputs are deterministic
     python3 system/boot-screens/gen-boot-assets.py --check      # just report sizes
 
 The names are the desktop hosts': each modules/hosts/<h>.nix whose one-line
-roles list has "desktop" (its hostName), and each windows/hosts/<h>.nix with
-"desktop" (its pc, else its host without -win). cabin and cabin-win are one PC
-and one name, cabin.
+roles list has "desktop", by its hostName.
 
 Outputs (all under system/boot-screens/):
   plymouth-letterpress/mark.png       1x1 transparent: the splash with no name
@@ -2543,7 +2338,7 @@ Outputs (all under system/boot-screens/):
   refind-letterpress/icons/*.png      catppuccin mocha icons recoloured
                                       (os_* -> ink, the rest -> subtext)
   host-marks/<name>/background.png    the background with <name> bottom-left
-                                      (rEFInd, Windows' wallpaper and lock screen)
+                                      (rEFInd)
   host-marks/<name>/mark.png          <name> alone on transparent, the corner's
                                       pixels (Plymouth scales it to the screen)
 

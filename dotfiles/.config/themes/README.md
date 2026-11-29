@@ -74,7 +74,6 @@ Seven scripts in `bin/` write the generated files from the hand-written ones: th
 
 Rule 1 is why this README sits here and never inside a theme's directory.
 The boot chain does not follow the theme: rEFInd, Plymouth and ly keep a fixed house palette, explained under [boot screens](../../../docs/design/shell-and-bars/boot-screens.md).
-Windows takes its look from washi's files through `bin/gen-windows-look.py`: see the [Windows look](../../../docs/design/themes/windows-look.md).
 The steps for switching and for adding a theme on a host are in [handbook chapter 6](../../../docs/records/handbook/06-theme-and-look.md).
 
 ## The palette slots
@@ -85,17 +84,16 @@ Fill them from any palette and the generators do the rest.
 | Slot | What it is | Read by |
 |---|---|---|
 | `base` | the paper: window, bar and editor background | the generators, Waybar, swaync, nwg-drawer, gsimplecal |
-| `mantle` | one step off the paper: sidebars, inputs, the reading surface | GTK, the browser chrome, VSCodium, Windows |
-| `crust` | the deepest step: the gradient's foot, the mail app's rail | GTK, the browser chrome, VSCodium, Windows |
+| `mantle` | one step off the paper: sidebars, inputs, the reading surface | GTK, the browser chrome, VSCodium |
+| `crust` | the deepest step: the gradient's foot, the mail app's rail | GTK, the browser chrome, VSCodium |
 | `text` | the body ink | the generators, Waybar, swaync, nwg-drawer, gsimplecal |
 | `subtext` | the second ink: dates, captions, comments, inactive titles | Waybar, rofi, the kitty tab bar, btop, yazi, VSCodium, the browser chrome |
 | `overlay` | the faint ink: disabled text and placeholders | btop, yazi, VSCodium, the browser chrome |
 | `surface0` | a paper shade: the cursor row, cards, popovers on a dark page | GTK, rofi, btop, yazi, VSCodium, the browser chrome |
 | `surface1` | a deeper shade: selected rows | rofi, btop, yazi, VSCodium, the browser chrome |
-| `red`, `green`, `yellow` | error, success and warning | GTK, Waybar, the browser chrome, yazi, VSCodium, Windows |
-| `blue`, `teal`, `peach`, `mauve` | syntax and file-type hues; `blue` is also the link color | VSCodium, yazi, Windows |
-| `maroon`, `sky`, `pink` | extra hues for a few Windows apps | `bin/gen-windows-look.py` |
-| `lavender`, `sapphire` | the rest of Catppuccin's set | nothing reads them (2026-10) |
+| `red`, `green`, `yellow` | error, success and warning | GTK, Waybar, the browser chrome, yazi, VSCodium |
+| `blue`, `teal`, `peach`, `mauve` | syntax and file-type hues; `blue` is also the link color | VSCodium, yazi |
+| `maroon`, `sky`, `pink`, `lavender`, `sapphire` | the rest of Catppuccin's set | nothing reads them since the Windows look left with Windows (2026-11-28) |
 | `accent` | the one accent ink | see [The accent contract](#the-accent-contract) |
 
 The other hand-written files repeat part of that palette in their own syntax:

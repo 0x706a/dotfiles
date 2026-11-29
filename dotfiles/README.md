@@ -63,13 +63,10 @@ It also keeps out the file manager's bookmarks in `gtk-3.0/` and the private hos
 | Path | How it differs |
 |---|---|
 | `obs/` | copied into `~/.config/obs-studio/basic/` by `modules/creator.nix` when a file is missing, never linked, since OBS saves through a rename that would replace a link; `rec templates-save` copies them back |
-| `.local/share/dram/` | the account picture, which the Windows render stages for the PCs; no module links it on Arch |
+| `.local/share/dram/` | the account picture; no module links it |
 | `.vscode/extensions/letterpress-themes/` | linked as `~/.vscode-oss/extensions/pj.letterpress-themes`, the path and extension id VSCodium reads |
 | `.thunderbird-chrome/` | linked as `~/.thunderbird-chrome`, a folder of my own; `dram theme` links its stylesheet into each Thunderbird profile |
 | `.config/waybar/config.jsonc` | a live link on a laptop; a desktop host gets a store copy with the battery module taken out (`modules/laptop.nix`) |
-
-The Windows render reads a few files here too: `.config/starship.toml`, `.config/VSCodium/User/settings.json.default`, the LibreWolf and Thunderbird files, washi's `browser.css` and the account picture.
-An edit to one of them makes both Windows builds stale until `bin/render-windows.sh` renders them again (`bin/check.sh` §19).
 
 ### Why the folder is called dotfiles
 

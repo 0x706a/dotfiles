@@ -2,21 +2,20 @@
 
 [Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/shell-and-bars/README.md) › Case display
 
-CPU and GPU temperatures on the Antec Flux Pro's case panel, from Arch and from Windows.
+CPU and GPU temperatures on the Antec Flux Pro's case panel, from Arch.
 The panel is a two-field 7-segment display on the PSU shroud, fed over an internal USB header (USB `2022:0522`), with no sensors of its own.
-A program must send it both temperatures about once a second, or it stays dark, and it blanks itself a few seconds after the last frame, so switching OSes never leaves stale numbers.
+A program must send it both temperatures about once a second, or it stays dark, and it blanks itself a few seconds after the last frame, so a reboot never leaves stale numbers.
 
 | | |
 |---|---|
-| Needs | Arch: python3, systemd, udev, nvidia-utils for the GPU (NVML); Windows: LibreHardwareMonitor 0.9.6's library and the PawnIO driver; tested on cabin 2026-10-12 |
-| Copy alone | yes: the Arch daemon is this directory and the Windows script one file; nothing in either names cabin |
+| Needs | python3, systemd, udev, nvidia-utils for the GPU (NVML); tested on cabin 2026-10-12 |
+| Copy alone | yes: the daemon is this directory, and nothing in it names cabin |
 | License | MIT |
 
 ## What it needs
 
 - On Arch: Python 3 with the standard library only (ctypes for usbfs and NVML), systemd and udev.
   The CPU's `Tctl` comes from the k10temp hwmon, so an AMD CPU; the GPU's temperature from NVML (`libnvidia-ml.so.1`, in nvidia-utils), because nvidia-open registers no hwmon sensor.
-- On Windows: `install/windows/dram-windows/case-display.ps1`, Windows PowerShell 5.1, LibreHardwareMonitor's library (MPL-2.0), PawnIO for the CPU's temperature, and `nvidia-smi` as the GPU's fallback.
 - Not needed: Antec's own iUnity, which is Windows-only and proprietary, or Nix, Home Manager and `dram`.
 
 ## Copy it alone
@@ -29,14 +28,11 @@ On Arch, as a package:
 
 Without packaging it, install the four files where `PKGBUILD`'s `package()` puts them, then reload udev and systemd.
 
-On Windows, copy `case-display.ps1` to a folder of its own, put LibreHardwareMonitor's `LibreHardwareMonitorLib.dll` where `$lhm` at the top of the script expects it, and run it as SYSTEM from a startup task; `-Once` sends one frame to test.
-
 ## How it is wired here
 
 `packages/host-cabin.txt` installs the package on cabin from the signed `[dram]` repo, so only cabin takes it.
-On cabin-win, the host file `windows/hosts/cabin-win.nix` stages `case-display.ps1`, installs the library pinned by SHA-256 (the unit `case-display-lhm`), takes PawnIO from `packages/winget/host-cabin-win.txt`, and registers the SYSTEM task `dram-case-display` (the unit `case-display-task`).
-`debloat.ps1` removes iUnity.
-`dram doctor` checks the service on Arch wherever the panel is plugged in, and the task on Windows.
+`dram doctor` checks the service wherever the panel is plugged in.
+Windows fed the panel too, through `case-display.ps1`, until it left cabin on 2026-11-28; the tag `windows-final` keeps that script ([ADR 0027](../../decisions/0027-case-display.md)).
 `tests/case-display.py` checks the frame's test vectors and the usbfs sequence against a fake device; `bin/check.sh` §20 runs it, on the Mac too.
 Why own code on both systems: [decision log](../../decisions/log.md#d123).
 
@@ -94,7 +90,7 @@ The service handles both: it writes through usbfs, which reaches either revision
    | `cannot claim it: Device or resource busy` | another program holds the panel, such as a `--once` in a terminal |
    | `the panel refused a 12-byte frame` | nothing to do: the service pads to 64 bytes by itself from then on |
 
-3. Frames go out but nothing lights: Windows sends 64-byte reports, so try those with `sudo systemctl edit dram-case-display`, an empty `ExecStart=`, then `ExecStart=/usr/lib/dram/case-display --pad`.
+3. Frames go out but nothing lights: Windows sent 64-byte reports, so try those with `sudo systemctl edit dram-case-display`, an empty `ExecStart=`, then `ExecStart=/usr/lib/dram/case-display --pad`.
 4. Try by hand, with the service stopped, since it holds the panel:
 
    ```sh
@@ -141,8 +137,8 @@ Values are clamped to 0.0 to 99.9, since a digit above 9 would show as 9.
 | 44.3, 52.0 | `55 aa 01 01 06 04 04 03 05 02 00 19` |
 | both blank | `55 aa 01 01 06 ee ee ee ee ee ee 9b` |
 
-On Arch the frame goes as an interrupt transfer of the 12 bytes to the OUT endpoint, after claiming interface 0; the usbfs bulk ioctl sends an interrupt transfer when the endpoint is an interrupt endpoint.
-On Windows it goes as a HID output report: report ID 0, then the frame, padded to the panel's report length, 65 bytes on cabin.
+The frame goes as an interrupt transfer of the 12 bytes to the OUT endpoint, after claiming interface 0; the usbfs bulk ioctl sends an interrupt transfer when the endpoint is an interrupt endpoint.
+Windows sent it as a HID output report: report ID 0, then the frame, padded to the panel's report length, 65 bytes on cabin.
 
 ## Files
 
@@ -159,4 +155,3 @@ On Windows it goes as a HID output report: report ID 0, then the frame, padded t
 ## License
 
 MIT, Patrick Jordan.
-LibreHardwareMonitor, which the Windows half downloads, is MPL-2.0; PawnIO's source is GPL-2.0 or later.

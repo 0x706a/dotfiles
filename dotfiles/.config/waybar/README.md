@@ -56,7 +56,6 @@ On a desktop host, `modules/laptop.nix` replaces `config.jsonc` with a copy whos
 `dram update` sends signal 8 (`SIGRTMIN+8`) to refresh the updates badge.
 `bin/check.sh` §10 runs `bin/check-waybar.py`, which fails on a private-use codepoint in `config.jsonc`, `modules.jsonc` or a `waybar-*` script, so no icon glyph creeps back in.
 The same check holds the house span, `"spacing": 0` on both bars, and a `style.css` without a hex color.
-`bin/gen-windows-look.py` reads `config.jsonc` and `modules.jsonc` to build the [Zebar masthead](../../../docs/design/shell-and-bars/zebar.md) for Windows, and stops on a module it has no mapping for.
 
 ## Captions and spacing
 

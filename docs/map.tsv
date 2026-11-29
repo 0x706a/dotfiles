@@ -21,7 +21,7 @@
 # --- the chart -----------------------------------------------------------------------
 =platforms	Platforms	docs/platforms/README.md
 =platforms/arch	Arch Linux	docs/platforms/arch/README.md
-=platforms/windows	Windows	docs/platforms/windows/README.md
+=platforms/windows	Windows	-
 =platforms/wsl	WSL clone	docs/platforms/wsl/README.md
 =platforms/macos	macOS	docs/platforms/macos/README.md
 =platforms/bench	Bench OSes	docs/platforms/bench/README.md
@@ -71,7 +71,6 @@ bin/check-docs.py	records	-	checks	docs/records/README.md
 # --- Platforms --------------------------------------------------------------------------
 docs/platforms/	platforms	-	-	docs/platforms/README.md
 docs/platforms/arch/	platforms	arch	-	docs/platforms/arch/README.md
-docs/platforms/windows/	platforms	windows	-	docs/platforms/windows/README.md
 docs/platforms/wsl/	platforms	wsl	-	docs/platforms/wsl/README.md
 docs/platforms/macos/	platforms	macos	-	docs/platforms/macos/README.md
 docs/platforms/bench/	platforms	bench	-	docs/platforms/bench/README.md
@@ -100,27 +99,6 @@ system/snapper/	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/snapshots-setup.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/dram-snapshot.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/pacman-hooks/*dram-snap-*.hook	platforms	arch	snapshots	docs/platforms/arch/README.md
-# Windows: the renderer, the units, dram.ps1, debloat, the boot guard, install media
-/windows/	platforms	windows	renderer	docs/platforms/windows/README.md
-bin/render-windows.sh	platforms	windows	renderer	docs/platforms/windows/README.md
-bin/winget-diff.rb	platforms	windows	renderer	docs/platforms/windows/README.md
-windows/hosts/	platforms	windows	hosts	docs/platforms/windows/README.md
-windows/units/	platforms	windows	units	docs/platforms/windows/README.md
-windows/units/boot-guard-task.ps1	platforms	windows	boot-guard	docs/platforms/windows/README.md
-windows/units/edge-policies.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-windows/units/explorer-quiet.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-windows/units/privacy-user.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-windows/units/sounds-off.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-windows/units/windows-ai-*.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-install/windows/	platforms	windows	-	docs/platforms/windows/README.md
-install/windows/apply-windows.sh	platforms	windows	dram-ps1	docs/platforms/windows/README.md
-install/windows/dram-windows/	platforms	windows	dram-ps1	docs/platforms/windows/README.md
-install/windows/dram-windows/debloat.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-install/windows/dram-windows/autostart.ps1	platforms	windows	debloat	docs/platforms/windows/README.md
-install/windows/dram-windows/boot-guard.ps1	platforms	windows	boot-guard	docs/platforms/windows/README.md
-install/windows/dram-windows/own-esp.ps1	platforms	windows	boot-guard	docs/platforms/windows/README.md
-install/windows/dram-windows/firstlogon.ps1	platforms	windows	install-media	docs/platforms/windows/README.md
-install/windows/autounattend.xml	platforms	windows	install-media	docs/platforms/windows/README.md
 # WSL clone
 modules/hosts/*-wsl.nix	platforms	wsl	clone	docs/platforms/wsl/README.md
 inventory/*-wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
@@ -131,8 +109,6 @@ install/windows/dram-windows/wsl.ps1	platforms	wsl	clone	docs/platforms/wsl/READ
 install/windows/wslconfig	platforms	wsl	clone	docs/platforms/wsl/README.md
 install/windows/wsl-image.pin	platforms	wsl	clone	docs/platforms/wsl/README.md
 bin/pin-wsl-image.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
-windows/roles/wsl.nix	platforms	wsl	clone	docs/platforms/wsl/README.md
-windows/units/wsl-*.ps1	platforms	wsl	clone	docs/platforms/wsl/README.md
 # macOS and the bench
 bin/mac-launchd.sh	platforms	macos	lodge	docs/platforms/macos/README.md
 system/bench-disk.sh	platforms	bench	bench-disk	docs/platforms/bench/README.md
@@ -149,7 +125,6 @@ docs/case-display.md	design	shell-and-bars	case-display	docs/design/shell-and-ba
 dotfiles/.config/themes/	design	themes	palette	docs/design/themes/README.md
 bin/check-themes.py	design	themes	palette	docs/design/themes/README.md
 bin/gen-*.py	design	themes	generators	docs/design/themes/README.md
-bin/gen-windows-look.py	design	themes	windows-look	docs/design/themes/README.md
 # the records pages' generators: bin/gen-*.py above matches them too
 bin/gen-catalogue.py	records	-	catalogue	docs/README.md
 bin/gen-org-doc.py	records	-	chart	docs/README.md
@@ -159,23 +134,11 @@ dotfiles/.config/gtk-4.0/	design	themes	app-themes	docs/design/themes/README.md
 dotfiles/.librewolf/	design	themes	app-themes	docs/design/themes/README.md
 dotfiles/.thunderbird-chrome/	design	themes	app-themes	docs/design/themes/README.md
 dotfiles/.vscode/	design	themes	app-themes	docs/design/themes/README.md
-install/windows/letterpress/	design	themes	windows-look	docs/design/themes/README.md
-install/windows/upstream/	design	themes	windows-look	docs/design/themes/README.md
-install/windows/dram-windows/look.ps1	design	themes	windows-look	docs/design/themes/README.md
-windows/units/letterpress-*.ps1	design	themes	windows-look	docs/design/themes/README.md
 # Typography
 dotfiles/.local/share/fonts/	design	typography	fonts	docs/design/typography/README.md
-install/windows/fonts.*	design	typography	fonts	docs/design/typography/README.md
-windows/units/fonts-machine.ps1	design	typography	fonts	docs/design/typography/README.md
-windows/units/keyboard-us-ru.ps1	design	typography	keyboard	docs/design/typography/README.md
 # Iconography
 bin/gen-avatar.sh	design	iconography	avatar	docs/design/iconography/README.md
 dotfiles/.local/share/dram/	design	iconography	avatar	docs/design/iconography/README.md
-install/windows/dram-windows/account-picture.ps1	design	iconography	avatar	docs/design/iconography/README.md
-install/windows/dram-windows/icons.ps1	design	iconography	icon-tint	docs/design/iconography/README.md
-install/windows/cursors.*	design	iconography	cursors	docs/design/iconography/README.md
-windows/units/cursors-machine.ps1	design	iconography	cursors	docs/design/iconography/README.md
-windows/units/pointer-adwaita.ps1	design	iconography	cursors	docs/design/iconography/README.md
 # Shell & bars: Hyprland, the bars, launchers and notifications, the terminal, boot screens
 dotfiles/.config/hypr/	design	shell-and-bars	hyprland	docs/design/shell-and-bars/README.md
 dotfiles/.config/hypr/hyprsunset.conf	design	themes	day-and-night	docs/design/themes/README.md
@@ -194,8 +157,6 @@ dotfiles/.config/gsimplecal/	design	shell-and-bars	waybar	docs/design/shell-and-
 dotfiles/.local/bin/waybar-*.sh	design	shell-and-bars	waybar	docs/design/shell-and-bars/README.md
 dotfiles/.local/bin/gsimplecal-dram.sh	design	shell-and-bars	waybar	docs/design/shell-and-bars/README.md
 bin/check-waybar.py	design	shell-and-bars	waybar	docs/design/shell-and-bars/README.md
-install/windows/letterpress/zebar/	design	shell-and-bars	zebar	docs/design/shell-and-bars/README.md
-install/windows/fancyzones-layout.json	design	shell-and-bars	zebar	docs/design/shell-and-bars/README.md
 dotfiles/.config/rofi/	design	shell-and-bars	launchers	docs/design/shell-and-bars/README.md
 dotfiles/.config/nwg-drawer/	design	shell-and-bars	launchers	docs/design/shell-and-bars/README.md
 dotfiles/.config/swaync/	design	shell-and-bars	notifications	docs/design/shell-and-bars/README.md
@@ -205,14 +166,11 @@ dotfiles/.config/btop/	design	shell-and-bars	terminal	docs/design/shell-and-bars
 dotfiles/.config/cava/	design	shell-and-bars	terminal	docs/design/shell-and-bars/README.md
 dotfiles/.config/yazi/	design	shell-and-bars	terminal	docs/design/shell-and-bars/README.md
 dotfiles/.config/yazi/flavors/	design	themes	app-themes	docs/design/themes/README.md
-windows/units/conhost-letterpress.ps1	design	shell-and-bars	terminal	docs/design/shell-and-bars/README.md
 dotfiles/.config/starship.toml	design	shell-and-bars	prompt	docs/design/shell-and-bars/README.md
 system/boot-screens/	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
 system/boot-screens/refind-letterpress/icons/	design	iconography	boot-icons	docs/design/iconography/README.md
 system/boot-screens/house-palette.sh	design	themes	palette	docs/design/themes/README.md
 system/plymouth-setup.sh	design	shell-and-bars	boot-screens	docs/design/shell-and-bars/README.md
-install/windows/dram-windows/case-display.ps1	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
-windows/units/case-display-*.ps1	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
 
 # --- Toolchain --------------------------------------------------------------------------
 docs/toolchain/	toolchain	-	-	docs/toolchain/README.md
@@ -236,8 +194,7 @@ modules/ml.nix	toolchain	development	ml	docs/toolchain/development/README.md
 system/virt-setup.sh	toolchain	development	sysadmin	docs/toolchain/development/README.md
 dotfiles/.config/VSCodium/	toolchain	development	editor	docs/toolchain/development/README.md
 dotfiles/.config/codium-flags.conf	toolchain	development	editor	docs/toolchain/development/README.md
-windows/units/vscodium-open-remote-ssh.ps1	toolchain	development	editor	docs/toolchain/development/README.md
-# Packaging: the [dram] repo, Flatpak, the winget lists
+# Packaging: the [dram] repo, Flatpak
 pkgbuilds/	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 pkgbuilds/hyprland-plugin-*/	design	shell-and-bars	hyprland	docs/design/shell-and-bars/README.md
 pkgbuilds/dram-case-display/	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
@@ -253,22 +210,14 @@ packages/flatpak/desktop.txt	toolchain	-	apps	docs/toolchain/README.md
 dotfiles/.local/share/flatpak/	toolchain	packaging	flatpak	docs/toolchain/packaging/README.md
 dotfiles/.local/share/flatpak/overrides/dev.vencord.Vesktop	toolchain	-	apps	docs/toolchain/README.md
 dotfiles/.local/share/flatpak/overrides/org.localsend.localsend_app	toolchain	-	apps	docs/toolchain/README.md
-packages/winget/	toolchain	packaging	winget	docs/toolchain/packaging/README.md
-packages/winget/desktop.txt	toolchain	-	apps	docs/toolchain/README.md
-packages/winget/dev.txt	toolchain	development	dev-kit	docs/toolchain/development/README.md
-packages/winget/sysadmin.txt	toolchain	development	sysadmin	docs/toolchain/development/README.md
-packages/winget/wsl.txt	platforms	wsl	clone	docs/platforms/wsl/README.md
 # Profiles: office, college, re-lab, creator, gaming, emulation, chat
 packages/roles/office.txt	toolchain	profiles	office	docs/toolchain/profiles/README.md
-packages/winget/office.txt	toolchain	profiles	office	docs/toolchain/profiles/README.md
 modules/office.nix	toolchain	profiles	office	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/office-init	toolchain	profiles	office	docs/toolchain/profiles/README.md
 /templates/	toolchain	profiles	office	docs/toolchain/profiles/README.md
 packages/roles/college.txt	toolchain	profiles	college	docs/toolchain/profiles/README.md
-packages/winget/college.txt	toolchain	profiles	college	docs/toolchain/profiles/README.md
 system/printing-setup.sh	toolchain	profiles	college	docs/toolchain/profiles/README.md
 packages/roles/re-lab.txt	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
-packages/winget/re-lab.txt	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
 packages/uv/	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
 packages/ghidra-extensions.tsv	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
 system/re-lab-setup.sh	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
@@ -276,7 +225,6 @@ system/udev/	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/re-lab-tools	toolchain	profiles	re-lab	docs/toolchain/profiles/README.md
 packages/roles/creator.txt	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 packages/roles/recording.txt	toolchain	profiles	creator	docs/toolchain/profiles/README.md
-packages/winget/creator.txt	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 modules/creator.nix	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 system/creator-setup.sh	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 system/recording-setup.sh	toolchain	profiles	creator	docs/toolchain/profiles/README.md
@@ -284,9 +232,7 @@ system/v4l2loopback*.conf	toolchain	profiles	creator	docs/toolchain/profiles/REA
 dotfiles/obs/	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/rec	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/record-toggle.sh	toolchain	profiles	creator	docs/toolchain/profiles/README.md
-windows/units/obs-background-removal.ps1	toolchain	profiles	creator	docs/toolchain/profiles/README.md
 packages/roles/gaming.txt	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
-packages/winget/gaming.txt	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 modules/gaming.nix	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 system/gaming-setup.sh	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.config/gamemode.ini	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
@@ -295,15 +241,11 @@ dotfiles/.local/bin/gamemode.sh	toolchain	profiles	gaming	docs/toolchain/profile
 dotfiles/.local/bin/battlenet	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 dotfiles/.local/bin/hytale	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 pkgbuilds/dram-gaming-mode/	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
-windows/units/battle-net.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
-windows/units/jagex-launcher.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
-windows/units/ubisoft-connect.ps1	toolchain	profiles	gaming	docs/toolchain/profiles/README.md
 packages/roles/emulation.txt	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 packages/roles/dump-kit.txt	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 packages/flatpak/emulation.txt	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 system/emulation-setup.sh	toolchain	profiles	emulation	docs/toolchain/profiles/README.md
 packages/roles/chat.txt	toolchain	profiles	chat	docs/toolchain/profiles/README.md
-packages/winget/chat.txt	toolchain	profiles	chat	docs/toolchain/profiles/README.md
 
 # --- Security ---------------------------------------------------------------------------
 docs/security/	security	-	-	docs/security/README.md
@@ -333,13 +275,11 @@ system/uki-presets.sh	security	boot-trust	ukis	docs/security/boot-trust/README.m
 system/tpm2-enroll.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
 install/lib/luks.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
 inventory/cabin/secureboot-baseline-*.txt	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
-windows/units/secureboot-no-revocations.ps1	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 # Network: the firewall and host hardening, DNS, NetworkManager
 system/harden.sh	security	network	hardening	docs/security/network/README.md
 system/nftables.conf	security	network	firewall	docs/security/network/README.md
 system/network-setup.sh	security	network	networkmanager	docs/security/network/README.md
 system/networkmanager/	security	network	networkmanager	docs/security/network/README.md
-windows/units/dns-quad9-doh.ps1	security	network	dns	docs/security/network/README.md
 # Software supply: the register, integrity checks, pins
 packages/register.tsv	security	software-supply	register	docs/security/software-supply/README.md
 bin/check-register.py	security	software-supply	register	docs/security/software-supply/README.md
@@ -368,10 +308,6 @@ modules/cli.nix	operations	dram	dram	docs/operations/dram/README.md
 # Releases & pushes
 bin/release.sh	operations	releases	releases	docs/operations/releases/README.md
 bin/push-host.sh	operations	releases	pushes	docs/operations/releases/README.md
-bin/push-windows.sh	operations	releases	pushes	docs/operations/releases/README.md
-bin/win.sh	operations	releases	pushes	docs/operations/releases/README.md
-install/lib/windows-stage.sh	operations	releases	pushes	docs/operations/releases/README.md
-install/lib/windows-host.sh	operations	releases	pushes	docs/operations/releases/README.md
 install/lib/bundle.sh	operations	releases	pushes	docs/operations/releases/README.md
 # Backups
 modules/backup.nix	operations	backups	borgmatic	docs/operations/backups/README.md

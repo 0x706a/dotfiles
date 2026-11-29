@@ -24,4 +24,3 @@ The setup scripts that install them sit one level up in `system/`, and [Boot scr
 `system/ly-setup.sh` sources `house-palette.sh`, and `system/boot-screens-setup.sh` runs the three as the `dram apply` hook for the boot look.
 The destinations take their names from the theme, not from this folder.
 `gen-boot-assets.py` finds the palette, the themes and the source icons from its own path, so the folder moves as one.
-`windows/roles/desktop.nix` stages `host-marks/<pc>/background.png` as each Windows PC's wallpaper and lock screen, so a new render is a Windows render input too.

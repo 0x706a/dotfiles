@@ -210,7 +210,7 @@
 /* Window controls: Hyprland draws no server-side decorations and has its own
  * binds, so the GTK CSD buttons in the tab strip are only glyph soup. Linux
  * only: on Windows the same box holds minimise, maximise and close, the only
- * window controls there are (the sheet is shared, install/windows/). */
+ * window controls there are (the sheet works there as well). */
 @media (-moz-platform: linux) {
   .titlebar-buttonbox-container {
     display: none !important;

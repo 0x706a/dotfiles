@@ -3,9 +3,8 @@
 #
 # The "pj" account picture, distinct from the wallpaper: a Letterpress seal - "pj" in EB
 # Garamond italic, paper on a vermilion disc (washi's accent #c0442b) ringed in paper, on the
-# dark base #1c140f - at the sizes Windows keeps for an account picture
-# (install/windows/dram-windows/account-picture.ps1) and 512 px meant for ~/.face on the Linux
-# hosts (nothing installs it yet). Needs ImageMagick 7 (`magick`) and EB Garamond Italic
+# dark base #1c140f - at the sizes Windows kept for an account picture (while the seal was
+# cabin-win's) and 512 px meant for ~/.face on the Linux hosts (nothing installs it yet). Needs ImageMagick 7 (`magick`) and EB Garamond Italic
 # (AVATAR_FONT=path, else fontconfig's match): on Arch, imagemagick, with the italic from
 # dotfiles/.local/share/fonts/ that the desktop role links; on the Mac, the throwaway nixos/nix
 # container (decisions/log.md#d26) with the flake's own nixpkgs:

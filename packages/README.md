@@ -2,12 +2,12 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [Roles](../docs/platforms/arch/roles.md)
 
-Every package list in the repo: what each host installs on Arch, in WSL and on Windows, one name per line.
+Every package list in the repo: what each host installs on Arch and in WSL, one name per line.
 A host's lists follow from its roles, its detected hardware and its form; `install/lib/roles.sh` is the only reader that decides which.
 
 | | |
 |---|---|
-| Needs | pacman for the Arch lists, winget for the Windows lists; a reader such as `install/lib/roles.sh`; tested 2026-10 |
+| Needs | pacman; a reader such as `install/lib/roles.sh`; tested 2026-10 |
 | Copy alone | yes: each list is plain text, one name per line, comments on their own lines |
 | License | MIT |
 
@@ -38,16 +38,10 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 | [`uv/re-lab.txt`](uv/README.md), `ghidra-extensions.tsv` | `re-lab-tools`, per user | the re-lab role | [Toolchain](../docs/toolchain/README.md) |
 | `wsl-skip.tsv` | `install/lib/roles.sh` | names a WSL clone's roles declare but it never installs, one reason each | [WSL](../docs/platforms/wsl/README.md) |
 | `register.tsv` | `bin/check-register.py`, `dram apply` | a verdict for every name in every list | [Register](../docs/security/software-supply/register.md) |
-| `winget/<role>.txt`, `winget/host-<host>.txt` | the Windows renderer (`windows/lib.nix`), `bin/check-register.py` | a Windows host's roles and name | [winget/README.md](winget/README.md) |
 
 `bin/check.sh` §3 lints the Arch lists: no inline comments, no duplicates, no AUR name in a repo list.
 It warns when a declared name is installed on no host, or when a host's explicit package is in no list it reads, using the host's last harvest in `inventory/<host>/packages/`.
 With `CHECK_PKGDB=1` every name must also resolve in core, extra, multilib or `[dram]`.
-
-### The Windows lists
-
-`packages/winget/` holds the Windows PCs' lists under Arch's role names, plus `host-<host>.txt` for what concerns one PC.
-Each line is one name with a prefix, `winget:`, `msstore:` or `manual:`; the format, who reads each list and how a host installs it are on [winget/README.md](winget/README.md).
 
 ## License
 

@@ -49,8 +49,6 @@ SUPER+Q opens it, and Hyprland floats its `cava-visualizer` and `nmtui` windows 
 `dram theme` repoints `themes/current` and sends `SIGUSR1` to each kitty, which reads `kitty.conf` and the new colors again.
 `bin/check-themes.py`, which `bin/check.sh` §14 runs, holds each theme's `kitty.conf` to the same color keys and its `cursor_trail_color` to the theme's accent.
 `bin/gen-kitty-tabs.py` writes the five tab lines after a palette change, and its `--check`, which `bin/check.sh` §14 runs, fails while they are stale.
-On Windows, `bin/gen-windows-look.py` turns each theme's `kitty.conf` into a Windows Terminal color scheme.
-It also repeats this file's font, features, cursor shape, padding and scrollback for Windows Terminal ([Terminal](../../../docs/design/shell-and-bars/terminal.md)).
 
 ## Type
 

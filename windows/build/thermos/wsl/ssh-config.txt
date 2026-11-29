@@ -1,8 +1,0 @@
-# >>> dram wsl thermos-wsl
-Host thermos-wsl
-    HostName 127.0.0.1
-    Port 2222
-    User pj
-    HostKeyAlias thermos-wsl
-    ProxyCommand C:\Windows\System32\wsl.exe -d thermos-wsl -- ncat 127.0.0.1 2222
-# <<< dram wsl thermos-wsl
