@@ -9,7 +9,10 @@ on:
   push:
   pull_request:
   schedule:
-    - cron: "17 6 * * 1" # weekly, Monday 06:17 UTC — catches input drift, not just our pushes
+    # weekly, Monday 06:17 UTC. flake.lock pins the inputs, so this checks the same tree on a
+    # newer runner and against today's date (the lock's age); it cannot see Arch or nixpkgs
+    # move: canary.yml reads Arch's repos daily
+    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:

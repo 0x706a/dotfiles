@@ -20,6 +20,7 @@ No README goes one level up in `.github/`: GitHub would show it in place of the 
 A pull request that `update-lock.yml` opens with the default token starts no `check.yml` run.
 A merge by hand is a person's push, and it runs `check.yml` on master; a merge made with the default token, by auto-merge or a workflow, starts none, and the next weekly run checks the lock.
 
+`check.yml` checks the tree, and `flake.lock` pins it: its weekly run sees a newer runner and the lock's age, not Arch or nixpkgs moving.
 `canary.yml` reads Arch's live repos.
 When either of its checks fails, its last job opens an issue labelled `canary` (creating the label the first time) with the failing lines, or comments on the one already open; when both pass, it closes the open one.
 The issue also warns when `flake.lock`'s nixpkgs is more than 30 days old.

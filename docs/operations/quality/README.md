@@ -53,7 +53,7 @@ To change a generated file, edit its source, run the generator, and commit both 
 
 `.github/workflows/check.yml` runs the same two gates as a host: `nix flake check --all-systems --no-build` and `bin/check.sh`.
 Its actions are pinned to a commit, and shfmt is a pinned binary checked by sha256.
-A weekly run catches drift in the inputs.
+A weekly run checks the same pinned tree again, on a newer runner and against the lock's age; it cannot see Arch or nixpkgs move.
 
 `.github/workflows/canary.yml` runs every day against what Arch serves that day, which the pinned tree cannot show.
 It runs `bin/check-pkgdeps.py` on the `[dram]` recipes, and `tests/host-packages-container.sh` in an `archlinux:base` container: there `pacman -Sp` resolves each Arch host's whole declared set in one transaction, against a stand-in `[dram]` built from the recipes.
