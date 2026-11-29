@@ -61,7 +61,6 @@ LICENSES/	records	-	license	docs/records/README.md
 decisions/	records	decisions	-	decisions/README.md
 docs/README.md	records	-	chart	docs/README.md
 docs/map.tsv	records	-	chart	docs/README.md
-docs/catalogue.md	records	-	catalogue	docs/README.md
 docs/open.md	records	-	open	docs/open.md
 docs/records/	records	-	-	docs/records/README.md
 docs/records/changelog.md	records	changelog	-	docs/records/changelog.md
@@ -121,7 +120,6 @@ dotfiles/.config/themes/	design	themes	palette	docs/design/themes/README.md
 bin/check-themes.py	design	themes	palette	docs/design/themes/README.md
 bin/gen-*.py	design	themes	generators	docs/design/themes/README.md
 # the records pages' generators: bin/gen-*.py above matches them too
-bin/gen-catalogue.py	records	-	catalogue	docs/README.md
 bin/gen-org-doc.py	records	-	chart	docs/README.md
 dotfiles/.config/quote-wallpaper/	design	themes	wallpaper	docs/design/themes/README.md
 dotfiles/.config/gtk-3.0/	design	themes	app-themes	docs/design/themes/README.md

@@ -68,7 +68,7 @@ The aim is a page a stranger can act on, written the way one engineer writes not
 
 - G1. Under the title, one breadcrumb line names the page's place in the chart, with links: `[Security](../README.md) › [Boot trust](README.md) › Secure Boot`. No YAML front matter: GitHub renders it as a table.
 - G2. Start a new page from its template in [`docs/records/templates/`](templates/): directorate, division, branch, or a module README.
-- G3. A module README opens with the fact box, three rows with these labels: Needs, Copy alone, License. `bin/gen-catalogue.py` reads it into [the catalogue](../catalogue.md).
+- G3. A module README opens with the fact box, three rows with these labels: Needs, Copy alone, License.
 - G4. A decision record's title states the decision after its number, and the line under it holds the owner, the status and its date: `[Security › Software supply](…) · accepted 2026-10-10`. `bin/gen-org-doc.py` reads both into [the index](../../decisions/README.md).
 - G5. One fact lives on one page, and the others link to it.
 - G6. A page changes in the same commit as the code it describes.

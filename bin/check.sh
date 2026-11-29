@@ -66,9 +66,8 @@
 #      least one; every directorate and division of the chart has its page
 #      (bin/check-docs.py map); every path pattern of REUSE.toml matches a tracked file
 #      (bin/check-docs.py reuse)
-#  23. the generated records pages are current: docs/catalogue.md (bin/gen-catalogue.py,
-#      from each module README's fact box), decisions/README.md and the chart in README.md
-#      and docs/README.md (bin/gen-org-doc.py)
+#  23. the generated records pages are current: decisions/README.md and the chart in
+#      README.md and docs/README.md (bin/gen-org-doc.py)
 #  24. no private words in tracked text (bin/check-docs.py private): addresses, serial
 #      numbers, mail addresses and other terms the clone's own list names, outside the repo
 #  25. pushes: a host's bundle (bin/push-host.sh) and the installer's clone
@@ -729,17 +728,10 @@ sec "22. the org chart: docs/map.tsv places every tracked path; REUSE.toml names
 docs_check map reuse
 
 # --- 23) the generated records pages ---------------------------------------------------
-# docs/catalogue.md is written from the fact box at the top of each module README;
-# decisions/README.md from each record's title and status line and the open decisions of
-# decisions/log.md; the chart in README.md and docs/README.md from docs/map.tsv. Each
-# must equal what its generator writes.
-sec "23. generated records pages: docs/catalogue.md, decisions/README.md, the chart in README.md and docs/README.md"
-if out="$(python3 -I bin/gen-catalogue.py --check 2>&1)"; then
-  ok "docs/catalogue.md matches the module READMEs' fact boxes"
-else
-  fail "docs/catalogue.md is stale, or a fact box is malformed — python3 bin/gen-catalogue.py:"
-  printf '%s\n' "$out" | head -15 | sed 's/^/      /'
-fi
+# decisions/README.md is written from each record's title and status line and the open
+# decisions of decisions/log.md; the chart in README.md and docs/README.md from
+# docs/map.tsv. Each must equal what its generator writes.
+sec "23. generated records pages: decisions/README.md, the chart in README.md and docs/README.md"
 if out="$(python3 -I bin/gen-org-doc.py --check 2>&1)"; then
   ok "decisions/README.md and the charts in README.md and docs/README.md are current"
 else

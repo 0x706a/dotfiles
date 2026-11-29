@@ -26,7 +26,6 @@ Each bash and Python script answers `--help` with its own header, and the script
 |---|---|---|
 | `gen-browser-css.py`, `gen-gtk-css.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
 | `gen-avatar.sh` | the "pj" seal, the account picture, in `dotfiles/.local/share/dram/avatar/` | by hand, after a change to the seal |
-| `gen-catalogue.py` | `docs/catalogue.md`, from the fact box of each module README | §23 (`--check`) |
 | `gen-org-doc.py` | `decisions/README.md` and the chart in `README.md` and `docs/README.md` | §23 (`--check`) |
 
 One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-assets.py`](../system/boot-screens/README.md) renders the boot screens' PNGs and each desktop PC's name, by hand, and §11 fails a desktop host without its name.

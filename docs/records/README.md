@@ -3,7 +3,7 @@
 [Organization](../README.md) › Office of Records
 
 The records of the repo: why it is the way it is, what changed in each release, and how to run the machines from install to teardown.
-It also keeps the pieces every other directorate relies on: the map that places each file in the chart, the catalogue of parts that can be copied, the license, the style guide, and the checks that keep them true.
+It also keeps the pieces every other directorate relies on: the map that places each file in the chart, the license, the style guide, and the checks that keep them true.
 
 | Division | Covers |
 |---|---|
@@ -17,7 +17,6 @@ It also keeps the pieces every other directorate relies on: the map that places 
 |---|---|---|
 | `docs/map.tsv` | the directorate, division and branch of every tracked path, and the chart itself | `bin/check.sh` §22 |
 | [Organization](../README.md) | the chart, the kinds of page, how to add a branch | `bin/gen-org-doc.py`, §23 |
-| [Catalogue](../catalogue.md) | each part that can be copied alone, from its README's fact box | `bin/gen-catalogue.py`, §23 |
 | [Decision index](../../decisions/README.md) | the records, the open decisions, the decisions of each division | `bin/gen-org-doc.py`, §23 |
 | [Style guide](style.md) | how pages, records, headers and comments are written | review |
 | [Templates](templates/README.md) | the directorate, division, branch, module README and folder README pages | review |
@@ -28,7 +27,7 @@ It also keeps the pieces every other directorate relies on: the map that places 
 
 - Every tracked path has a place in `docs/map.tsv`; a path that only the catch-all row matches is reported, and so is a row that places no path, whether it matches nothing or later rows win every path it matches (`bin/check.sh` §22).
 - Every relative link and anchor in a page resolves, and so does each repo path a page puts in backticks or a script names on its `see:` line (§6).
-- A generated page equals what its generator writes: the catalogue, the decision index and the chart (§23).
+- A generated page equals what its generator writes: the decision index and the chart (§23).
 - Tracked text carries no private word: no address, serial number or mail address, from a list each clone keeps outside the repo (§24).
 - A decision number is permanent: never reused or renumbered, and a superseded one keeps its section in the log.
 

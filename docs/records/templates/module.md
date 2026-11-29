@@ -6,7 +6,6 @@ A module is anything someone could copy on its own: a directory, or a single fil
 A directory module gets this README; a single-file module carries the same facts in its header comment.
 
 The fact box under the lead is fixed: three rows with the labels Needs, Copy alone and License, in that order.
-`bin/gen-catalogue.py` reads it from every module README into [the catalogue](../../catalogue.md), and `bin/check.sh` §23 fails when the catalogue is stale or a box breaks the shape.
 Before adding a README inside a directory that an app reads whole (some of `dotfiles/.config/`, as [dotfiles](../../../dotfiles/README.md) lists them), check that the app ignores a stray `README.md`, and check the list under [Where a README cannot go](#where-a-readme-cannot-go).
 A folder that is not a part someone would copy alone takes a [folder README](folder.md) instead.
 
@@ -77,7 +76,7 @@ These folders take none:
 | `dotfiles/.local/share/flatpak/overrides/` | Flatpak reads each file there as the override of the app it is named after |
 | `templates/office/vault/`, `templates/office/finance/` and below | `office-init` copies each folder into the user's documents, where a README becomes a file of a new repo |
 | `inventory/<host>/etc/`, `inventory/<host>/packages/`, `inventory/<host>/systemd/` | `dram harvest` and `bin/harvest.sh` empty and rewrite them |
-| `pkgbuilds/<name>/` of a vendored recipe | its `REVIEW.md` is the page, and the catalogue reads it; my own packages have a module README beside it, and `pkgbuilds/game-devices-udev/keys/` holds only the vendored signing keys |
+| `pkgbuilds/<name>/` of a vendored recipe | its `REVIEW.md` is the page; my own packages have a module README beside it, and `pkgbuilds/game-devices-udev/keys/` holds only the vendored signing keys |
 | `system/boot-screens/refind-letterpress/icons/` | `system/boot-screens/gen-boot-assets.py` writes each icon there and checks each file it finds as one of its outputs |
 
 A Plymouth theme in `system/boot-screens/` can hold one too: `system/plymouth-setup.sh` installs the theme without its Markdown, so the README never reaches a UKI.

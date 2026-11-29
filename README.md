@@ -14,8 +14,7 @@ cabin's boot menu background, drawn by [`system/boot-screens/gen-boot-assets.py`
 ## Take a piece
 
 Most directories stand on their own.
-Each one's README says what it needs, how to copy it without the rest of this repo, and its license.
-[The catalogue](docs/catalogue.md) lists every one of them, from the fact box at the top of each README.
+Each one's README says what it needs, how to copy it without the rest of this repo, and its license, in the fact box at its top.
 
 | Piece | Where | Needs |
 |---|---|---|

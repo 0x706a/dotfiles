@@ -77,6 +77,10 @@ ARCHIVED = (
         "inventory/thermos-wsl/", "packages/wsl-skip.tsv", "system/wsl-setup.sh", "system/wsl/",
         "bin/pin-wsl-image.sh", "docs/platforms/wsl/",
     )),
+    # the generated pages and the org chart, which left master after the release v2026.11.2
+    ("v2026.11.2", (
+        "docs/catalogue.md",
+    )),
 )
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",
               ".otf", ".woff", ".woff2", ".crt", ".der", ".cer", ".p7b", ".vsix", ".zip",

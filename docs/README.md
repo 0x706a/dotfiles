@@ -28,11 +28,10 @@ The chart arranges the pages only; the code stays where the flake, `dram`, the i
 | Folder README | what a folder holds and who reads it, for a folder that is not a part to copy alone | in that folder |
 | Handbook | tasks, step by step, with real output | [`docs/records/handbook/`](records/handbook/README.md) |
 | Decision record and log | why things are the way they are | [`decisions/`](../decisions/README.md) |
-| Generated page | written by a script from the files that hold the facts | [keybinds](design/shell-and-bars/keybinds.md), [catalogue](catalogue.md), [decision index](../decisions/README.md) |
+| Generated page | written by a script from the files that hold the facts | [keybinds](design/shell-and-bars/keybinds.md), [decision index](../decisions/README.md) |
 
 Each kind has a template in [`docs/records/templates/`](records/templates/README.md).
 How the pages are written: [the style guide](records/style.md).
-What can be copied alone: [the catalogue](catalogue.md).
 
 ## Adding a branch
 
