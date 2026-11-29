@@ -4,9 +4,9 @@
 /* Named colours only — NO selector rules: GTK3 loads this at priority 800,
  * above waybar's and nwg-drawer's own CSS (600); a `button {}` rule
  * here would restyle the bar. The chrome rules live in gtk.css (GTK4). */
-@define-color accent_bg_color #83a598;
+@define-color accent_bg_color #fe8019;
 @define-color accent_fg_color #1d2021;
-@define-color accent_color #83a598;
+@define-color accent_color #fe8019;
 @define-color destructive_bg_color #fb4934;
 @define-color destructive_fg_color #1d2021;
 @define-color destructive_color #fb4934;

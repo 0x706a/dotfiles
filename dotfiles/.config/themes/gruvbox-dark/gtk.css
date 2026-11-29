@@ -3,9 +3,9 @@
  * Letterpress (docs/design/README.md): one accent ink, flat page, 1 px hairlines. */
 /* libadwaita >= 1.6 reads the variables; the @define-color aliases feed older
  * apps and plain-GTK4 widgets that still resolve the named colours. */
-@define-color accent_bg_color #83a598;
+@define-color accent_bg_color #fe8019;
 @define-color accent_fg_color #1d2021;
-@define-color accent_color #83a598;
+@define-color accent_color #fe8019;
 @define-color destructive_bg_color #fb4934;
 @define-color destructive_fg_color #1d2021;
 @define-color destructive_color #fb4934;
@@ -51,9 +51,9 @@
 @define-color shade_color rgba(235, 219, 178, 0.10);
 
 :root {
-  --accent-bg-color: #83a598;
+  --accent-bg-color: #fe8019;
   --accent-fg-color: #1d2021;
-  --accent-color: #83a598;
+  --accent-color: #fe8019;
   --destructive-bg-color: #fb4934;
   --destructive-fg-color: #1d2021;
   --destructive-color: #fb4934;
