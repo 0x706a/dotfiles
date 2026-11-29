@@ -46,6 +46,23 @@ bad() {
 }
 expect_eq() { if [ "$2" = "$3" ]; then pass "$1"; else bad "$1" "want '$3', got '$2'"; fi; }
 
+# --- dram rollback --list marks the running build, in either record name -----------
+# A record is <BUILD_ID>.<epoch>, BUILD_ID itself <date>.<sha>; an old record has no epoch.
+BUILDS="$T/builds"
+RELEASE="$T/release"
+for rec in 20261128.aaaaaaa.1795912580 20261101.bbbbbbb; do
+  mkdir -p "$BUILDS/$rec" && printf 'VERSION_ID=v\nBUILD_ID=%s\n' "${rec%.17*}" >"$BUILDS/$rec/release"
+done
+printf 'BUILD_ID=20261101.bbbbbbb\n' >"$RELEASE"
+out="$(list_builds 2>/dev/null)"
+expect_eq "rollback --list marks an old record without the epoch suffix as running" \
+  "$(printf '%s\n' "$out" | grep -c '^    20261101.bbbbbbb .*(= the running build)')" 1
+printf 'BUILD_ID=20261128.aaaaaaa\n' >"$RELEASE"
+out="$(list_builds 2>/dev/null)"
+expect_eq "rollback --list marks a <BUILD_ID>.<epoch> record as running" \
+  "$(printf '%s\n' "$out" | grep -c '^    20261128.aaaaaaa.1795912580 .*(= the running build)')" 1
+expect_eq "rollback --list marks one record only" "$(printf '%s\n' "$out" | grep -c 'running build')" 1
+
 # --- a repo: v1, v2 (checkpoint), v3, and a commit on no tag's way -------------------
 REPO="$T/repo"
 RELEASE="$T/release"

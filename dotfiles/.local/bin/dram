@@ -1904,7 +1904,12 @@ list_builds() {
   }
   printf '    %-30s %-14s %-9s %-5s %s\n' record version commit gen recorded
   for d in $(builds_newest_first); do
-    id="${d%.*}" # <BUILD_ID>.<epoch> -> BUILD_ID
+    # a record is <BUILD_ID>.<epoch>, and BUILD_ID is itself <date>.<sha>; a record from
+    # before the epoch suffix is named by its BUILD_ID alone
+    case "$d" in
+      *.*.*) id="${d%.*}" ;;
+      *) id="$d" ;;
+    esac
     printf '    %-30s %-14s %-9s %-5s %s%s\n' "$d" "$(release_get VERSION_ID "$BUILDS/$d/release")" \
       "$(short_sha "$(cat "$BUILDS/$d/commit" 2>/dev/null)" 2>/dev/null || cut -c1-7 "$BUILDS/$d/commit")" \
       "$(cut -d' ' -f1 "$BUILDS/$d/hm-generation" 2>/dev/null)" "$(date -r "$BUILDS/$d" +%Y-%m-%dT%H:%M)" \
