@@ -869,9 +869,46 @@ exit: 0 no failures · 1 failures (with --strict) · 2 bad usage
 see: docs/map.tsv, REUSE.toml, docs/records/style.md, docs/records/README.md
 ```
 
+### `check-pkgdeps.py`
+
+invoked by: `bin/check.sh` §12 with `CHECK_PKGDB=1`; `tests/pkgdeps-offline.py` (`bin/check.sh` §12)
+
+```
+usage: check-pkgdeps.py [--db-dir DIR | --refresh | --mirror URL] [--pkgbuilds DIR]
+
+Checks that the [dram] recipes still fit Arch's repos. Every depends, makedepends
+and checkdepends of every pkgbuilds/*/.SRCINFO, with their _x86_64 forms, must be
+met by a package of core, extra or multilib, or by a [dram] recipe or one of its
+provides; a versioned conflicts must match none of them. Versions follow alpm:
+[epoch:]pkgver[-pkgrel] compared segment by segment as vercmp does, a constraint
+without -pkgrel ignores the pkgrel, and only a provides with =version meets a
+versioned constraint. When Arch moves past a pin (hyprland=0.56.2 once [extra]
+had 0.57.0), `pacman -Syu` refuses on every host; this sees it the day the repos
+change. Prints one "ok: ..." line, or a line per broken constraint:
+  FAIL <recipe>: <field> <constraint>: the repos have <version> (<repo>)
+The databases are downloaded as bin/check-pkgnames.py does it, into
+~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory.
+
+  --db-dir DIR      read DIR/core.db, DIR/extra.db and DIR/multilib.db; download
+                    nothing (an Arch Linux Archive day, a test's fixtures)
+  --refresh         download the databases even if the cached copies are fresh
+  --mirror URL      mirror base (default https://geo.mirror.pkgbuild.com); never
+                    archlinux.org, which this LAN cannot reach
+  --pkgbuilds DIR   the recipes to read (default this repo's pkgbuilds/), such as
+                    an older tree unpacked with git archive
+  -h, --help        this text
+
+needs:  python3; network access to an Arch mirror unless --db-dir; bin/check-pkgnames.py
+alone:  yes, for any directory of .SRCINFO files, with bin/check-pkgnames.py beside it
+here:   bin/check.sh §12 when CHECK_PKGDB=1; tests/pkgdeps-offline.py (T0)
+exit:   0 every constraint holds · 1 a constraint is broken, or a database cannot be
+        read · 2 bad usage
+see:    docs/toolchain/packaging/README.md, docs/operations/quality/README.md
+```
+
 ### `check-pkgnames.py`
 
-invoked by: by hand
+invoked by: `bin/check.sh` §3 with `CHECK_PKGDB=1`
 
 ```
 usage: check-pkgnames.py [--refresh] [--mirror URL]
@@ -891,7 +928,8 @@ when CHECK_PKGDB=1 is set (it needs the network, so it is opt-in).
 
 needs:  python3 and network access to an Arch mirror; pkgbuilds/manifest.txt for [dram]
 alone:  yes, for any directory of pacman lists: change the paths it reads
-here:   bin/check.sh §3 when CHECK_PKGDB=1
+here:   bin/check.sh §3 when CHECK_PKGDB=1; bin/check-pkgdeps.py loads its download
+        and its reader of the databases
 exit:   0 every name resolves · 1 unknown names (listed) or a download failed · 2 bad usage
 see:    docs/records/handbook/07-packages.md, decisions/0009-roles-and-host-shape.md,
         docs/operations/quality/README.md

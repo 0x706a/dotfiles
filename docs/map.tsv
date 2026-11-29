@@ -240,6 +240,7 @@ pkgbuilds/	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 pkgbuilds/hyprland-plugin-*/	design	shell-and-bars	hyprland	docs/design/shell-and-bars/README.md
 pkgbuilds/dram-case-display/	design	shell-and-bars	case-display	docs/design/shell-and-bars/README.md
 bin/pkgs.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
+bin/check-pkgdeps.py	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 bin/sync-dram-repo.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 system/dram-builder-setup.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md
 system/pacman-dram-repo.sh	toolchain	packaging	dram-repo	docs/toolchain/packaging/README.md

@@ -16,7 +16,8 @@ when CHECK_PKGDB=1 is set (it needs the network, so it is opt-in).
 
 needs:  python3 and network access to an Arch mirror; pkgbuilds/manifest.txt for [dram]
 alone:  yes, for any directory of pacman lists: change the paths it reads
-here:   bin/check.sh §3 when CHECK_PKGDB=1
+here:   bin/check.sh §3 when CHECK_PKGDB=1; bin/check-pkgdeps.py loads its download
+        and its reader of the databases
 exit:   0 every name resolves · 1 unknown names (listed) or a download failed · 2 bad usage
 see:    docs/records/handbook/07-packages.md, decisions/0009-roles-and-host-shape.md,
         docs/operations/quality/README.md
@@ -32,6 +33,7 @@ import urllib.request
 
 REPOS = ("core", "extra", "multilib")
 MAX_AGE = 24 * 3600
+CACHE = os.path.join(os.path.expanduser("~"), ".cache", "dram", "pkgdb")
 
 
 def usage(code):
@@ -60,6 +62,12 @@ def parse_args(argv):
     return refresh, mirror
 
 
+def unreachable(mirror):
+    """True for archlinux.org and its subdomains, which this LAN cannot reach."""
+    host = mirror.split("//", 1)[-1].split("/")[0]
+    return host == "archlinux.org" or host.endswith(".archlinux.org")
+
+
 def fetch(mirror, repo, cache, refresh):
     path = os.path.join(cache, f"{repo}.db")
     fresh = os.path.exists(path) and time.time() - os.path.getmtime(path) < MAX_AGE
@@ -72,23 +80,30 @@ def fetch(mirror, repo, cache, refresh):
     return path
 
 
-def read_db(path, names, provides, groups):
+def packages(path):
+    """Each package of a sync database (a tar of <name>-<version>/desc files): a dict
+    from each %FIELD% of its desc to the field's lines."""
     with tarfile.open(path, mode="r:*") as tar:
         for m in tar:
             if not m.isfile() or not m.name.endswith("/desc"):
                 continue
-            field, text = None, tar.extractfile(m).read().decode("utf-8", "replace")
-            for line in text.splitlines():
+            fields, field = {}, None
+            for line in tar.extractfile(m).read().decode("utf-8", "replace").splitlines():
                 if line.startswith("%") and line.endswith("%"):
                     field = line
+                    fields.setdefault(field, [])
                 elif not line:
                     field = None
-                elif field == "%NAME%":
-                    names.add(line)
-                elif field == "%PROVIDES%":
-                    provides.add(line.split("=")[0].split("<")[0].split(">")[0])
-                elif field == "%GROUPS%":
-                    groups.add(line)
+                elif field:
+                    fields[field].append(line)
+            yield fields
+
+
+def read_db(path, names, provides, groups):
+    for pkg in packages(path):
+        names.update(pkg.get("%NAME%", ()))
+        provides.update(p.split("=")[0].split("<")[0].split(">")[0] for p in pkg.get("%PROVIDES%", ()))
+        groups.update(pkg.get("%GROUPS%", ()))
 
 
 def wanted(repo_root):
@@ -121,17 +136,15 @@ def dram_names(repo_root):
 
 def main():
     refresh, mirror = parse_args(sys.argv[1:])
-    host = mirror.split("//", 1)[-1].split("/")[0]
-    if host == "archlinux.org" or host.endswith(".archlinux.org"):
+    if unreachable(mirror):
         print("error: archlinux.org is unreachable from this LAN; use a mirror", file=sys.stderr)
         sys.exit(2)
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    cache = os.path.join(os.path.expanduser("~"), ".cache", "dram", "pkgdb")
-    os.makedirs(cache, exist_ok=True)
+    os.makedirs(CACHE, exist_ok=True)
     names, provides, groups = set(), set(), set()
     try:
         for repo in REPOS:
-            read_db(fetch(mirror, repo, cache, refresh), names, provides, groups)
+            read_db(fetch(mirror, repo, CACHE, refresh), names, provides, groups)
     except (OSError, tarfile.TarError) as e:
         print(f"error: could not read the sync databases from {mirror}: {e}", file=sys.stderr)
         sys.exit(1)

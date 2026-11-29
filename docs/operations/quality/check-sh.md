@@ -30,7 +30,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 9 | `/usr/bin` in Nix | a `/usr/bin/<bin>` in `modules/*.nix` has no package in a list |
 | 10 | Waybar | the `jsonc` files do not parse, or the captions and spacing break the house rules (`bin/check-waybar.py`) |
 | 11 | host flags and marks | a host file lacks `hostName`, a one-line `roles` with a list per role, `isLaptop` or `gpu`, or a desktop host has no `system/boot-screens/host-marks/<name>/` |
-| 12 | `pkgbuilds/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing |
+| 12 | `pkgbuilds/` | `bin/pkgs.sh check` fails: manifest and directories, pins, shadowing; or `tests/pkgdeps-offline.py` fails |
 | 13 | `--help` | a script's `--help` fails or does not start with `usage:`, a bad flag does not exit 2, a script with a `usage:` header is not mode 100755, `docs/commands.md` is stale, or `tests/dram-checkpoint.sh` fails |
 | 14 | themes | `/home/pj` appears under `dotfiles/.config`, the tracked theme directories differ in schema (`bin/check-themes.py`), or a committed theme output differs from what its generator renders from the tracked themes (`--check` of `bin/gen-browser-css.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-rofi-themes.py`, `bin/gen-tui-themes.py`, `bin/gen-vscode-themes.py` and `bin/gen-yazi-flavors.py`) |
 | 15 | the register | `bin/check-register.py` fails ([Quality](README.md#the-register-checker)), or `tests/register-waivers.sh` does; a waiver due within 30 days is a warning |
@@ -61,7 +61,7 @@ Then `bin/gen-commands-doc.py --check` compares `docs/commands.md` with what the
 | Variable | Effect |
 |---|---|
 | `CHECK_STRICT=1` | style warnings (§5) fail |
-| `CHECK_PKGDB=1` | §3 also resolves each package name against the Arch mirrors (`bin/check-pkgnames.py`, downloads the databases) |
+| `CHECK_PKGDB=1` | §3 also resolves each package name against the Arch mirrors (`bin/check-pkgnames.py`, downloads the databases), and §12 checks each `[dram]` recipe's dependency versions against them (`bin/check-pkgdeps.py`) |
 | `CHECK_ROLLOUT=1` | §15 fails on `swap` and `pending` verdicts; set it before rebuilding a machine |
 
 ## Use it
@@ -69,7 +69,7 @@ Then `bin/gen-commands-doc.py --check` compares `docs/commands.md` with what the
 ```sh
 bash bin/check.sh                    # on the Mac
 dram check                           # on a host: this, then nix flake check
-CHECK_PKGDB=1 bash bin/check.sh      # plus the package names against the mirrors
+CHECK_PKGDB=1 bash bin/check.sh      # plus the package names and the recipes' versions against the mirrors
 ```
 
 A run takes about 40 seconds on the Mac.

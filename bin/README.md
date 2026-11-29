@@ -15,6 +15,7 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 | `check.sh` | the repo's invariants, without Nix, on the Mac (bash 3.2) or a host | it is the gate; `dram check` runs it |
 | `check-docs.py` | relative links, anchors, backticked repo paths and `see:` lines; the org chart in `docs/map.tsv`; the paths of `REUSE.toml`; private words | §6, §22, §24 |
 | `check-pkgnames.py` | every name of the pacman lists resolves in core, extra, multilib or `[dram]` | §3, with `CHECK_PKGDB=1` |
+| `check-pkgdeps.py` | every dependency and versioned conflict of the `[dram]` recipes holds against core, extra, multilib and `[dram]`, by alpm's version rules | §12, with `CHECK_PKGDB=1`; its test `tests/pkgdeps-offline.py` always |
 | `check-register.py` | every installed name has a verdict in `packages/register.tsv`, the Windows lists included | §15 |
 | `check-themes.py` | every theme under `dotfiles/.config/themes/` has the same files and keys | §14 |
 | `check-waybar.py` | Waybar's `*.jsonc` parse; captions and spacing follow the design rules | §10 |

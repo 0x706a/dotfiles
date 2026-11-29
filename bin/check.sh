@@ -31,7 +31,10 @@
 #      every desktop host (modules/hosts and windows/hosts) has
 #      system/boot-screens/host-marks/<name>/background.png and mark.png (the name: Arch's
 #      hostName; Windows' pc, else its host without -win)
-#  12. pkgbuilds/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check)
+#  12. pkgbuilds/: manifest <-> directories, pins, no shadowing (bin/pkgs.sh check); the
+#      version check's own test (tests/pkgdeps-offline.py, T0); with CHECK_PKGDB=1, every
+#      recipe's depends, makedepends, checkdepends and versioned conflicts hold against
+#      today's core/extra/multilib and [dram] (bin/check-pkgdeps.py; downloads, so opt-in)
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
 #      with a usage: header are 100755; docs/commands.md matches the headers;
 #      dram's checkpoint search (tests/dram-checkpoint.sh)
@@ -457,7 +460,7 @@ for f in modules/hosts/*.nix windows/hosts/*.nix; do
 done
 [ "$bad" -eq 0 ] && ok "every desktop host's name is rendered: $marks"
 
-sec "12. pkgbuilds/: manifest, pins, no shadowing (bin/pkgs.sh check)"
+sec "12. pkgbuilds/: manifest, pins, no shadowing (bin/pkgs.sh check); dependency versions (tests/pkgdeps-offline.py, T0)"
 if out="$(bash bin/pkgs.sh check 2>&1)"; then
   ok "pkgs check passed"
   # on the Mac there is no pacman: the official-repo shadowing rule was NOT checked,
@@ -468,6 +471,22 @@ if out="$(bash bin/pkgs.sh check 2>&1)"; then
 else
   fail "dram pkgs check:"
   printf '%s\n' "$out" | grep '\[!\]' | sed 's/^/      /'
+fi
+if out="$(python3 -I tests/pkgdeps-offline.py 2>&1)"; then
+  ok "$(tail -1 <<<"$out")"
+else
+  fail "tests/pkgdeps-offline.py:"
+  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
+fi
+# Arch moving past a recipe's pin blocks pacman -Syu on every host (2026-10-29: hyprland
+# 0.57.0 against the plugins' hyprland=0.56.2); this reads today's sync databases
+if [ "${CHECK_PKGDB:-0}" = 1 ]; then
+  if out="$(python3 -I bin/check-pkgdeps.py 2>&1)"; then
+    ok "${out#ok: }"
+  else
+    fail "[dram] recipes against today's repos (bin/check-pkgdeps.py):"
+    printf '%s\n' "$out" | sed 's/^/      /'
+  fi
 fi
 
 # --- 13) every script answers --help; docs/commands.md is current ----------------------

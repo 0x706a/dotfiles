@@ -34,6 +34,8 @@ The rules, the verdicts and the rulings themselves belong to [Software supply](.
 
 `bin/check-pkgnames.py` checks that each name in the pacman lists resolves in core, extra, multilib or `[dram]`.
 It downloads the sync databases from a mirror, so it runs only with `CHECK_PKGDB=1`.
+`bin/check-pkgdeps.py` reads the same databases for the `[dram]` recipes: each `depends`, `makedepends` and `checkdepends` of every `.SRCINFO`, and each versioned `conflicts`, must hold by alpm's version rules, so a pin Arch has moved past fails the day it moves.
+It runs with `CHECK_PKGDB=1` too, and `tests/pkgdeps-offline.py` tests it offline on every run.
 
 ## The generators' checks
 
