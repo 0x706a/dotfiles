@@ -39,13 +39,12 @@ The model behind `update`, `version`, `channel` and `rollback` is on [Releases a
 | `dram backup` | borgmatic: run, list, check, restore one path |
 | `dram apply` | converges the system layer to the host's roles: packages, units, role hooks |
 | `dram harvest` | refreshes `inventory/<host>/` from this machine |
-| `dram boot-to` | reboots once into another OS on this machine |
 | `dram pkgs` | the `[dram]` package repo, through `bin/pkgs.sh` |
 | `dram yubikey` | the YubiKeys: `status`, `enroll <label>`, `ssh [<label>]`, `use <label>`, through `bin/yubikey.sh` |
 | `dram help` | the command list |
 
 Every subcommand answers `--help`, and a bad flag exits 2 without side effects.
-`bin/check.sh` §13 runs each one in a throwaway clone, `boot-to` excepted.
+`bin/check.sh` §13 runs each one in a throwaway clone.
 `dram-switch` and `sysupdate` are shims for `dram switch` and `dram update`.
 `upgrade` is a bash alias for `dram update --clean` (`modules/shell.nix`), so it exists only in an interactive shell.
 Scripts and `ssh <host> upgrade` call `dram` directly.
@@ -245,18 +244,6 @@ The last run is recorded in `~/.local/state/dram/apply-last`, and `dram doctor` 
 `bin/harvest.sh <host> <ssh-target>` writes the same files from the Mac.
 Run it after a big upgrade, and commit.
 
-## `dram boot-to`
-
-```sh
-dram boot-to list               # the firmware's boot entries, this Arch marked
-dram boot-to fedora             # firmware BootNext to Fedora's entry, then reboot
-dram boot-to 0003 --no-reboot   # an entry by number; only set BootNext
-```
-
-Each OS on the bench has its own disk and boot partition, so Arch's menu shows only Arch ([decision 0017](../../../decisions/0017-cabin-bench-layout.md)).
-`dram boot-to` sets the firmware's one-time `BootNext` and reboots, and the boot after that is Arch again.
-It knows `windows`, `debian`, `fedora` and `nixos` by their entries' labels, and tells NixOS's systemd-boot from Arch's by the partition it lives on.
-
 ## `dram check`
 
 `dram check` runs `bin/check.sh`, then `nix flake check` when Nix is on `PATH`.
@@ -272,5 +259,4 @@ When a command fails, start with [chapter 11](../../records/handbook/11-troubles
 
 As of 2026-10-13:
 
-- The bash completion offers `dram update --aur-only`, which no longer exists, and does not offer `boot-to`.
-- `bin/check.sh` §13 does not run `dram boot-to --help`: without `efibootmgr` a bad flag exits 1, not 2.
+- The bash completion offers `dram update --aur-only`, which no longer exists.

@@ -22,7 +22,6 @@ metal	system/secureboot-setup.sh	ask	post	sbctl keys + Microsoft's, signed syste
 metal	system/tpm2-enroll.sh	ask	post	LUKS2 laptops: TPM2 (PCR 7) + PIN + recovery key; after Secure Boot is on
 metal	system/fido2-enroll.sh	ask	post	LUKS2 laptops: the plugged-in YubiKey as a second way in beside TPM2 + PIN (one key per run)
 desktop	system/boot-screens-setup.sh	ask	post	the boot look: rEFInd (signed) in front of the UKIs, the Plymouth splash, the ly greeter in the house palette, one Hyprland session
-desktop	system/windows-esp-retire.sh	ask	post	once Windows boots from its own ESP (WIN-ESP): Arch's copy of EFI/Microsoft archived and removed, the other Windows boot entries deleted, rEFInd's tile to Windows' own entry; a no-op until then
 desktop	system/yubikey-setup.sh	ask	post	the YubiKey after the password for sudo, polkit, login (ly, hyprlock); on only after a test touch here
 college,metal	system/printing-setup.sh	auto	post	cups.socket for printing (IPP Everywhere, system-config-printer); a WSL clone prints from Windows
 sysadmin,metal	system/virt-setup.sh	ask	post	libvirtd.socket, the main user in libvirt, DHCP/DNS from its VM network through the firewall (the VM kit stays on Arch, never in WSL)

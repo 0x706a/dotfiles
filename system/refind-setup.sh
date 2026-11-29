@@ -2,17 +2,15 @@
 # usage: refind-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 #
 # rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
-# decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
+# decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI or systemd-boot
 # -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 # by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 # /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
 # installed here); system/boot-screens/refind-<theme>/, without its README, as the theme, and
 # for letterpress the PC's name in the corner: system/boot-screens/host-marks/<name>/background.png
 # as the theme's background.png (without one, the theme's own unmarked page); a refind.conf with one
-# entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
-# (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
-# (label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
-# rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry
+# entry per boot target on the ESP: Arch Linux, Arch Linux LTS and "Snapshots & recovery"
+# (systemd-boot, whose menu keeps the fallback and snapshot UKIs). Puts the NVRAM entry
 # "rEFInd" first in BootOrder; systemd-boot's entry stays behind it, so the firmware
 # falls back to systemd-boot if rEFInd ever fails. The MSI firmware reshuffles BootOrder
 # when drives come or go: dram-refind-first.service (installed and enabled here) puts
@@ -158,29 +156,6 @@ entry() { # <name> <icon> <loader>
   [ -f "$ESP$3" ] || return 0
   printf '\nmenuentry "%s" {\n    icon   %s/%s\n    loader %s\n}\n' "$1" "$ICON" "$2" "$3"
 }
-# Windows with its own ESP (FAT label WIN-ESP; install/windows/dram-windows/own-esp.ps1): its
-# tile asks the firmware to start Windows' own NVRAM entry (BootNext + reboot), so rEFInd is
-# never in Windows' measured boot path (BitLocker's PCRs stay put when rEFInd updates;
-# decisions/log.md#d66). The entry is the "Windows Boot Manager" whose HD() names
-# WIN-ESP's PARTUUID; bcdboot can recreate it under a new number, which `dram doctor` catches.
-windows_bootnum() {
-  local pu
-  local dev
-  dev="$(readlink -f /dev/disk/by-label/WIN-ESP 2>/dev/null)"
-  [ -b "$dev" ] || return 0
-  pu="$(lsblk -dno PARTUUID "$dev" 2>/dev/null)"
-  [ -n "$pu" ] || return 0
-  efibootmgr -v 2>/dev/null | awk -v pu="$pu" 'tolower($0) ~ tolower(pu) && tolower($0) ~ /\\efi\\microsoft\\boot\\bootmgfw\.efi/ { print substr($1, 5, 4); exit }'
-}
-windows_entry() {
-  local n
-  n="$(windows_bootnum)"
-  if [ -n "$n" ]; then
-    printf '\nmenuentry "%s" {\n    icon   %s/%s\n    firmware_bootnum %s\n}\n' "Windows" "$ICON" "os_win.png" "$n"
-  else
-    entry "Windows" os_win.png /EFI/Microsoft/Boot/bootmgfw.efi
-  fi
-}
 # The headers written into refind.conf, the two helpers and the unit still say
 # apply-refind.sh, this script's earlier name (decisions/0028). They change with the next
 # real change to those files, so the rename rewrites nothing on a host.
@@ -202,7 +177,6 @@ include themes/$THEME/$THEME_CONF
 EOF
   entry "Arch Linux" os_arch.png /EFI/Linux/arch-linux.efi
   entry "Arch Linux LTS" os_arch.png /EFI/Linux/arch-linux-lts.efi
-  windows_entry
   entry "Snapshots & recovery" os_systemd.png /EFI/systemd/systemd-bootx64.efi
 } >"$TMP/refind.conf"
 put "$ESP/EFI/refind/refind.conf" "$TMP/refind.conf"

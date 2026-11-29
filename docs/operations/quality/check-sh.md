@@ -87,4 +87,3 @@ A run takes about 40 seconds on the Mac.
 ## Limits
 
 - §6 reads Markdown pages and the `see:` lines of script headers. A path in any other comment, an echoed string, a TSV comment or a `.ps1` string is not checked.
-- §13 does not run `dram boot-to`, which exits 1 for a bad flag on a machine without `efibootmgr`.

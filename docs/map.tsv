@@ -327,12 +327,11 @@ system/secrets-bootstrap.sh	security	identity	secrets	docs/security/identity/REA
 dotfiles/.local/share/applications/proton-pass.desktop	security	identity	secrets	docs/security/identity/README.md
 system/pacman-hooks/70-proton-pass-sandbox.hook	security	identity	secrets	docs/security/identity/README.md
 pkgbuilds/proton-pass-*/	security	identity	secrets	docs/security/identity/README.md
-# Boot trust: Secure Boot, UKIs, TPM2, Windows' own ESP
+# Boot trust: Secure Boot, UKIs, TPM2
 system/secureboot-*.sh	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 system/uki-presets.sh	security	boot-trust	ukis	docs/security/boot-trust/README.md
 system/tpm2-enroll.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
 install/lib/luks.sh	security	boot-trust	tpm2	docs/security/boot-trust/README.md
-system/windows-esp-retire.sh	security	boot-trust	windows-esp	docs/security/boot-trust/README.md
 inventory/cabin/secureboot-baseline-*.txt	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 windows/units/secureboot-no-revocations.ps1	security	boot-trust	secure-boot	docs/security/boot-trust/README.md
 # Network: the firewall and host hardening, DNS, NetworkManager

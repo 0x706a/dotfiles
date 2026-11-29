@@ -36,7 +36,6 @@ The hooks this division owns:
 | `system/snapshots-setup.sh` | metal | auto | snapper, the snapshot pacman hooks, a boot entry per snapshot ([Boot chain](boot-chain.md#snapshots)) |
 | `system/uki-presets.sh` | metal | auto | a UKI for every installed kernel |
 | `system/boot-screens-setup.sh` | desktop | ask | rEFInd, the splash, the greeter, one Hyprland session ([Boot chain](boot-chain.md)) |
-| `system/windows-esp-retire.sh` | desktop | ask | Windows' boot files off Arch's ESP once Windows has its own ([boot guard](../windows/boot-guard.md)) |
 | `system/wsl-setup.sh` | wsl | auto | the clone's own system half ([WSL](../wsl/README.md)) |
 
 The firewall, Secure Boot, TPM2 and YubiKey rows are [Security](../../security/README.md)'s; the `[dram]` repo, Flatpak, builder and role setup rows are [Toolchain](../../toolchain/README.md)'s.

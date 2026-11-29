@@ -39,8 +39,6 @@
 #                           converge the system layer to this host's roles: declared packages,
 #                           units, role hooks; reports what no role declares (decisions/0008)
 #   harvest                 refresh inventory/<host>/ (packages, units, /etc copies) from this box
-#   boot-to <os|list>       reboot once into another OS on this machine (firmware BootNext):
-#                           windows, debian, fedora, nixos, or an entry number; list shows them
 #   pkgs <check|update|build|publish|log|list>
 #                           the [dram] package repo (bin/pkgs.sh)
 #   yubikey <status|enroll|ssh|use>
@@ -1679,7 +1677,7 @@ doctor_boot_sdboot() {
     # otherwise systemd-boot is first
     if grep -qiE "^Boot${first}\*? rEFInd" <<<"$out"; then
       if grep -qiE "^Boot[0-9A-F]{4}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: rEFInd boots first (Boot$first), systemd-boot is there behind it"; else dwarn "efibootmgr: rEFInd boots first but there is no Linux Boot Manager entry to fall back to" "sudo bootctl install  (then sudo bash $REPO/system/secureboot-setup.sh)"; fi
-    elif grep -qiE "^Boot${first}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: systemd-boot boots first (Boot$first)"; else dwarn "efibootmgr: the first boot entry is neither rEFInd nor systemd-boot ($(grep "^Boot${first}" <<<"$out" | cut -c1-60))" "sudo bash $REPO/system/refind-setup.sh  (or: sudo efibootmgr -o <rEFInd>,<Linux Boot Manager>,…; dram boot-to list shows the numbers)"; fi
+    elif grep -qiE "^Boot${first}\*? Linux Boot Manager" <<<"$out"; then dok "efibootmgr: systemd-boot boots first (Boot$first)"; else dwarn "efibootmgr: the first boot entry is neither rEFInd nor systemd-boot ($(grep "^Boot${first}" <<<"$out" | cut -c1-60))" "sudo bash $REPO/system/refind-setup.sh  (or: sudo efibootmgr -o <rEFInd>,<Linux Boot Manager>,…; efibootmgr shows the numbers)"; fi
   else dwarn "efibootmgr not installed" "dram apply (packages/metal.txt)"; fi
   sb="$(od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')"
   sm="$(od -An -t u1 /sys/firmware/efi/efivars/SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')"
@@ -1694,25 +1692,8 @@ doctor_boot_sdboot() {
     pacman -Q "$kp" >/dev/null 2>&1 || continue
     if sudo -n test -f "/efi/EFI/Linux/arch-$kp.efi"; then dok "UKI for $kp on the ESP"; else dwarn "no /efi/EFI/Linux/arch-$kp.efi" "sudo bash $REPO/system/uki-presets.sh  (then sudo mkinitcpio -P if it was in place)"; fi
   done
-  # Windows' boot files (EFI/Microsoft) carry Microsoft's signature, which the firmware's db
-  # trusts; sbctl only knows its own key, so they are not "unsigned" in any sense that matters
-  list="$(sudo -n sbctl verify 2>/dev/null | grep -E '✗|not signed' | grep -v -i '/EFI/Microsoft/' || true)"
-  if [ -n "$list" ]; then dwarn "unsigned on the ESP: $(sed 's/^[^/]*//' <<<"$list" | paste -sd' ' - | cut -c1-120)" "sudo sbctl sign -s <file>; sudo bash $REPO/system/secureboot-setup.sh"; else dok "sbctl verify: everything of ours on the ESP is signed$(sudo -n test -d /efi/EFI/Microsoft && echo ' (Windows: Microsoft-signed)')"; fi
-  # Windows on its own ESP (WIN-ESP; decisions/log.md#d65): its files stay off this
-  # ESP, and rEFInd's Windows tile names the NVRAM entry that starts it (firmware_bootnum)
-  local winpu wbn tile
-  winpu=""
-  [ -b /dev/disk/by-label/WIN-ESP ] && winpu="$(lsblk -dno PARTUUID "$(readlink -f /dev/disk/by-label/WIN-ESP)" 2>/dev/null)"
-  if [ -n "$winpu" ]; then
-    if sudo -n test -d /efi/EFI/Microsoft; then dwarn "Windows' boot files are on Arch's ESP again, though Windows has its own (WIN-ESP): Windows servicing wrote here" "sudo bash $REPO/system/windows-esp-retire.sh  (archives and removes them)"; else dok "Windows boots from its own ESP (WIN-ESP); none of its files on /efi"; fi
-    wbn="$(efibootmgr -v 2>/dev/null | awk -v pu="$winpu" 'tolower($0) ~ tolower(pu) && tolower($0) ~ /bootmgfw\.efi/ { print substr($1, 5, 4); exit }')"
-    tile="$(sudo -n sed -n 's/^[[:space:]]*firmware_bootnum[[:space:]]*\([0-9A-Fa-f]\{4\}\).*/\1/p' /efi/EFI/refind/refind.conf 2>/dev/null | head -n 1)"
-    if [ -z "$wbn" ]; then
-      dwarn "no NVRAM entry starts Windows' own ESP (WIN-ESP)" "boot Windows once from the F11 menu, or: sudo efibootmgr -c -d <disk> -p <part> -L 'Windows Boot Manager' -l '\\EFI\\Microsoft\\Boot\\bootmgfw.efi'"
-    elif [ "${tile^^}" != "${wbn^^}" ]; then
-      dwarn "rEFInd's Windows tile starts Boot${tile:-none}, but Windows' own entry is Boot$wbn (bcdboot recreated it?)" "sudo bash $REPO/system/refind-setup.sh"
-    else dok "rEFInd's Windows tile starts Windows' own entry (Boot$wbn)"; fi
-  fi
+  list="$(sudo -n sbctl verify 2>/dev/null | grep -E '✗|not signed' || true)"
+  if [ -n "$list" ]; then dwarn "unsigned on the ESP: $(sed 's/^[^/]*//' <<<"$list" | paste -sd' ' - | cut -c1-120)" "sudo sbctl sign -s <file>; sudo bash $REPO/system/secureboot-setup.sh"; else dok "sbctl verify: everything of ours on the ESP is signed"; fi
   # the splash (system/plymouth-setup.sh): on the UKIs' command line, verbose in the fallback's
   if [ -f /etc/kernel/cmdline.fallback ]; then
     local plain
@@ -2014,62 +1995,6 @@ doctor_case_display() {
     dwarn "dram-case-display is not running: the case's temperature panel stays dark" "sudo udevadm trigger --action=add --attr-match=idVendor=2022 --attr-match=idProduct=0522; journalctl -u dram-case-display -b"
   fi
   return 0
-}
-
-# ---------------------------------------------------------------- boot-to ----
-# The bench (decisions/0017): every OS has its own disk and boot partition, so Arch's
-# systemd-boot menu shows only Arch. `dram boot-to fedora` sets the firmware's one-time
-# BootNext to Fedora's entry and reboots; the next boot after that is Arch again.
-# Entries are told apart by label, and "Linux Boot Manager" (systemd-boot, used by both
-# Arch and NixOS) by the boot partition it lives on: not /efi's = NixOS.
-boot_to_usage() {
-  cat <<'U'
-usage: dram boot-to <windows|debian|fedora|nixos|NNNN|list> [--no-reboot]
-  reboot once into another OS on this machine (firmware BootNext; Arch is the default after)
-  list         the firmware's boot entries
-  --no-reboot  only set BootNext
-U
-}
-boot_entries() { # "NNNN<TAB>label<TAB>partuuid" for every firmware entry
-  efibootmgr -v 2>/dev/null | sed -nE 's/^Boot([0-9A-Fa-f]{4})\*? (.*)$/\1\t\2/p' | while IFS=$'\t' read -r n rest; do
-    label="$(printf '%s' "$rest" | sed -E 's/[[:space:]]+(HD|PciRoot|VenHw|BBS|FvVol|MemoryMapped)\(.*$//')"
-    pu="$(printf '%s' "$rest" | sed -nE 's/.*HD\([0-9]+,GPT,([0-9a-fA-F-]+),.*/\1/p' | tr 'A-F' 'a-f')"
-    printf '%s\t%s\t%s\n' "$n" "$label" "$pu"
-  done
-}
-cmd_boot_to() {
-  local target="${1:-}" reboot=1 a own entries n
-  for a in "$@"; do [ "$a" = --no-reboot ] && reboot=0; done
-  case "$target" in "" | -h | --help)
-    boot_to_usage
-    return 0
-    ;;
-  esac
-  have efibootmgr || die "efibootmgr is not installed"
-  own="$(findmnt -no SOURCE /efi 2>/dev/null | xargs -r blkid -s PARTUUID -o value 2>/dev/null | tr 'A-F' 'a-f')"
-  entries="$(boot_entries)"
-  [ -n "$entries" ] || die "no firmware boot entries readable (efibootmgr -v)"
-  if [ "$target" = list ]; then
-    while IFS=$'\t' read -r n label pu; do
-      printf '  %s  %-34s %s\n' "$n" "$label" "$([ -n "$pu" ] && [ "$pu" = "$own" ] && echo '(this Arch)')"
-    done <<<"$entries"
-    return 0
-  fi
-  case "$target" in
-    [0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) n="$target" ;;
-    windows) n="$(awk -F'\t' 'tolower($2) ~ /windows boot manager/ {print $1; exit}' <<<"$entries")" ;;
-    debian) n="$(awk -F'\t' 'tolower($2) ~ /^debian/ {print $1; exit}' <<<"$entries")" ;;
-    fedora) n="$(awk -F'\t' 'tolower($2) ~ /^fedora/ {print $1; exit}' <<<"$entries")" ;;
-    nixos) n="$(awk -F'\t' -v own="$own" 'tolower($2) ~ /nixos/ || ($2 == "Linux Boot Manager" && $3 != own) {print $1; exit}' <<<"$entries")" ;;
-    *)
-      boot_to_usage >&2
-      return 2
-      ;;
-  esac
-  [ -n "$n" ] || die "no firmware entry for $target — dram boot-to list (install it, or its installer did not register one)"
-  say "next boot only: $target (Boot$n); after that this Arch again"
-  sudo efibootmgr --quiet --bootnext "$n" || die "efibootmgr --bootnext $n failed"
-  if [ "$reboot" -eq 1 ]; then sudo systemctl reboot; else ok "BootNext set — reboot when ready"; fi
 }
 
 # ------------------------------------------------------------------ misc ----
@@ -2860,7 +2785,6 @@ case "$cmd" in
   rollback) cmd_rollback "$@" ;;
   backup) cmd_backup "$@" ;;
   harvest) cmd_harvest "$@" ;;
-  boot-to) cmd_boot_to "$@" ;;
   apply) cmd_apply "$@" ;;
   pkgs) exec "${REPO:-$HOME/git/dotfiles}/bin/pkgs.sh" "$@" ;;
   yubikey) exec "${REPO:-$HOME/git/dotfiles}/bin/yubikey.sh" "$@" ;;

@@ -6,8 +6,8 @@
 # signed UKIs registered for re-signing on every update (sbctl's own pacman and
 # mkinitcpio hooks), and, only when the firmware is in Setup Mode,
 # `sbctl enroll-keys --microsoft`. Never without Microsoft's keys: a GPU's option
-# ROM and Windows' boot manager are signed by Microsoft, and cabin has no
-# integrated GPU to fall back to (no picture at all). Out of Setup Mode it prints
+# ROM is signed by Microsoft's UEFI CA, and cabin has no integrated GPU to fall
+# back to (no picture at all). Out of Setup Mode it prints
 # the firmware steps instead. Root, unless --dry-run.
 #
 #   -n, --dry-run   print what would change

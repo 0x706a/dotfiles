@@ -9,21 +9,20 @@ Every script here takes `--dry-run`, writes a file only when its content changes
 | | |
 |---|---|
 | Code | `system/boot-screens-setup.sh`, `system/refind-setup.sh`, `system/pacman-hooks/99-refind.hook`, `system/plymouth-setup.sh`, `system/ly-setup.sh`, `system/uki-presets.sh`, `system/snapshots-setup.sh`, `system/dram-snapshot.sh`, `system/snapper/`, `system/pacman-hooks/00-dram-snap-pre.hook`, `system/pacman-hooks/zz-dram-snap-post.hook`, `system/initcpio/dram-volatile` |
-| Runs on | every Arch host on its own hardware with the installer's UKI layout; the WSL clones have no boot chain |
+| Runs on | every Arch host on its own hardware with the installer's UKI layout |
 | Needs | refind, ly 1.4.1, plymouth, mkinitcpio, systemd-boot, snapper, btrfs-progs, sbctl once Secure Boot is set up; tested on cabin 2026-10 |
-| Decided in | [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md); Windows' entry: [decision log](../../../decisions/log.md#d66) |
+| Decided in | [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md); no Windows tile since 2026-11-28: [decision log](../../../decisions/log.md#d223) |
 
 ## How it works
 
 ```
 firmware (Secure Boot: my keys and Microsoft's)
-  └─► rEFInd, signed (the letterpress theme, 4 tiles, 3 s)
+  └─► rEFInd, signed (the letterpress theme, 3 tiles, 3 s)
         ├─► Arch Linux        /EFI/Linux/arch-linux.efi       (signed UKI: the plymouth hook, early KMS,
         ├─► Arch Linux LTS    /EFI/Linux/arch-linux-lts.efi    "quiet splash" in its command line)
         │     └─► Plymouth "letterpress"
         │           └─► ly@tty2
         │                 └─► Hyprland
-        ├─► Windows           its own firmware entry on WIN-ESP, started by BootNext
         └─► Snapshots & recovery   systemd-boot's menu: the verbose fallback UKIs, the snapshot UKIs
 ```
 
@@ -44,17 +43,13 @@ Secure Boot, the signing of each UKI and lantern's TPM2 unlock are [Boot trust](
 
 `refind.conf` has `scanfor manual`, `timeout 3`, `use_nvram false`, `default_selection "Arch Linux"` and one entry per boot target found on the ESP.
 The UKIs carry their own signed command line, so the entries pass no options.
-The fallback and snapshot UKIs stay behind "Snapshots & recovery", which keeps the menu at four tiles.
-
-Windows boots from its own ESP, labeled WIN-ESP on the 1 TB SSD, since 2026-10-12.
-Its tile asks the firmware to start Windows' own entry (`firmware_bootnum`), so rEFInd never loads Windows' boot manager and BitLocker's measurements don't change when rEFInd does.
-Without a WIN-ESP the tile loads `/EFI/Microsoft/Boot/bootmgfw.efi` from Arch's ESP, as it did before the move ([boot guard](../windows/boot-guard.md)).
+The fallback and snapshot UKIs stay behind "Snapshots & recovery", which keeps the menu at three tiles.
+cabin's menu had a fourth, Windows, until Windows left cabin on 2026-11-28 ([D223](../../../decisions/log.md#d223)).
 
 The binary on the ESP is sbctl's signed copy of `/usr/share/refind/refind_x64.efi`.
 On every `refind` upgrade the pacman hook runs `refind-update`, which signs it again, or copies it on a host without sbctl keys.
 The MSI firmware reshuffles the boot order whenever drives come or go: plugging in two old drives put rEFInd last on 2026-10-12.
 `dram-refind-first.service` runs `/usr/local/lib/dram/refind-first` at every boot and moves rEFInd back to the front, moving nothing else.
-Windows has the same guard ([boot guard](../windows/boot-guard.md)).
 
 ### The splash and the greeter
 
@@ -104,7 +99,7 @@ sudo bash system/snapshots-setup.sh --dry-run     # snapshots: what would change
 ```sh
 sudo -v; dram doctor --boot                      # rEFInd first, systemd-boot behind it, everything signed, the splash
 efibootmgr | head -3                             # BootOrder starts with rEFInd's number
-sudo grep -E '^(timeout|scanfor|default_selection|include|menuentry)|loader|firmware_bootnum' /efi/EFI/refind/refind.conf
+sudo grep -E '^(timeout|scanfor|default_selection|include|menuentry)|loader' /efi/EFI/refind/refind.conf
 sudo sbctl verify | grep -E 'refind|EFI/Linux'   # all signed
 plymouth-set-default-theme                       # prints: letterpress
 cat /etc/kernel/cmdline /etc/kernel/cmdline.fallback
@@ -129,7 +124,7 @@ Every layer has a way around it, from the mildest to the ISO.
 
 - Each script leaves the previous file beside the new one (`refind.conf.bak-<stamp>`, `/etc/kernel/cmdline.bak-<stamp>`, the mkinitcpio and preset files).
   Copy one back, then run `sudo mkinitcpio -P` for anything under `/etc/mkinitcpio*` or `/etc/kernel`.
-- To take rEFInd out of the way for good: `sudo efibootmgr -o <Linux Boot Manager>,…`; `dram boot-to list` shows the numbers.
+- To take rEFInd out of the way for good: `sudo efibootmgr -o <Linux Boot Manager>,…`; `efibootmgr` shows the numbers.
 - To drop the splash: `sudo sed -i 's/ quiet splash.*//' /etc/kernel/cmdline && sudo mkinitcpio -P`.
 - The old themes stay installable: `sudo bash system/refind-setup.sh --theme catppuccin` and `sudo bash system/plymouth-setup.sh --theme catppuccin`.
 - After a BIOS update, a CMOS clear or "Load Defaults", the Secure Boot preset and keys may be back at the factory state: [handbook chapter 1](../../records/handbook/01-install.md) §2 and §8, and `system/secureboot-test.sh`.

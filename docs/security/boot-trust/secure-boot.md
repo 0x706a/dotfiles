@@ -2,33 +2,33 @@
 
 [Security](../README.md) › [Boot trust](README.md) › Secure Boot
 
-Each Arch host on its own hardware enforces Secure Boot with keys I made, and keeps Microsoft's keys and the board maker's beside them.
-Never enroll mine alone: cabin has no integrated GPU, its RTX 3080 Ti's option ROM is signed by Microsoft, and without Microsoft's keys the screen stays black at POST.
-Windows' boot manager is signed by Microsoft too.
+Each Arch host enforces Secure Boot with keys I made, and keeps Microsoft's keys and the board maker's beside them.
+Never enroll mine alone: cabin has no integrated GPU, its RTX 3080 Ti's option ROM is signed by Microsoft's UEFI CA, and without Microsoft's keys the screen stays black at POST.
+That, not Windows, is why Microsoft's keys stay in db since Windows left cabin on 2026-11-28 ([D223](../../../decisions/log.md#d223)).
 
 | | |
 |---|---|
-| Code | `system/secureboot-setup.sh`, `system/secureboot-test.sh`, `inventory/cabin/secureboot-baseline-2026-10-12.txt`; on Windows `windows/units/secureboot-no-revocations.ps1` and the registry values in `windows/hosts/cabin-win.nix` |
-| Runs on | every Arch host on its own hardware (`ask` hooks of `dram apply`); the Windows half on cabin-win |
+| Code | `system/secureboot-setup.sh`, `system/secureboot-test.sh`, `inventory/cabin/secureboot-baseline-2026-10-12.txt` |
+| Runs on | every Arch host (`ask` hooks of `dram apply`) |
 | Needs | sbctl 0.18 (in `packages/metal.txt`), a systemd-boot and UKI layout at `/efi` from `install/arch-install.sh`, firmware that offers Setup Mode; tested 2026-10 |
-| Decided in | [0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), [D16](../../../decisions/log.md#d16), [D69](../../../decisions/log.md#d69), [D73](../../../decisions/log.md#d73) |
+| Decided in | [0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md), [D16](../../../decisions/log.md#d16), [D73](../../../decisions/log.md#d73), [D223](../../../decisions/log.md#d223) |
 
 ## The keys and who keeps them
 
 | Variable | Holds | Kept by | Built |
 |---|---|---|---|
-| PK | my key; Windows can never change it | the firmware | yes |
+| PK | my key | the firmware | yes |
 | KEK | my key, Microsoft's KEK CAs 2011 and 2023, MSI's | Arch | yes; mine alone is open ([D71](../../../decisions/log.md#d71)) |
 | db | my key, Microsoft's five CAs, MSI's | Arch | yes |
 | dbx | 291 hashes, Microsoft's x64 list, where the board's own default list (`dbxDefault`) has 431 | Arch | the union, written from Arch, is open ([D70](../../../decisions/log.md#d70)) |
-| boot order | rEFInd first, systemd-boot behind it | Arch's `refind-setup.sh`, and Windows' boot guard at every Windows start | yes |
-| starting Windows | Windows' own firmware entry, by BootNext; rEFInd never chain-loads Windows' boot manager ([D66](../../../decisions/log.md#d66)) | `refind-setup.sh` (the tile's `firmware_bootnum`) | yes |
-| the firmware | MSI's BIOS by M-Flash only; Windows Update's Firmware class denied | by hand; cabin-win's registry | yes |
-| the TPM | Windows provisions cabin's fTPM; lantern's TPM2 holds its disk key | Windows; `system/tpm2-enroll.sh` | yes |
+| boot order | rEFInd first, systemd-boot behind it | Arch's `refind-setup.sh` | yes |
+| the firmware | MSI's BIOS by M-Flash only | by hand | yes |
+| the TPM | cabin's fTPM holds nothing; lantern's TPM2 holds its disk key | `system/tpm2-enroll.sh` | yes |
 
 sbctl keeps the keys in `/var/lib/sbctl`, a subvolume of its own (`@sbctl`), and they are exported offline.
-`inventory/cabin/secureboot-baseline-2026-10-12.txt` is the state read from Windows before any of the Windows-side changes: each variable's sha256 and certificates, the boot order, the TPM, the servicing values and Vanguard's driver.
+`inventory/cabin/secureboot-baseline-2026-10-12.txt` is the state read from Windows on 2026-10-12, when Windows was still on cabin: each variable's sha256 and certificates, the boot order and the TPM.
 Compare a later reading against it.
+Since Windows left, only Arch writes db and dbx on cabin, and it writes dbx only once [D70](../../../decisions/log.md#d70) is ruled: until then dbx keeps the hashes Windows' servicing wrote.
 
 ## Set it up
 
@@ -63,36 +63,20 @@ The removable-media half needs no script: boot the unsigned Arch ISO from the fi
 Run both again after a BIOS update, a CMOS clear or "Load Defaults", which can reset the preset.
 `sbctl status` may still print the MSI quirk `FQ0001`: sbctl infers it from the board model and cannot verify it, and the test above settles the question.
 
-## Windows on cabin
+## Windows
 
-Arch owns the boot trust, so Windows changes no Secure Boot variable, no firmware and no boot order by itself ([D69](../../../decisions/log.md#d69)):
-
-| Setting on cabin-win | Effect |
-|---|---|
-| `HighConfidenceOptOut` = 1 | no Microsoft-managed rollout of Secure Boot variables |
-| `secureboot-no-revocations` | the PCA 2011 revocation (0x80), SVN (0x200) and SBAT (0x400) bits stay out of `AvailableUpdates`: Arch decides those |
-| `DenyDeviceClasses` with the Firmware class | no UEFI capsule from Windows Update; the NVIDIA driver is the Display class and keeps coming |
-| `DisableWpbtExecution` = 1 | Windows runs nothing a firmware table hands it (MSI's driver bundle arrives that way) |
-| the boot guard (`boot-guard.ps1`, a SYSTEM task at every Windows start) | rEFInd first and Windows Boot Manager last in the firmware's order |
-
-Three things stay as Windows ships them.
-The Secure-Boot-Update task stays, because Microsoft requires it and its writes fail closed against keys it does not hold.
-The TPM's auto-provisioning stays.
-The storage policy that would take every other disk offline stays off, since it would also take USB disks such as eva offline.
-BitLocker cannot bind to PCR 7 on cabin, because the GPU's option ROM and rEFInd's extra certificate change it.
-Its profile is PCR 0, 2, 4 and 11, so key and dbx changes on Arch's side never prompt while Windows starts from its firmware entry; Microsoft calls the two profiles equally protected.
-A BIOS flash, a GPU VBIOS update or a boot-manager update can prompt, so BitLocker is suspended before firmware work.
-Its policy is declared in cabin-win's host file and turning it on comes last ([BitLocker on Windows](bitlocker-windows.md), [D75](../../../decisions/log.md#d75)).
+Windows was on cabin from 2026-10-12 to 2026-11-28, on a disk and an ESP of its own, and changed no Secure Boot variable, no firmware and no boot order by itself ([D69](../../../decisions/log.md#d69)).
+Its opt-outs, its boot guard and its BitLocker policy are kept at the tag `windows-final` with the rest of the Windows engine ([D222](../../../decisions/log.md#d222)).
+Microsoft's keys stay enrolled for the GPU's option ROM, as above.
 
 ## Firmware rules
 
 These hold for cabin's MSI board ([D73](../../../decisions/log.md#d73)):
 
-- The BIOS comes by M-Flash only: LVFS has nothing for this board, and Windows Update's Firmware class is denied.
-- **Never** "Load Defaults" or a Secure Boot mode change on a whim: the factory keys let Windows write the KEK again and stop Arch booting.
+- The BIOS comes by M-Flash only: LVFS has nothing for this board.
+- **Never** "Load Defaults" or a Secure Boot mode change on a whim: the factory keys take mine out of db and stop Arch booting.
 - After any BIOS update or CMOS clear, boot Arch first, restore the preset, run `secureboot-setup.sh` again, then `secureboot-test.sh`.
-- The AMD fTPM stays on: BitLocker's TPM protector ([D75](../../../decisions/log.md#d75)) needs it.
-- IOMMU, SVM and NX on, for Memory Integrity: decided, not yet set; Vanguard's on-demand mode no longer asks for it ([D149](../../../decisions/log.md#d149)).
+- IOMMU, SVM and NX on: decided, not yet set.
 
 ## When it breaks
 
@@ -100,8 +84,6 @@ These hold for cabin's MSI board ([D73](../../../decisions/log.md#d73)):
 |---|---|
 | no picture at POST after a key change | the GPU's option ROM is not trusted. Power off for 30 s and retry, then clear CMOS, then restore the keys from the firmware's key management and run the Arch scripts again |
 | Arch refuses to boot after a BIOS update | the update reset the keys: firmware setup, Setup Mode, then `secureboot-setup.sh` from Arch with Secure Boot off for that one boot |
-| Windows does not boot after its ESP moved | recreate its entry with `efibootmgr`, or restore the archive `windows-esp-retire.sh` made of `/efi/EFI/Microsoft` |
-| BitLocker asks for its recovery key | suspend it before a BIOS, GPU or boot-menu change: `manage-bde -protectors -disable C: -RebootCount 2`. The key is in Proton Pass |
 | `dram doctor --boot` says a file on the ESP is unsigned | `sudo sbctl sign -s <file>`, then `secureboot-setup.sh` |
 
 More: [the boot chain](../../platforms/arch/boot-chain.md) and [handbook chapter 11](../../records/handbook/11-troubleshooting.md).

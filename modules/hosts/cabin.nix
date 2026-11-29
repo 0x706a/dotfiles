@@ -8,8 +8,7 @@
 #     SATA 2 TB    the test bench: Debian, Fedora, NixOS + a spare slot (system/bench-disk.sh)
 #     SATA 1 TB    Windows 11 alone
 #   Boot: UEFI -> rEFInd -> a signed UKI (systemd-boot behind it: the fallback and snapshot
-#         entries) -> Plymouth -> ly@tty2 -> Hyprland; Windows by its own firmware entry,
-#         every other OS by `dram boot-to <os>` or the firmware boot menu
+#         entries) -> Plymouth -> ly@tty2 -> Hyprland
 #   Kernels: linux + linux-lts (prebuilt nvidia-open-lts)
 #   No battery, no lid switch, no panel backlight.
 #

@@ -175,8 +175,6 @@ and backups, and the [dram] package repo. Every command answers --help.
                           converge the system layer to this host's roles: declared packages,
                           units, role hooks; reports what no role declares (decisions/0008)
   harvest                 refresh inventory/<host>/ (packages, units, /etc copies) from this box
-  boot-to <os|list>       reboot once into another OS on this machine (firmware BootNext):
-                          windows, debian, fedora, nixos, or an entry number; list shows them
   pkgs <check|update|build|publish|log|list>
                           the [dram] package repo (bin/pkgs.sh)
   yubikey <status|enroll|ssh|use>
@@ -2833,17 +2831,15 @@ invoked by: `boot-screens-setup.sh` (a `dram apply` hook); by hand
 usage: refind-setup.sh [--theme letterpress|catppuccin] [--name NAME] [--dry-run]
 
 rEFInd as the themed boot menu in front of the UKI chain (docs/platforms/arch/boot-chain.md;
-decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI, Windows or systemd-boot
+decisions/0011, 2026-10-12): firmware -> rEFInd -> a signed UKI or systemd-boot
 -> Plymouth -> ly. Copies /usr/share/refind/refind_x64.efi to <ESP>/EFI/refind/, signed
 by sbctl when it has keys (tracked, so it is signed again on every refind upgrade by
 /usr/local/lib/dram/refind-update through /etc/pacman.d/hooks/99-refind.hook, both
 installed here); system/boot-screens/refind-<theme>/, without its README, as the theme, and
 for letterpress the PC's name in the corner: system/boot-screens/host-marks/<name>/background.png
 as the theme's background.png (without one, the theme's own unmarked page); a refind.conf with one
-entry per boot target on the ESP: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery"
-(systemd-boot, whose menu keeps the fallback and snapshot UKIs). Windows on its own ESP
-(label WIN-ESP) is started through its firmware entry (firmware_bootnum), never loaded by
-rEFInd; without one, the tile loads /EFI/Microsoft/Boot/bootmgfw.efi from this ESP. Puts the NVRAM entry
+entry per boot target on the ESP: Arch Linux, Arch Linux LTS and "Snapshots & recovery"
+(systemd-boot, whose menu keeps the fallback and snapshot UKIs). Puts the NVRAM entry
 "rEFInd" first in BootOrder; systemd-boot's entry stays behind it, so the firmware
 falls back to systemd-boot if rEFInd ever fails. The MSI firmware reshuffles BootOrder
 when drives come or go: dram-refind-first.service (installed and enabled here) puts
@@ -2912,8 +2908,8 @@ signed systemd-boot (signed at the source, so `bootctl update` stays signed),
 signed UKIs registered for re-signing on every update (sbctl's own pacman and
 mkinitcpio hooks), and, only when the firmware is in Setup Mode,
 `sbctl enroll-keys --microsoft`. Never without Microsoft's keys: a GPU's option
-ROM and Windows' boot manager are signed by Microsoft, and cabin has no
-integrated GPU to fall back to (no picture at all). Out of Setup Mode it prints
+ROM is signed by Microsoft's UEFI CA, and cabin has no integrated GPU to fall
+back to (no picture at all). Out of Setup Mode it prints
 the firmware steps instead. Root, unless --dry-run.
 
   -n, --dry-run   print what would change
@@ -3100,32 +3096,6 @@ Idempotent; an `ask` hook of `dram apply` (it touches the firewall). Root, unles
 env: DRAM_USER (default: the sudo caller, else pj)
 exit: 0 ok · 1 not root, libvirt missing, or a step failed · 2 bad usage
 see: docs/toolchain/development/README.md
-```
-
-### `windows-esp-retire.sh`
-
-invoked by: by hand
-
-```
-usage: windows-esp-retire.sh [--dry-run]
-
-Takes Windows' boot files off Arch's ESP once Windows boots from its own
-(decisions/log.md#d65; install/windows/dram-windows/own-esp.ps1): Windows Setup
-had put \EFI\Microsoft on Arch's ESP, so Windows servicing wrote into Arch's boot partition.
-Only when Windows' own ESP (FAT label WIN-ESP) holds \EFI\Microsoft\Boot\bootmgfw.efi and a
-"Windows Boot Manager" NVRAM entry points at it: archives <ESP>/EFI/Microsoft to
-/var/lib/dram/backup/efi-microsoft-<stamp>.tar, removes it, and deletes every other
-"Windows Boot Manager" NVRAM entry (the one MSI's firmware re-adds for any ESP holding
-bootmgfw.efi, and the old drives'); then runs refind-setup.sh so the Windows tile starts
-Windows' own entry. Without WIN-ESP it changes nothing. Idempotent; an `ask` hook of
-`dram apply`. Root, unless --dry-run.
-
-  -n, --dry-run   print what would change
-  -h, --help      this text
-
-exit: 0 done or nothing to do · 1 not root, a check or a step failed · 2 bad usage
-rollback: tar -xf the archive into <ESP>/EFI/, then efibootmgr -c for its entry
-see: docs/platforms/windows/boot-guard.md, docs/platforms/arch/boot-chain.md
 ```
 
 ### `wsl-setup.sh`

@@ -2,19 +2,15 @@
 
 [Security](../README.md) › Boot trust
 
-What an Arch host on its own hardware trusts between power-on and the greeter: firmware holding my Secure Boot keys next to Microsoft's, a signed rEFInd and systemd-boot, and a signed UKI per kernel.
+What an Arch host trusts between power-on and the greeter: firmware holding my Secure Boot keys next to Microsoft's, a signed rEFInd and systemd-boot, and a signed UKI per kernel.
 lantern also unlocks its disk with the TPM2, bound to the Secure Boot state.
-On cabin, Windows may not change any of it: the keys, the revocation list, the firmware and the boot order are Arch's.
-The WSL clones have no boot of their own and are out of scope.
+The keys, the revocation list, the firmware and the boot order are Arch's alone: since 2026-11-28 no other OS shares a machine with it ([D223](../../../decisions/log.md#d223)).
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | [Secure Boot](secure-boot.md) | creates the keys, signs systemd-boot and the UKIs, enrolls my keys and Microsoft's in Setup Mode | `system/secureboot-setup.sh` | yes, with sbctl and a systemd-boot and UKI layout at `/efi` |
 | [Enforcement test](secure-boot.md#prove-it-is-enforced) | proves the firmware refuses an unsigned image from the internal disk | `system/secureboot-test.sh` | yes |
 | TPM2 unlock | binds lantern's LUKS2 volume to PCR 7 and a PIN, adds a recovery key, rebuilds the UKIs | `system/tpm2-enroll.sh` | yes, with `install/lib/luks.sh` and a LUKS2 volume |
-| [Windows beside Arch](secure-boot.md#windows-on-cabin) | Windows queues no Secure Boot revocation, installs no firmware from Windows Update, and puts rEFInd back first at every start | `windows/units/secureboot-no-revocations.ps1`, cabin-win's registry values in `windows/hosts/cabin-win.nix`, `install/windows/dram-windows/boot-guard.ps1` | no: it assumes the dual boot |
-| Windows' ESP | takes Windows' boot files off Arch's ESP once Windows boots from its own | `system/windows-esp-retire.sh` | only where Windows has its own ESP labeled `WIN-ESP` |
-| [BitLocker on Windows](bitlocker-windows.md) | declares BitLocker's policy (TPM and PIN, XTS-AES-256, a recovery password only, DMA blocked while locked); turning it on is a step by hand | the `bitlocker-*` registry values in `windows/hosts/cabin-win.nix` | yes, on a Windows PC rendered by this repo |
 | cabin's baseline | the key and servicing state read from Windows on 2026-10-12, the reference for every later change | `inventory/cabin/secureboot-baseline-2026-10-12.txt` | no: cabin's own |
 
 The TPM2 unlock's other half, a YubiKey as the backup unlock, is on the [YubiKeys](../identity/yubikeys.md#lanterns-disk) page.
@@ -34,15 +30,14 @@ Why systemd-boot with signed UKIs, why Microsoft's keys stay, and why only the l
 Firmware settings and the first enrolment: [handbook chapter 1](../../records/handbook/01-install.md), §2 and §8.
 A host that will not boot: [handbook chapter 11](../../records/handbook/11-troubleshooting.md) and [the boot chain](../../platforms/arch/boot-chain.md).
 After a BIOS update, a CMOS clear or "Load Defaults": the [firmware rules](secure-boot.md#firmware-rules).
-`dram doctor --boot` checks the live state: Secure Boot enforcing, a UKI per kernel, `sbctl verify`, and Windows' files off Arch's ESP.
+`dram doctor --boot` checks the live state: Secure Boot enforcing, a UKI per kernel and `sbctl verify`.
 
 ## Status
 
 2026-10-13: on cabin, Secure Boot is on with my keys, Microsoft's and MSI's, and the Secure Boot Preset is Maximum Security.
 `system/secureboot-test.sh` proved that an unsigned image on the internal disk and an unsigned USB stick are both refused (`inventory/cabin/README.md`).
-cabin's disks are not encrypted, and its fTPM serves Windows only.
-Windows boots from its own ESP on cabin's MX500, made in place on 2026-10-12 ([D65](../../../decisions/log.md#d65)).
-`windows-esp-retire.sh` archives and removes the copy Windows left on Arch's ESP, and `dram doctor --boot` warns while one is there.
+cabin's disks are not encrypted, and its fTPM holds nothing.
+Windows booted from its own ESP on cabin from 2026-10-12 ([D65](../../../decisions/log.md#d65)) until its disk was wiped on 2026-11-28; Microsoft's keys stay in db for the GPU's option ROM ([Secure Boot](secure-boot.md)).
 
 Open since 2026-10-12, each waiting on a decision ([Secure Boot](secure-boot.md#open-decisions) has the detail):
 

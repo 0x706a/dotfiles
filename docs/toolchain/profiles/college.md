@@ -41,7 +41,6 @@ For MATLAB, Multisim, LTspice, Quartus, Vivado, LabVIEW or Altium, in this order
 
 1. the FOSS substitute above, if the course accepts its files
 2. the school's VDI or lab machines
-3. cabin's Windows disk (`dram boot-to windows`)
-4. a waiver on Linux per tool and per term, ending with the term ([D6](../../../decisions/log.md#d6))
+3. a waiver on Linux per tool and per term, ending with the term ([D6](../../../decisions/log.md#d6))
 
 Ask each professor early which file formats are graded.

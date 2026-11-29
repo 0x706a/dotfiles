@@ -59,13 +59,12 @@ The script writes `refind.conf` itself: `timeout 3`, `use_nvram false`, `scanfor
 |---|---|---|
 | Arch Linux | `os_arch.png` | `/EFI/Linux/arch-linux.efi`, a signed UKI |
 | Arch Linux LTS | `os_arch.png` | `/EFI/Linux/arch-linux-lts.efi` |
-| Windows | `os_win.png` | Windows' own firmware entry when Windows has its own ESP, else `bootmgfw.efi` on this one |
 | Snapshots & recovery | `os_systemd.png` | systemd-boot, whose menu holds the fallback and snapshot UKIs |
 
 `system/boot-screens-setup.sh` runs `refind-setup.sh` on hosts with the desktop role, as a `dram apply` hook that asks first.
 cabin has booted through this menu since 2026-10-12.
 `sudo bash system/refind-setup.sh --theme catppuccin` installs the old Catppuccin theme from `system/boot-screens/refind-catppuccin/` instead.
-`dram doctor --boot` checks that rEFInd boots first with systemd-boot behind it, and that the Windows tile starts Windows' own entry.
+`dram doctor --boot` checks that rEFInd boots first with systemd-boot behind it.
 It does not look at the theme.
 The chain itself, its signing and its recovery: [Boot chain](../../../docs/platforms/arch/boot-chain.md).
 
@@ -90,7 +89,7 @@ A single-tone icon is printed flat: an operating system's in ink, `#e6d6cb`, and
 A full-color icon is printed in one tone, mapped by brightness from paper to ink.
 `os_linux.png` is a copy of `os_arch.png`, so a loader that rEFInd knows only as Linux shows the Arch logo.
 
-The menu on cabin shows four of them: `os_arch.png`, `os_win.png`, `os_systemd.png` and `func_shutdown.png`.
+The menu on cabin shows three of them: `os_arch.png`, `os_systemd.png` and `func_shutdown.png`; `os_win.png` was Windows' tile until 2026-11-28.
 `hideui` hides the scroll arrows and the volume badges, so `arrow_*.png` and `vol_*.png` stay unused.
 The rest are there for a copier's menu, where rEFInd picks an icon by the operating system's name.
 

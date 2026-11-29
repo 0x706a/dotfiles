@@ -27,7 +27,7 @@ The other scripts belong to the divisions in the table below, and each one's hea
 
 `dram` is not built to leave this repo: nearly each command reads one of the files above.
 To take the idea, read [Releases and pushes](../../../docs/operations/releases/README.md) for the model, then copy the functions you need.
-`cmd_boot_to` needs `efibootmgr` and util-linux, and the two shims are one `exec` line each.
+The two shims are one `exec` line each.
 Set `DRAM_REPO` when your checkout is not at `~/git/dotfiles`.
 
 ## How it is wired here

@@ -277,10 +277,6 @@ Reboot: the disk asks "Please enter LUKS2 token PIN" — the TPM PIN. Keep the p
 slot until both the PIN and the recovery key have opened the disk once. The YubiKeys join
 in chapter 2 (`system/fido2-enroll.sh`).
 
-cabin: Windows boots from `dram boot-to windows` or the firmware's boot menu. If Windows
-turned on device encryption, it asks once for its BitLocker recovery key after the key
-change (in the Microsoft account it was set up with).
-
 ## 9. Verify
 
 ```sh

@@ -59,7 +59,7 @@ The theme's own `background.png` has no name: `refind-setup.sh` puts the PC's pa
 A PC with no page gets the plain one, and the script warns.
 rEFInd takes the menu's background color from the banner's top-left pixel, so that pixel is plain paper.
 `selection_big.png` and `selection_small.png` draw a 1 px accent frame on transparent, 144 px around the chosen entry and 64 px around the chosen tool.
-The entries show `os_arch.png` for both Arch kernels, `os_win.png` for Windows and `os_systemd.png` for "Snapshots & recovery", and `showtools shutdown` leaves one tool, power off.
+The entries show `os_arch.png` for both Arch kernels and `os_systemd.png` for "Snapshots & recovery", and `showtools shutdown` leaves one tool, power off.
 `hideui singleuser,hints,arrows,badges` keeps the label under each icon: on 2026-10-05, `hideui label` left five icons on cabin without names.
 `theme.conf` sets no `font`, so the labels are in rEFInd's built-in font.
 
