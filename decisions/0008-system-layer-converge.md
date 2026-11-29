@@ -85,3 +85,4 @@ Add `dram apply`: the role manifests (`decisions/0009`) are the declared set ([D
 
 - 2026-10-10: accepted and built, with the refinements under "As built".
 - 2026-10-12: the system tables learned the pseudo-roles `metal` and `wsl` for the WSL clones ([0021](0021-wsl-clone.md)).
+- 2026-11-28: the pseudo-roles `metal` and `wsl` went with the WSL clones: each `metal` row is a `base` row, and every host runs what it ran before ([D224](log.md#d224)).

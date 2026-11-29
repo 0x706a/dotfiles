@@ -1,6 +1,6 @@
 # 0025: One look on every OS, Windows themed from Arch's palettes
 
-[Design › Themes](../docs/design/themes/README.md) · accepted 2026-10-12
+[Design › Themes](../docs/design/themes/README.md) · accepted 2026-10-12 · amended 2026-11-28
 
 Windows takes the Letterpress look from the palette files Arch already uses, through a generator whose output is committed; the cost is a generator to keep in step with every app it themes.
 
@@ -43,11 +43,12 @@ Windows has no theme engine for third-party apps; each app keeps its own setting
 
 ## How it is checked
 
-`bin/check.sh` §19 runs `bin/gen-windows-look.py --check`, which fails when `install/windows/letterpress/` differs from what the palettes give, and holds every Windows source to ASCII.
-On the PC, `dram doctor` runs `look.ps1` and `icons.ps1` with `-DryRun` and warns on any change waiting, and its masthead section checks Zebar.
-The fonts and cursors are sha256-pinned, checked on the Mac or Arch and again on the PC.
+Until 2026-11-28, `bin/check.sh` §19 ran `bin/gen-windows-look.py --check`, which failed when `install/windows/letterpress/` differed from what the palettes give, and held every Windows source to ASCII.
+On the PC, `dram doctor` ran `look.ps1` and `icons.ps1` with `-DryRun` and warned on any change waiting, and its masthead section checked Zebar.
+Since Windows left, the palettes and their outputs on Arch are §14's ([generators](../docs/design/themes/generators.md)).
 
 ## History
 
 - 2026-10-12: accepted ([D84](log.md#d84) to [D89](log.md#d89), [D91](log.md#d91)) and built.
 - 2026-10-12: the bars, the pointer, the icons and the displays settled the same evening ([D130](log.md#d130), [D132](log.md#d132), [D135](log.md#d135), [D137](log.md#d137)); GlazeWM held ([D131](log.md#d131)).
+- 2026-11-28: amended: the Windows half left with Windows: the generator, `look.ps1`, the Zebar masthead and the held GlazeWM ([D131](log.md#d131)) are kept at the tag `windows-final` ([D229](log.md#d229)); the look itself, the palettes and their generators stay on Arch.

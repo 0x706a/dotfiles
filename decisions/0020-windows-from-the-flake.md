@@ -1,6 +1,6 @@
 # 0020: Windows from the flake, roles rendered to winget configuration
 
-[Platforms › Windows](../docs/platforms/windows/README.md) · accepted 2026-10-12 · amends 0018 · amended 2026-10-19
+[Platforms › Windows](../docs/platforms/README.md) · superseded by D222 2026-11-28 · accepted 2026-10-12 · amends 0018 · amended 2026-10-19
 
 Each Windows PC is a host file in the flake, rendered to winget configuration documents and a manifest that `dram.ps1` applies; the cost is a committed render, made on the Mac through a container.
 
@@ -115,3 +115,4 @@ On the PC, `dram doctor` tests every document in its desired state.
 - 2026-10-13: amended: apps kept by hand outside the build ([D144](log.md#d144)).
 - 2026-10-19: amended: the DSC 3 form rendered and proven beside the 0.2 documents ([D182](log.md#d182)); thermos's host file rendered ([D187](log.md#d187)).
 - 2026-10-19: amended: phase 50 removed ([D205](log.md#d205)); undo stored with each unit and a Clear for `dram forget` ([D201](log.md#d201)).
+- 2026-11-28: superseded: Windows left cabin, and the renderer, the units, the lists and `dram.ps1` left master for the tag `windows-final`, which a Windows PC managed here again starts from ([D222](log.md#d222)).

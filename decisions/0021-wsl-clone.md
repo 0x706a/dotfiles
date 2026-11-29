@@ -1,6 +1,6 @@
 # 0021: Arch in WSL 2 is a clone of the user layer and the CLI roles
 
-[Platforms › WSL clone](../docs/platforms/wsl/README.md) · proposed 2026-10-12
+[Platforms › WSL clone](../docs/platforms/README.md) · superseded by D222 2026-11-28 · proposed 2026-10-12
 
 A WSL clone is an Arch host made from the official image and this repo, with `form = "wsl"` and nothing of the metal layer; the cost is a second kind of host that every script must recognize.
 
@@ -106,3 +106,4 @@ Arch container standing in for cabin-wsl, and `wsl.ps1` parsed by PowerShell 7.
 
 - 2026-10-12: proposed ([D77](log.md#d77), [D78](log.md#d78)) and built in the repo; tested without a Windows PC.
 - 2026-10-12: cabin-wsl built on cabin-win and running; the clones take office and college ([D141](log.md#d141)). Acceptance pending.
+- 2026-11-28: superseded before it was accepted: the clones ran only inside Windows, which left cabin, so they and the WSL host form left master for the tag `windows-final` ([D222](log.md#d222), [D224](log.md#d224), [D228](log.md#d228)).

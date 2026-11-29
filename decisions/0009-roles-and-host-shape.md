@@ -1,6 +1,6 @@
 # 0009: A host is a hostname, its detected hardware and a list of roles
 
-[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-10 · amended 2026-10-12
+[Platforms › Arch Linux](../docs/platforms/arch/README.md) · accepted 2026-10-10 · amended 2026-10-12 · amended 2026-11-28
 
 A host file names the host and its roles, and the hardware is detected; the cost is a package list per role to keep honest, on every OS that takes the role.
 
@@ -91,3 +91,4 @@ The WSL clones take the terminal half of office and college beside dev and sysad
 - 2026-10-10: accepted and built: `install/lib/roles.sh`, the role lists, `dram.roles`; the flake evaluated for cabin, panasonic and a headless test host in a `nixos/nix` container.
 - 2026-10-12: amended: the form `metal` or `wsl` ([0021](0021-wsl-clone.md)); Windows takes the same role names ([D52](log.md#d52), [D53](log.md#d53)); the chat role ([D45](log.md#d45)); the clones' office and college ([D141](log.md#d141)).
 - 2026-11-28: Arch's chat list, `packages/roles/chat.txt`, with Mumble and Halloy; cabin takes the role.
+- 2026-11-28: amended: the form went with the WSL clones, so every host reads `base.txt`, `metal.txt` and its hardware lists; the Windows role lists left with Windows ([D222](log.md#d222), [D224](log.md#d224)).

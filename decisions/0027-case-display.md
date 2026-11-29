@@ -1,6 +1,6 @@
 # 0027: The case display runs my own code on both OSes
 
-[Design › Shell & bars](../docs/design/shell-and-bars/README.md) · accepted 2026-10-12
+[Design › Shell & bars](../docs/design/shell-and-bars/README.md) · accepted 2026-10-12 · amended 2026-11-28
 
 The temperature panel on cabin's case is driven by a small daemon of my own on Arch and a SYSTEM task on Windows, never by the vendor's app; the cost is a USB protocol to maintain, and a kernel driver of unclear origin on Windows for the CPU reading.
 
@@ -41,11 +41,12 @@ Nothing in Arch's repos drives the panel, and `nvidia-open` exposes no hwmon sen
 ## How it is checked
 
 `bin/check.sh` §20 runs `tests/case-display.py` (T0): the frame's test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes.
-On Arch, `dram doctor`'s "case display" section warns when the panel is plugged in and the daemon is missing or stopped; on Windows, `dram doctor` checks the `dram-case-display` task the same way.
-`bin/check.sh` §15 holds PawnIO's `pass-flag` row.
+On Arch, `dram doctor`'s "case display" section warns when the panel is plugged in and the daemon is missing or stopped.
+Until Windows left on 2026-11-28, `dram doctor` on Windows checked the `dram-case-display` task the same way, and `bin/check.sh` §15 held PawnIO's `pass-flag` row.
 
 ## History
 
 - 2026-10-12: accepted ([D123](log.md#d123), [D124](log.md#d124)).
 - 2026-10-12: a HID output report from Windows lit the panel with the GPU's temperature; the CPU field waited for PawnIO.
 - 2026-10-12: the Arch package built, published to `[dram]` and started by udev on cabin, with both temperatures on the panel.
+- 2026-11-28: amended: the Windows half, `case-display.ps1` with LibreHardwareMonitor's library and PawnIO, left with Windows for the tag `windows-final`; the panel is fed from Arch alone ([D229](log.md#d229)).

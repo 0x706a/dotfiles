@@ -1,6 +1,6 @@
 # 0023: Windows boots from its own ESP and Arch owns the boot order
 
-[Platforms › Windows](../docs/platforms/windows/README.md) · accepted 2026-10-12 · amends 0017
+[Platforms › Windows](../docs/platforms/README.md) · superseded by D222 2026-11-28 · accepted 2026-10-12 · amends 0017
 
 Windows keeps its boot files on its own ESP on its own disk and starts only from its firmware entry, while a guard on each OS keeps rEFInd first; the cost is a guard to run on Windows and a one-time move of Windows' boot files.
 
@@ -59,3 +59,4 @@ The opt-outs are registry units of cabin-win's build, which `dram doctor` tests 
 - 2026-10-12: accepted. `own-esp.ps1` made Windows' own ESP in place; a test boot by BootNext started Windows from the MX500, Windows put itself first, and `boot-guard` put rEFInd back.
 - 2026-10-12: `system/windows-esp-retire.sh` archived and removed `/efi/EFI/Microsoft` and deleted the stale entries; rEFInd's Windows tile became `firmware_bootnum`.
 - Open: the disks offline in Windows ([D68](log.md#d68)); the BIOS update by M-Flash ([D73](log.md#d73)) not yet run.
+- 2026-11-28: superseded: Windows' disk on cabin was wiped and reused; rEFInd has no Windows tile, and `windows-esp-retire.sh` and the doctor's checks of Windows' ESP left with it ([D222](log.md#d222), [D223](log.md#d223)).

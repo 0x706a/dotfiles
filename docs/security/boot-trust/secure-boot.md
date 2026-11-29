@@ -90,18 +90,16 @@ More: [the boot chain](../../platforms/arch/boot-chain.md) and [handbook chapter
 
 ## Open decisions
 
-Each was raised on 2026-10-12 and waits on me.
-Until it is ruled, nothing on either OS changes the variable it names.
+Each was raised on 2026-10-12, waits on me, and since 2026-11-28 concerns Arch alone ([D226](../../../decisions/log.md#d226)).
+Until it is ruled, nothing changes the variable it names.
 
 | ID | Question | Recommendation |
 |---|---|---|
-| [D70](../../../decisions/log.md#d70), [D117](../../../decisions/log.md#d117) | restore dbx from Arch, through efitools under a Community waiver, before BitLocker and the anti-cheat tests? | yes, after a preflight that checks every ESP binary and the TPM log's driver digests against the new list |
-| [D71](../../../decisions/log.md#d71) | the KEK: mine only, so only Arch can change db and dbx, or mine and Microsoft's? | mine only, if League still passes afterwards; else Microsoft's back, with the opt-outs above |
-| [D72](../../../decisions/log.md#d72) | `PK.key` and `KEK.key` offline, back only for a db or KEK change? | yes: a kernel driver from a Tencent company runs on cabin's Windows and could read them on Arch's disk |
-| [D74](../../../decisions/log.md#d74) | Memory Integrity on cabin-win, so Vanguard runs on demand? | measure two games with it on and off first |
-| [D75](../../../decisions/log.md#d75) | BitLocker on cabin-win, its key in Proton Pass, its PCR profile checked | yes, as the last step |
-| [D76](../../../decisions/log.md#d76) | the BlackLotus mitigations | later, with 2023-signed Windows media made first |
-| [D90](../../../decisions/log.md#d90) | HackBGRT in Windows' boot path, signed from Arch | only if Vanguard accepts it and before BitLocker |
+| [D70](../../../decisions/log.md#d70), [D117](../../../decisions/log.md#d117) | keep dbx current from Arch, through efitools under a Community waiver, the BlackLotus revocations included ([D76](../../../decisions/log.md#d76))? | yes, after a preflight that checks every binary on the ESP and the TPM log's driver digests against the new list: db keeps Microsoft's CAs, so dbx is what keeps their revoked loaders out |
+| [D71](../../../decisions/log.md#d71) | the KEK: mine only, so only Arch can change db and dbx, or mine and Microsoft's? | open |
+| [D72](../../../decisions/log.md#d72) | `PK.key` and `KEK.key` offline, back only for a db or KEK change? | yes: daily signing needs only `db.key` |
+
+Memory Integrity, BitLocker and HackBGRT on Windows were withdrawn with it ([D74](../../../decisions/log.md#d74), [D75](../../../decisions/log.md#d75), [D90](../../../decisions/log.md#d90)).
 
 ## Limits
 

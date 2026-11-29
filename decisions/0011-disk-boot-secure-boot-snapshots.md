@@ -1,6 +1,6 @@
 # 0011: btrfs with bootable snapshots, signed UKIs, and Secure Boot with my keys and Microsoft's
 
-[Security › Boot trust](../docs/security/boot-trust/README.md) · accepted 2026-10-11 · amended 2026-10-12
+[Security › Boot trust](../docs/security/boot-trust/README.md) · accepted 2026-10-11 · amended 2026-10-12 · amended 2026-11-28
 
 Every Arch host gets btrfs with snapshots it can boot, signed UKIs, and Secure Boot with my own keys beside Microsoft's, and only the laptop is encrypted; the cost is new code on the boot path and keys that have to be kept.
 
@@ -52,3 +52,4 @@ Its main problem: kernels on the ESP are not inside a root snapshot, so a rolled
 - 2026-10-10: decided.
 - 2026-10-11: accepted, built and tested in the VM. The installer (`install/arch-install.sh`), the snapshot hooks, the snapshot boot entries, `system/secureboot-setup.sh` and `system/tpm2-enroll.sh` landed; snap-pac was left out for failing the Community rule. Automatic fallback by boot counting is deferred until the order of the live UKI and the snapshot entries is settled. Build detail: [the boot chain](../docs/platforms/arch/boot-chain.md) and [Secure Boot](../docs/security/boot-trust/secure-boot.md).
 - 2026-10-12: amended: I wanted a themed boot menu and a splash before ly once cabin dual-boots Windows, and systemd-boot's menu cannot be themed. rEFInd returned as the front menu, on the UKI chain, signed by sbctl and renewed by a pacman hook, with four entries: Arch Linux, Arch Linux LTS, Windows, and "Snapshots & recovery", which is systemd-boot. systemd-boot keeps the snapshot and fallback UKIs and stays right behind rEFInd in the firmware's boot order. The Plymouth splash came onto the UKIs, and every fallback UKI stays verbose (`docs/platforms/arch/boot-chain.md`).
+- 2026-11-28: amended: Windows left cabin, and rEFInd lost its Windows tile; Microsoft's keys stay in db because the GPU's option ROM is signed by Microsoft's UEFI CA ([D223](log.md#d223)).

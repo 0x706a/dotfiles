@@ -41,3 +41,4 @@ Nothing checks the choice itself.
 - 2026-10-10: proposed ([D22](log.md#d22)).
 - 2026-10-11: accepted and built.
 - 2026-10-12: the WSL clones run rootless Podman too, Docker only through the docker role ([D54](log.md#d54)).
+- 2026-11-28: the WSL clones left with Windows ([D224](log.md#d224)).

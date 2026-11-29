@@ -12,7 +12,8 @@ Deterministic: running it twice produces no diff. Needs only python3; runs on th
 bin/check.sh §23 runs it with --check.
 
 A record's head is `# NNNN: <decision>`, then one line:
-`[<Directorate> › <Division>](<page>) · <status> <YYYY-MM-DD>[ · <relation>]...`.
+`[<Directorate> › <Division>](<page>) · <status> <YYYY-MM-DD>[ · <relation>]...`; a status
+is proposed, accepted, superseded by NNNN or D<n> (a record or a log decision), or withdrawn.
 A log section is `### D<n>`, the decision, then a status line that starts with
 Decided, Open since, Held since or Superseded by, then ` · <Directorate › Division>`.
 
@@ -101,7 +102,7 @@ def with_chart(path, nodes):
 # --------------------------------------------------------------------------- the records
 HEAD = re.compile(r"^# (\d{4}): (.+)$")
 OWNER = re.compile(r"^\[([^\]]+)\]\(([^)]+)\)((?: · [^·]+)+)$")
-STATUS = re.compile(r"^(proposed|accepted|superseded by \d{4}|withdrawn) (\d{4}-\d{2}-\d{2})$")
+STATUS = re.compile(r"^(proposed|accepted|superseded by (?:\d{4}|D\d+)|withdrawn) (\d{4}-\d{2}-\d{2})$")
 
 
 def records(known):
@@ -125,7 +126,7 @@ def records(known):
         s = STATUS.match(parts[0])
         if not s:
             raise Malformed("decisions/%s: status %r is not proposed, accepted, superseded by NNNN or "
-                            "withdrawn, then a date" % (name, parts[0]))
+                            "D<n>, or withdrawn, then a date" % (name, parts[0]))
         out.append({"no": name[:4], "file": name, "title": m.group(2), "owner": owner,
                     "status": parts[0], "relations": parts[1:]})
     return out

@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D225, one section each.
+Every numbered decision behind this repo, D1 to D230, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, and D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, and D226 to D230 the open decisions and records that left with them.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -490,13 +490,13 @@ Decided 2026-10-12 · Security › Boot trust · [ADR 0023](0023-windows-own-esp
 
 Proposed: Memory Integrity on cabin-win only when Vanguard's on-demand mode or FACEIT needs it, after timing games with it on and off.
 
-Open since 2026-10-12 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
+Withdrawn by [D226](#d226) on 2026-11-28 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
 
 ### D75
 
 Proposed: BitLocker on cabin-win as the last step, with its recovery key in Proton Pass and its PCR profile checked.
 
-Open since 2026-10-12 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
+Withdrawn by [D226](#d226) on 2026-11-28 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
 
 ### D76
 
@@ -509,14 +509,14 @@ Decided 2026-10-12 · Security › Boot trust · [ADR 0024](0024-secure-boot-cus
 Proposed: Arch in WSL 2 as a clone of the Arch user layer (`form = "wsl"`), built from the repo and not copied from a disk, without `wsl --mount`.
 It is built and runs as cabin-wsl; its acceptance is pending.
 
-Open since 2026-10-12 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md)
+Withdrawn by [D228](#d228) on 2026-11-28 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md)
 
 ### D78
 
 Proposed: cabin-wsl comes first as a disposable proving ground, then thermos-wsl, and machine learning stays on cabin's Arch.
 cabin-wsl is built and runs.
 
-Open since 2026-10-12 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md)
+Withdrawn by [D228](#d228) on 2026-11-28 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md)
 
 ### D79
 
@@ -590,7 +590,7 @@ Decided 2026-10-12 · Design › Shell & bars · [ADR 0025](0025-one-look-on-eve
 
 Proposed: HackBGRT from Arch, as a signed `[dram]` package on Windows' ESP with its own boot entry, added before BitLocker, kept only if Vanguard accepts it, and dropped if I play FACEIT.
 
-Open since 2026-10-12 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
+Withdrawn by [D226](#d226) on 2026-11-28 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md)
 
 ### D91
 
@@ -657,7 +657,7 @@ Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`
 
 Proposed: the FACEIT client and its anti-cheat get a waiver only if I play FACEIT.
 
-Open since 2026-10-12 · Security › Software supply · no register row until then
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register row until then
 
 ### D102
 
@@ -693,7 +693,7 @@ Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`
 
 Proposed: rule on NAPS2's unclear origin, or scan without it through the scanner's driverless mode.
 
-Open since 2026-10-12 · Security › Software supply · no register row yet
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register row yet
 
 ### D108
 
@@ -706,7 +706,7 @@ Decided 2026-10-12, amended by [D143](#d143) on 2026-10-12 · Security › Softw
 
 Proposed: the MSVC Build Tools only if I build Windows binaries.
 
-Open since 2026-10-12 · Security › Software supply · no register row yet
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register row yet
 
 ### D110
 
@@ -718,19 +718,19 @@ Decided 2026-10-12 · Security › Software supply · `packages/register.tsv` (`
 
 Proposed: System Informer replaces the Sysinternals tools, and Autoruns and Process Monitor get a waiver only if I use them.
 
-Open since 2026-10-12 · Security › Software supply · `packages/register.tsv` (`winget:WinsiderSS.SystemInformer`)
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · `packages/register.tsv` (`winget:WinsiderSS.SystemInformer`)
 
 ### D112
 
 Proposed: a waiver for Lenovo's BIOS and EC firmware on thermos, until thermos retires.
 
-Open since 2026-10-12 · Security › Software supply · no register row yet
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register row yet
 
 ### D113
 
 Proposed: thermos runs without Lenovo's power manager, Base Utility and thermal drivers, and a waiver is signed only for what turns out to be missed.
 
-Open since 2026-10-12 · Security › Software supply · no register row yet
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register row yet
 
 ### D114
 
@@ -750,7 +750,7 @@ Decided 2026-10-12 · Security › Software supply · no register rows: nothing 
 Proposed: RustDesk is dropped, Moonlight comes only with Sunshine, and the microphone is tested without the Fortemedia driver.
 RustDesk was dropped on 2026-10-19 ([D175](#d175)).
 
-Open since 2026-10-12 · Security › Software supply · no register rows yet
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · no register rows yet
 
 ### D117
 
@@ -762,7 +762,7 @@ Open since 2026-10-12 · Security › Software supply · [ADR 0024](0024-secure-
 
 Proposed: usbipd-win gets a waiver until 2027-10-12, if usbip is used.
 
-Open since 2026-10-12 · Security › Software supply · `packages/register.tsv` (`winget:dorssel.usbipd-win`), [ADR 0021](0021-wsl-clone.md)
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · `packages/register.tsv` (`winget:dorssel.usbipd-win`), [ADR 0021](0021-wsl-clone.md)
 
 ### D119
 
@@ -780,7 +780,7 @@ Open since 2026-10-12 · Security › Software supply · no register row yet
 
 Proposed: the Windows 11 waiver ([D148](#d148)) also covers the FOSS rule for the closed Windows apps I accepted, never an Origin failure, and not Sysinternals, MSVC or Epson's software.
 
-Open since 2026-10-12 · Security › Software supply · [ADR 0013](0013-software-rules-and-waivers.md)
+Withdrawn by [D227](#d227) on 2026-11-28 · Security › Software supply · [ADR 0013](0013-software-rules-and-waivers.md)
 
 ### D122
 
@@ -844,7 +844,7 @@ Decided 2026-10-12 · Design › Shell & bars · [ADR 0025](0025-one-look-on-eve
 GlazeWM would tile windows on Windows, but it is held: its IPC on `127.0.0.1:6123` accepts any WebSocket without an Origin check and runs `shell-exec`, so a web page could start programs.
 It is checked again once glzr-io/glazewm#1443 ships.
 
-Held since 2026-10-12 · Design › Shell & bars · [ADR 0025](0025-one-look-on-every-os.md), `packages/register.tsv` (`winget:glzr-io.glazewm`)
+Withdrawn by [D229](#d229) on 2026-11-28 · Design › Shell & bars · [ADR 0025](0025-one-look-on-every-os.md), `packages/register.tsv` (`winget:glzr-io.glazewm`)
 
 ### D132
 
@@ -1205,7 +1205,7 @@ A monthly whole-system copy of the clone is held until BitLocker is on for C: ([
 The `wsl-export-task` unit would run `wsl --export` into `C:\WSL\exports` from a task at 03:00, skip its run while the clone is in use, and keep the two newest copies.
 The data-level copy is the clone's own borgmatic once the NAS exists ([ADR 0014](0014-backups-paused-until-nas.md)).
 
-Held since 2026-10-19 · Platforms › WSL clone · `docs/platforms/wsl/README.md`
+Withdrawn by [D228](#d228) on 2026-11-28 · Platforms › WSL clone · `docs/platforms/wsl/README.md`
 
 ### D182
 
@@ -1559,3 +1559,42 @@ A `manual:<name>` row is now what no list on Arch declares: `manual:battle.net`;
 cabin-win's side of Helldivers 2's waiver ([D208](#d208)) lapses, as D220 said it would.
 
 Decided 2026-11-28 · Security › Software supply · `packages/register.tsv`, `bin/check-register.py`, `tests/register-waivers.sh`, `docs/security/software-supply/register.md`
+
+### D226
+
+With Windows gone from cabin ([D222](#d222)), its own boot-trust steps are withdrawn: Memory Integrity ([D74](#d74)), BitLocker ([D75](#d75)) and HackBGRT on Windows' ESP ([D90](#d90)).
+dbx from Arch ([D70](#d70)), the KEK ([D71](#d71)), the offline keys ([D72](#d72)) and efitools' waiver for them ([D117](#d117)) stay open, for Arch alone: db keeps Microsoft's CAs for the GPU's option ROM ([D223](#d223)), so dbx is still what keeps revoked Microsoft-signed loaders from booting, and since Windows' servicing no longer writes it, nothing keeps it current.
+Their conditions on BitLocker, the anti-cheat tests and League go, and so does [D76](#d76)'s wait for a Windows medium signed with the 2023 certificates; whether dbx takes the BlackLotus revocations is D70's question now.
+
+Decided 2026-11-28 · Security › Boot trust · [ADR 0024](0024-secure-boot-custody.md), `docs/security/boot-trust/secure-boot.md`
+
+### D227
+
+The open software questions that only Windows or thermos raised are withdrawn with them ([D222](#d222)): the FACEIT client ([D101](#d101)), NAPS2 ([D107](#d107)), the MSVC Build Tools ([D109](#d109)), System Informer and the Sysinternals tools ([D111](#d111)), Lenovo's firmware and utilities on thermos ([D112](#d112), [D113](#d113)), RustDesk, Moonlight and the Fortemedia driver ([D116](#d116)), usbipd-win ([D118](#d118)), and the reach of the Windows 11 waiver ([D121](#d121)), which lapsed.
+[D120](#d120) keeps its bench half; its WSL half lapses.
+A question of the same kind on Arch is asked again, with its own number.
+
+Decided 2026-11-28 · Security › Software supply · [ADR 0013](0013-software-rules-and-waivers.md), `docs/security/software-supply/register.md`
+
+### D228
+
+The WSL clone's record ([ADR 0021](0021-wsl-clone.md)) is superseded before it was accepted, and its open and held decisions are withdrawn: the clone as the form of Arch in WSL ([D77](#d77)), the order of cabin-wsl and thermos-wsl ([D78](#d78)), and the monthly copy of the clone ([D181](#d181)).
+Machine learning stays on cabin's Arch, as D78 already had it.
+
+Decided 2026-11-28 · Platforms › WSL clone · [ADR 0021](0021-wsl-clone.md), [D224](#d224)
+
+### D229
+
+The look leaves Windows and stays on Arch: [ADR 0025](0025-one-look-on-every-os.md) loses its Windows half (`bin/gen-windows-look.py`, `look.ps1`, the Zebar masthead, the Windows Terminal schemes, the cursors and fonts pinned for Windows), and the held GlazeWM ([D131](#d131)) is withdrawn.
+[ADR 0027](0027-case-display.md) loses its Windows half too: `dram-case-display` on Arch feeds cabin's case panel alone, and LibreHardwareMonitor and PawnIO ([D124](#d124)) left with Windows.
+The palettes keep their 21 slots: the three only Windows apps read, `maroon`, `sky` and `pink`, stay beside the two nothing reads.
+
+Decided 2026-11-28 · Design › Themes · [ADR 0025](0025-one-look-on-every-os.md), [ADR 0027](0027-case-display.md), `dotfiles/.config/themes/README.md`
+
+### D230
+
+The records of Windows ([ADR 0020](0020-windows-from-the-flake.md), [0023](0023-windows-own-esp-and-boot-order.md), [0026](0026-clean-windows.md)) and of the WSL clone ([0021](0021-wsl-clone.md)) are superseded by [D222](#d222) and stay, with their History, for the work that starts again from the tag `windows-final`.
+`bin/gen-org-doc.py` reads a record superseded by a log decision, and the two divisions they belong to are retired in `docs/map.tsv`: they keep their decisions and draw no branch.
+[ADR 0018](0018-one-flake-every-machine.md) is amended: the flake declares the Arch hosts, with no Windows or WSL row, and macOS may join it later through nix-darwin, as its lodge row has it.
+
+Decided 2026-11-28 · Platforms · [ADR 0018](0018-one-flake-every-machine.md), `docs/map.tsv`, `bin/gen-org-doc.py`

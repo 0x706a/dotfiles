@@ -67,3 +67,4 @@ CI ran `nix flake check` and then a hand-written loop evaluating each host's
 
 - 2026-10-06: accepted and built.
 - 2026-10-12: the flake gained `windowsConfigurations` ([0020](0020-windows-from-the-flake.md)) and the WSL clones as ordinary hosts ([0021](0021-wsl-clone.md)).
+- 2026-11-28: `windowsConfigurations` and the WSL clones left the flake with Windows; the tag `windows-final` keeps them ([D222](log.md#d222)).

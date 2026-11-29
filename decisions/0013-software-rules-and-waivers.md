@@ -1,6 +1,6 @@
 # 0013: Every package passes three rules or carries a waiver
 
-[Security › Software supply](../docs/security/software-supply/README.md) · accepted 2026-10-10
+[Security › Software supply](../docs/security/software-supply/README.md) · accepted 2026-10-10 · amended 2026-11-28
 
 Every installed name passes the FOSS, Origin and Community rules or has a dated waiver; the cost is a review each month and a few tools swapped out.
 
@@ -64,3 +64,4 @@ How to read and add a row, the waivers and the Origin rulings: [the register pag
 - 2026-10-10: accepted; the register, its check and `bin/check.sh` §15 built, and the swaps made.
 - 2026-10-11: the open Origin cases ruled; Obsidian swapped for a git vault and Zettlr after a trial ([D5](log.md#d5)).
 - 2026-10-12: the Windows catalogue scored, with its swaps and never-add list as `fail` rows ([D61](log.md#d61)).
+- 2026-11-28: amended: the Windows lists and their rows left the register with Windows, the Windows 11 waiver ([D148](log.md#d148)) lapsed, and a `manual:` row holds what no Arch list declares ([D222](log.md#d222), [D225](log.md#d225)); the open Windows questions were withdrawn ([D227](log.md#d227)).
