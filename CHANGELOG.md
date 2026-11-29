@@ -5,6 +5,16 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 A commit's `Changelog:` trailer picks its group, and `bin/release.sh --help` says how.
 
+## v2026.11.4 (2026-11-29)
+
+A host can keep a Steam game windowed: games-fullscreen leaves out the app ids in ~/.config/dram/windowed-games.lua.
+
+### Added
+- hyprland: a host can keep a Steam game windowed; games-fullscreen leaves it out
+
+### Fixed
+- tests: the container test adds a [multilib] stanza when the image's pacman.conf has none
+
 ## v2026.11.3 (2026-11-29)
 
 Windows leaves cabin, whose SATA SSDs now hold nightly btrbk backups and bulk storage; dram update upgrades before it moves the checkout and says when an upgrade is blocked; a daily canary watches Arch; the Hyprland plugins no longer hold back upgrades; the Mac's terminal and Homebrew are declared; the docs drop their org chart.
