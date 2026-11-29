@@ -20,7 +20,7 @@
 #                         package file detached-signed with the key in
 #                         ~/.config/dram/gpgkey, line appended to pkgbuilds/BUILDLOG
 #   publish               repo-add -s -R into /srv/dram/dram.db, rsync to
-#                         /var/lib/dram-repo on THIS host. The other host gets
+#                         /var/lib/dram-repo on this host. The other hosts get
 #                         the repo from the Mac (bin/sync-dram-repo.sh): the
 #                         hosts' ssh keys for each other are pinned to `borg
 #                         serve`, so there is no host-to-host path (the old
@@ -52,7 +52,7 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKGS="$REPO/pkgbuilds"
-REPO_NAME=dram # the pacman section [dram]; the database is $STAGE/$REPO_NAME.db (rice until 2026-10-06)
+REPO_NAME=dram # the pacman section [dram]; the database is $STAGE/$REPO_NAME.db
 CHROOT=/var/lib/archbuild/dram-x86_64
 STAGE=/srv/dram
 LOCAL_REPO=/var/lib/dram-repo

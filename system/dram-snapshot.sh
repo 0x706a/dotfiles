@@ -5,7 +5,7 @@
 # system/snapshots-setup.sh to /usr/local/lib/dram/dram-snapshot and run by
 # pacman hooks and `dram rollback --system`:
 #   pre DESC     snapper "pre" snapshot of / before a pacman transaction
-#                (system/hooks/00-dram-snap-pre.hook); its number is kept in
+#                (system/pacman-hooks/00-dram-snap-pre.hook); its number is kept in
 #                /run/dram-snap.pre for the post half
 #   post         the matching "post" snapshot (zz-dram-snap-post.hook), then ukis
 #   ukis         one signed UKI per kept "pre" snapshot (the newest 5), built

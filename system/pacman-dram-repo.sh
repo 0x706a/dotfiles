@@ -10,8 +10,8 @@
 # keys/dram-repo.asc (generate the key on cabin first: system/dram-builder-setup.sh
 # prints the commands) and refuses a key file whose fingerprint is not the
 # pinned EXPECTED_FPR below (a rotated key means editing that constant and
-# docs/toolchain/packaging/README.md §2 on purpose). Root, idempotent, both hosts. Re-run it on
-# BOTH hosts after any change to the key — a new expiry, an added or revoked
+# docs/toolchain/packaging/README.md §2 on purpose). Root, idempotent, every host. Re-run it on
+# every host after any change to the key — a new expiry, an added or revoked
 # uid: pacman-key --add re-imports the new packets, pacman's keyring keeps the
 # old ones otherwise. Afterwards: dram update.
 #

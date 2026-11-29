@@ -4,7 +4,7 @@
 # Carries the [dram] package repo from the builder (the host with the builder role,
 # /srv/dram) to every other host with a dram.address (/var/lib/dram-repo) through the
 # Mac: the hosts' keys for each other are pinned to `borg serve`, so cabin cannot rsync
-# to lantern directly, and the Mac holds unrestricted keys to both. The mirror stays at
+# to lantern directly, and the Mac holds unrestricted keys to every host. The mirror stays at
 # ~/backups/dram/. Signatures travel with the files (a tampered copy fails
 # `SigLevel = Required DatabaseRequired`). Runs on the Mac.
 #
