@@ -4,24 +4,24 @@
 
 Each [theme](../../glossary.md) is written once, as a hand-written palette, and the generators turn it into the files other apps read, each in its own format.
 Without them, one color change would mean the same edit by hand in GTK's CSS, rofi's theme, btop's theme and the rest.
-Seven Python scripts in `bin/` do the writing, and `bin/check-themes.py` checks the palettes themselves.
+Eight Python scripts in `bin/` do the writing, and `bin/check-themes.py` checks the palettes themselves.
 
 The outputs are committed, so a host only reads them: change a palette on the Mac, run the generators, and commit what they wrote.
-Each generator's `--check` fails while its output is stale, and `bin/check.sh` runs all seven.
+Each generator's `--check` fails while its output is stale, and `bin/check.sh` runs all eight.
 
 | | |
 |---|---|
-| Code | `bin/gen-rofi-themes.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-tui-themes.py`, `bin/gen-browser-css.py`, `bin/gen-yazi-flavors.py`, `bin/gen-vscode-themes.py`, `bin/check-themes.py` |
+| Code | `bin/gen-rofi-themes.py`, `bin/gen-gtk-css.py`, `bin/gen-kitty-tabs.py`, `bin/gen-tui-themes.py`, `bin/gen-browser-css.py`, `bin/gen-yazi-flavors.py`, `bin/gen-halloy-themes.py`, `bin/gen-vscode-themes.py`, `bin/check-themes.py` |
 | Runs on | the Mac or a host with the repo, by hand; `bin/check.sh` runs the checker and each generator's `--check` wherever it runs |
 | Needs | Python 3 with its standard library (3.14.8 on cabin, tested 2026-10); bash, which `bin/check-themes.py` uses to source each `meta.sh` |
-| Decided in | no record of their own; an eighth generator, `gen-windows-look.py`, fed the Windows look ([D84](../../../decisions/log.md#d84)) and left with Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)) |
+| Decided in | no record of their own; an earlier generator, `gen-windows-look.py`, fed the Windows look ([D84](../../../decisions/log.md#d84)) and left with Windows on 2026-11-28 ([D229](../../../decisions/log.md#d229)) |
 
 ## How it works
 
 A theme is 15 files in `dotfiles/.config/themes/<id>/`.
 Nine are written by hand: `waybar.css` holds the palette and `palette.lua` the accent.
 The generators write the other six and five lines of `kitty.conf`.
-They also write the theme files that live elsewhere: the yazi flavors and the VSCodium themes.
+They also write the theme files that live elsewhere: the yazi flavors, the Halloy themes and the VSCodium themes.
 [What each theme file controls](../../../dotfiles/.config/themes/README.md#what-each-theme-file-controls) says which file is which.
 
 A generator takes theme ids as arguments and renders each theme when it gets none.
@@ -29,7 +29,7 @@ It writes a file only when the content changed and prints `wrote <path>` for it,
 `--check` writes nothing: it renders to memory, prints `<path>: differs` or `<path>: missing` for each output that is not what its theme renders now, and exits 1 if there is one.
 With no ids it renders the themes git tracks.
 `bin/check-themes.py` also reads only the tracked themes, so a theme a host keeps untracked under `dotfiles/.config/themes/` does not fail `dram check` there.
-`gen-yazi-flavors.py` and `gen-vscode-themes.py` also print `<path>: not generated any more` for a tracked flavor or editor theme that no theme renders, which `git rm` removes.
+`gen-yazi-flavors.py`, `gen-halloy-themes.py` and `gen-vscode-themes.py` also print `<path>: not generated any more` for a tracked output that no theme renders, which `git rm` removes.
 A palette that lacks a color the generator reads stops it with exit 1, and the message names the theme, the file and the missing names.
 `--help` prints the script's inputs and its full color mapping.
 How each output looks, and why, is on the app's own page, linked from the table.
@@ -42,6 +42,7 @@ How each output looks, and why, is on the app's own page, linked from the table.
 | `gen-tui-themes.py` | `waybar.css`: seven colors, and the theme's name from its first line; `palette.lua`: `accent` | `btop.theme` and `cava.theme` ([TUI monitors](../shell-and-bars/terminal.md#tui-monitors)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-tui-themes.py [--check] [<id> ...]` |
 | `gen-browser-css.py` | `waybar.css`: twelve colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME` | `browser.css` ([librewolf](../../../dotfiles/.librewolf/README.md)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-browser-css.py [--check] [<id> ...]` |
 | `gen-yazi-flavors.py` | `waybar.css`: thirteen colors and the name; `palette.lua`: `accent`, `accent_dim` | four files in `dotfiles/.config/yazi/flavors/letterpress-<id>.yazi/` ([yazi](../../../dotfiles/.config/yazi/README.md#the-flavors)) | `--check`; `bin/check.sh` §14 runs it; it stops before writing a flavor that holds a private-use codepoint | `python3 bin/gen-yazi-flavors.py [--check] [<id> ...]` |
+| `gen-halloy-themes.py` | `waybar.css`: twelve colors and the name; `palette.lua`: `accent`; `kitty.conf`: `color0` to `color15` | `dotfiles/.config/halloy/themes/letterpress-<id>.toml` ([halloy](../../../dotfiles/.config/halloy/README.md#the-themes)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-halloy-themes.py [--check] [<id> ...]` |
 | `gen-vscode-themes.py` | `waybar.css`: fifteen colors; `palette.lua`: `accent`, `accent_dim`; `meta.sh`: `COLOR_SCHEME`, `MENU_NAME`; `kitty.conf`: `color0` to `color15` | `themes/letterpress-<id>-color-theme.json` in `dotfiles/.vscode/extensions/letterpress-themes/`, and its `package.json` on a run without ids ([letterpress-themes](../../../dotfiles/.vscode/extensions/letterpress-themes/README.md)) | `--check`; `bin/check.sh` §14 runs it | `python3 bin/gen-vscode-themes.py [--check] [<id> ...]` |
 | `check-themes.py` | each theme directory | nothing | it is the check, and `bin/check.sh` §14 runs it | `python3 bin/check-themes.py` |
 
@@ -113,6 +114,7 @@ python3 bin/gen-kitty-tabs.py <id>
 python3 bin/gen-tui-themes.py <id>
 python3 bin/gen-browser-css.py <id>
 python3 bin/gen-yazi-flavors.py <id>
+python3 bin/gen-halloy-themes.py <id>
 python3 bin/gen-vscode-themes.py          # no id, so package.json lists each theme
 python3 bin/check-themes.py
 ```

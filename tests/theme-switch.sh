@@ -4,8 +4,9 @@
 # Test tier T0 for dram-theme's terminal half (docs/design/themes/switcher.md), any machine
 # with bash and sed: a switch in a throwaway HOME repoints themes/current, writes bat's
 # config, pins btop's three keys and links its theme, seeds yazi's theme.toml and names the
-# flavor on both lines, adding them under [flavor] where they are missing, and leaves the
-# file it edits in place. On the Mac it runs with Apple's bash 3.2 and BSD sed, and checks
+# flavor on both lines, adding them under [flavor] where they are missing, names the theme's
+# Halloy file in Halloy's config.toml above its first section (and makes no config.toml
+# that Halloy has not made), and leaves the files it edits in place. On the Mac it runs with Apple's bash 3.2 and BSD sed, and checks
 # that a switch makes no GTK folder and that no name prints the list. Every command that
 # reaches a running desktop (pkill, killall, setsid, hyprctl, gsettings, swaync-client,
 # notify-send) is a stand-in. Changes nothing outside a temp dir. bin/check.sh runs it.
@@ -48,6 +49,9 @@ cp -R "$REPO/dotfiles/.config/themes" "$H/.config/themes"
 rm -f "$H/.config/themes/current"
 ln -s "$REPO/dotfiles/.config/btop/btop.conf.default" "$H/.config/btop/btop.conf.default"
 ln -s "$REPO/dotfiles/.config/yazi/theme.toml.default" "$H/.config/yazi/theme.toml.default"
+mkdir -p "$H/.config/halloy"
+ln -s "$REPO/dotfiles/.config/halloy/themes" "$H/.config/halloy/themes"
+HALLOY="$H/.config/halloy/config.toml"
 for b in pkill killall setsid hyprctl gsettings swaync-client notify-send rofi codium-themes-install; do
   printf '#!/bin/sh\nexit 0\n' >"$T/stub/$b"
   chmod +x "$T/stub/$b"
@@ -75,6 +79,7 @@ expect_eq "washi: btop's dram.theme links the current theme" "$(readlink "$H/.co
 expect_eq "washi: yazi's dark flavor" "$(flavor dark)" "$(meta washi YAZI_FLAVOR)"
 expect_eq "washi: yazi's light flavor" "$(flavor light)" "$(meta washi YAZI_FLAVOR)"
 expect_eq "washi: the last line names the switch" "$(tail -1 "$T/out")" "switched to $(meta washi MENU_NAME) (washi)"
+expect_eq "washi: no Halloy config.toml is made" "$([ -e "$HALLOY" ] && echo made)" ""
 
 # --- a second switch rewrites the same files in place -----------------------------------
 ino() { ls -i "$1" | awk '{print $1}'; }
@@ -92,6 +97,29 @@ switch washi
 expect_eq "missing lines: dark added" "$(flavor dark)" "$(meta washi YAZI_FLAVOR)"
 expect_eq "missing lines: light added" "$(flavor light)" "$(meta washi YAZI_FLAVOR)"
 expect_eq "missing lines: [mgr] kept" "$(grep -c '^show_hidden = false$' "$H/.config/yazi/theme.toml")" 1
+
+# --- Halloy: the root theme key, above the first section --------------------------------
+# a config.toml as Halloy writes it at its first start, with no theme key
+printf '# Halloy config.\n\n[servers.liberachat]\nnickname = "x"\nchannels = ["#halloy"]\n' >"$HALLOY"
+halloy_theme() { sed -n 's/^theme = "\(.*\)"$/\1/p' "$HALLOY"; }
+switch washi
+expect_eq "halloy: one theme line" "$(grep -c '^theme = ' "$HALLOY")" 1
+expect_eq "halloy: it names the theme's file" "$(halloy_theme)" letterpress-washi
+expect_eq "halloy: it stands above the first section" \
+  "$(awk '/^theme = /{t=NR} /^\[/{if(!s)s=NR} END{print (t && t < s) ? "above" : "below"}' "$HALLOY")" above
+expect_eq "halloy: the servers are kept" "$(grep -c '^nickname = "x"$' "$HALLOY")" 1
+before="$(ino "$HALLOY")"
+switch nord
+expect_eq "halloy: a second switch rewrites the line" "$(halloy_theme)" letterpress-nord
+expect_eq "halloy: still one theme line" "$(grep -c '^theme = ' "$HALLOY")" 1
+expect_eq "halloy: config.toml is edited in place" "$(ino "$HALLOY")" "$before"
+# a root theme array over several lines, and an array in a section that must survive
+printf 'theme = [\n  "ferra",\n  "booberry",\n]\n\n[servers.x]\nchannels = [\n  "#a",\n]\n' >"$HALLOY"
+switch washi
+expect_eq "halloy: a multi-line theme value is replaced whole" "$(grep -c -e ferra -e booberry "$HALLOY")" 0
+expect_eq "halloy: the section's array is kept" "$(grep -c -e '^  "#a",$' -e '^]$' "$HALLOY")" 2
+expect_eq "halloy: the file starts with the theme line" "$(head -1 "$HALLOY")" 'theme = "letterpress-washi"'
+rm -f "$HALLOY"
 
 # --- names it refuses -------------------------------------------------------------------
 switch current

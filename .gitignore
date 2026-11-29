@@ -45,6 +45,10 @@ dotfiles/.config/gtk-4.0/settings.ini
 dotfiles/.config/satty/config.toml
 # the theme pointer dram-theme relinks on every switch
 dotfiles/.config/themes/current
+# Halloy's themes folder is linked here (modules/theme.nix): a theme its own editor
+# saves stays the machine's, and only the generated Letterpress set is tracked
+dotfiles/.config/halloy/themes/*
+!dotfiles/.config/halloy/themes/letterpress-*.toml
 # the file manager's bookmarks, written into the linked ~/.config/gtk-3.0
 dotfiles/.config/gtk-3.0/bookmarks
 # never commit secrets

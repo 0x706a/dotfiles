@@ -21,7 +21,8 @@
 #                yazi, btop's template, ~/.config/themes + its `current` seed, EDITOR/VISUAL
 #   dev.nix      git (SSH-signed), delta, lazygit, direnv, ripgrep, homelab CLI kit
 #   desktop.nix  every GUI dotfile link + script link, fonts, dconf, user services
-#   theme.nix    dram-theme, codium-themes-install, the editor's first-switch seed
+#   theme.nix    dram-theme, codium-themes-install, the editor's first-switch seed,
+#                Halloy's themes with the chat role
 #   laptop.nix   dram.isLaptop: lid/brightness scripts vs the no-battery waybar
 #   gpu.nix      dram.gpu: NVIDIA env + shader cache + gamemode, or Intel VA-API
 #   gaming.nix   role gaming: gamescope Gaming Mode settings (dram.gaming.*, decisions/0012)

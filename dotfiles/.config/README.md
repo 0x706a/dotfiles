@@ -14,6 +14,7 @@ This folder is never linked itself, so this README stays in the repo, and each a
 | `gsimplecal/` | `modules/desktop.nix` | whole | [gsimplecal](gsimplecal/README.md) |
 | `gtk-3.0/` | `modules/desktop.nix` | whole | [gtk-3.0](gtk-3.0/README.md) |
 | `gtk-4.0/` | `modules/desktop.nix` | whole | [gtk-4.0](gtk-4.0/README.md) |
+| `halloy/` | `modules/theme.nix`, hosts with the chat role | `themes/` whole | [halloy](halloy/README.md) |
 | `hypr/` | `modules/desktop.nix` | whole | [hypr](hypr/README.md) |
 | `kitty/` | `modules/desktop.nix` | whole | [kitty](kitty/README.md) |
 | `nwg-drawer/` | `modules/desktop.nix` | whole | [nwg-drawer](nwg-drawer/README.md) |

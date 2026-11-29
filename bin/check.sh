@@ -41,9 +41,10 @@
 #      (tests/sata-disks.sh)
 #  14. themes/<t>/ share one schema (bin/check-themes.py); /home/pj is
 #      hardcoded nowhere under dotfiles/.config; every committed theme output is
-#      what its generator renders from the tracked themes (the seven theme
-#      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-kitty-tabs.py,
-#      gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py, gen-yazi-flavors.py);
+#      what its generator renders from the tracked themes (the eight theme
+#      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-halloy-themes.py,
+#      gen-kitty-tabs.py, gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py,
+#      gen-yazi-flavors.py);
 #      dram-theme switches the terminal's half of a throwaway HOME with this machine's
 #      bash and sed, the Mac's 3.2 and BSD sed included (tests/theme-switch.sh, T0)
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
@@ -568,7 +569,7 @@ done < <(git ls-files -s dotfiles/.local/bin bin system install)
 # the hand-written accent slots (documented exceptions live in the script).
 # The theme outputs (browser.css, gtk.css and gtk3.css, kitty.conf's five tab lines,
 # rofi.rasi, btop.theme and cava.theme, the VSCodium extension's themes, the yazi
-# flavors) are committed generator output. Each generator's --check renders the
+# flavors, the Halloy themes) are committed generator output. Each generator's --check renders the
 # themes git tracks to memory and lists every file that differs. check-themes.py
 # also reads only the tracked themes, so a theme a host keeps untracked cannot fail
 # `dram check` there.
@@ -586,7 +587,7 @@ else
   printf '%s\n' "$out" | sed 's/^/      /'
 fi
 stale=0
-for g in browser-css gtk-css kitty-tabs rofi-themes tui-themes vscode-themes yazi-flavors; do
+for g in browser-css gtk-css halloy-themes kitty-tabs rofi-themes tui-themes vscode-themes yazi-flavors; do
   if ! out="$(python3 -I "bin/gen-$g.py" --check 2>&1)"; then
     stale=1
     fail "theme outputs are stale — python3 bin/gen-$g.py, then commit:"
@@ -594,7 +595,7 @@ for g in browser-css gtk-css kitty-tabs rofi-themes tui-themes vscode-themes yaz
   fi
 done
 if [ "$stale" = 0 ]; then
-  ok "the theme outputs match what the seven theme generators render (--check)"
+  ok "the theme outputs match what the eight theme generators render (--check)"
 fi
 # dram-theme's terminal half in a throwaway HOME, with this machine's bash and sed
 if out="$(bash tests/theme-switch.sh 2>&1)"; then

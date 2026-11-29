@@ -51,12 +51,14 @@ The picker lists the bar names in alphabetical order and shows the current one i
 | VSCodium | `"workbench.colorTheme"` in its `settings.json` becomes `VSCODIUM_THEME`, and `codium-themes-install` registers the Letterpress extension |
 | satty | its `palette = [...]` line comes from the theme's `satty.toml` |
 | LibreWolf, Thunderbird | each profile's `chrome/` gets a link to the tracked `userChrome.css` and a `letterpress-colors.css` link to `current/browser.css`; a Thunderbird profile without a `user.js` gets a copy of `user.js.default` |
+| Halloy | the root `theme` key of its `config.toml` names `letterpress-<id>`, the theme's generated file in the linked `~/.config/halloy/themes/` ([halloy](../../../dotfiles/.config/halloy/README.md#how-it-is-wired-here)) |
 | Qt | nothing: Qt apps follow GTK through `QT_QPA_PLATFORMTHEME=gtk3`, set in `hyprland.lua` |
 
 Then the reloads.
 `quote-wallpaper.sh` renders the wallpaper in the new colors in the background, with a new quote ([Wallpaper](wallpaper.md)).
 `hyprctl reload` runs `hyprland.lua` again, which reads the new `palette.lua`.
 Waybar restarts, swayosd-server restarts if it runs, swaync reloads its style, kitty gets SIGUSR1, and cava and btop get SIGUSR2.
+A running Halloy gets SIGUSR1 when the switch wrote its theme line and `halloy --version` says 2026.10 or later, the first release that reloads on it; an older one would quit.
 Waybar restarts because a running Waybar keeps the colors of its old `@import`.
 GTK caches an imported file by its path, and the path through `current` stays the same.
 The processes the switch starts close the lock's file descriptor (`9>&-`).
@@ -86,6 +88,7 @@ Each has a tracked template that is copied into place when the live file is miss
 | `~/.config/yazi/theme.toml` | `theme.toml.default` | `dark = "<YAZI_FLAVOR>"` and `light = "<YAZI_FLAVOR>"` |
 | `~/.config/btop/btop.conf` | `btop.conf.default` | `color_theme = "dram"`, `rounded_corners = false`, `theme_background = false` |
 | `~/.config/VSCodium/User/settings.json` | `settings.json.default` | `"workbench.colorTheme"`, and `editor.fontFamily`, `terminal.integrated.fontFamily` and `editor.fontLigatures` as the template has them |
+| `~/.config/halloy/config.toml` | none: Halloy writes it at its first start, with its servers and nick | the root `theme` key, put above the first section when the file has none |
 
 The directories of GTK, satty and cava, and VSCodium's `settings.json`, are links into the repo.
 Those live files sit in the repo's tree, and `.gitignore` lists them.
@@ -98,6 +101,8 @@ yazi and btop are linked file by file (`modules/cli.nix`), so their live files s
   `theme_background` defaults to true, which would paint over the terminal's grain.
 - VSCodium's file is seeded by `modules/theme.nix` at the repo path when Home Manager activates.
   The switch cannot seed it, because the link exists before its target does and `cp` does not write through a link to a missing file.
+- Halloy's `config.toml` lives in `~/.config/halloy/`, outside the repo, and only its `themes/` folder is a link.
+  The switch makes no `config.toml`, so the theme reaches Halloy with the first switch after Halloy's first start.
 
 ## Day and night
 
@@ -182,8 +187,9 @@ The routine steps, with what to look at after a switch, are in handbook chapter 
 | `no such theme: <name> (try --list)` and exit 1 | `dram theme --list` | use a bar name or an id from the list |
 | `<theme dir>/meta.sh does not parse — theme not switched` | `bash -n` on that file | fix its shell syntax; nothing else moved |
 | `another dram-theme is still running` after 30 s | `pgrep -a dram-theme` | let the other switch finish, then run yours again |
-| an app keeps the old colors | the notification names the apps that read their style at start | restart the GTK and Qt apps that were open, Chromium, LibreWolf and Thunderbird; rofi and hyprlock change on their next open |
+| an app keeps the old colors | the notification names the apps that read their style at start | restart the GTK and Qt apps that were open, Chromium, LibreWolf and Thunderbird; rofi and hyprlock change on their next open; Halloy older than 2026.10 needs Ctrl+R |
 | the timer does not move the theme | `dram-theme-auto --print` shows `action=none` | the current theme is neither washi nor washi-day: pick one of them |
+| Halloy keeps Ferra, its own theme | `grep '^theme' ~/.config/halloy/config.toml` and `ls ~/.config/halloy/themes/` | no `config.toml` yet: start Halloy once, then `dram theme <id>`; no `letterpress-*.toml`: `dram switch` on a host with the chat role |
 | the screen stays warm by day | `cat "$XDG_RUNTIME_DIR/nightlight.state"` | press SUPER+ALT+N to hand the night light back to the sun |
 
 ## Limits

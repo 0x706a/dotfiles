@@ -29,7 +29,7 @@ A § number below is a numbered section of `bin/check.sh`, which its header list
 
 | Script | What it writes | Kept current by |
 |---|---|---|
-| `gen-browser-css.py`, `gen-gtk-css.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
+| `gen-browser-css.py`, `gen-gtk-css.py`, `gen-halloy-themes.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
 | `gen-avatar.sh` | the "pj" seal, the account picture, in `dotfiles/.local/share/dram/avatar/` | by hand, after a change to the seal |
 | `gen-org-doc.py` | `decisions/README.md`, from the decision records and the log | §23 (`--check`) |
 

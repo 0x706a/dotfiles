@@ -392,6 +392,54 @@ while read -r p; do
 done < <(profile_dirs "$HOME/.thunderbird")
 # ---- end browser + mail chrome -----------------------------------------------
 
+# ---- Halloy, the chat role's IRC client (dotfiles/.config/halloy/README.md) ----
+# Halloy picks its theme by name from ~/.config/halloy/themes/, which modules/theme.nix
+# links to the generated letterpress-<id>.toml set (bin/gen-halloy-themes.py). Its
+# config.toml holds the servers and the nick, so it is machine state that Halloy writes
+# itself on its first start: a switch only pins the root `theme` key, and only when the
+# file and the theme's generated file both exist. `theme` is a root key and must stand
+# above the first [section]: a root `theme =` line (with the rest of a multi-line array
+# or table) is replaced, else the line goes in above the first section.
+HALLOY_DIR="$HOME/.config/halloy"
+HALLOY_THEME="letterpress-$name"
+HALLOY_PINNED=0
+halloy_pin_theme() { # $1 = config.toml, $2 = theme name
+  local f="$1" t rc=0
+  t="$(mktemp "${TMPDIR:-/tmp}/dram-theme.XXXXXX")" || return 1
+  awk -v line="theme = \"$2\"" '
+    skip { if ($0 ~ /[]}]/) skip = 0; next }
+    !done && /^[[:space:]]*\[/ { print line; done = 1 }
+    !done && /^[[:space:]]*theme[[:space:]]*=/ {
+      print line; done = 1
+      rest = $0; sub(/^[^=]*=[[:space:]]*/, "", rest)
+      if (rest ~ /^[[{]/ && rest !~ /[]}][[:space:]]*(#.*)?$/) skip = 1
+      next
+    }
+    { print }
+    END { if (!done) print line }
+  ' "$f" >"$t" || rc=$?
+  [ "$rc" -ne 0 ] || cat "$t" >"$f" || rc=$?
+  rm -f "$t"
+  return "$rc"
+}
+if [ -f "$HALLOY_DIR/config.toml" ] && [ -f "$HALLOY_DIR/themes/$HALLOY_THEME.toml" ]; then
+  if halloy_pin_theme "$HALLOY_DIR/config.toml" "$HALLOY_THEME"; then
+    HALLOY_PINNED=1
+  else
+    echo "halloy: theme line not written (config left as is)" >&2
+  fi
+fi
+# Halloy reloads its config and theme on SIGUSR1 from 2026.10 on; an older one would take
+# the signal's default action and quit, so the installed version is asked first.
+halloy_reloads() {
+  local v y m
+  v="$(halloy --version 2>/dev/null | sed -n 's/^halloy \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p' | head -1)"
+  [ -n "$v" ] || return 1
+  y="${v% *}" m="${v#* }"
+  [ "$y" -gt 2026 ] || { [ "$y" -eq 2026 ] && [ "$m" -ge 10 ]; }
+}
+# ---- end Halloy ----------------------------------------------------------------
+
 # 3) on the Mac, the terminal's reloads alone: kitty reads its colors again, btop its theme
 if [ "$DESKTOP" -eq 0 ]; then
   pkill -USR1 -x kitty 2>/dev/null || true
@@ -428,6 +476,9 @@ if pgrep -x swayosd-server >/dev/null 2>&1; then
     sleep 0.4
     setsid -f swayosd-server >/dev/null 2>&1
   ) 9>&- &
+fi
+if [ "$HALLOY_PINNED" -eq 1 ] && pgrep -x halloy >/dev/null 2>&1 && halloy_reloads; then
+  pkill -USR1 -x halloy 2>/dev/null || true
 fi
 
 notify-send -a dram-theme "$MENU" "rofi/hyprlock pick it up on next open. GTK, Qt, Chromium, LibreWolf + Thunderbird need a restart." 2>/dev/null || true

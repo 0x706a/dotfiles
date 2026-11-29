@@ -112,7 +112,8 @@ On cabin and lantern since 2026-11-28, it installs Mumble and Halloy.
 
 HexChat, irssi and Quassel fail the Community rule, and Srain fails Origin.
 Mumble's settings hold the client certificate, so they stay out of the repo.
-Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps its own look until it follows the theme switcher.
+Halloy follows the theme switcher: `bin/gen-halloy-themes.py` writes one Halloy theme per theme, and `dram theme` names the active one in Halloy's `config.toml` ([halloy](../../dotfiles/.config/halloy/README.md)).
+Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps its own look: a Mumble theme is a compiled Qt stylesheet with fixed colors, chosen in the settings file that holds the certificate ([Switcher](../design/themes/switcher.md#limits)).
 
 ## Rules
 
