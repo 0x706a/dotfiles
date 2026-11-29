@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D238, one section each.
+Every numbered decision behind this repo, D1 to D242, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, D226 to D230 the open decisions and records that left with them, and D231 to D238 cabin's two SATA disks, its nightly btrbk backups and the bench dropped, the same day.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, D226 to D230 the open decisions and records that left with them, D231 to D238 cabin's two SATA disks, its nightly btrbk backups and the bench dropped, the same day, and D239 to D242 the Mac: macOS's waiver, its Homebrew list, its user layer and its login shell.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1658,3 +1658,39 @@ Its borgmatic lines stay, for the host-to-host backups paused until the NAS.
 mbuffer, which btrbk's `--progress` needs, is not added: its author publishes no location, so its Origin waits for a ruling, and the first run is `btrbk -v run`.
 
 Decided 2026-11-28 · Operations › Backups · `dotfiles/.local/bin/dram` (`doctor_backup_local`), `tests/sata-disks.sh`
+
+### D239
+
+macOS carries a FOSS waiver for lodge alone, re-checked 2027-11-28: it is Apple's closed OS (Apple Inc., Cupertino, US), so Origin passes, and no FOSS OS runs on the M4 Pro (as of 2026-11, Asahi Linux has no installer and no GPU driver for the M4).
+`packages/brew/Brewfile` declares the register's `macos` row, so `bin/check-register.py` warns 30 days ahead and fails the day after, on a `Mac:` line of its own.
+The docker-desktop and visual-studio-code casks are `fail` rows: both left lodge on 2026-11-28, for Colima ([ADR 0015](0015-containers-podman.md)) and VSCodium ([D4](#d4)).
+
+Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`macos`, `cask:docker-desktop`, `cask:visual-studio-code`), [ADR 0030](0030-mac-user-layer.md)
+
+### D240
+
+The Mac's Homebrew is declared in `packages/brew/Brewfile`: git, Python 3.14, shellcheck, shfmt and gh for the checks and the releases; QEMU and swtpm for the VM tests; Colima, the docker CLI and docker-credential-helper for the containers; and the kitty cask.
+Each line is one `brew` or `cask` from Homebrew's own repositories, with a `brew:` or `cask:` register row that twins its Arch row where there is one; `homebrew` itself passes.
+What I install for anything else stays outside the list.
+`bin/mac-brew.sh` names what is missing and what was installed by hand, and `--apply` runs `brew bundle install --no-upgrade` with analytics off; nothing is ever removed by it.
+
+Decided 2026-11-28 · Platforms › macOS · `packages/brew/Brewfile`, `bin/mac-brew.sh`, `bin/check-register.py`, [ADR 0030](0030-mac-user-layer.md)
+
+### D241
+
+lodge's user layer is `homeConfigurations."pj@lodge"`: Home Manager standalone for aarch64-darwin, built from `modules/macs/lodge.nix`, the hosts' modules and `modules/mac.nix`; there is no nix-darwin.
+Nix comes only after the Mac's move to macOS 27, from the upstream installer `install/nix-install.sha256` pins, never Determinate's, whose daemon is closed.
+`bin/mac-switch.sh` alone applies it: it finds the Mac by its `LocalHostName`, works only from `~/git/dotfiles`, and runs the pinned home-manager through `nix run`.
+Apple's bash 3.2 stays first on PATH, so the Mac keeps testing what its scripts run under: `programs.bash.package = null` with bash 5 linked off PATH for kitty, an assertion that bars a bash or a GNU tool from the profile, and `bin/check.sh` and `bin/release.sh` running under `/bin/bash` with `/bin` first.
+The Mac keeps its own `~/.ssh/config` and Apple's ssh-agent.
+
+Decided 2026-11-28 · Platforms › macOS · [ADR 0030](0030-mac-user-layer.md), [ADR 0018](0018-one-flake-every-machine.md), `flake.nix`, `modules/mac.nix`, `bin/mac-switch.sh`, `bin/check.sh`, `bin/release.sh`
+
+### D242
+
+The Mac's login shell stays `/bin/zsh` or `/bin/bash`, never a `/nix` path, so a Nix store that fails to mount after a macOS update still leaves a shell; `bin/mac-switch.sh` refuses to run while the login shell is a `/nix` path.
+kitty starts bash 5 through `dotfiles/.config/kitty/macos/bash`, which falls back to the login shell, and with the store unmounted kitty, its settings out of reach, runs the login shell with its defaults.
+`~/.bashrc` sources Nix's profile itself, so a macOS update that resets `/etc/zshrc` and `/etc/bashrc` does not drop Nix from bash's PATH.
+
+Decided 2026-11-28 · Platforms › macOS · [ADR 0030](0030-mac-user-layer.md), `dotfiles/.config/kitty/macos/`, `modules/mac.nix`, `bin/mac-switch.sh`
+

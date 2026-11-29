@@ -23,7 +23,7 @@ are the point of having one config. The Arch system layer stays as it is.
 | Arch (cabin, lantern, campfire) | the user layer (Home Manager) | `homeConfigurations."<user>@<host>"` |
 | Debian, Fedora on cabin's bench | the same user layer | `homeConfigurations."pj@cabin-debian"` … |
 | NixOS on cabin's bench | the whole system + Home Manager | `nixosConfigurations.cabin-nixos` |
-| macOS (lodge) | system settings (nix-darwin) + Home Manager | `darwinConfigurations.lodge` |
+| macOS (lodge) | the user layer, Home Manager standalone (no nix-darwin; [0030](0030-mac-user-layer.md)) | `homeConfigurations."pj@lodge"` |
 | SteamOS (the Deck) | the user layer in /home (Nix installs on SteamOS's read-only root) | `homeConfigurations."deck@smores"` |
 
 Shared modules (shell, git, editors, the theme palette) would move into a common
@@ -50,3 +50,4 @@ Nothing checks the outputs that are not built yet.
 - 2026-10-11: proposed, for after the Arch rollout.
 - 2026-10-12: amended: the Windows row built by [0020](0020-windows-from-the-flake.md) (accepted 2026-10-12) and the WSL row by [0021](0021-wsl-clone.md); NixOS-WSL struck ([D139](log.md#d139)).
 - 2026-11-28: amended: the Windows and WSL rows went with Windows, whose outputs the tag `windows-final` keeps ([D222](log.md#d222), [D230](log.md#d230)); the flake declares the Arch hosts, and macOS may join them later.
+- 2026-11-28: amended: the macOS row is Home Manager alone, `pj@lodge`, applied after the Mac's move to macOS 27 ([0030](0030-mac-user-layer.md), [D241](log.md#d241)); nix-darwin is not used.
