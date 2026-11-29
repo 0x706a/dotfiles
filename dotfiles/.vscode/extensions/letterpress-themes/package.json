@@ -39,6 +39,11 @@
         "path": "./themes/letterpress-crt-color-theme.json"
       },
       {
+        "label": "Letterpress — Hot Toddy",
+        "uiTheme": "vs-dark",
+        "path": "./themes/letterpress-ember-color-theme.json"
+      },
+      {
         "label": "Letterpress — Last Word",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-everforest-color-theme.json"

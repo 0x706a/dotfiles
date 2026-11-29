@@ -191,6 +191,7 @@ Licenses checked on GitHub on 2026-10-13.
 |---|---|---|
 | `aqua`, `cassette`, `crt`, `mountains`, `soft-color`, `washi` | ryoku-arch (github.com/neur0map/ryoku-arch) | GPL-3.0 for the repository |
 | `catppuccin-latte`, `catppuccin-mocha` | Catppuccin | MIT |
+| `ember` | mine, an original palette: near-black charcoal, ash ink, an amber accent | MIT |
 | `everforest` | Everforest Dark Medium (sainnhe/everforest) | MIT |
 | `gruvbox-dark` | Gruvbox (morhetz/gruvbox) | MIT/X11, as its README states |
 | `kanagawa` | Kanagawa Wave (rebelot/kanagawa.nvim) | MIT |

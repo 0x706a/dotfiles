@@ -1,0 +1,6 @@
+/* Ember — swayosd palette (imported by swayosd/style.css) */
+@define-color osd-bg       #14100d;
+@define-color osd-border   #eb9a3a;
+@define-color osd-fg       #e3d7c5;
+@define-color osd-progress #eb9a3a;
+@define-color osd-trough   #241d18;

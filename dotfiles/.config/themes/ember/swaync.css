@@ -1,0 +1,11 @@
+/* Ember — swaync palette (imported by swaync/style.css) */
+@define-color base     #14100d;
+@define-color mantle   #0f0c0a;
+@define-color crust    #0a0807;
+@define-color text     #e3d7c5;
+@define-color subtext  #a89886;
+@define-color surface0 #241d18;
+@define-color surface1 #33291f;
+@define-color blue     #7a96a0;
+@define-color red      #d65a45;
+@define-color accent   #eb9a3a;   /* the ONE accent ink (Letterpress) */

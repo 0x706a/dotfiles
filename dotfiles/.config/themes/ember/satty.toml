@@ -1,0 +1,4 @@
+# Ember — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# One line: dram-theme replaces the `palette = [...]` line with sed.
+[color-palette]
+palette = ["#eb9a3a", "#9aa462", "#d9b65e", "#7a96a0", "#b98a8a", "#d65a45"]
