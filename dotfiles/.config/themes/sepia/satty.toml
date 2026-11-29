@@ -1,0 +1,4 @@
+# Sepia — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# One line: dram-theme replaces the `palette = [...]` line with sed.
+[color-palette]
+palette = ["#7a4529", "#566040", "#735c26", "#4f6268", "#7a5562"]

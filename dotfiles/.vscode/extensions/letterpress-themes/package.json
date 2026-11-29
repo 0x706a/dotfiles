@@ -89,6 +89,11 @@
         "path": "./themes/letterpress-rose-pine-color-theme.json"
       },
       {
+        "label": "Letterpress — Café au Lait",
+        "uiTheme": "vs",
+        "path": "./themes/letterpress-sepia-color-theme.json"
+      },
+      {
         "label": "Letterpress — Pisco Sour",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-soft-color-color-theme.json"

@@ -1,0 +1,6 @@
+/* Sepia — swayosd palette (imported by swayosd/style.css) */
+@define-color osd-bg       #e3d9c6;
+@define-color osd-border   #7a4529;
+@define-color osd-fg       #3d322a;
+@define-color osd-progress #7a4529;
+@define-color osd-trough   #d9cebb;

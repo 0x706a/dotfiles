@@ -1,0 +1,11 @@
+/* Sepia — swaync palette (imported by swaync/style.css) */
+@define-color base     #e3d9c6;
+@define-color mantle   #ddd2bd;
+@define-color crust    #d4c8b1;
+@define-color text     #3d322a;
+@define-color subtext  #685a4e;
+@define-color surface0 #d9cebb;
+@define-color surface1 #cbbea7;
+@define-color blue     #4f6268;
+@define-color red      #96403a;
+@define-color accent   #7a4529;   /* the ONE accent ink (Letterpress) */
