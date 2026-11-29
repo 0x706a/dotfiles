@@ -2,11 +2,11 @@
 
 [Docs](../README.md) › Platforms
 
-The operating systems this repo installs and keeps in step.
+The operating systems this repo installs and keeps in step, and the machines it runs on.
+Read it to find a machine, its login and its state, and the page that installs or keeps it.
 Arch Linux runs on the machines themselves, and the Mac is where I edit and release.
 Arch is the primary OS.
 Another system on a machine would boot from its own firmware entry and leave Arch's boot order alone.
-Windows 11 was rendered from the same flake, with an Arch clone in WSL 2 on each Windows PC, until Windows left cabin on 2026-11-28: the tag `windows-final` keeps that work, and a Windows PC managed here again starts from it ([D222](../../decisions/log.md#d222)).
 
 | Topic | Covers |
 |---|---|
@@ -14,6 +14,7 @@ Windows 11 was rendered from the same flake, with an Arch clone in WSL 2 on each
 | [macOS](macos/README.md) | lodge, the Mac where I edit, check and release |
 
 Windows, the WSL clone and the bench OSes have no page any more; their decisions keep those names as their topic ([the index](../../decisions/README.md)).
+Windows 11 was rendered from the same flake, with an Arch clone in WSL 2 on each Windows PC, until Windows left cabin on 2026-11-28 ([D222](../../decisions/log.md#d222)): the tag `windows-final` keeps that work, and a Windows PC managed here again starts from it.
 
 ## The fleet
 
@@ -36,8 +37,8 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
 ## Rules
 
 - Arch owns the boot order.
-  rEFInd goes back to the front of the boot order at every boot of Arch ([decision log](../../decisions/log.md#d67)).
-  `dram doctor --boot` warns when rEFInd is not first.
+  rEFInd goes back to the front of the boot order at every boot of Arch, since the MSI firmware reorders it when drives come or go ([Boot chain](arch/boot-chain.md#refind-in-front)).
+  `dram doctor --boot` warns when neither rEFInd nor systemd-boot is first.
 - A host is a host file with its roles on one line, and its hardware is detected ([decision 0009](../../decisions/0009-roles-and-host-shape.md)).
   `bin/check.sh` §11 fails a host file without `hostName`, `roles`, `isLaptop` and `gpu`, and a desktop host without its name in `system/boot-screens/host-marks/`; §2 fails a host file without its `inventory/<host>/` directory.
 - The Mac edits, checks and releases.
@@ -102,6 +103,7 @@ Every module, its job and the page that documents it are listed in [modules/READ
 | [0021](../../decisions/0021-wsl-clone.md) | Arch in WSL 2: a clone of the user layer and the command-line roles |
 | [0029](../../decisions/0029-cabin-four-disks.md) | cabin is Arch on four disks: the SATA SSDs back up and hold bulk |
 | [0030](../../decisions/0030-mac-user-layer.md) | The Mac takes the hosts' terminal through Home Manager alone, after macOS 27 |
+| [D67](../../decisions/log.md#d67) | every OS keeps rEFInd first in the boot order, and Arch owns the firmware's boot variables |
 
 0017, 0020 and 0021 are superseded, and [the index](../../decisions/README.md) gives each record's status.
 The smaller decisions behind each topic are rows of the [decision log](../../decisions/log.md).

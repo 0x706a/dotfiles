@@ -2,6 +2,8 @@
 
 [Platforms](../../README.md) › [Arch Linux](../README.md) › Boot chain
 
+How an Arch host boots, from the firmware to Hyprland, and every way around a layer that fails.
+For a host that does not boot, go straight to [Recovery](#recovery); [handbook chapter 11](../../records/handbook/11-troubleshooting.md) §1 has the symptoms.
 An Arch host boots rEFInd, then a signed kernel image (UKI), then the Plymouth splash, then the ly greeter, then Hyprland.
 systemd-boot sits behind rEFInd for the fallback and snapshot images, and the firmware falls back to it when rEFInd fails.
 Every script here takes `--dry-run`, writes a file only when its content changes, and keeps the previous one once as `<file>.bak-<stamp>`.
@@ -49,7 +51,8 @@ cabin's menu had a fourth, Windows, until Windows left cabin on 2026-11-28 ([D22
 The binary on the ESP is sbctl's signed copy of `/usr/share/refind/refind_x64.efi`.
 On every `refind` upgrade the pacman hook runs `refind-update`, which signs it again, or copies it on a host without sbctl keys.
 The MSI firmware reshuffles the boot order whenever drives come or go: plugging in two old drives put rEFInd last on 2026-10-12.
-`dram-refind-first.service` runs `/usr/local/lib/dram/refind-first` at every boot and moves rEFInd back to the front, moving nothing else.
+`dram-refind-first.service` runs `/usr/local/lib/dram/refind-first` at every boot of Arch and moves rEFInd back to the front, moving nothing else.
+A firmware that boots straight to systemd-boot after such a change still reaches Arch, and the next boot shows rEFInd again.
 
 ### The splash and the greeter
 
@@ -120,7 +123,7 @@ Every layer has a way around it, from the mildest to the ISO.
 | the splash hangs, or a black screen before ly | rEFInd, Snapshots & recovery, then a fallback entry: verbose, no splash, every module; read where it stops |
 | an update broke the system | rEFInd, Snapshots & recovery, then an Arch snapshot entry; then `dram rollback --system N` |
 | ly misbehaves | Ctrl+Alt+F1 is a plain getty; restore the `.bak`, or run `ly-setup.sh` again |
-| nothing boots at all | the Arch ISO with Secure Boot on ([handbook chapter 11](../../records/handbook/11-troubleshooting.md)): mount, `arch-chroot`, fix |
+| nothing boots at all | the Arch ISO, with Secure Boot off for that boot since the ISO is unsigned: mount, `arch-chroot`, fix ([handbook chapter 11](../../records/handbook/11-troubleshooting.md) §1, step by step), then Secure Boot on again |
 
 - Each script leaves the previous file beside the new one (`refind.conf.bak-<stamp>`, `/etc/kernel/cmdline.bak-<stamp>`, the mkinitcpio and preset files).
   Copy one back, then run `sudo mkinitcpio -P` for anything under `/etc/mkinitcpio*` or `/etc/kernel`.

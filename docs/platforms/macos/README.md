@@ -2,6 +2,8 @@
 
 [Platforms](../README.md) › macOS
 
+What the Mac runs for this repo, and how to rebuild it, switch its user layer on, or retire it.
+Read it when a Mac script fails, before the macOS 27 upgrade, or with a new or wiped Mac.
 lodge, a MacBook Pro, is where I edit this repo, run its checks, cut releases and push them to the hosts.
 The Mac never applies anything to a host, and the hosts converge themselves with `dram update`.
 Its own user layer, the hosts' terminal on macOS, is the flake's `pj@lodge`, which `bin/mac-switch.sh` applies once Nix is on the Mac after the macOS 27 upgrade ([decision 0030](../../../decisions/0030-mac-user-layer.md)).

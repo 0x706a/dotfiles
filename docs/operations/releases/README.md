@@ -46,7 +46,7 @@ bin/release.sh -m "<summary>" --no-eval       # no Nix and Colima down: the anno
 It runs these steps in order:
 
 1. It checks that the tree is clean, on `master`, and that `bash bin/check.sh` passes.
-   Then the flake must evaluate: `nix flake check --all-systems --no-build`, with Nix where it is installed, else in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), fed the commit's files on stdin and caching its downloads in the docker volume `dram-nix-cache`.
+   Then the flake must evaluate: `nix flake check --all-systems --no-build`, with Nix where it is installed, else in a throwaway `nixos/nix` container under Colima, fed the commit's files on stdin and caching its downloads in the docker volume `dram-nix-cache`.
    With neither Nix nor an answering docker it refuses; `--no-eval` releases anyway and adds `released without flake evaluation` to the tag's annotation.
    A dry run evaluates nothing, so it needs neither, and says what a release would evaluate with.
 2. It computes the next tag for this month from the existing `v*` tags.
@@ -179,7 +179,7 @@ The build part of the badge is read from local git each time.
 | `steamos-select-branch` with rel, rc, beta and main | `dram channel stable` or `main` | two channels cover two kinds of host: one on `main` that takes each push first, and hosts that run only releases |
 | an update server (`steamos-atomupd`) | `bin/push-host.sh` from the Mac, tags in the bundle | the hosts have no remote, and the Mac is the source of truth |
 
-System snapshots fill part of the gap since 2026-10-11: `dram rollback --system` makes a snapper snapshot the new root ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md)).
+System snapshots fill part of the gap since 2026-10-11: `dram rollback --system` makes a snapper snapshot the new root.
 
 ## A host that missed releases
 
@@ -284,3 +284,5 @@ Since 2026-10-06 the packages that came from the AUR are vendored, reviewed and 
 
 Cutting a release and moving a host between channels are handbook [chapter 4](../../records/handbook/04-update-version-rollback.md), sections 8 and 9.
 Retiring or renaming a host, with `bin/forget-host.sh`, is [chapter 10](../../records/handbook/10-teardown.md) and [chapter 9](../../records/handbook/09-move-or-rename.md).
+
+Decided in [0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (the system snapshots behind `dram rollback --system`) and [D26](../../../decisions/log.md#d26) (Nix on the Mac in a throwaway container under Colima).

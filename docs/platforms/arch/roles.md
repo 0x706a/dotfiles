@@ -2,6 +2,8 @@
 
 [Platforms](../../README.md) › [Arch Linux](../README.md) › Roles
 
+How a host's [roles](../../glossary.md) and hardware decide the package lists it installs.
+Read it to know what a host will install and why, and when `bin/check.sh` §3 or §11 complains about a host file or a list.
 A host is a hostname, its detected hardware and a list of roles, and that is enough to know every package it installs.
 `install/lib/roles.sh` is the only reader of a host's roles and package lists: bootstrap, `dram apply`, `dram doctor`, `bin/check.sh` and the Mac's tools all source it, so they agree on what a host takes.
 

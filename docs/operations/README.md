@@ -120,9 +120,9 @@ Run the `dram` lines at a terminal on the host's own screen (`SUPER+Q`) when the
    `system/ly-setup.sh` refuses it and blanks `dur_file_path`.
 4. **Never** run `pacman -Sy <pkg>`: that is a partial upgrade.
    Use `pacman -Syu`; `dram apply` refuses to install after a bare `-Sy`.
-5. **Do not** run `system/harden.sh` before `define LAN` in `system/nftables.conf` names your subnet.
-   nftables admits ssh from the LAN only and sshd takes keys only, so a wrong subnet or a missing key locks you out.
-   `dram doctor --supply` warns when either drifts.
+5. **Do not** run `system/harden.sh` for the first time away from the home LAN, or before the Mac's key is on the host.
+   It writes the subnet it finds to `/etc/dram/lan.nft` once and keeps it; nftables admits ssh from that subnet only and sshd takes keys only, so a wrong subnet or a missing key locks you out.
+   Name the subnet with `DRAM_LAN=<cidr>` when unsure; `dram doctor --supply` warns when either drifts.
 6. **Never** vendor a package an official repository has, unless `pkgbuilds/OVERRIDES` lists it.
    `[dram]` sits above `[core]`, so a vendored package shadows the official one without a word.
    `dram pkgs check` (`bin/check.sh` §12) refuses such a name.

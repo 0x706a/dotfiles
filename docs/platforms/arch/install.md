@@ -2,7 +2,9 @@
 
 [Platforms](../../README.md) › [Arch Linux](../README.md) › Install
 
-Two scripts take a machine from a blank disk to a dram host.
+What the two install scripts do and what they write, for when one of them refuses or a step needs explaining.
+The steps themselves, command by command, are [handbook chapter 1](../../records/handbook/01-install.md).
+Two scripts take a machine from a blank disk to a working host.
 `install/arch-install.sh` runs from the Arch ISO and lays down the disks, a minimal base, a signed-kernel layout booted by systemd-boot, the user and a copy of this repo.
 `install/bootstrap.sh` runs at the first login and installs what the host's roles and hardware call for.
 [Handbook chapter 1](../../records/handbook/01-install.md) walks through both, command by command, with their output.
@@ -111,8 +113,8 @@ A desktop host also needs its name rendered for the corner of its boot screens, 
   `system/ly-setup.sh` accepts only `none` and `matrix`; bootstrap sets `none`, and `sudo bash system/ly-setup.sh --anim matrix` switches to the rain.
 - The lock screen and the bar show a Russian date.
   Run `sudo bash system/locale-setup.sh` once to enable `en_US.UTF-8` and `ru_RU.UTF-8`; without it the date falls back to English.
-- `system/harden.sh` allows SSH from one subnet only, the `define LAN` line at the top of `system/nftables.conf`.
-  On another LAN, edit that line before phase 6, or the next boot locks you out over SSH.
+- `system/harden.sh` allows ssh from one subnet only: the `define LAN` it writes once to `/etc/dram/lan.nft`, from the subnet of the default route's interface or from `DRAM_LAN=<cidr>`.
+  Away from the home LAN, run it with `DRAM_LAN=<home subnet>`, or edit that file and `sudo systemctl restart nftables`; a wrong subnet locks you out over ssh at the next boot.
 - A machine that already ran its own Hyprland may start a second bar and a second notification daemon.
   On cabin on 2026-10-05, a user `waybar.service` doubled the bar (`systemctl --user disable --now waybar.service`), and an installed `dunst` took the notifications from swaync (`sudo pacman -Rns dunst`).
 - Reboot before relying on the machine: after a kernel or initramfs change, the running kernel's modules may be gone from disk.

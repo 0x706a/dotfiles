@@ -2,6 +2,8 @@
 
 [Platforms](../../README.md) › [Arch Linux](../README.md) › Disks
 
+cabin's four disks: what each holds, how the SATA disks mount, and how to lay one out again.
+Read it when `/backup` or `/data/bulk` is empty after a boot, `dram doctor` says a SATA disk is not mounted, or a disk is replaced.
 All four of cabin's disks are Arch's.
 The two NVMe disks hold the system, data and work pools that `install/arch-install.sh` lays out, and the two SATA SSDs hold the backups and the bulk storage, which the installer is never given.
 Each pool is one btrfs filesystem known by its label, and `/etc/fstab` mounts it by UUID.

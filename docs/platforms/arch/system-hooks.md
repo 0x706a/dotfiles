@@ -2,7 +2,9 @@
 
 [Platforms](../../README.md) › [Arch Linux](../README.md) › System hooks
 
-`dram apply` installs a host's packages, then converges the rest of the system layer from three tables in `system/`.
+What `dram apply` changes on a host beside its packages, and the timers and pacman hooks that run between updates.
+Read it when `dram doctor` names a file, unit or hook that drifted, or to know what a [hook](../../glossary.md) will do before `dram apply` asks.
+`dram apply` installs a host's packages, then [converges](../../glossary.md) the rest of the system layer from three tables in `system/`.
 `apply-hooks.tsv` lists the idempotent scripts each role runs, `files.tsv` the repo files copied verbatim into `/etc`, and `units.tsv` the system units each role needs enabled.
 `system/maintenance.sh` is the hook every host runs: pacman's upkeep, its timers and its own pacman hooks.
 Nothing on a host updates unattended; the timers only trim the cache, rank mirrors and scan for CVEs.
@@ -81,11 +83,13 @@ Reports about the host's state, such as no Wi-Fi device, no WireGuard config or 
 
 `dram update` is the only command that upgrades:
 
-```
-sudo once ─ keyring (only if behind) ─ paccache -rk2
+```text
+plan (target, refusal over edits, record) ─ sudo once ─ keyring (only if behind) ─ paccache -rk2
   ─ pacman -Syu ─ flatpak update ─ pacdiff -o ─ orphans? ─ reboot?
-  ─ dram switch ─ dram doctor --brief
+  ─ checkout of the channel target ─ dram switch ─ dram doctor --brief
 ```
+
+The checkout moves only after `pacman -Syu` has gone through, so a refused upgrade leaves the dotfiles and `dram` as they were; a run that stops at any step leaves `~/.local/state/dram/last-update-failed` ([chapter 11](../../records/handbook/11-troubleshooting.md#a-dram-update-that-stopped)).
 
 Between updates the timers trim the cache, rank mirrors and write the CVE report to the journal, and the pacman hooks keep the package lists and the rebuild list current.
 The Waybar badge shows the pending count from `checkupdates`, which covers `[dram]`, cached for 30 minutes.

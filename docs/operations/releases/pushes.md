@@ -2,10 +2,10 @@
 
 [Operations](../README.md) › [Releases and pushes](README.md) › Pushes
 
+How commits, tags and the `[dram]` repo reach the hosts, and what a [push](../../glossary.md) does to a host's checkout.
+Read it before pushing to a host that has commits or edits of its own, and when a push or a sync fails.
 The hosts have no git remote, so everything reaches them from the Mac.
-An Arch host gets a git bundle over ssh.
-The hosts other than the builder get the `[dram]` package repo through the Mac.
-The pushes to the Windows PCs and their WSL clones left with Windows on 2026-11-28; the tag `windows-final` keeps them ([D222](../../../decisions/log.md#d222)).
+An Arch host gets a git bundle over ssh, and the hosts other than the builder get the `[dram]` package repo through the Mac.
 
 | | |
 |---|---|
@@ -39,6 +39,10 @@ What happens to the checkout depends on the host's channel:
 
 On a branch, the host side refuses to reset over uncommitted edits to tracked files, names them, and asks for a commit, a stash or `--force`.
 A detached host is not reset, so its edits stay.
+
+Do not push to a host before the Mac has pulled the commits made on it.
+The push moves the host's branch to the Mac's: `git reset --hard` on a branch, `git update-ref` when detached, and a commit only the host had then lives in its reflog alone.
+Pull it first: `git pull <user>@<address>:git/dotfiles master`, or `HEAD` in place of `master` for a commit made on a detached (stable) host.
 `bin/push-host.sh` needs a clean tree on the Mac and `~/git/dotfiles` already cloned on the host.
 
 ### Only the branch's history travels
@@ -94,3 +98,6 @@ On a host after a push: `dram update --check`, then `dram update`.
 ## Limits
 
 - `bin/sync-dram-repo.sh` goes through the Mac, so the Mac must be up after each publish.
+- A host that was off during a publish keeps its old `[dram]` copy until the next sync reaches it; sync before its first `dram update` ([a host that missed releases](README.md#a-host-that-missed-releases)).
+
+The pushes to the Windows PCs and their WSL clones left with Windows on 2026-11-28; the tag `windows-final` keeps them.
