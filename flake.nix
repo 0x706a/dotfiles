@@ -1,3 +1,7 @@
+# The Home Manager flake: one homeConfigurations."<user>@<host>" per file in modules/hosts/
+# (the Arch hosts, applied by `dram switch`) and modules/macs/ (the Mac, applied by
+# bin/mac-switch.sh), each built from the shared modules/; then checks (every host's build
+# and the lint hooks), formatter and devShells. See modules/README.md, docs/glossary.md.
 {
   description = "pj's dram: Home Manager for the Arch hosts and the Mac";
 
@@ -102,9 +106,9 @@
     in {
       # Apply with the helper:  dram switch
       #   == home-manager switch --flake ~/git/dotfiles#<user>@<hostname> \
-      #        --extra-experimental-features 'nix-command flakes' -b bak
+      #        --extra-experimental-features 'nix-command flakes' -b bak-<stamp>
       #
-      # NEVER run bare `home-manager switch`. It ignores the flake and reads
+      # Never run bare `home-manager switch`. It ignores the flake and reads
       # ~/.config/home-manager/home.nix, which once applied a near-empty config
       # and tore down every dotfile symlink. dram switch resolves the host for
       # you from /etc/hostname, so there is no wrong-host footgun either.

@@ -1,15 +1,12 @@
--- pj's Hyprland config. Lives in ~/git/dotfiles (dotfiles/.config/hypr/); applied by dram-switch.
-
--- This is an example Hyprland Lua config file.
--- Refer to the wiki for more information.
--- https://wiki.hypr.land/Configuring/Start/
-
--- Please note not all available settings / options are set here.
--- For a full list, see the wiki
-
--- You can (and should!!) split this configuration into multiple files
--- Create your files separately and then require them like this:
--- require("myColors")
+-- pj's Hyprland config: one file for every desktop host. modules/desktop.nix links
+-- ~/.config/hypr to dotfiles/.config/hypr in the checkout (dram switch), so Hyprland
+-- reads this file from the repo. What differs per host comes from two files outside it:
+-- ~/.config/dram/facts.lua (modules/core.nix) and ~/.config/dram/monitors.lua
+-- (monitors-pin.sh).
+--
+-- The sections, in file order: MONITORS, MY PROGRAMS, AUTOSTART, ENVIRONMENT VARIABLES,
+-- LOOK AND FEEL, MISC, INPUT, KEYBINDINGS, WINDOWS AND WORKSPACES.
+-- Every setting: https://wiki.hypr.land/Configuring/Start/
 
 
 ------------------
