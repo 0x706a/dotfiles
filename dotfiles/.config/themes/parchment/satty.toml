@@ -1,0 +1,4 @@
+# Parchment — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# One line: dram-theme replaces the `palette = [...]` line with sed.
+[color-palette]
+palette = ["#98430a", "#5a6b2a", "#7f5f0e", "#4a6475", "#8e4a66"]

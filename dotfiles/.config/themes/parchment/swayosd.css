@@ -1,0 +1,6 @@
+/* Parchment — swayosd palette (imported by swayosd/style.css) */
+@define-color osd-bg       #f0e3c6;
+@define-color osd-border   #98430a;
+@define-color osd-fg       #3a2414;
+@define-color osd-progress #98430a;
+@define-color osd-trough   #e8d8b8;

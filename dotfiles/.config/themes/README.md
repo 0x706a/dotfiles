@@ -197,6 +197,7 @@ Licenses checked on GitHub on 2026-10-13.
 | `kraft` | mine, an original palette: brown kraft paper, cream ink, a safety-orange stamp | MIT |
 | `nord` | Nord (nordtheme/nord) | MIT |
 | `oxocarbon` | Oxocarbon (nyoom-engineering/oxocarbon.nvim) | MIT |
+| `parchment` | mine, an original palette: aged cream parchment, burnt-umber ink, a burnt-orange accent | MIT |
 | `rose-pine` | Rosé Pine (rose-pine/kitty) | MIT |
 | `solarized-paper` | Solarized Light's paper with darker accents (altercation/solarized) | MIT |
 | `tokyo-night` | Tokyo Night (folke/tokyonight.nvim, its kitty extra) | Apache-2.0 |

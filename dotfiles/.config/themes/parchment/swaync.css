@@ -1,0 +1,11 @@
+/* Parchment — swaync palette (imported by swaync/style.css) */
+@define-color base     #f0e3c6;
+@define-color mantle   #e9dbbc;
+@define-color crust    #e1d1b0;
+@define-color text     #3a2414;
+@define-color subtext  #6e5440;
+@define-color surface0 #e8d8b8;
+@define-color surface1 #d6c19b;
+@define-color blue     #4a6475;
+@define-color red      #a52a36;
+@define-color accent   #98430a;   /* the ONE accent ink (Letterpress) */

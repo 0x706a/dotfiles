@@ -1,0 +1,24 @@
+/* Parchment — waybar palette (imported by waybar/style.css)
+ * Aged cream parchment, burnt-umber ink, one burnt-orange accent.
+ * Every hue reads as ink on the paper at >= 4.5:1; blue is a dusty slate. */
+@define-color base     #f0e3c6;
+@define-color mantle   #e9dbbc;
+@define-color crust    #e1d1b0;
+@define-color text     #3a2414;
+@define-color subtext  #6e5440;
+@define-color overlay  #93795f;
+@define-color surface0 #e8d8b8;
+@define-color surface1 #d6c19b;
+@define-color blue     #4a6475;
+@define-color lavender #75626a;
+@define-color sapphire #4a6a68;
+@define-color sky      #3f6f6a;
+@define-color teal     #3e6f62;
+@define-color green    #5a6b2a;
+@define-color yellow   #7f5f0e;
+@define-color peach    #9a5220;
+@define-color maroon   #7a2a22;
+@define-color red      #a52a36;
+@define-color mauve    #8e4a66;
+@define-color pink     #94566a;
+@define-color accent   #98430a;   /* the ONE accent ink (Letterpress) */

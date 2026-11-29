@@ -74,6 +74,11 @@
         "path": "./themes/letterpress-oxocarbon-color-theme.json"
       },
       {
+        "label": "Letterpress — Brandy Alexander",
+        "uiTheme": "vs",
+        "path": "./themes/letterpress-parchment-color-theme.json"
+      },
+      {
         "label": "Letterpress — Jack Rose",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-rose-pine-color-theme.json"
