@@ -1,14 +1,14 @@
 pkgbase = hyprland-plugin-hyprtasking
 	pkgdesc = A Hyprland plugin that adds a workspace overview (grid of every workspace, drag windows between them)
 	pkgver = 0.57.2
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/raybbian/hyprtasking
 	arch = x86_64
 	license = BSD-3-Clause
 	makedepends = git
 	makedepends = meson
 	makedepends = hyprland
-	depends = hyprland=0.57.2
+	depends = hyprland
 	options = !lto
 	source = hyprtasking::git+https://github.com/raybbian/hyprtasking#commit=04d2365d37f032af537b8d5c55efbfe15f01adc7
 	sha256sums = SKIP

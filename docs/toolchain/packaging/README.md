@@ -198,14 +198,13 @@ Older builds survive in the pacman caches, and in `pkgbuilds/BUILDLOG` by hash.
 
 ## 9. When Hyprland bumps
 
-Plugins are compiled against Hyprland's exact ABI.
-Both plugin packages carry `depends=('hyprland=<version>')`, so after a Hyprland upgrade pacman refuses to keep them until they are rebuilt.
-A stale plugin would crash the compositor at login, so the refusal is the point.
+Plugins are compiled against Hyprland's exact ABI, but both plugin packages carry an unversioned `depends=('hyprland')`, so a Hyprland upgrade never holds up `pacman -Syu`.
+Each package writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for` (one line, the pkgver without pkgrel), and `hyprland.lua` loads a plugin only while that equals `hl.version()`, the running Hyprland.
 
 ```sh
 dram update --check                          # shows hyprland pending
 # in pkgbuilds/hyprland-plugin-hyprfocus/PKGBUILD and pkgbuilds/hyprland-plugin-hyprtasking/PKGBUILD:
-#   pkgver=<new hyprland version>; depends=('hyprland=<new version>'); _commit=<per PIN>
+#   pkgver=<new hyprland version>; _commit=<per PIN>; for the same version rebuilt, raise pkgrel
 #   (hyprfocus: the hyprland-plugins commit the AUR hyprland-plugins package pins for that
 #    version; hyprtasking: the matching commit_pins row in upstream hyprpm.toml, or newer main)
 dram pkgs check hyprland-plugin-hyprfocus hyprland-plugin-hyprtasking
@@ -216,8 +215,10 @@ dram update                                  # hyprland and both plugins in one 
 
 Build before upgrading the host.
 The chroot gets the new Hyprland from the mirrors either way, and `dram update` then upgrades Hyprland and both plugins together.
-A host upgraded first loses the plugins to the conflict, Hyprland starts without them (`hyprland.lua` guards on `hl.plugin.<name>`), and the rebuilt packages bring them back.
-After login, `hyprctl plugin list` shows them.
+A host upgraded first keeps its old plugin packages, and from the next login Hyprland starts without them: one note on screen names each skipped plugin and the version it was built for, and the guarded blocks in `hyprland.lua` stay off.
+Until that login, the Hyprland already running keeps the plugins it has loaded.
+Once the rebuilt packages are installed, the next login loads them, and `hyprctl plugin list` shows them.
+When Arch rebuilds the same Hyprland version against a new minor release of hyprutils or another hypr library, the stamp still matches, but the plugin's own hash check refuses it with a red "Failed to load plugin" note: raise its `pkgrel` and build again.
 
 `hyprland.lua` loads both from `[dram]` with `hl.plugin.load("/usr/lib/hyprland/libhyprtasking.so")` and `…/libhyprfocus.so`.
 hyprpm left on 2026-10-06, and a host without `[dram]` runs without the plugins.

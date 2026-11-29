@@ -157,10 +157,52 @@ hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")   -- Java/Ghidra on XWayland: blank w
 -- hyprctl gets no permission here.
 -- Plugins come from our own signed [dram] repo as packages (pkgbuilds/hyprland-plugin-*,
 -- docs/toolchain/packaging/README.md): hl.plugin.load registers the .so, Hyprland loads it after the
--- config pass and re-runs the guarded plugin.* blocks below. hyprpm is retired;
--- a host without [dram] runs without the plugins (the blocks are guarded).
-hl.plugin.load("/usr/lib/hyprland/libhyprtasking.so")
-hl.plugin.load("/usr/lib/hyprland/libhyprfocus.so")
+-- config pass and re-runs the guarded plugin blocks below. hyprpm is retired.
+-- A plugin runs only on the Hyprland it was compiled against, and its package does not pin that
+-- version, so each one loads only while its build stamp (/usr/share/dram/hyprland-plugins/
+-- <package>.built-for, one line written at build time) equals hl.version(), the Hyprland running
+-- this file. A stale or unstamped plugin is skipped, with one note on screen, until its rebuilt
+-- package is installed and the next login; a host without the package runs without it, silently.
+-- One this compositor already runs stays registered, so a reload after dram update has replaced
+-- its package does not unload it.
+-- hl.get_loaded_plugins() names them "Hyprtasking" and "hyprfocus".
+local function pluginLoaded(name)
+  for _, p in ipairs(type(hl.get_loaded_plugins) == "function" and hl.get_loaded_plugins() or {}) do
+    if type(p.name) == "string" and p.name:lower() == name then return true end
+  end
+  return false
+end
+do
+  local running = type(hl.version) == "function" and hl.version() or nil
+  local skipped = {}
+  for _, name in ipairs({ "hyprtasking", "hyprfocus" }) do
+    local so = "/usr/lib/hyprland/lib" .. name .. ".so"
+    if exists(so) then
+      local built
+      local f = io.open("/usr/share/dram/hyprland-plugins/hyprland-plugin-" .. name .. ".built-for")
+      if f then built = (f:read("*l") or ""):match("^%s*(.-)%s*$"); f:close() end
+      if pluginLoaded(name) or (running ~= nil and built == running) then
+        hl.plugin.load(so)
+      elseif built ~= nil and built ~= "" then
+        skipped[#skipped + 1] = name .. " built for " .. built
+      else
+        skipped[#skipped + 1] = name .. " has no build stamp"
+      end
+    end
+  end
+  if #skipped > 0 then
+    local text = "Plugins skipped, Hyprland is " .. (running or "unknown") .. ": "
+      .. table.concat(skipped, ", ") .. " - rebuild with dram pkgs build"
+    -- once on screen: a reload while it shows (another plugin's load triggers one) adds no copy;
+    -- pcall, so a change in the notification API never stops the rest of this file
+    pcall(function()
+      for _, n in ipairs(hl.notification.get()) do
+        if n:get_text() == text then return end
+      end
+      hl.notification.create({ text = text, timeout = 10000, icon = "warning" })
+    end)
+  end
+end
 
 -- silence the update-news popup on version bumps and the twice-yearly donation nag
 hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
@@ -448,12 +490,13 @@ local function whenScrolling(scrollingDsp, otherDsp)
 end
 
 -- hyprtasking overview, guarded: plugins are loaded by hl.plugin.load AFTER
--- the config, and may be absent entirely (package hyprland-plugin-hyprtasking).
+-- the config, may be skipped as built for another Hyprland, and may be absent
+-- entirely (package hyprland-plugin-hyprtasking).
 local function overviewToggle()
   if hl.plugin ~= nil and hl.plugin.hyprtasking ~= nil then
     hl.plugin.hyprtasking.toggle("cursor")
   else
-    hl.notification.create({ text = "hyprtasking is not loaded - pacman -S hyprland-plugin-hyprtasking", timeout = 4000 })
+    hl.notification.create({ text = "hyprtasking is not loaded - install or rebuild hyprland-plugin-hyprtasking", timeout = 4000 })
   end
 end
 

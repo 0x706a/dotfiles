@@ -2,5 +2,7 @@ hyprland-plugin-hyprtasking — how to re-pin (after a hyprland package bump, or
   1. https://raw.githubusercontent.com/raybbian/hyprtasking/main/hyprpm.toml → commit_pins: the row whose
      first column is the new Hyprland commit (git -C /usr/src/hyprland? no: `hyprctl version` prints it)
      gives the hyprtasking commit known to build against it. Newer main may also work (we run ahead now).
-  2. _commit = that sha; pkgver = the Hyprland version; depends=('hyprland=<that version>'); pkgrel=1.
-  3. dram pkgs build hyprland-plugin-hyprtasking; after install, `hyprctl plugin list` must show it.
+  2. _commit = that sha; pkgver = the Hyprland version; pkgrel=1. depends stays unversioned: the build
+     stamp (package()) records the Hyprland it was built against. A hyprland pkgrel-only bump (same
+     version, rebuilt against new libraries) needs a rebuild too: raise pkgrel, or pacman keeps the old build.
+  3. dram pkgs build hyprland-plugin-hyprtasking; after install and a new login, `hyprctl plugin list` must show it.

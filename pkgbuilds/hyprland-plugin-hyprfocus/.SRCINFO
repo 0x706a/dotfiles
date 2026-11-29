@@ -1,13 +1,13 @@
 pkgbase = hyprland-plugin-hyprfocus
 	pkgdesc = A Hyprland plugin that adds a flashfocus
 	pkgver = 0.57.2
-	pkgrel = 1.1
+	pkgrel = 1.2
 	url = https://github.com/hyprwm/hyprland-plugins
 	arch = x86_64
 	license = BSD
 	makedepends = git
 	makedepends = hyprland
-	depends = hyprland=0.57.2
+	depends = hyprland
 	source = hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#commit=d2427d4d15b36df40468f5a58bbd67cdba19835d
 	sha256sums = SKIP
 

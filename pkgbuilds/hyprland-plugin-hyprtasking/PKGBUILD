@@ -1,22 +1,42 @@
 # shellcheck disable=SC2034,SC2154,SC2164,SC2206
 # [dram] own package (no AUR upstream, see UPSTREAM) on the hyprland-plugins template; review in
-# REVIEW.md. Rebuild + bump `depends` whenever the hyprland package changes (docs/toolchain/packaging/README.md §9).
+# REVIEW.md. Rebuild whenever the hyprland package changes (docs/toolchain/packaging/README.md §9).
 pkgname=hyprland-plugin-hyprtasking
-# pkgver tracks the Hyprland ABI it is built for (same convention as the AUR hyprland-plugins);
-# the plugin's own revision is _commit below (hyprtasking has no release tags).
+# pkgver names the Hyprland release _commit below was chosen for (same convention as the AUR
+# hyprland-plugins); the build stamp records the one it was compiled against. The plugin's own
+# revision is _commit (hyprtasking has no release tags).
 pkgver=0.57.2
-pkgrel=1
+pkgrel=2
 pkgdesc='A Hyprland plugin that adds a workspace overview (grid of every workspace, drag windows between them)'
 arch=('x86_64')
 url='https://github.com/raybbian/hyprtasking'
 license=('BSD-3-Clause')
-# exact match: a plugin is ABI-bound to the Hyprland build it was compiled against
-depends=('hyprland=0.57.2')
+# unversioned: a plugin is bound to the Hyprland build it was compiled against, so the package
+# records that version in a build stamp (package() below) and hyprland.lua loads the plugin only
+# while the running Hyprland matches it; a pin here would hold back every pacman -Syu instead
+depends=('hyprland')
 makedepends=('git' 'meson' 'hyprland')
 options=('!lto')
 _commit=04d2365d37f032af537b8d5c55efbfe15f01adc7 # 2026-11-10 "Merge pull request #140 … hyprland-0.57"
 source=("hyprtasking::git+https://github.com/raybbian/hyprtasking#commit=$_commit")
 sha256sums=('SKIP') # git checkout pinned by commit above
+
+# The build stamp: the Hyprland this plugin is compiled against. hyprland.pc's Version is the
+# string hl.version() returns in the running compositor, and it must equal the hyprland package's
+# pkgver (no epoch, no pkgrel), so the stamp reads the same against either; the build stops if they differ.
+_hyprland_built_for() {
+  local pc q
+  pc="$(pkg-config --modversion hyprland)" || return 1
+  q="$(pacman -Q hyprland)" || return 1
+  q="${q#hyprland }"
+  q="${q#*:}"
+  q="${q%-*}"
+  if [ -z "$pc" ] || [ "$pc" != "$q" ]; then
+    echo "hyprland.pc says '$pc' but the hyprland package is '$q': no build stamp" >&2
+    return 1
+  fi
+  printf '%s\n' "$pc"
+}
 
 build() {
   # hyprtasking's meson.build resolves the compositor headers through `dependency('hyprland')`
@@ -28,4 +48,6 @@ build() {
 package() {
   install -Dm755 build/libhyprtasking.so "$pkgdir/usr/lib/hyprland/libhyprtasking.so"
   install -Dm644 hyprtasking/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -d "$pkgdir/usr/share/dram/hyprland-plugins"
+  _hyprland_built_for >"$pkgdir/usr/share/dram/hyprland-plugins/$pkgname.built-for"
 }

@@ -96,7 +96,8 @@ The rules that follow from it:
 - Signing keys ride along.
   When upstream signs its release, the public key lives in `pkgbuilds/<name>/keys/pgp/<fpr>.asc`, so makepkg imports it and the chroot needs no keyserver.
   As of 2026-10-13 `game-devices-udev` is the one package that does.
-- The Hyprland plugins are bound to Hyprland's ABI: they carry `depends=('hyprland=<version>')`, and a Hyprland bump means rebuilding both (§9 of the runbook).
+- The Hyprland plugins are bound to Hyprland's ABI, but their `depends=('hyprland')` names no version, so a Hyprland bump never blocks `pacman -Syu`.
+  Each package writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for`, `hyprland.lua` loads a plugin only while that equals the running Hyprland, and a Hyprland bump means rebuilding both (§9 of the runbook).
 - An ex-official package comes from Arch's own repo, not from whoever adopted the name in the AUR.
   That is the last official PKGBUILD from `gitlab.archlinux.org/archlinux/packaging/packages/<name>`, at the tag the host had installed.
   `UPSTREAM` says `arch:<gitlab path> <commit> <date>`, and bumps are by hand per `PIN`.

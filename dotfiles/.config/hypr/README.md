@@ -27,8 +27,9 @@ The lock screen is the quote wallpaper under a large Fraunces clock and one acce
 - The programs under [Autostart](#autostart), and the programs the keys run, which the [keybinds](../../../docs/design/shell-and-bars/keybinds.md) page lists.
   A key or an autostart line whose program is missing has no effect.
 - The seven scripts under [Helper scripts](#helper-scripts), from `dotfiles/.local/bin/`.
-- Optionally the plugins hyprtasking and hyprfocus, built for Hyprland 0.56.2 as `/usr/lib/hyprland/libhyprtasking.so` and `/usr/lib/hyprland/libhyprfocus.so`.
-  The `[dram]` repo I build has them as `hyprland-plugin-hyprtasking` and `hyprland-plugin-hyprfocus`.
+- Optionally the plugins hyprtasking and hyprfocus, as `/usr/lib/hyprland/libhyprtasking.so` and `/usr/lib/hyprland/libhyprfocus.so`.
+  The `[dram]` repo I build has them as `hyprland-plugin-hyprtasking` and `hyprland-plugin-hyprfocus`, and each package writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<package>.built-for`.
+  `hyprland.lua` loads a plugin only while that file names the running Hyprland, and otherwise skips it with one note on screen.
 - Not needed: Nix, Home Manager or `dram`.
 
 ## Copy it alone
@@ -65,7 +66,8 @@ The lock screen is the quote wallpaper under a large Fraunces clock and one acce
    To decide yourself, write `return { laptop = false, roles = {} }` into that file.
    `"gaming"` in `roles` starts Steam at login on a desktop and adds SUPER+CTRL+G, and `"creator"` adds the recording and zoom keys.
 6. Delete what you don't have.
-   Without the plugins, delete the two `hl.plugin.load` lines.
+   Without the plugins, nothing needs deleting: `hyprland.lua` skips a plugin whose `.so` is missing, without a note.
+   A plugin you build yourself loads once you write the Hyprland version it was built against, the number after `Hyprland` in `hyprctl version`, to `/usr/share/dram/hyprland-plugins/hyprland-plugin-<name>.built-for`.
    The first autostart line starts `hyprland-session.target`, a user unit that `modules/desktop.nix` defines in this repo.
    Delete that line, or save this as `~/.config/systemd/user/hyprland-session.target`:
 

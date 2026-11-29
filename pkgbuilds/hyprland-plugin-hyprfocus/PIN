@@ -2,7 +2,10 @@ hyprland-plugin-hyprfocus — how to re-pin (after a hyprland package bump)
   1. Find the hyprland-plugins commit that matches the new Hyprland: the AUR hyprland-plugins PKGBUILD
      (dram pkgs update shows it) or https://github.com/hyprwm/hyprland-plugins/commits (look for
      "chase hyprland" / the tag matching the Hyprland release).
-  2. _commit = that sha; pkgver = the Hyprland version; depends=('hyprland=<that version>');
-     pkgrel = the AUR's or 1.
+  2. _commit = that sha; pkgver = the Hyprland version; pkgrel = the AUR's or 1. depends stays
+     unversioned: the build stamp (package()) records the Hyprland it was built against.
+     A hyprland pkgrel-only bump (same version, rebuilt against new libraries) needs a rebuild too:
+     raise pkgrel, or pacman keeps the old build.
   3. Rebuild (dram pkgs build hyprland-plugin-hyprfocus) — the chroot pulls the current hyprland from the
-     mirrors; if the mirrors are ahead of your host, update the host first or the package will not install.
+     mirrors; if the mirrors are ahead of your host, update the host first, or hyprland.lua skips the
+     plugin (its stamp names a Hyprland the host does not run yet) until it does.
