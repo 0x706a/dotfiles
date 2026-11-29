@@ -64,9 +64,3 @@ What `dram harvest` writes into those directories is in [inventory/README.md](..
 | [0030](../../decisions/0030-mac-user-layer.md) | The Mac takes the hosts' terminal through Home Manager alone, after macOS 27 | accepted 2026-11-28 |
 
 The smaller decisions behind each division are rows of the [decision log](../../decisions/log.md).
-
-## Open
-
-- lantern: the reinstall from this repo (2026-10-13).
-- campfire: not installed (2026-10-13).
-- lodge: nix-darwin, if [decision 0018](../../decisions/0018-one-flake-every-machine.md) is accepted.

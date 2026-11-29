@@ -53,9 +53,3 @@ Every module, its job and the branch that documents it are listed in [modules/RE
 - Updates, releases and rolling back the user layer or the system: [chapter 4](../../records/handbook/04-update-version-rollback.md).
 - Adding or removing a package: [chapter 7](../../records/handbook/07-packages.md).
 - A host that won't boot or log in: [chapter 11](../../records/handbook/11-troubleshooting.md).
-
-## Status
-
-As of 2026-10-13: cabin runs Arch, reinstalled from a blank disk on 2026-10-11.
-The laptop that becomes lantern still runs its old install under the name panasonic, and `inventory/lantern/` holds that install's records until the reinstall.
-campfire is not installed.

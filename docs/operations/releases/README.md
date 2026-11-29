@@ -58,6 +58,7 @@ When only the documentation guards fail (`bin/check.sh` §6, §22 and §24), `CH
 A §24 finding is a private word in tracked text, which comes out before the commit leaves for GitHub.
 
 `CHANGELOG.md` holds the release notes, newest first, and `dram changelog` prints them on a host.
+A host runs the scripts of the build it checked out, so a page that moved on `master` reaches `dram`'s messages there only with the release that carries the move.
 
 ## The identity file
 
@@ -239,12 +240,3 @@ Since 2026-10-06 the packages that came from the AUR are vendored, reviewed and 
 
 Cutting a release and moving a host between channels are handbook [chapter 4](../../records/handbook/04-update-version-rollback.md), sections 8 and 9.
 Retiring or renaming a host, with `bin/forget-host.sh`, is [chapter 10](../../records/handbook/10-teardown.md) and [chapter 9](../../records/handbook/09-move-or-rename.md).
-
-## Status
-
-As of 2026-10-13:
-
-- The newest release is v2026.10.27, of 2026-10-12.
-- `bin/release.sh` writes section headings as `## vX — <date>` and groups commits by subject prefix.
-  Changelog groups by kind of change (added, changed, fixed, removed, security) are not built.
-- A host sees re-pointed documentation paths in `dram`'s messages only after the release that carries them.

@@ -99,7 +99,3 @@ On Arch, left Alt with left Shift, `SUPER+ALT+SPACE` or a click on `en`/`ru` in 
 ## Operating it
 
 Changing a face or a size, step by step: [handbook chapter 6](../../records/handbook/06-theme-and-look.md), "Fonts".
-
-## Status
-
-2026-10-13: nothing open.

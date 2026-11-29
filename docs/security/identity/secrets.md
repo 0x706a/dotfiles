@@ -107,9 +107,9 @@ Every earlier commit of `secrets/pj.yaml` stays readable with the forgotten host
 Destroying that key is the host's own step, `system/decommission.sh --execute --delete-age-key`, and it cannot be undone.
 The order of a teardown: [handbook chapter 10](../../records/handbook/10-teardown.md).
 
-## Status
+## Off on every host
 
-2026-10-13: sops-nix is off on every host (`secrets.enable = false` in each `modules/hosts/<host>.nix`).
+sops-nix is off on every host (`secrets.enable = false` in each `modules/hosts/<host>.nix`).
 The reinstalls of 2026-10-11 made new host keys, and `.sops.yaml` still names the keys of the installs before them.
 `secrets/pj.yaml` was last written on 2026-10-06, for those two host keys only; the primary YubiKey became a recipient in `.sops.yaml` later.
 To turn sops-nix back on, run the steps above from step 1; step 3 writes `pj.yaml` again from the passphrase in Proton Pass.

@@ -140,8 +140,3 @@ Where I learn from: Karpathy's *Zero to Hero*, then d2l.ai or fast.ai, the Huggi
 
 Adding or removing a package: [handbook chapter 7](../../records/handbook/07-packages.md).
 Giving a host a role: its host file's `roles` line, then `dram apply` ([decision 0009](../../../decisions/0009-roles-and-host-shape.md)).
-
-## Status
-
-As of 2026-10-13 the dev, sysadmin, docker and ml roles run on cabin, and dev and sysadmin on lantern.
-`ml-cuda` is on no host.

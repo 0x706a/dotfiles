@@ -47,7 +47,3 @@ Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps it
 
 Giving a host a profile: add its roles to the host file's `roles` line, push, and `dram apply` on the host ([handbook chapter 7](../../records/handbook/07-packages.md)).
 The first run of each role: [handbook chapter 2](../../records/handbook/02-first-login.md).
-
-## Status
-
-As of 2026-11-28 each profile in the table runs on the hosts it lists, except the recorder, which is not built; chat reaches cabin's Arch with its next `dram apply`.

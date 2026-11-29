@@ -193,7 +193,3 @@ Why two YubiKeys and what they open: [YubiKeys](../../security/identity/yubikeys
 
 The Mac holds the repo and the release tools, the way into the hosts, the `[dram]` carrier and the copies I keep.
 [Handbook chapter 10](../../records/handbook/10-teardown.md), "Retire only the Mac", moves each to another machine first.
-
-## Status
-
-As of 2026-11-28: lodge's Homebrew is declared in `packages/brew/Brewfile`, its user layer `pj@lodge` evaluates and waits for Nix after the macOS 27 upgrade, the rest of it is managed by hand, and its YubiKey setup is paused.

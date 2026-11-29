@@ -70,10 +70,3 @@ host:  dram update -> dram doctor
 | [0029](../../decisions/0029-cabin-four-disks.md) | cabin's nightly btrbk backups to its own SATA disk |
 | [D26](../../decisions/log.md#d26) | Nix on the Mac runs in a throwaway container under Colima |
 | [D47](../../decisions/log.md#d47), [D50](../../decisions/log.md#d50) | eva is never wiped; the old disks go once emptied |
-
-## Open
-
-- 2026-10-13: the repo has no remote, so CI has never run and the hosts receive everything from the Mac.
-- 2026-10-13: backups stay paused until the NAS, and the Crucial P2 still holds keepers to copy off.
-- 2026-11-28: cabin's btrbk is declared; its first run is by hand, and nothing backs up `/data/bulk`.
-- 2026-10-13: `bin/check.sh` §6 does not read pages under `docs/<directorate>/`.

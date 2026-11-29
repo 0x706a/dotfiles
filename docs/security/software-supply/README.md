@@ -43,20 +43,3 @@ The rules: [decision 0013](../../../decisions/0013-software-rules-and-waivers.md
 
 Adding or removing a package, and its register row: [handbook chapter 7](../../records/handbook/07-packages.md).
 Monthly: `bin/repro.sh` on a host, and the register's `pass-flag` rows and waivers that come due ([handbook chapter 3](../../records/handbook/03-cadence.md)).
-
-## Status
-
-Reviewed on 2026-10-06: nothing installed was malicious.
-Every cached AUR recipe equaled its upstream, `pacman -Qkk` showed no altered file, no build ran `curl | sh`, `eval`, base64 or `sudo`, and no name matched the incident patterns of 2025 and 2026.
-What changed since then, by date:
-
-| Date | Change |
-|---|---|
-| 2026-10-06 | the AUR helper's `SudoLoop` removed; Hyprland plugins became `[dram]` packages and hyprpm left; `[dram]` live on both hosts; Spotify through `spotify-launcher`; Vesktop and LocalSend from Flathub; sshd keys-only and the firewall on; `dram doctor --supply` and `bin/repro.sh` built |
-| 2026-10-07 | the CI actions pinned by commit, `shfmt` checked by checksum |
-| 2026-10-10 | the register and its check; paru off the hosts and out of `pkgbuilds/`; the Origin and Community failures swapped out ([D7](../../../decisions/log.md#d7), [D30](../../../decisions/log.md#d30)) |
-| 2026-10-11 | the reinstalls: a new `[dram]` signing key, `044DFA31C5CD72299A1460B56EF00BFB391BD348`; the 12 lib32 Wine libraries left `[dram]` ([D31](../../../decisions/log.md#d31)) |
-| 2026-10-12 | the Windows catalogue scored, its swaps and never-add rows in the register ([D61](../../../decisions/log.md#d61)) |
-| 2026-11-28 | the Windows rows left the register with Windows; `manual:` rows hold what no Arch list declares ([D225](../../../decisions/log.md#d225)) |
-
-Open since 2026-10-06: `proton-pass-bin` is pinned at 1.41.1 while Proton rolls it out in stages; bump it when 1.41 reaches every user.

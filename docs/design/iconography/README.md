@@ -46,7 +46,3 @@ The other 51 are rEFInd's own stock icons, mostly under CC-BY-SA-3.0, and [the r
 ## Operating it
 
 Changing the theme's colors: [handbook chapter 6](../../records/handbook/06-theme-and-look.md).
-
-## Status
-
-- 2026-10-13: the 512 px seal meant for `~/.face` on the Linux hosts is rendered, and nothing installs it.

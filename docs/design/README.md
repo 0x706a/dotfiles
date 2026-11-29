@@ -78,9 +78,3 @@ washi is the house theme: the boot chain's palette comes from it.
 | Each display runs at its highest refresh rate | 2026-10-12 | [log](../../decisions/log.md#d137) |
 | The PC's name in the corner of the boot screens | 2026-10-20 | [log](../../decisions/log.md#d215) |
 | The look leaves Windows and stays on Arch; GlazeWM withdrawn | 2026-11-28 | [log](../../decisions/log.md#d229) |
-
-## Open
-
-- 2026-10-07: contrast is not measured, and solarized-paper's accent waits on that (`bin/check-themes.py`).
-- 2026-10-13: `dotfiles/.config/qutebrowser/config.py` hard-codes Catppuccin Mocha and ignores `dram theme`.
-- 2026-10-13: no screenshots yet.

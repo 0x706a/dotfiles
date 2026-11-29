@@ -62,6 +62,7 @@ decisions/	records	decisions	-	decisions/README.md
 docs/README.md	records	-	chart	docs/README.md
 docs/map.tsv	records	-	chart	docs/README.md
 docs/catalogue.md	records	-	catalogue	docs/README.md
+docs/open.md	records	-	open	docs/open.md
 docs/records/	records	-	-	docs/records/README.md
 docs/records/changelog.md	records	changelog	-	docs/records/changelog.md
 docs/records/handbook/	records	handbook	-	docs/records/handbook/README.md

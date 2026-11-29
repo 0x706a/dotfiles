@@ -76,7 +76,7 @@ These hold for cabin's MSI board ([D73](../../../decisions/log.md#d73)):
 - The BIOS comes by M-Flash only: LVFS has nothing for this board.
 - **Never** "Load Defaults" or a Secure Boot mode change on a whim: the factory keys take mine out of db and stop Arch booting.
 - After any BIOS update or CMOS clear, boot Arch first, restore the preset, run `secureboot-setup.sh` again, then `secureboot-test.sh`.
-- IOMMU, SVM and NX on: decided, not yet set.
+- IOMMU, SVM and NX on: decided, and not set yet ([Open items](../../open.md)).
 
 ## When it breaks
 
@@ -88,18 +88,11 @@ These hold for cabin's MSI board ([D73](../../../decisions/log.md#d73)):
 
 More: [the boot chain](../../platforms/arch/boot-chain.md) and [handbook chapter 11](../../records/handbook/11-troubleshooting.md).
 
-## Open decisions
+## Custody of the keys
 
-Each was raised on 2026-10-12, waits on me, and since 2026-11-28 concerns Arch alone ([D226](../../../decisions/log.md#d226)).
-Until it is ruled, nothing changes the variable it names.
-
-| ID | Question | Recommendation |
-|---|---|---|
-| [D70](../../../decisions/log.md#d70), [D117](../../../decisions/log.md#d117) | keep dbx current from Arch, through efitools under a Community waiver, the BlackLotus revocations included ([D76](../../../decisions/log.md#d76))? | yes, after a preflight that checks every binary on the ESP and the TPM log's driver digests against the new list: db keeps Microsoft's CAs, so dbx is what keeps their revoked loaders out |
-| [D71](../../../decisions/log.md#d71) | the KEK: mine only, so only Arch can change db and dbx, or mine and Microsoft's? | open |
-| [D72](../../../decisions/log.md#d72) | `PK.key` and `KEK.key` offline, back only for a db or KEK change? | yes: daily signing needs only `db.key` |
-
-Memory Integrity, BitLocker and HackBGRT on Windows were withdrawn with it ([D74](../../../decisions/log.md#d74), [D75](../../../decisions/log.md#d75), [D90](../../../decisions/log.md#d90)).
+dbx, the KEK and where `PK.key` and `KEK.key` live wait on a ruling ([decision 0024](../../../decisions/0024-secure-boot-custody.md)), and until then nothing changes them.
+db keeps Microsoft's CAs for the GPU's option ROM, so dbx is what keeps their revoked loaders out; daily signing needs only `db.key`.
+[Open items](../../open.md) has the trigger.
 
 ## Limits
 

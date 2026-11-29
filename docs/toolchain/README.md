@@ -83,9 +83,3 @@ Change the default in `modules/desktop.nix` and switch.
 | [0016](../../decisions/0016-emulation-set-and-flatpak.md) | an emulator set like EmuDeck's, from Flathub where Arch has none |
 
 The [decision log](../../decisions/log.md) holds the smaller rulings, and each division page links the rows it relies on.
-
-## Open
-
-- 2026-10-13: the recorder (campfire) is not built, so the recording role runs nowhere ([Creator](profiles/creator.md)).
-- 2026-10-13: Gaming Mode's gamescope session stays experimental until cabin's hardware test passes ([Gaming](profiles/gaming.md)).
-- 2026-10-13: sane-airscan and unpaper wait for an Origin ruling ([Office](profiles/office.md)).

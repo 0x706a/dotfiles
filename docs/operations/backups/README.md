@@ -238,18 +238,3 @@ On the Mac, `bin/forget-host.sh <host>` removes the host's files from the repo, 
 ## Operating it
 
 Backup and restore are handbook [chapter 5](../../records/handbook/05-backup-restore.md), and the secrets behind them [chapter 8](../../records/handbook/08-secrets.md).
-
-## Status
-
-As of 2026-11-28:
-
-- cabin's btrbk is declared, with its first run by hand still to come; nothing was backed up between 2026-10-11 and that run.
-- `/data/bulk`, with the files kept from cabin's Windows in `archive/cabin-win-2026-11-28/`, is in no backup: copy that archive to eva.
-
-As of 2026-10-13:
-
-- No host runs borgmatic, and the Mac's pull job is unloaded until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)).
-- The Crucial P2 still holds keepers to copy off before it becomes a Borg target.
-- borg was not installed on the Mac when last checked on 2026-10-10, so the Mac's copies have not been test-restored there.
-- The Mac had no Time Machine destination when checked on 2026-10-07, so a copy on the Mac survives the Mac only on an external disk.
-- `dram backup check` follows borgmatic's two-week cadence, and `borgmatic check --force` forces one.

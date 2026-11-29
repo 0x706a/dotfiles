@@ -33,10 +33,3 @@ DNS, IPv6 and TLS are not the cause, and every other Arch service answers: the m
 The likeliest cause is a ban of the home WAN address at Arch's front end; a test from a phone's hotspot, then the gateway's threat filter, would settle it.
 What it costs: reflector cannot fetch the mirror status, so `install/mirrorlist` ships a fixed list and reflector's failure is not fatal; and Arch's news is read from another network before a big update.
 `arch-audit` and `pacman-key` keep working.
-
-## Status
-
-2026-10-13: cabin's default-deny was ruled on 2026-10-12, together with Steam Remote Play's opening to the LAN ([Firewall](firewall.md)).
-`harden.sh` is an `ask` hook of `dram apply`, so it changes a host only after a yes at that host's terminal.
-On a host where it has run, `sudo nft list ruleset | grep 'policy drop'` shows two chains, and `dram doctor --supply` reports sshd keys-only and nftables loaded.
-Each host's record under `inventory/` says where it has run.

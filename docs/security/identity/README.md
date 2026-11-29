@@ -28,10 +28,3 @@ Enrolling a key and the first login with it: [handbook chapter 2](../../records/
 Keeping and adding a secret: [handbook chapter 8](../../records/handbook/08-secrets.md).
 A lost key and the break-glass: [YubiKeys](yubikeys.md).
 Removing a host's key and recipient: [handbook chapter 10](../../records/handbook/10-teardown.md).
-
-## Status
-
-2026-10-13: the Arch hosts take keys-only SSH and the YubiKeys' keys.
-On cabin the primary key is enrolled for SSH and age; its pam-u2f line and the spare key come next, and until then `bin/check.sh` warns that `primary` is missing from `keys/pam-u2f.txt`.
-sops-nix is off on every host (`secrets.enable = false`): the reinstalls of 2026-10-11 made new host keys, which are not in `.sops.yaml` yet ([Secrets](secrets.md) has the way back).
-The Mac's use of the keys is paused ([D43](../../../decisions/log.md#d43)).

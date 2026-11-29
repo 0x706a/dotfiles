@@ -31,16 +31,3 @@ Firmware settings and the first enrolment: [handbook chapter 1](../../records/ha
 A host that will not boot: [handbook chapter 11](../../records/handbook/11-troubleshooting.md) and [the boot chain](../../platforms/arch/boot-chain.md).
 After a BIOS update, a CMOS clear or "Load Defaults": the [firmware rules](secure-boot.md#firmware-rules).
 `dram doctor --boot` checks the live state: Secure Boot enforcing, a UKI per kernel and `sbctl verify`.
-
-## Status
-
-2026-10-13: on cabin, Secure Boot is on with my keys, Microsoft's and MSI's, and the Secure Boot Preset is Maximum Security.
-`system/secureboot-test.sh` proved that an unsigned image on the internal disk and an unsigned USB stick are both refused (`inventory/cabin/README.md`).
-cabin's disks are not encrypted, and its fTPM holds nothing.
-Windows booted from its own ESP on cabin from 2026-10-12 ([D65](../../../decisions/log.md#d65)) until its disk was wiped on 2026-11-28; Microsoft's keys stay in db for the GPU's option ROM ([Secure Boot](secure-boot.md)).
-
-Open since 2026-10-12, each waiting on a decision, for Arch alone since 2026-11-28 ([Secure Boot](secure-boot.md#open-decisions) has the detail):
-
-- dbx from Arch, the BlackLotus revocations included, through efitools under a Community waiver ([D70](../../../decisions/log.md#d70), [D76](../../../decisions/log.md#d76), [D117](../../../decisions/log.md#d117)).
-- The KEK: mine only, or mine and Microsoft's ([D71](../../../decisions/log.md#d71)).
-- `PK.key` and `KEK.key` kept offline ([D72](../../../decisions/log.md#d72)).

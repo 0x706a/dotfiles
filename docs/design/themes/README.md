@@ -34,7 +34,3 @@ The typefaces are the same in every theme ([Typography](../typography/README.md)
 ## Operating it
 
 Switching, day and night, the wallpaper, adding a theme and changing one color everywhere: [handbook chapter 6](../../records/handbook/06-theme-and-look.md).
-
-## Status
-
-- 2026-10-07: contrast is not measured, and solarized-paper's OSD bar keeps a darker yellow than its accent until that is decided (`bin/check-themes.py`).

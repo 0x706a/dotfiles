@@ -64,11 +64,3 @@ Before a release: `bash bin/check.sh` on the Mac, which `bin/release.sh` runs ag
 On a host: `dram check`.
 Before a risky update on cabin, a kernel, systemd, NVIDIA or Hyprland jump or the first after a long absence: `tests/upgrade-rehearsal.sh`, as [handbook chapter 4](../../records/handbook/04-update-version-rollback.md) says.
 The tests' commands and run times are in [tests/README.md](../../../tests/README.md).
-
-## Status
-
-As of 2026-10-13:
-
-- The repo has no remote, so CI has never run.
-- `bin/check.sh` §6 checks backticked paths in `docs/*.md` and a few named pages; pages under `docs/<directorate>/` and links are not checked yet.
-- `docs/design/shell-and-bars/keybinds.md` has no `--check`.

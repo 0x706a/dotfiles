@@ -37,11 +37,3 @@ cabin is a desktop at home, and its disks stay unencrypted ([D3](../../decisions
 | [0019](../../decisions/0019-yubikeys.md) | Two YubiKeys for SSH, the second factor, secrets and lantern's disk | Identity |
 
 The smaller decisions are rows of the [decision log](../../decisions/log.md), each with its ID.
-
-## Open
-
-- 2026-10-13: on cabin, the primary YubiKey's pam-u2f line and the spare key are not enrolled yet (`inventory/cabin/README.md`).
-- 2026-10-12: Secure Boot custody on cabin is undecided: dbx from Arch, the KEK, `PK.key` and `KEK.key` offline ([D70](../../decisions/log.md#d70) to [D72](../../decisions/log.md#d72), [D117](../../decisions/log.md#d117); the Windows steps withdrawn, [D226](../../decisions/log.md#d226)). [Boot trust](boot-trust/README.md) lists them.
-- 2026-10-12: the work-mandated waiver class ([D128](../../decisions/log.md#d128)) is open.
-- 2026-10-11: the Mac and the YubiKeys are paused ([D43](../../decisions/log.md#d43)): lodge keeps its software key.
-- 2026-10-11: pam-u2f has had no release since 2025-03; its register row is re-checked monthly.
