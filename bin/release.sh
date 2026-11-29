@@ -14,7 +14,8 @@
 #   3. CHANGELOG.md gets a section at the top: the tag and the date, the summary,
 #      then the commits since the previous tag grouped Removed, Added, Changed,
 #      Fixed, Security by each commit's `Changelog:` trailer (no trailer: Changed;
-#      `Changelog: skip` leaves the commit out; docs/records/changelog.md)
+#      `Changelog: skip` leaves the commit out). Each entry is a commit's subject,
+#      `area: what changed`, so a subject says what a reader of the hosts would notice
 #   4. commit "release vX: <summary>", then `git tag -a vX -m "<summary>"`
 #   5. bin/push-host.sh <user>@<address> for every modules/hosts/*.nix that sets
 #      dram.address (tags ride in the bundle). A host on channel stable moves
@@ -193,7 +194,7 @@ COUNT="$(git rev-list --count $RANGE)"
 say "Release $TAG (previous: ${PREV:-none}; $COUNT commit(s))"
 
 # --- 3) the CHANGELOG section ----------------------------------------------------------
-# Keep a Changelog's groups (docs/records/changelog.md): a commit's `Changelog:` trailer
+# Keep a Changelog 1.1.0's groups (keepachangelog.com): a commit's `Changelog:` trailer
 # (added, changed, fixed, removed, security) picks its group, `Changelog: skip` leaves it
 # out, and a commit without the trailer is Changed. Removed comes first, so what went is
 # read before what came. The entry is the commit's subject. The first release (no
@@ -232,7 +233,8 @@ HEADER="# Changelog
 Release notes, newest first: one section per release tag, written by \`bin/release.sh\`
 from the commits since the previous tag. On a host \`dram changelog\` prints the latest
 section, \`dram changelog vX\` one release, \`dram changelog --since vX\` everything newer
-(\`docs/operations/releases/README.md\`). How a section is written: \`docs/records/changelog.md\`."
+(\`docs/operations/releases/README.md\`). A commit's \`Changelog:\` trailer picks its group,
+and \`bin/release.sh --help\` says how."
 if [ -f CHANGELOG.md ]; then
   INTRO="$(awk '/^## v/ { exit } { print }' CHANGELOG.md)"
   [ -n "$(printf '%s' "$INTRO" | tr -d '[:space:]')" ] || INTRO="$HEADER"

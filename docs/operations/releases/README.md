@@ -49,7 +49,7 @@ It runs these steps in order:
    A dry run evaluates nothing, so it needs neither, and says what a release would evaluate with.
 2. It computes the next tag for this month from the existing `v*` tags.
 3. It writes a section at the top of `CHANGELOG.md`: the tag, the date, the summary, and the commits since the previous tag.
-   The commits are grouped Removed, Added, Changed, Fixed and Security by each commit's `Changelog:` trailer; a commit without one is Changed, and `Changelog: skip` leaves it out ([Changelog](../../records/changelog.md)).
+   The commits are grouped Removed, Added, Changed, Fixed and Security by each commit's `Changelog:` trailer; a commit without one is Changed, and `Changelog: skip` leaves it out.
 4. It commits that file as `release vX: <summary>` and tags the commit, with the summary as the annotation.
 5. It runs `bin/push-host.sh <user>@<address>` for every `modules/hosts/*.nix` that sets `dram.address`.
 

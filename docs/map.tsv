@@ -46,7 +46,6 @@
 =operations/quality	Quality	docs/operations/quality/README.md
 =records	Office of Records	docs/records/README.md
 =records/decisions	Decisions	decisions/README.md
-=records/changelog	Changelog	docs/records/changelog.md
 =records/handbook	Handbook	docs/records/handbook/README.md
 
 # --- the catch-all: a path that only this row matches is unmapped ----------------------
@@ -57,13 +56,12 @@
 /LICENSE	records	-	license	docs/records/README.md
 LICENSES/	records	-	license	docs/records/README.md
 /REUSE.toml	records	-	license	docs/records/README.md
-/CHANGELOG.md	records	changelog	-	docs/records/changelog.md
+/CHANGELOG.md	records	-	changelog	CHANGELOG.md
 decisions/	records	decisions	-	decisions/README.md
 docs/README.md	records	-	chart	docs/README.md
 docs/map.tsv	records	-	chart	docs/README.md
 docs/open.md	records	-	open	docs/open.md
 docs/records/	records	-	-	docs/records/README.md
-docs/records/changelog.md	records	changelog	-	docs/records/changelog.md
 docs/records/handbook/	records	handbook	-	docs/records/handbook/README.md
 docs/history/	records	-	history	docs/history/README.md
 bin/check-docs.py	records	-	checks	docs/records/README.md

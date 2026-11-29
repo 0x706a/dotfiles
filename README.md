@@ -41,7 +41,7 @@ The pages follow an org chart, and [Organization](docs/README.md) explains the k
 | [Toolchain](docs/toolchain/README.md) | [Development](docs/toolchain/development/README.md) · [Packaging](docs/toolchain/packaging/README.md) · [Profiles](docs/toolchain/profiles/README.md) |
 | [Security](docs/security/README.md) | [Identity](docs/security/identity/README.md) · [Boot trust](docs/security/boot-trust/README.md) · [Network](docs/security/network/README.md) · [Software supply](docs/security/software-supply/README.md) |
 | [Operations](docs/operations/README.md) | [dram CLI](docs/operations/dram/README.md) · [Releases & pushes](docs/operations/releases/README.md) · [Backups](docs/operations/backups/README.md) · [Quality](docs/operations/quality/README.md) |
-| [Office of Records](docs/records/README.md) | [Decisions](decisions/README.md) · [Changelog](docs/records/changelog.md) · [Handbook](docs/records/handbook/README.md) |
+| [Office of Records](docs/records/README.md) | [Decisions](decisions/README.md) · [Handbook](docs/records/handbook/README.md) |
 <!-- /chart -->
 
 ### The folders

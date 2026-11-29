@@ -14,7 +14,7 @@ The chart arranges the pages only; the code stays where the flake, `dram`, the i
 | [Toolchain](toolchain/README.md) | [Development](toolchain/development/README.md) · [Packaging](toolchain/packaging/README.md) · [Profiles](toolchain/profiles/README.md) |
 | [Security](security/README.md) | [Identity](security/identity/README.md) · [Boot trust](security/boot-trust/README.md) · [Network](security/network/README.md) · [Software supply](security/software-supply/README.md) |
 | [Operations](operations/README.md) | [dram CLI](operations/dram/README.md) · [Releases & pushes](operations/releases/README.md) · [Backups](operations/backups/README.md) · [Quality](operations/quality/README.md) |
-| [Office of Records](records/README.md) | [Decisions](../decisions/README.md) · [Changelog](records/changelog.md) · [Handbook](records/handbook/README.md) |
+| [Office of Records](records/README.md) | [Decisions](../decisions/README.md) · [Handbook](records/handbook/README.md) |
 <!-- /chart -->
 
 ## Kinds of page

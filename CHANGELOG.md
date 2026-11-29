@@ -3,7 +3,7 @@
 Release notes, newest first: one section per release tag, written by `bin/release.sh`
 from the commits since the previous tag. On a host `dram changelog` prints the latest
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
-How a section is written: `docs/records/changelog.md`.
+A commit's `Changelog:` trailer picks its group, and `bin/release.sh --help` says how.
 
 ## v2026.11.2 (2026-11-28)
 

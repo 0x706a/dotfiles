@@ -8,7 +8,6 @@ It also keeps the pieces every other directorate relies on: the map that places 
 | Division | Covers |
 |---|---|
 | [Decisions](../../decisions/README.md) | the decision records and the [log](../../decisions/log.md) of every numbered decision |
-| [Changelog](changelog.md) | `CHANGELOG.md`, one section per release, and how a section is written |
 | [Handbook](handbook/README.md) | running a host, chapter by chapter, with real output and a "Done when" list |
 
 ## Shared pieces

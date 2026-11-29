@@ -401,7 +401,7 @@ The dry run on 2026-10-06, two commits after the first tag:
 ```
 
 That output is from 2026-10-06.
-Since 2026-10-13 the section's heading reads `## v2026.10.2 (2026-10-06)`, and its groups are Removed, Added, Changed, Fixed and Security, picked by each commit's `Changelog:` trailer; a commit without one is Changed (`docs/records/changelog.md`).
+Since 2026-10-13 the section's heading reads `## v2026.10.2 (2026-10-06)`, and its groups are Removed, Added, Changed, Fixed and Security, picked by each commit's `Changelog:` trailer; a commit without one is Changed (`bin/release.sh --help`).
 
 The real run, in order: the tree is clean and on `master`, `bash bin/check.sh`
 is green, and the flake evaluates, with
