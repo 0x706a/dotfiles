@@ -54,6 +54,11 @@
         "path": "./themes/letterpress-kanagawa-color-theme.json"
       },
       {
+        "label": "Letterpress — Paper Plane",
+        "uiTheme": "vs-dark",
+        "path": "./themes/letterpress-kraft-color-theme.json"
+      },
+      {
         "label": "Letterpress — Rob Roy",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-mountains-color-theme.json"

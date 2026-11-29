@@ -1,0 +1,11 @@
+/* Kraft — swaync palette (imported by swaync/style.css) */
+@define-color base     #3d2b1c;
+@define-color mantle   #35251a;
+@define-color crust    #2c1f15;
+@define-color text     #f3e4c8;
+@define-color subtext  #cdb796;
+@define-color surface0 #483424;
+@define-color surface1 #5a4231;
+@define-color blue     #8fa9b0;
+@define-color red      #f5705e;
+@define-color accent   #ff7f2a;   /* the ONE accent ink (Letterpress) */

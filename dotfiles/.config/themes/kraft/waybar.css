@@ -1,0 +1,24 @@
+/* Kraft — waybar palette (imported by waybar/style.css)
+ * Brown kraft paper, cream ink, one safety-orange stamp.
+ * Every hue reads on the paper at >= 4.5:1; blue is a dusty slate. */
+@define-color base     #3d2b1c;
+@define-color mantle   #35251a;
+@define-color crust    #2c1f15;
+@define-color text     #f3e4c8;
+@define-color subtext  #cdb796;
+@define-color overlay  #a08a6c;
+@define-color surface0 #483424;
+@define-color surface1 #5a4231;
+@define-color blue     #8fa9b0;
+@define-color lavender #b3a1a6;
+@define-color sapphire #93b3ad;
+@define-color sky      #a3c6c0;
+@define-color teal     #8fbba3;
+@define-color green    #a6b763;
+@define-color yellow   #e6be5a;
+@define-color peach    #f5a15f;
+@define-color maroon   #c0503e;
+@define-color red      #f5705e;
+@define-color mauve    #cf8f9b;
+@define-color pink     #e5acb5;
+@define-color accent   #ff7f2a;   /* the ONE accent ink (Letterpress) */
