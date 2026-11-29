@@ -870,7 +870,7 @@ see:    docs/records/handbook/07-packages.md, decisions/0009-roles-and-host-shap
 invoked by: by hand
 
 ```
-usage: check-register.py [--rollout] [--list]
+usage: check-register.py [--rollout] [--list] [--today YYYY-MM-DD]
 
 Checks packages/register.tsv, the machine-readable half of decisions/0013: every
 name this repo installs must carry a verdict against the three rules (FOSS,
@@ -890,7 +890,9 @@ be installed).
 
 Failures: a declared name with no row; an unknown verdict; a duplicate row; a
 waiver without a date or past its date; a declared name whose verdict is fail.
-Warnings: declared names still marked swap or pending (failures with --rollout,
+Warnings: each waiver whose date is 30 days away or less, with its date (from the
+day after it, the waiver fails every check, and so every release); declared
+names still marked swap or pending (failures with --rollout,
 run before a machine is rebuilt), and rows whose name nothing declares (fail rows
 excepted: they exist to forbid).
 The Windows names follow the same rules, and besides fail on: a list line that
@@ -904,6 +906,8 @@ Output lines start with FAIL, WARN or OK; bin/check.sh §15 runs this.
 
   --rollout     swap and pending (Arch names) are failures, not warnings
   --list        print every declared name with its source and verdict, then exit 0
+  --today D     check as of the day D (YYYY-MM-DD) instead of today: which waivers
+                lapse or are due by then (tests/register-waivers.sh)
   -h, --help    this text
 
 needs:  Python 3 (standard library); the repo's package lists and packages/register.tsv

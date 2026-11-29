@@ -18,7 +18,7 @@ What checks the repo before anything reaches a host.
 ## How the branches fit
 
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
-`bin/check.sh` runs the T0 tests itself, in sections 13, 16 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
+`bin/check.sh` runs the T0 tests itself, in sections 13, 15 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
 The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
 On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/render-windows.sh` starts it itself.
 
@@ -27,6 +27,7 @@ On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](..
 `bin/check-register.py` reads `packages/register.tsv`, the machine-readable half of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
 It collects the names this repo installs from the pacman lists, the `[dram]` install set, the Flatpak lists, the Nix user layer and the Windows lists.
 It fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver past its date, and a declared name whose verdict is `fail`.
+A waiver warns from 30 days before its date, listed with the date, so the day after it does not stop a release unannounced.
 Names still marked `swap` or `pending` warn, and fail with `--rollout`, which `CHECK_ROLLOUT=1` passes from `bin/check.sh`; set it before rebuilding a machine.
 A Windows row whose note starts `= <name> (Arch)` must carry that Arch row's verdict and date.
 The rules, the verdicts and the rulings themselves belong to [Software supply](../../security/software-supply/README.md).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""usage: check-register.py [--rollout] [--list]
+"""usage: check-register.py [--rollout] [--list] [--today YYYY-MM-DD]
 
 Checks packages/register.tsv, the machine-readable half of decisions/0013: every
 name this repo installs must carry a verdict against the three rules (FOSS,
@@ -19,7 +19,9 @@ be installed).
 
 Failures: a declared name with no row; an unknown verdict; a duplicate row; a
 waiver without a date or past its date; a declared name whose verdict is fail.
-Warnings: declared names still marked swap or pending (failures with --rollout,
+Warnings: each waiver whose date is 30 days away or less, with its date (from the
+day after it, the waiver fails every check, and so every release); declared
+names still marked swap or pending (failures with --rollout,
 run before a machine is rebuilt), and rows whose name nothing declares (fail rows
 excepted: they exist to forbid).
 The Windows names follow the same rules, and besides fail on: a list line that
@@ -33,6 +35,8 @@ Output lines start with FAIL, WARN or OK; bin/check.sh §15 runs this.
 
   --rollout     swap and pending (Arch names) are failures, not warnings
   --list        print every declared name with its source and verdict, then exit 0
+  --today D     check as of the day D (YYYY-MM-DD) instead of today: which waivers
+                lapse or are due by then (tests/register-waivers.sh)
   -h, --help    this text
 
 needs:  Python 3 (standard library); the repo's package lists and packages/register.tsv
@@ -53,6 +57,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTER = os.path.join(ROOT, "packages", "register.tsv")
 VERDICTS = ("pass", "pass-flag", "waiver", "swap", "pending", "fail")
+# a waiver warns this many days before its date, and fails from the day after it
+DUE_DAYS = 30
 NIX_WORDS = {"with", "pkgs", "lib", "optionals", "elem", "config", "dram", "roles", "in", "let", "inherit"}
 # a Windows name: winget's PackageIdentifier (two to eight dotted parts), a Microsoft Store
 # product id, or a lowercase name for what a Script unit installs or is installed by hand
@@ -305,15 +311,36 @@ def read_register(fails):
     return rows
 
 
+def due_soon(waivers, today):
+    # one line for the waivers whose date is DUE_DAYS away or less, grouped by date
+    dates = sorted({due for due, _ in waivers})
+    parts = []
+    for d in dates:
+        left = (d - today).days
+        when = "today" if left == 0 else "in 1 day" if left == 1 else "in %d days" % left
+        parts.append("%s (%s): %s" % (d.isoformat(), when, " ".join(sorted(n for due, n in waivers if due == d))))
+    return ("%d waiver(s) fall due within %d days — %s. Each fails every check, and so every release, from "
+            "the day after its date: re-check it (decisions/0013) and move its date or the package" % (
+                len(waivers), DUE_DAYS, "; ".join(parts)))
+
+
 def main():
     rollout = listing = False
-    for a in sys.argv[1:]:
+    today = datetime.date.today()
+    args = sys.argv[1:]
+    while args:
+        a = args.pop(0)
         if a in ("-h", "--help"):
             usage(0)
         elif a == "--rollout":
             rollout = True
         elif a == "--list":
             listing = True
+        elif a == "--today" and args:
+            try:
+                today = datetime.date.fromisoformat(args.pop(0))
+            except ValueError:
+                usage(2)
         else:
             usage(2)
     fails, warns = [], []
@@ -331,7 +358,6 @@ def main():
         for name, src in sorted(wnames.items(), key=lambda kv: kv[0].lower()):
             print("%-34s %-10s %s" % (name, rows.get(name, ("-",))[0], src))
         sys.exit(0)
-    today = datetime.date.today()
     missing = sorted(n for n in names if n not in rows)
     if missing:
         fails.append("%d declared name(s) without a register row: %s" % (len(missing), " ".join(
@@ -341,6 +367,7 @@ def main():
         verdict = rows.get(name, (None,))[0]
         if verdict in by:
             by[verdict].append(name)
+    soon, wsoon = [], []  # (date, name) of the waivers due within DUE_DAYS
     for name, (verdict, until, note, n) in sorted(rows.items()):
         if verdict == "waiver":
             f = wfails if is_windows(name) else fails
@@ -351,6 +378,12 @@ def main():
                 continue
             if due < today:
                 f.append("waiver for %s expired %s — re-check it (decisions/0013) and move the date or the package" % (name, until))
+            elif (due - today).days <= DUE_DAYS:
+                (wsoon if is_windows(name) else soon).append((due, name))
+    if soon:
+        warns.append(due_soon(soon, today))
+    if wsoon:
+        wwarns.append("Windows: " + due_soon(wsoon, today))
     if by["fail"]:
         fails.append("declared but forbidden (verdict fail): %s" % " ".join(
             "%s (%s)" % (n, names[n]) for n in by["fail"]))

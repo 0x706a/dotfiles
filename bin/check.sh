@@ -41,10 +41,12 @@
 #      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-kitty-tabs.py,
 #      gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py, gen-yazi-flavors.py)
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
-#      no forbidden name (bin/check-register.py, decisions/0013); swap/pending warn,
-#      and fail under CHECK_ROLLOUT=1 (set it before rebuilding a machine). Windows' lists
-#      (packages/winget/) too: every WinGetPackage unit in windows/build/<host>/*.winget is
-#      listed, and a "= <name> (Arch)" row keeps that Arch row's verdict and date
+#      no forbidden name (bin/check-register.py, decisions/0013); a waiver due within 30
+#      days, swap and pending warn, and swap/pending fail under CHECK_ROLLOUT=1 (set it
+#      before rebuilding a machine). Windows' lists (packages/winget/) too: every
+#      WinGetPackage unit in windows/build/<host>/*.winget is listed, and a "= <name>
+#      (Arch)" row keeps that Arch row's verdict and date; the waiver dates against a
+#      register of the test's own (tests/register-waivers.sh, T0)
 #  16. Gaming Mode switching (tests/gaming-switch.sh); hypr/*.lua parse
 #  17. recording: rec against a mock obs-websocket; dotfiles/obs/ holds no keys
 #  18. YubiKeys: keys/ssh.pub and keys/pam-u2f.txt formats, one label per key across
@@ -601,7 +603,7 @@ if [ "$stale" = 0 ]; then
 fi
 
 # --- 15) the software register: FOSS / Origin / Community verdicts (decisions/0013) ----
-sec "15. packages/register.tsv: every installed name has a verdict (bin/check-register.py)"
+sec "15. packages/register.tsv: every installed name has a verdict (bin/check-register.py); tests/register-waivers.sh (T0)"
 rargs=""
 [ "${CHECK_ROLLOUT:-0}" = 1 ] && rargs="--rollout"
 # shellcheck disable=SC2086 # rargs is empty or one flag
@@ -614,6 +616,13 @@ while IFS= read -r line; do
     ?*) fail "check-register.py: $line" ;;
   esac
 done <<<"$out"
+# the waiver dates: a warning 30 days ahead, a failure from the day after
+if out="$(bash tests/register-waivers.sh 2>&1)"; then
+  ok "$(tail -1 <<<"$out")"
+else
+  fail "tests/register-waivers.sh:"
+  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
+fi
 
 # --- 16) Gaming Mode switching and the Hyprland Lua configs (decisions/0012) ----------
 sec "16. Gaming Mode: tests/gaming-switch.sh (T0); hypr/*.lua parse"

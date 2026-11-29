@@ -3,7 +3,7 @@
 [Security](../README.md) › [Software supply](README.md) › Register
 
 `packages/register.tsv` holds one verdict per name this repo installs, against three rules: free software, no control from Russia or China, and a living community.
-`bin/check-register.py` fails the repo when an installed name has no verdict, when a waiver is past its date, or when a forbidden name is declared.
+`bin/check-register.py` fails the repo when an installed name has no verdict, when a waiver is past its date, or when a forbidden name is declared, and it warns from 30 days before a waiver's date.
 The rules and why they exist: [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
 
 | | |
@@ -34,7 +34,7 @@ Four TAB-separated columns: the name, the verdict, the re-check date of a waiver
 |---|---|---|
 | `pass` | passes all three rules | quiet |
 | `pass-flag` | Origin unclear, accepted by a ruling | quiet; re-checked at the monthly review |
-| `waiver` | fails a rule and stays, signed, with a re-check date | fails once the date has passed |
+| `waiver` | fails a rule and stays, signed, with a re-check date | warns from 30 days before the date, with the date; fails once the date has passed |
 | `swap` | decided to go; the note says what replaces it | warns; fails under `CHECK_ROLLOUT=1` |
 | `pending` | waits for a ruling | warns; fails under `CHECK_ROLLOUT=1` for an Arch name |
 | `fail` | forbidden: listed to block it | fails when anything declares it |
@@ -55,6 +55,7 @@ A name the register lists that nothing declares is a warning: drop the row, or m
 ## Waivers
 
 The register is the waiver register: each waived name has a row with its re-check date, and the checker fails an expired one.
+From 30 days before a date, every `bin/check.sh` warns with the waivers that fall due, listed by date, so a re-check is done before the day after the date, when the waiver would fail every check and with it every release.
 On 2026-10-19 the Arch side carries 13 waivers and the Windows side 9.
 
 | Waived | Rule failed | Scope | Signed | Re-check |
@@ -122,5 +123,6 @@ The Windows half reads `packages/winget/*.txt` and the WinGetPackage units of `w
 ## How it is checked
 
 `bin/check.sh` §15 runs `bin/check-register.py` and fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver without a date or past it, a declared name marked `fail`, a Windows twin that disagrees with its Arch row, and a WinGetPackage unit of a rendered Windows build whose package no list names.
+It warns on each waiver whose date is 30 days away or less; `python3 bin/check-register.py --today <YYYY-MM-DD>` shows what falls due or lapses by a given day, and `tests/register-waivers.sh` proves the 30 days and the day after against a register of its own.
 `CHECK_ROLLOUT=1 bash bin/check.sh`, run before a machine is rebuilt, turns the `swap` and `pending` warnings into failures.
 The monthly review re-checks every `pass-flag` row and every waiver whose date comes due.
