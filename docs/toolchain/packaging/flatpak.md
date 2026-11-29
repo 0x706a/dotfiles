@@ -2,16 +2,17 @@
 
 [Toolchain](../README.md) › [Packaging](README.md) › Flatpak
 
-Flatpak carries two kinds of app: vendor binaries I cannot build, where theming does not matter, and emulators whose Flathub publisher is verified as the upstream project.
+Flatpak is a second channel for apps with a window, beside pacman, and it carries two kinds of app.
+One is vendor binaries I cannot build, where theming does not matter; the other is emulators whose Flathub publisher is verified as the upstream project.
 Each runs in a sandbox with a least-privilege override, and sees only the folders its override names.
-Everything with a window still comes from pacman ([decision 0003](../../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md)); these are the exceptions.
+Everything else with a window still comes from pacman; these are the exceptions.
 
 | | |
 |---|---|
 | Code | `system/flatpak-setup.sh`, `packages/flatpak/<role>.txt`, `dotfiles/.local/share/flatpak/overrides/` |
 | Runs on | each Arch host with the desktop role; the emulators with the emulation role (cabin) |
 | Needs | `flatpak` and `xdg-desktop-portal-gtk` from `packages/roles/desktop.txt` |
-| Decided in | [decision 0016](../../../decisions/0016-emulation-set-and-flatpak.md), [D29](../../../decisions/log.md#d29) |
+| Decided in | [decision 0003](../../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md) for pacman first, [decision 0016](../../../decisions/0016-emulation-set-and-flatpak.md) and [D29](../../../decisions/log.md#d29) for the emulators, [D219](../../../decisions/log.md#d219) for Hytale's bundle |
 
 | App | Flathub id | Publisher | Replaced |
 |---|---|---|---|
@@ -25,7 +26,7 @@ Each emulator's override grants `/data/emulation` and removes host, home and rem
 
 Not Flatpak: LibreWolf (its profile, the keyring and extension IPC), VSCodium (Remote - SSH, the keyring, `~/git`), Steam (`pressure-vessel` is its own sandbox) and anything `dram-theme` themes.
 The Jagex Launcher stays a `[dram]` package: Flathub has no Jagex Launcher, as of 2026-10-06 ([Gaming](../profiles/gaming.md)).
-Hytale's launcher is the one Flatpak from outside Flathub: Hypixel's own bundle, pinned by sha256 and installed into the system installation by `hytale` ([Gaming](../profiles/gaming.md#hytale), [D219](../../../decisions/log.md#d219)).
+Hytale's launcher is the one Flatpak from outside Flathub: Hypixel's own bundle, pinned by sha256 and installed into the system installation by `hytale` ([Gaming](../profiles/gaming.md#hytale)).
 
 ## How it works
 
@@ -43,7 +44,8 @@ Flatpak merges both, the user copy wins, and the user copy is the one `git diff`
 
 ## Override policy
 
-The Flathub manifest's `finish-args` are the vendor's wish list, and the override file is my answer, in `flatpak-metadata(5)` format (`[Context]`, `[Session Bus Policy]`, `[System Bus Policy]`, `[Environment]`; `!x` removes a grant).
+The Flathub manifest's `finish-args` are the vendor's wish list, and the override file is my answer.
+It is in `flatpak-metadata(5)` format, with the sections `[Context]`, `[Session Bus Policy]`, `[System Bus Policy]` and `[Environment]`, where `!x` removes a grant.
 Each file starts with a header that lists what is kept, what is removed and what is never granted.
 
 | Rule | Why |
@@ -135,7 +137,8 @@ To add an app:
 [Handbook chapter 7](../../records/handbook/07-packages.md) has the same checklist with the commit.
 
 Flatpak updates sit outside pacman.
-`dram update` runs `sudo flatpak update -y --noninteractive` right after `pacman -Syu` when `flatpak` is installed; the apps are system-wide, so it needs the same sudo.
+`dram update` runs `sudo flatpak update -y --noninteractive` right after `pacman -Syu` when `flatpak` is installed.
+The apps are system-wide, so it needs the same sudo.
 By hand: `sudo flatpak update`.
 `flatpak remote-ls --updates` previews, and `flatpak uninstall --unused` drops orphaned runtimes.
 

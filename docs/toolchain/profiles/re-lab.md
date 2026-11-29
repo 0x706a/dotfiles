@@ -2,7 +2,8 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › Re-lab
 
-The tools to take apart console software and firmware, read and write flash chips, and watch buses, each scored against the three rules of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
+The reverse-engineering lab is the re-lab [role](../../glossary.md): the tools to take apart console software and firmware, read and write flash chips, and watch buses.
+Each tool is scored against [the software rules](../../glossary.md) of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
 
 | | |
 |---|---|
@@ -23,7 +24,7 @@ The tools to take apart console software and firmware, read and write flash chip
 | Instrumentation, symbolic execution | frida-tools 14.11.0, angr 10.0.3 | `uv tool`, per user |
 | Console loaders for Ghidra | GameCube and Wii (Cuyler36), the PS2's Emotion Engine (chaoticgd, built for 12.1.2), the PSP's Allegrex (kotcrab), each Apache-2.0 | per user |
 
-radare2 replaced Rizin and Cutter on 2026-10-10, when both failed the Origin rule ([D21](../../../decisions/log.md#d21)).
+radare2 replaced Rizin and Cutter on 2026-10-10, when both failed the Origin rule.
 Arch's `extra/cutter` is a TCP connection cutter, unrelated to Rizin's GUI.
 
 ## Use it
@@ -78,6 +79,4 @@ Do not add devkitPro's pacman repositories to a host: they put a third-party sig
 - *Hacking the Xbox* by Andrew Huang, which No Starch released free.
 
 Malware samples belong in a homelab VM, never on cabin.
-
-## Limits
 

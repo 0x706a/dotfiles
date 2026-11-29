@@ -2,21 +2,23 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › Gaming
 
-cabin is the gaming host: Steam with CS2, and OSRS through the Jagex Launcher, on Hyprland and an NVIDIA RTX 3080 Ti.
-Any host with the gaming role also gets Gaming Mode: SteamOS-style sessions in the ly login menu, and one way to move between them and the desktop.
+The gaming [role](../../glossary.md) makes a desktop a games machine too: Steam and the other launchers, controllers, and the compositor settings for games on Hyprland.
+Any host with it also gets Gaming Mode: SteamOS-style sessions in the ly login menu, and one way to move between them and the desktop.
+cabin is the gaming host, with an NVIDIA RTX 3080 Ti, Steam with CS2, and OSRS through the Jagex Launcher.
 
 | | |
 |---|---|
 | Code | `packages/roles/gaming.txt`, [`pkgbuilds/dram-gaming-mode/`](../../../pkgbuilds/dram-gaming-mode/README.md), `pkgbuilds/gamescope-session/`, `pkgbuilds/gamescope-session-steam/`, `modules/gaming.nix`, `dotfiles/.local/bin/battlenet`, `dotfiles/.local/bin/hytale`, `dotfiles/.config/hypr/gaming.lua`, `dotfiles/.config/gamemode.ini`, `system/gaming-setup.sh` |
 | Runs on | cabin and lantern |
 | Needs | Steam, gamescope, ly 1.4.1, polkit, a Vulkan GPU |
-| Decided in | [decision 0012](../../../decisions/0012-gaming-mode.md), [D19](../../../decisions/log.md#d19) |
+| Decided in | [decision 0012](../../../decisions/0012-gaming-mode.md), and the log rows in [Decisions](#decisions) |
 
 ## Packages
 
 `packages/roles/gaming.txt` installs `steam`, `gamemode` and `lib32-gamemode`, `mangohud` and `lib32-mangohud`, `gamescope`, `ntsync-autoload`, Wine with winetricks, Mono and Gecko, PrismLauncher, and umu-launcher.
 From `[dram]` it adds `gamescope-session`, `gamescope-session-steam`, `dram-gaming-mode`, `xpadneo-dkms`, `game-devices-udev`, `jagex-launcher` and `wowup-bin`; a `[dram]` name in a role list installs with that role only.
-`dotfiles/.config/gamemode.ini`, linked by `modules/gpu.nix` on an NVIDIA host, asks tuned-ppd for the performance profile and turns split-lock mitigation off for the game, because Source-engine titles trap on it.
+`dotfiles/.config/gamemode.ini`, linked by `modules/gpu.nix` on an NVIDIA host, asks tuned-ppd for the performance profile.
+It also turns split-lock mitigation off for the game, because Source-engine titles trap on it.
 It leaves the screensaver alone: `hyprland.lua` already has a fullscreen `idle_inhibit` rule.
 
 On a laptop, `SUPER+SHIFT+G` (`dotfiles/.local/bin/gamemode.sh`) is a compositor toggle that drops animations, blur and gaps for the Iris Xe.
@@ -33,8 +35,8 @@ A host whose `roles` list `"gaming"` gets three entries in the ly menu:
 | Gaming Mode (gamescope, experimental) | gamescope with Steam's Deck UI (`gamescope-session` and `gamescope-session-steam`, from OpenGamingCollective, pinned in `pkgbuilds/`) | the real SteamOS shape; experimental on NVIDIA |
 
 ly also lists Arch's own "Hyprland" and "Hyprland (uwsm-managed)".
-Desktop is the same compositor under its own name, because ly matches an autologin session by file name, `Name=` or `DesktopNames=`, and each Hyprland entry carries `DesktopNames=Hyprland`.
-A switch has to name a session nothing else can match.
+Desktop is the same compositor under its own name, so that a switch can name a session nothing else matches.
+ly matches an autologin session by file name, `Name=` or `DesktopNames=`, and each Hyprland entry carries `DesktopNames=Hyprland`.
 
 | From | How | Lands in |
 |---|---|---|
@@ -76,7 +78,12 @@ dram.gaming = {
 ```
 
 Each value is unset by default, and gamescope picks; cabin's values come from its hardware test.
-On NVIDIA, the fallbacks in order: `forceComposition = true` with HDR off, then the Hyprland Gaming Mode, then Big Picture inside the Desktop (`steam -gamepadui`), then a nested `gamescope -f -- %command%` as a game's launch option.
+On NVIDIA, the fallbacks in order:
+
+1. `forceComposition = true` with HDR off;
+2. the Hyprland Gaming Mode;
+3. Big Picture inside the Desktop (`steam -gamepadui`);
+4. a nested `gamescope -f -- %command%` as a game's launch option.
 
 ## Where the games live
 
@@ -97,9 +104,13 @@ Steam downloads a game's Vulkan pipeline cache (Fossilize; CS2's is 6.8 GB) and 
 Out of the box Steam does that only when a game starts, so each launch waits for hours, or skips it and stutters, and the next launch starts over.
 Three settings move the work into the background, once per game or driver update:
 
-- Steam › Settings › Downloads › Shader Pre-Caching: *Enable Shader Pre-caching* and *Allow background processing of Vulkan shaders* both on. Steam keeps the second in `~/.local/share/Steam/config/config.vdf` (`EnableShaderBackgroundProcessing`), and `dram doctor` checks it.
-- `modules/gaming.nix` writes `~/.local/share/Steam/steam_dev.cfg` at each switch: half the CPU threads for background processing (`unShaderBackgroundProcessingThreads`, 16 on cabin, where Steam's own default is a quarter), all of them when a launch waits (`unShaderHighPriorityProcessingThreads`). Steam reads it when it starts.
-- On a gaming desktop Steam starts minimized at login (`hyprland.lua`; not on a laptop), so the processing runs after each boot instead of at the first launch. The bar has no tray: open Steam from the launcher, which brings up the running one.
+- Steam › Settings › Downloads › Shader Pre-Caching: *Enable Shader Pre-caching* and *Allow background processing of Vulkan shaders* both on.
+  Steam keeps the second in `~/.local/share/Steam/config/config.vdf` (`EnableShaderBackgroundProcessing`), and `dram doctor` checks it.
+- `modules/gaming.nix` writes `~/.local/share/Steam/steam_dev.cfg` at each switch, and Steam reads it when it starts.
+  It gives background processing half the CPU threads (`unShaderBackgroundProcessingThreads`, 16 on cabin, where Steam's own default is a quarter).
+  It gives a launch that waits all of them (`unShaderHighPriorityProcessingThreads`).
+- On a gaming desktop Steam starts minimized at login (`hyprland.lua`; not on a laptop), so the processing runs after each boot instead of at the first launch.
+  The bar has no tray: open Steam from the launcher, which brings up the running one.
 
 The results stay in `steamapps/shadercache/<appid>/` in the game's library on `/data/games`, and the NVIDIA cache is capped at 10 GB with pruning off (`modules/gpu.nix`).
 A driver update makes Steam process again, in the background.
@@ -139,7 +150,7 @@ In the game: `fps_max 0` (or 400 and up), V-Sync off, NVIDIA Reflex on.
 | Setting | Value | Why |
 |---|---|---|
 | `general.allow_tearing` | `true` | lets `immediate` windows tear, for the lowest latency |
-| window rule `games-fullscreen` | `fullscreen + immediate` for `cs2` and `steam_app_*`, except the app ids `~/.config/dram/windowed-games.lua` returns (`return { "<appid>" }`, the host's own file, outside the repo) | real fullscreen, frames presented at once; a listed game keeps its own windowed setting, and the rule `games-windowed` floats it at 1920×1080, centred |
+| window rule `games-fullscreen` | `fullscreen + immediate` for `cs2` and `steam_app_*`, except the app ids `~/.config/dram/windowed-games.lua` returns (`return { "<appid>" }`, the host's own file, outside the repo) | real fullscreen, frames presented at once; a listed game keeps its own windowed setting, and the rule `games-windowed` floats it at 1920×1080, centered |
 | `misc:vrr` | `0`, the default | tearing wins over VRR here: Hyprland bounces between the two modes (discussion #13244) |
 | `render:direct_scanout` | `0`, the default | the 0.56 black-screen regression; to try: `direct_scanout = 2` with `render.quirks.skip_non_kms_dmabuf_formats = true`, reverted if fullscreen goes black |
 | `__GL_THREADED_OPTIMIZATIONS`, `__GL_SYNC_TO_VBLANK`, `__GL_YIELD` | not set | GL-only knobs; CS2 is Vulkan |
@@ -173,7 +184,7 @@ Flathub has no Jagex Launcher (checked 2026-10-06).
 
 ## World of Warcraft and Hearthstone
 
-Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../decisions/log.md#d217), [D218](../../../decisions/log.md#d218)), as cabin-win had them until Windows left on 2026-11-28.
+Set up on 2026-11-28, as cabin-win had them until Windows left that day.
 
 | Piece | Where | Detail |
 |---|---|---|
@@ -184,7 +195,7 @@ Set up on 2026-11-28 ([D216](../../../decisions/log.md#d216), [D217](../../../de
 
 ## Hytale
 
-Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); its register row is `manual:hytale` ([D225](../../../decisions/log.md#d225)).
+Set up on 2026-11-28; its register row is `manual:hytale`.
 
 | Piece | Where | Detail |
 |---|---|---|
@@ -197,19 +208,23 @@ Set up on 2026-11-28 ([D219](../../../decisions/log.md#d219)); its register row 
 
 ## Helldivers 2
 
-Steam installs it and Proton runs it ([D220](../../../decisions/log.md#d220)).
-Since patch 7.2.0 of 2026-10-20 its anti-cheat is Easy Anti-Cheat with Proton support on: under Proton that is a Linux library inside the game's own process, so no anti-cheat runs in the kernel.
+Steam installs it and Proton runs it.
+Since patch 7.2.0 of 2026-10-20 its anti-cheat is Easy Anti-Cheat with Proton support on.
+Under Proton that is a Linux library inside the game's own process, so no anti-cheat runs in the kernel.
 ProtonDB rates the game gold.
 
 ## On Windows
 
-cabin-win took the gaming role from its own winget list until Windows left cabin on 2026-11-28 ([D222](../../../decisions/log.md#d222)); the tag `windows-final` keeps that list.
-League of Legends, the Riot Client and Vanguard, Marvel Rivals and WARDOGS had left it on 2026-10-19 ([D149](../../../decisions/log.md#d149), [D151](../../../decisions/log.md#d151), [D207](../../../decisions/log.md#d207)), and their `fail` rows stay in the register, since Steam could bring them to Arch.
-Emulation stays on Arch ([D62](../../../decisions/log.md#d62)).
+cabin-win took the gaming role from its own winget list until Windows left cabin on 2026-11-28; the tag `windows-final` keeps that list.
+League of Legends, the Riot Client and Vanguard, Marvel Rivals and WARDOGS had left it on 2026-10-19.
+Their `fail` rows stay in [the register](../../security/software-supply/register.md#never-added), since Steam could bring them to Arch.
+Emulation stays on Arch.
 
 ## Opt-in, not installed
 
-- Proton-GE through ProtonUp-Qt (Flathub `net.davidotek.pupgui2`, an Origin pass): follow "To add an app" on the [Flatpak](../packaging/flatpak.md) page with a new gaming list in `packages/flatpak/` and a register row. CS2 is native and OSRS is Java, so neither needs it.
+- Proton-GE through ProtonUp-Qt (Flathub `net.davidotek.pupgui2`, an Origin pass).
+  To add it, follow "To add an app" on the [Flatpak](../packaging/flatpak.md) page, with a new gaming list in `packages/flatpak/` and a register row.
+  CS2 is native and OSRS is Java, so neither needs it.
 - Decky Loader: not used. It is a root daemon that patches Steam through its debug port.
 - steamos-manager: not used, so Steam's Bluetooth and update pages in the gamescope session show less than on a Deck. Updates come from `dram update`.
 
@@ -223,7 +238,8 @@ journalctl --user -b -u gamescope-session-plus@steam    # the gamescope session
 
 A switch that shows only the ly menu means the request was older than five minutes, or ly is not on tty2.
 The session menu is always there as the way back.
-If gamescope exits at once with "Failed to connect to wayland socket", it started nested in a dead session; `modules/gaming.nix` unsets the old display variables for its unit, so `dram switch` and log in again.
+If gamescope exits at once with "Failed to connect to wayland socket", it started nested in a dead session.
+`modules/gaming.nix` unsets the old display variables for its unit, so `dram switch` and log in again.
 
 ## Tests
 
@@ -238,3 +254,20 @@ If gamescope exits at once with "Failed to connect to wayland socket", it starte
   - VRR on the DP panel, and the second monitor in both modes
   - Xbox pads over USB and Bluetooth, a DualSense and a Switch Pro, after a reboot
   - the keyring after a switch
+
+## Decisions
+
+| Decision | Date | Log |
+|---|---|---|
+| ly offers the desktop and two Gaming Modes, Hyprland's the default | 2026-10-10 | [D19](../../../decisions/log.md#d19) |
+| Windows runs no emulators, Xenia Canary excepted | 2026-10-12 | [D62](../../../decisions/log.md#d62) |
+| League of Legends, the Riot Client and Vanguard leave cabin-win | 2026-10-19 | [D149](../../../decisions/log.md#d149) |
+| Marvel Rivals leaves cabin-win | 2026-10-19 | [D151](../../../decisions/log.md#d151) |
+| WARDOGS leaves cabin-win: its kernel anti-cheat fails the Origin rule | 2026-10-19 | [D207](../../../decisions/log.md#d207) |
+| Battle.net's waiver extends to cabin's Arch | 2026-11-28 | [D216](../../../decisions/log.md#d216) |
+| World of Warcraft add-ons through `wowup-bin` from `[dram]` | 2026-11-28 | [D217](../../../decisions/log.md#d217) |
+| Battle.net through umu-launcher, not Lutris | 2026-11-28 | [D218](../../../decisions/log.md#d218) |
+| Hytale's waiver extends to cabin's Arch, through Hypixel's Flatpak bundle | 2026-11-28 | [D219](../../../decisions/log.md#d219) |
+| Helldivers 2 on Proton keeps its waiver date, on new grounds | 2026-11-28 | [D220](../../../decisions/log.md#d220) |
+| Windows leaves cabin; the tag `windows-final` keeps its gaming list | 2026-11-28 | [D222](../../../decisions/log.md#d222) |
+| The register's `manual:` rows, `manual:hytale` among them | 2026-11-28 | [D225](../../../decisions/log.md#d225) |

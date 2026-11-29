@@ -2,14 +2,15 @@
 
 [Docs](../README.md) › Toolchain
 
-Toolchain is the software a machine runs on top of its base system: the developer's kit, the packages I build and sign myself, and the profiles a host takes for a job.
-An Arch host gets it through the roles in its host file (`modules/hosts/<host>.nix`), and `install/lib/roles.sh` turns each role into the package lists below.
+The toolchain is the software a machine runs on top of its base system: one app per everyday job, the developer's kit, and the tools for the jobs a host takes on, such as play or study.
+An Arch [host](../glossary.md) opts into it through the [roles](../glossary.md) in its host file, `modules/hosts/<host>.nix`, so a machine carries only what it is for.
+`install/lib/roles.sh` turns each role into its package lists, and the rules at the end of this page decide where each package comes from.
 
 | Topic | Covers |
 |---|---|
-| [Development](development/README.md) | the dev role: languages, VSCodium, rootless Podman, the homelab kit, local models |
-| [Packaging](packaging/README.md) | the signed `[dram]` repo, `pkgbuilds/`, the AUR policy, Flatpak |
-| [Profiles](#profiles) | office, college, re-lab, creator, gaming, emulation, chat |
+| [Development](development/README.md) | the dev roles: languages, VSCodium, rootless Podman, the homelab kit, local models |
+| [Packaging](packaging/README.md) | the signed [`[dram]` repo](../glossary.md), `pkgbuilds/`, the AUR policy, Flatpak |
+| [Profiles](#profiles) | the roles for a job: office, college, re-lab, creator, gaming, emulation, chat |
 
 ## The standard app set
 
@@ -34,9 +35,9 @@ The first run of each is a step in [handbook chapter 2](../records/handbook/02-f
 | Security keys | two YubiKeys | `extra` | `keys/`, `system/yubikey-setup.sh` ([Security](../security/README.md#identity)) |
 | Fonts | Fraunces, Literata, Monaspace, EB Garamond | `extra` and nixpkgs | `modules/desktop.nix` ([Typography](../design/typography/README.md)) |
 
-Each role adds its own tools on top: the [Development](development/README.md) page and each [profile](#profiles) list them.
+Each role adds its own tools on top: the [Development](development/README.md) page and each [role page](#profiles) list them.
 
-A few facts the table has no room for:
+Notes on the table:
 
 - Electron apps keep their secrets in gnome-keyring: VSCodium and Proton Pass start with `--password-store=gnome-libsecret`, set in their flags file and desktop entry.
 - ly unlocks the login keyring through PAM. Phase 3 of `install/bootstrap.sh` masks the `gnome-keyring-daemon` user units, so PAM owns the daemon, and `dram doctor` checks both.
@@ -66,10 +67,11 @@ Change the default in `modules/desktop.nix` and switch.
 
 ## Profiles
 
-A profile is what a machine is for beyond the desktop: work, study, making videos, play.
-Each one is one or more roles, so a host file's `roles` line says which profiles a machine has, and `dram apply` installs them ([decision 0009](../../decisions/0009-roles-and-host-shape.md)).
+A job a host takes on beyond the desktop, such as play, study or making videos, is one role or a pair of them.
+The folder `profiles/` holds one page per job, and each page names its roles.
+A host file's `roles` line says which jobs a machine has, and `dram apply` installs them.
 
-| Profile | For | Roles | Hosts | Page |
+| Job | For | Roles | Hosts | Page |
 |---|---|---|---|---|
 | Office | work | `office` | cabin, lantern | [Office](profiles/office.md) |
 | College | study | `college` | cabin, lantern | [College](profiles/college.md) |
@@ -79,38 +81,50 @@ Each one is one or more roles, so a host file's `roles` line says which profiles
 | Emulation | play | `emulation`, `dump-kit` | cabin; `dump-kit` on lantern too | [Emulation](profiles/emulation.md) |
 | Chat | play | `chat` | cabin, lantern | [below](#chat) |
 
-The [Development](development/README.md) roles (`dev`, `sysadmin`, `docker`, `ml`) and the `desktop` role sit under every profile, and `packages/roles/README.md` lists every role with its lists in each source.
-A role is a set of package lists with the same name, one per source: `packages/roles/<role>.txt` for pacman, `packages/flatpak/<role>.txt`, and `packages/uv/` for the re-lab tools.
-Some roles also have a setup script under `system/` that `dram apply` runs as a hook (`system/apply-hooks.tsv` names the role of each), and a Home Manager module under `modules/`.
-A role exists for Nix when its pacman list exists: `modules/options.nix` builds the list of valid roles from `packages/roles/*.txt`, and `bin/check.sh` §11 fails on a host that names a role without a list.
+Two kinds of role serve every job and are not in this table: the `desktop` role, with the app set above, and the [Development](development/README.md) roles (`dev`, `sysadmin`, `docker`, `ml`).
+`packages/roles/README.md` lists every role with its lists in each source.
 
-Giving a host a profile: add its roles to the host file's `roles` line, push, and `dram apply` on the host ([handbook chapter 7](../records/handbook/07-packages.md)).
+### How a role is built
+
+A role is a set of package lists with the same name, one per source: `packages/roles/<role>.txt` for pacman, `packages/flatpak/<role>.txt`, and `packages/uv/` for the re-lab tools.
+Some roles also have a setup script under `system/` that `dram apply` runs as a [hook](../glossary.md), and a Home Manager module under `modules/`.
+`system/apply-hooks.tsv` names the role of each hook.
+
+A role exists for Nix when its pacman list exists.
+`modules/options.nix` builds the list of valid roles from `packages/roles/*.txt`, and `bin/check.sh` §11 fails on a host that names a role without a list.
+
+Giving a host a role: add it to the host file's `roles` line, push, and `dram apply` on the host ([handbook chapter 7](../records/handbook/07-packages.md)).
 The first run of each role: [handbook chapter 2](../records/handbook/02-first-login.md).
 
 ### Chat
 
-Voice and IRC on each declarative build, the apps only, with no servers yet ([D45](../../decisions/log.md#d45)).
+The chat role is voice and IRC, the apps only, with no servers yet.
+On cabin and lantern since 2026-11-28, it installs Mumble and Halloy.
 
 | App | What | Where |
 |---|---|---|
 | Mumble 1.5 | voice, BSD-3-Clause | Arch from extra (`packages/roles/chat.txt`) |
 | Halloy | IRC with a window | Arch from extra |
 | WeeChat | IRC in a terminal | none: Arch's chat role left it out on 2026-11-28 |
-| TeamSpeak 3 | voice, under a waiver until 2027-10-12 ([D46](../../decisions/log.md#d46)) | none: it was Windows', which left on 2026-11-28 |
-| Vesktop | Discord | Arch from Flathub ([Flatpak](packaging/flatpak.md)) |
+| TeamSpeak 3 | voice, closed source | none: Windows had it under a waiver until Windows left on 2026-11-28, and the register has no row for it |
+| Vesktop | Discord | Arch from Flathub, with the desktop role ([Flatpak](packaging/flatpak.md)) |
 
 HexChat, irssi and Quassel fail the Community rule, and Srain fails Origin.
 Mumble's settings hold the client certificate, so they stay out of the repo.
-Arch's chat role, on cabin and lantern since 2026-11-28, is Mumble and Halloy; TeamSpeak 3 and WeeChat are not in it.
 Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps its own look until it follows the theme switcher.
 
 ## Rules
 
-- A program with a window or a GL context comes from pacman: an Arch repo, or `[dram]` for what the AUR carries. A pure command-line tool may come from nixpkgs, pinned by `flake.lock` ([decision 0003](../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md)).
-- No host runs an AUR helper. An AUR package is vendored into `pkgbuilds/`, built on cabin and signed ([decision 0005](../../decisions/0005-own-package-repo.md)), and `bin/check.sh` §12 checks every recipe.
-- Each installed name has a verdict in `packages/register.tsv` ([decision 0013](../../decisions/0013-software-rules-and-waivers.md)). `bin/check.sh` §15 fails on a name without one.
-- A name lives in one packages list. `bin/check.sh` §3 fails on a duplicate.
-- Flatpak carries only vendor binaries I cannot build and emulators whose Flathub publisher is the upstream project ([decision 0016](../../decisions/0016-emulation-set-and-flatpak.md)).
+- A program with a window or a GL context comes from pacman: an Arch repo, or `[dram]` for what the AUR carries.
+  On Arch a nixpkgs build cannot see the NVIDIA driver pacman installed.
+  A pure command-line tool may come from nixpkgs, pinned by `flake.lock`.
+- No host runs an AUR helper.
+  A helper built each package as my user with a warm sudo ticket, so any build step could escalate.
+  An AUR package is vendored into `pkgbuilds/`, built on cabin and signed, and `bin/check.sh` §12 checks every recipe.
+- Each installed name has a verdict in `packages/register.tsv`, under [the software rules](../glossary.md).
+  `bin/check.sh` §15 fails on a name without one.
+- A name lives in one packages list, and `bin/check.sh` §3 fails on a duplicate.
+- Flatpak carries only vendor binaries I cannot build and emulators whose Flathub publisher is the upstream project.
 
 ## Decisions
 
@@ -118,8 +132,12 @@ Mumble reads themes from `~/.local/share/Mumble/Mumble/Themes/`, but it keeps it
 |---|---|
 | [0003](../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md) | GUI and GL programs from pacman, not nixpkgs |
 | [0005](../../decisions/0005-own-package-repo.md) | a signed package repo of my own for everything that came from the AUR |
+| [0009](../../decisions/0009-roles-and-host-shape.md) | a host is a hostname, its detected hardware and a list of roles |
 | [0012](../../decisions/0012-gaming-mode.md) | two gaming modes at the login screen |
+| [0013](../../decisions/0013-software-rules-and-waivers.md) | every package passes three rules or carries a waiver |
 | [0015](../../decisions/0015-containers-podman.md) | rootless Podman by default, Docker by opt-in |
 | [0016](../../decisions/0016-emulation-set-and-flatpak.md) | an emulator set like EmuDeck's, from Flathub where Arch has none |
+| [D45](../../decisions/log.md#d45) | chat belongs on every declarative build, as the apps only |
+| [D46](../../decisions/log.md#d46) | TeamSpeak's waiver, which served the Windows build |
 
 The [decision log](../../decisions/log.md) holds the smaller rulings, and each topic page links the rows it relies on.

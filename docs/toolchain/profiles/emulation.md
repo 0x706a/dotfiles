@@ -2,8 +2,9 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › Emulation
 
-EmuDeck's choice of emulators and its folder layout, without EmuDeck's script, and only software that passes the FOSS, Origin and Community rules.
-The `emulation` role installs the emulators on cabin; the `dump-kit` role installs the disc tools on cabin and lantern, the machine with the disc drive.
+Emulation lets cabin play every major console from dumps of the consoles I own.
+It takes EmuDeck's choice of emulators and its folder layout, without EmuDeck's script, and only software that passes [the software rules](../../glossary.md).
+The `emulation` [role](../../glossary.md) installs the emulators on cabin; the `dump-kit` role installs the disc tools on cabin and lantern, the machine with the disc drive.
 
 | | |
 |---|---|
@@ -88,7 +89,7 @@ For a gamepad, keep Steam Input on unless an emulator maps the pad itself, as Do
 ## Your own consoles
 
 Each console I own needs its own route to the files an emulator wants and to the games.
-The cheapest and cleanest come first: PS2, then Wii and GameCube, PSP, Xbox, and the Switch Lite last, not planned ([D8](../../../decisions/log.md#d8)).
+The cheapest and cleanest come first: PS2, then Wii and GameCube, PSP, Xbox, and the Switch Lite last, not planned.
 
 | Console | Emulator | Needs from the console | Hardware beyond the console |
 |---|---|---|---|
@@ -109,7 +110,12 @@ PCSX2 (Flathub `net.pcsx2.PCSX2`, verified) needs the BIOS from your own PS2, be
 PS2 discs are unencrypted CDs and DVDs, so a normal PC drive reads them.
 
 To dump the BIOS, run homebrew on the PS2 once, then *biosdrain* writes it to a USB stick (MBR and FAT32) or over the network.
-Homebrew starts from FreeMcBoot on a memory card (about $15 pre-made, for fat and most slim models), from FreeDVDBoot on a burned DVD-R (free, for many slims and some fats), or from Fortuna or OpenTuna on slims.
+Homebrew starts from one of three places:
+
+- FreeMcBoot on a memory card, about $15 pre-made, for fat and most slim models;
+- FreeDVDBoot on a burned DVD-R, free, for many slims and some fats;
+- Fortuna or OpenTuna, on slims.
+
 Switch an installed modchip off first: it can corrupt the dump.
 biosdrain writes `.rom0`, `.rom1`, `.nvm` and others.
 Check them against the Redump SHA-1 list, copy them to `/data/emulation/bios/ps2`, and point PCSX2's BIOS folder there.
@@ -178,7 +184,7 @@ The files go to `/data/emulation/bios/xbox`, the games to `/data/emulation/roms/
 
 No software exploit exists for the Lite (Mariko).
 It needs a Picofly modchip soldered to the board, then Atmosphère and hekate, Lockpick_RCM for `prod.keys`, and nxdumptool for games and firmware.
-On 2026-10-10 I decided against a modchip ([D8](../../../decisions/log.md#d8)), so no Switch emulator is installed.
+On 2026-10-10 I decided against a modchip, so no Switch emulator is installed.
 Each current one (Eden, Ryubing, Citron NEO) was named in Nintendo's 2026 DMCA notices, their Origin is unclear, and Picofly's firmware license could not be confirmed.
 If that changes, the decision comes back with a waiver row.
 **Never** download keys or firmware: they must come from your own console.
@@ -186,5 +192,7 @@ If that changes, the decision comes back with a waiver row.
 ## Keep the irreplaceable files
 
 BIOS images, keys and dumps unique to a console (a PS2's `nvm`, an Xbox's MCPX ROM, a Wii's NAND backup) cannot be dumped again if the console dies.
-On cabin, btrbk copies `/data/emulation` to the backup disk every night, but in the same box ([Backups](../../operations/backups/README.md)), and host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so copy `/data/emulation/bios` and each console's NAND and keys backup to the offline drive yourself.
+On cabin, btrbk copies `/data/emulation` to the backup disk every night, but in the same box ([Backups](../../operations/backups/README.md)).
+Host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)).
+So copy `/data/emulation/bios` and each console's NAND and keys backup to the offline drive yourself.
 **Never** put them in git or any shared place.

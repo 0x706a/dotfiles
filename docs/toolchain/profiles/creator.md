@@ -2,7 +2,8 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › Creator
 
-Recording tutorials takes two machines: cabin is what's on screen, and the recorder records it from a capture card.
+The creator and recording [roles](../../glossary.md) are for making tutorial videos, and they use two machines.
+cabin is what's on screen, and the recorder, campfire, records it from a capture card.
 Nothing of the recording runs on cabin's GPU, CPU or compositor, so it works the same in the Desktop and in both Gaming Modes.
 
 | | |
@@ -30,11 +31,16 @@ recorder: webcam + mic ──► OBS "Recorder": MKV, 4 tracks
           T1 mix · T2 raw mic · T3 cabin audio · T4 webcam mic
 ```
 
-- The card is an Elgato Game Capture 4K X (UVC, no driver), on a 10 Gbps rear port. On `linux-lts` 6.18, check that its quirk is in: `cat /sys/bus/usb/devices/<dev>/quirks` shows `0x20000`, and `lsusb -t` shows `10000M` and `Driver=uvcvideo`.
+- The card is an Elgato Game Capture 4K X (UVC, no driver), on a 10 Gbps rear port.
+  On `linux-lts` 6.18, check that its quirk is in: `cat /sys/bus/usb/devices/<dev>/quirks` shows `0x20000`, and `lsusb -t` shows `10000M` and `Driver=uvcvideo`.
 - Only the monitor in series with the card is captured, so tutorial work stays on that monitor.
-- `SUPER+CTRL+R` runs `rec toggle`. It starts or stops OBS on the recorder over obs-websocket, because OBS has no global hotkeys on Wayland. It also starts or stops the local `gpu-screen-recorder` spare on cabin, so a failed take on the card still has a copy. `rec status` says what is running.
+- `SUPER+CTRL+R` runs `rec toggle`.
+  It starts or stops OBS on the recorder over obs-websocket, because OBS has no global hotkeys on Wayland.
+  It also starts or stops the local `gpu-screen-recorder` spare on cabin, so a failed take on the card still has a copy.
+  `rec status` says what is running.
 - `SUPER+CTRL+=`, `SUPER+CTRL+-` and `SUPER+CTRL+0` drive Hyprland's cursor zoom, and the card sees it like everything else on screen.
-- There is no keystroke overlay: each maintained one fails a rule (showmethekey fails Origin; wshowkeys is unmaintained). Type slowly in a large font, say the shortcut, and add keycaps in Kdenlive.
+- There is no keystroke overlay, because each one fails a rule: showmethekey fails Origin, and wshowkeys is unmaintained.
+  Type slowly in a large font, say the shortcut, and add keycaps in Kdenlive.
 
 ## Set it up once
 
@@ -67,7 +73,8 @@ To save OBS changes back to the repo, run `rec templates-save`, review `git diff
 `bin/check.sh` §17 refuses stream keys, passwords and home paths in those files.
 `modules/creator.nix` copies the OBS files into place only when they are missing, and does not link them, because OBS replaces a file when it saves.
 
-To send cabin's sound into the card, a PipeWire combine sink plays it to the headphones and the NVIDIA HDMI output at once, so it travels inside the HDMI signal on the video's clock.
+To send cabin's sound into the card, a PipeWire combine sink plays it to the headphones and the NVIDIA HDMI output at once.
+The sound then travels inside the HDMI signal, on the video's clock.
 Find the HDMI sink with `wpctl status` (an `alsa_output.pci-…hdmi…` node), then write `~/.config/pipewire/pipewire.conf.d/50-record.conf`:
 
 ```text
@@ -126,7 +133,9 @@ If `/dev/video10` is missing after a reboot, `dkms status` and `sudo modprobe v4
 A raw hour takes about 13 to 15 GB: the 1440p60 HEVC screen, the webcam and four audio tracks.
 Recordings go to `/data/recordings`, its own subvolume on the data pool.
 `system/creator-setup.sh`, a `dram apply` hook, gives it to the main user and links it as `~/videos/recordings`, where `SUPER+SHIFT+R`'s clips land too.
-On cabin, btrbk copies `/data/recordings` to the backup disk every night, in the same box ([Backups](../../operations/backups/README.md)); host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so on another host a raw take exists once: keep a second copy of anything you cannot record again.
+On cabin, btrbk copies `/data/recordings` to the backup disk every night, in the same box ([Backups](../../operations/backups/README.md)).
+Host-to-host backups are paused until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)), so on another host a raw take exists once.
+Keep a second copy of anything you cannot record again.
 
 Kdenlive with proxies edits 1440p and 4K.
 Finals render with the CPU encoders (x264, x265, SVT-AV1), and NVENC is for drafts.
@@ -144,7 +153,8 @@ Not used: Audacity (Origin), DaVinci Resolve (not free software), NDI and Distro
 ## Tests
 
 - `tests/rec-websocket.py`, run by `bin/check.sh` §17 on any machine: `rec` against a mock obs-websocket v5 server, with the password challenge, start, stop, toggle, status and `server-setup`.
-- On the recorder once it exists, by hand: the card checks above, a 10-minute take with all four tracks, `rec toggle` from cabin through the firewall, and a clap test for sync.
+- On the recorder once it exists, by hand: the card checks above, and a 10-minute take with all four tracks.
+  Then `rec toggle` from cabin through the firewall, and a clap test for sync.
 
 ## Limits
 

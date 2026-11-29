@@ -2,7 +2,8 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › Office
 
-Tasks, notes, money and documents, kept as plain text in git wherever that costs no usability.
+The office [role](../../glossary.md) covers tasks, notes, money and documents.
+It keeps each as plain text in git wherever that costs no usability, edited with free tools.
 
 | | |
 |---|---|
@@ -19,7 +20,7 @@ Tasks, notes, money and documents, kept as plain text in git wherever that costs
 | Documents | LibreOffice (the still line), US English spelling | anywhere |
 | PDFs and scans | pdfarranger, qpdf, img2pdf, Tesseract, SANE with Simple Scan; Xournal++ comes with the college role | anywhere |
 
-Obsidian left on 2026-10-11: it is closed source, and the vault is Markdown ([D5](../../../decisions/log.md#d5)).
+Obsidian left on 2026-10-11, because it is closed source and the vault is Markdown.
 An old Obsidian vault opens in Zettlr once its folder is copied into `~/documents/vault/notes/`.
 
 ## Use it

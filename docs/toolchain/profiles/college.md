@@ -2,14 +2,15 @@
 
 [Toolchain](../README.md) › [Profiles](../README.md#profiles) › College
 
-The tools for Computer Engineering coursework: circuits, digital design, maths, reports and microcontrollers.
+The college [role](../../glossary.md) carries the tools for Computer Engineering coursework: circuits, digital design, maths, reports and microcontrollers.
+Where a course names closed software, a free substitute comes first and a waiver per tool and term comes last.
 
 | | |
 |---|---|
 | Code | `packages/roles/college.txt`, `system/printing-setup.sh` |
 | Runs on | cabin and lantern |
 | Needs | KiCad, Octave, Typst, TeX Live, CUPS |
-| Decided in | the course-mandated waiver class of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md) ([D6](../../../decisions/log.md#d6)) |
+| Decided in | the course-mandated waiver class of [decision 0013](../../../decisions/0013-software-rules-and-waivers.md) ([D6](../../../decisions/log.md#d6)); cabin-win denied WCH's own USB-serial driver ([D142](../../../decisions/log.md#d142)), and on Arch the kernel's driver serves those chips |
 
 | Course work | Tools |
 |---|---|
@@ -19,7 +20,7 @@ The tools for Computer Engineering coursework: circuits, digital design, maths, 
 | Reports, notes | Typst by default, TeX Live with biber for IEEE and professors' templates, draw.io, Xournal++ for handwriting and PDF notes, Anki; Zotero for citations, once it is vendored |
 | Microcontrollers | arduino-cli, PlatformIO, avr-gcc, avr-libc, avrdude; OpenOCD and the logic analyzer are the re-lab role's |
 
-A board whose USB serial chip is a CH340 or CH341 is served by the kernel's own `ch341` driver ([D142](../../../decisions/log.md#d142)).
+A board whose USB serial chip is a CH340 or CH341 is served by the kernel's own `ch341` driver.
 
 Later, vendored into `[dram]`: Zotero, Logisim-evolution (accepted on Arch) and nextpnr.
 Qucs-S is not used: its donations go through Boosty.
@@ -37,6 +38,6 @@ For MATLAB, Multisim, LTspice, Quartus, Vivado, LabVIEW or Altium, in this order
 
 1. the FOSS substitute above, if the course accepts its files
 2. the school's VDI or lab machines
-3. a waiver on Linux per tool and per term, ending with the term ([D6](../../../decisions/log.md#d6))
+3. a waiver on Linux per tool and per term, ending with the term
 
 Ask each professor early which file formats are graded.

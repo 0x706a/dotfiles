@@ -2,8 +2,8 @@
 
 [Toolchain](../README.md) › Development
 
-The programmer's kit: editors, toolchains, rootless containers, the homelab tools and, on cabin, local language models.
-Each part is a role, so a host takes only what it uses.
+Development is the programmer's kit: editors, toolchains, rootless containers, the homelab tools and, on cabin, local language models.
+Each part is a [role](../../glossary.md), so a host takes only what it uses.
 Git, delta, lazygit, direnv and ripgrep come with `modules/dev.nix` on every host, role or not.
 
 | Part | What it does | Code | Copy alone |
@@ -49,7 +49,7 @@ Until then it is the host's own ed25519 key, made before the first commit.
 ## The editor
 
 VSCodium is the community build of Microsoft's MIT-licensed sources, without the branding, telemetry and proprietary license.
-It replaced Microsoft's VS Code on 2026-10-10: Microsoft's build fails the FOSS rule ([D4](../../../decisions/log.md#d4)).
+It replaced Microsoft's VS Code on 2026-10-10, because Microsoft's build fails the FOSS rule of [the software rules](../../glossary.md).
 `pkgbuilds/vscodium-bin/` repackages the release tarball, and `REVIEW.md` there records what it checks.
 
 - `dotfiles/.config/codium-flags.conf` starts it on Wayland, with the input method and `--password-store=gnome-libsecret`.
@@ -68,8 +68,9 @@ Images live under `~/.local/share/containers`, and root containers under `/var/l
 Console SDKs (pspdev, ps2dev, devkitPro) run this way too ([Re-lab](../profiles/re-lab.md)).
 A GPU in a container on cabin: `podman run --device nvidia.com/gpu=all …`, after `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`.
 
+Rootless Podman comes first: Docker's daemon runs as root and needs forward rules in the default-drop firewall, and Podman needs neither.
 Give a host the `docker` role only for a tool that insists on the daemon; cabin has it.
-Docker's forward rules do not survive a reload of the default-drop firewall, so restart docker after `system/harden.sh`.
+The firewall's reload leaves Docker's own tables alone, and only a `flush ruleset` by hand calls for a Docker restart ([Firewall](../../security/network/firewall.md)).
 Why rootless Podman first: [decision 0015](../../../decisions/0015-containers-podman.md).
 
 ## The homelab kit
@@ -105,8 +106,9 @@ uv add torch torchvision --index https://download.pytorch.org/whl/cu128
 uv add --dev jupyterlab ipykernel && uv run jupyter lab
 ```
 
-The wheels bring their own CUDA runtime, so no system CUDA is needed; the PyPI `nvidia-*` wheels are waived ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)).
-To compile CUDA code (course GPU labs, llama.cpp from source), give cabin the opt-in `ml-cuda` role: cuda, cudnn and nccl, about 2.6 GB, also waived.
+The wheels bring their own CUDA runtime, so no system CUDA is needed.
+The PyPI `nvidia-*` wheels are waived under [decision 0013](../../../decisions/0013-software-rules-and-waivers.md).
+To compile CUDA code, such as course GPU labs or llama.cpp from source, give cabin the opt-in `ml-cuda` role: cuda, cudnn and nccl, about 2.6 GB, also waived.
 
 `llama-cpp` with `ggml-vulkan` needs no toolkit.
 `modules/ml.nix` runs `llama-server` as a user service on `127.0.0.1:8080`, an OpenAI-compatible API that OpenCode uses.
@@ -119,7 +121,8 @@ ln -sf ~/models/gemma-4-12b/*.gguf ~/models/default.gguf
 systemctl --user restart llama-server
 ```
 
-A model must carry an OSI license (Apache-2.0 or MIT) and come from an organization that passes the Origin rule, with every model it was fine-tuned from ([D23](../../../decisions/log.md#d23)).
+A model must carry an OSI license (Apache-2.0 or MIT).
+It must come from an organization that passes the Origin rule, and so must every model it was fine-tuned from.
 
 | Allowed | License | From | Fits 12 GB |
 |---|---|---|---|
@@ -139,4 +142,13 @@ Where I learn from: Karpathy's *Zero to Hero*, then d2l.ai or fast.ai, the Huggi
 ## Operating it
 
 Adding or removing a package: [handbook chapter 7](../../records/handbook/07-packages.md).
-Giving a host a role: its host file's `roles` line, then `dram apply` ([decision 0009](../../../decisions/0009-roles-and-host-shape.md)).
+Giving a host a role: its host file's `roles` line, then `dram apply`.
+
+## Decisions
+
+| Decision | Record |
+|---|---|
+| A host is a hostname, its detected hardware and a list of roles | [0009](../../../decisions/0009-roles-and-host-shape.md) |
+| Rootless Podman by default, Docker by opt-in | [0015](../../../decisions/0015-containers-podman.md) |
+| VSCodium with Open Remote - SSH, not Microsoft's VS Code | [D4](../../../decisions/log.md#d4) |
+| PyTorch by uv, llama.cpp, and CUDA as an opt-in role under a waiver | [D23](../../../decisions/log.md#d23) |

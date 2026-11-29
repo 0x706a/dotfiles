@@ -3,8 +3,8 @@
 [Toolchain](../README.md) › Packaging
 
 Packaging decides where each program comes from, and builds the ones Arch does not ship.
-cabin builds every AUR-origin package once, in a throwaway chroot, signs it, and each Arch host installs it with pacman from the `[dram]` repo.
-No host builds anything as its user, and nothing from the AUR runs with a sudo ticket ([decision 0005](../../../decisions/0005-own-package-repo.md)).
+cabin builds every package that came from the AUR once, in a throwaway chroot, and signs it.
+Each Arch host then installs it with pacman from the [`[dram]` repo](../../glossary.md), so no host builds anything as its user, and nothing from the AUR runs with a sudo ticket.
 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
@@ -25,11 +25,13 @@ A pacman name lives in one list only, and `bin/check.sh` §3 fails on a duplicat
 | Flathub | vendor binaries I cannot build, and verified emulators | `packages/flatpak/<role>.txt` |
 | uv and Ghidra | the re-lab role's per-user tools | `packages/uv/re-lab.txt`, `packages/ghidra-extensions.tsv` |
 
-The rule for pacman against nixpkgs is [decision 0003](../../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md).
-There is no AUR helper on any host and no list of AUR names: a package from the AUR is vendored into `pkgbuilds/`, and `bin/check.sh` §3 refuses an AUR name in a repo list.
-Each name needs a verdict in `packages/register.tsv` ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)).
+A program with a window comes from pacman and not nixpkgs, because on Arch a nixpkgs build cannot see the NVIDIA driver pacman installed.
+There is no AUR helper on any host and no list of AUR names.
+A package from the AUR is vendored into `pkgbuilds/`, meaning its recipe is copied into this repo and reviewed there.
+`bin/check.sh` §3 refuses an AUR name in a repo list.
+Each name needs a verdict in `packages/register.tsv`, under [the software rules](../../glossary.md).
 
-The rest of this page is the `[dram]` runbook.
+The rest of this page is the `[dram]` runbook, numbered so other pages and scripts can cite a section as §2 or §9.
 `pkgbuilds/README.md` holds the policy the runbook follows.
 
 ```text
@@ -47,7 +49,7 @@ A pacman repo is a directory with a database file, and `[dram]` is one more.
 
 ## 0. The `dram pkgs` commands
 
-`dram pkgs` is `bin/pkgs.sh`, and each command prints what to do next.
+`dram pkgs`, a subcommand of the [`dram` command](../../glossary.md), is `bin/pkgs.sh`, and each command prints what to do next.
 
 | Command | Where | Does |
 |---|---|---|
@@ -110,12 +112,18 @@ dram update                            # pacman -Syu now sees [dram]
 ```
 
 `dram pkgs build <name>` builds one package.
-Each build cleans the chroot copy, updates it, installs the PKGBUILD's dependencies from the official repos and the `[dram]` build dependencies with `-I`, builds, copies the package to `/srv/dram`, signs it with `gpg --detach-sign` and appends to `pkgbuilds/BUILDLOG`.
+Each build takes these steps:
+
+1. It cleans the chroot copy and updates it.
+2. It installs the PKGBUILD's dependencies from the official repos, and the `[dram]` build dependencies with `-I`.
+3. It builds, copies the package to `/srv/dram`, signs it with `gpg --detach-sign` and appends to `pkgbuilds/BUILDLOG`.
+
 `makechrootpkg` runs itself as root, so each build asks for sudo once, and the PKGBUILD never sees that ticket.
 Downloaded sources are cached per package in `~/.cache/dram-pkgs/src/<pkg>`, because makepkg reuses a cached file by name and many sources are called `LICENSE`.
 Build logs go to `~/.cache/dram-pkgs/log`.
 
-The order matters the first time only: `pacman-dram-repo.sh` refuses to add the `Include` while `/var/lib/dram-repo/dram.db` is missing, because pacman would fail on every `-Sy`.
+The order matters the first time only.
+`pacman-dram-repo.sh` refuses to add the `Include` while `/var/lib/dram-repo/dram.db` is missing, because pacman would fail on every `-Sy`.
 
 `[dram]` sits above `[core]`, so for each name in `pkgbuilds/manifest.txt` pacman takes this repo's package.
 With the same `pkgver-pkgrel` it reinstalls nothing until the version moves.
@@ -133,7 +141,8 @@ host$ dram update
 ```
 
 From then on, each `dram pkgs publish` on cabin is followed by `bin/sync-dram-repo.sh` on the Mac.
-cabin's SSH key on lantern is restricted to `borg serve`, so `dram pkgs publish` writes cabin only and the Mac carries the repo: cabin, then `~/backups/dram/`, then each other host's `/var/lib/dram-repo/`.
+cabin's SSH key on lantern is restricted to `borg serve`, so `dram pkgs publish` writes cabin only, and the Mac carries the repo.
+It goes from cabin to the Mac's `~/backups/dram/`, then to each other host's `/var/lib/dram-repo/`.
 The Mac's copy doubles as the backup of the signed repo off the builder.
 `bin/sync-dram-repo.sh` finds the builder and the other hosts from the host files: the host with the `builder` role, and each host with a `dram.address`.
 
@@ -141,14 +150,18 @@ The Mac's copy doubles as the backup of the signed repo off the builder.
 
 `dram update` runs the keyring update, paccache, then `sudo pacman -Syu`.
 `[dram]` is an ordinary sync repo: each package comes from `file:///var/lib/dram-repo`, is checked against the key, and is never built on the host.
-paru left the hosts on 2026-10-10 ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)).
+paru, the AUR helper, left the hosts on 2026-10-10.
 What the AUR used to carry is vendored into `pkgbuilds/`, or swapped: the GTK themes for adw-gtk3, LocalSend and Vesktop for Flatpaks, Spotify for `spotify-launcher`.
 `checkupdates`, behind the bar's update count and `dram update --check`, covers `[dram]` too.
-It lists what is pending but does not resolve the transaction: a recipe with a versioned dependency that Arch has moved past (the plugins' `hyprland=0.56.2` from 2026-10-29) holds up `pacman -Syu` on every host.
-The upgrade canary (`.github/workflows/canary.yml`) opens an issue labelled `canary` the day that happens, and `CHECK_PKGDB=1 bash bin/check.sh` fails §12 on the Mac (`bin/check-pkgdeps.py`).
+It lists what is pending but does not resolve the transaction.
+So a recipe with a versioned dependency that Arch has moved past holds up `pacman -Syu` on every host.
+The plugins' old `hyprland=0.56.2` pin did that from 2026-10-29, until the build stamp of §9 replaced it.
+[The canary](../../glossary.md) (`.github/workflows/canary.yml`) opens an issue labeled `canary` the day that happens.
+`CHECK_PKGDB=1 bash bin/check.sh` fails §12 on the Mac for the same cause (`bin/check-pkgdeps.py`).
 `dram doctor --supply` checks that each `pacman -Qm` name is in `pkgbuilds/manifest.txt`.
 
-On a new machine, phase 2 of `install/bootstrap.sh` runs `system/pacman-dram-repo.sh` when `keys/dram-repo.asc` exists, installs `dram pkgs list --install` (the set every host gets), then runs `dram apply` again for the `[dram]` names a role lists.
+On a new machine, phase 2 of `install/bootstrap.sh` runs `system/pacman-dram-repo.sh` when `keys/dram-repo.asc` exists.
+It installs `dram pkgs list --install`, the set every host gets, then runs `dram apply` again for the `[dram]` names a role lists.
 
 ## 6. Updating a vendored package
 
@@ -156,9 +169,10 @@ On a new machine, phase 2 of `install/bootstrap.sh` runs `system/pacman-dram-rep
 dram pkgs update                  # every package; or: dram pkgs update proton-pass-bin
 ```
 
-For each package it clones the AUR repo into `~/.cache/dram-pkgs/aur/`, compares HEAD with the commit in `pkgbuilds/<name>/UPSTREAM`, and shows the commit log and the diff of `PKGBUILD`, `*.install`, hooks and scripts in `$PAGER`.
+For each package it clones the AUR repo into `~/.cache/dram-pkgs/aur/` and compares HEAD with the commit in `pkgbuilds/<name>/UPSTREAM`.
+It shows the commit log and the diff of `PKGBUILD`, `*.install`, hooks and scripts in `$PAGER`.
 Read the diff.
-A new file in `source=`, any `.install` change, `sudo`, `/tmp`, `curl` or `npm install` in a build, or an unexpected maintainer is the reason this workflow exists.
+A new file in `source=`, any `.install` change, `sudo`, `/tmp`, `curl` or `npm install` in a build, or an unexpected maintainer is the reason this workflow exists ([Software supply](../../security/README.md#the-channels)).
 Answer `y` and it:
 
 1. applies the AUR delta on top of this copy, so local edits survive: the setuid strip, the unsquashfs `prepare()`, the single-package plugin.
@@ -199,8 +213,11 @@ Older builds survive in the pacman caches, and in `pkgbuilds/BUILDLOG` by hash.
 
 ## 9. When Hyprland bumps
 
-Plugins are compiled against Hyprland's exact ABI, but both plugin packages carry an unversioned `depends=('hyprland')`, so a Hyprland upgrade never holds up `pacman -Syu`.
-Each package writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for` (one line, the pkgver without pkgrel), and `hyprland.lua` loads a plugin only while that equals `hl.version()`, the running Hyprland.
+A Hyprland plugin is compiled against one Hyprland's exact ABI, so each new Hyprland needs the plugins built again.
+Both plugin packages carry an unversioned `depends=('hyprland')`, so a Hyprland upgrade never holds up `pacman -Syu`.
+Instead each package carries a build stamp.
+It writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for`: one line, the pkgver without pkgrel.
+`hyprland.lua` loads a plugin only while its stamp equals `hl.version()`, the running Hyprland.
 
 ```sh
 dram update --check                          # shows hyprland pending; dram doctor: "Arch has hyprland <new>; plugin package …"
@@ -216,14 +233,22 @@ dram update                                  # hyprland and both plugins in one 
 
 Build before upgrading the host.
 The chroot gets the new Hyprland from the mirrors either way, and `dram update` then upgrades Hyprland and both plugins together.
-A host upgraded first keeps its old plugin packages, and from the next login Hyprland starts without them: one note on screen names each skipped plugin and the version it was built for, and the guarded blocks in `hyprland.lua` stay off.
-Until that login, the Hyprland already running keeps the plugins it has loaded.
-Once the rebuilt packages are installed, the next login loads them, and `hyprctl plugin list` shows them.
-When Arch rebuilds the same Hyprland version against a new minor release of hyprutils or another hypr library, the stamp still matches, but the plugin's own hash check refuses it with a red "Failed to load plugin" note: raise its `pkgrel` and build again.
 
-`dram doctor` (its supply section) reads `/usr/share/dram/hyprland-plugins/<pkgname>.built-for`, which each plugin package installs with the hyprland `pkgver` it was built against.
-It warns when that differs from the installed hyprland (the plugin is stale: rebuild it), and before the upgrade, when the sync databases offer a hyprland the plugin was not built for: `Arch has hyprland X; …`, with this section as the fix.
-A package from before that file is read by its `hyprland=` pin instead.
+A host upgraded first keeps its old plugin packages.
+Until the next login, the Hyprland already running keeps the plugins it has loaded.
+From the next login Hyprland starts without them, and the guarded blocks in `hyprland.lua` stay off.
+One note on screen names each skipped plugin and the version it was built for.
+Once the rebuilt packages are installed, the next login loads them, and `hyprctl plugin list` shows them.
+
+Arch sometimes rebuilds the same Hyprland version against a new minor release of hyprutils or another hypr library.
+The stamp still matches then, but the plugin's own hash check refuses it with a red "Failed to load plugin" note: raise its `pkgrel` and build again.
+
+`dram doctor`'s supply section reads the same stamp, and warns in two cases:
+
+- the stamp differs from the installed hyprland: the plugin is stale, so rebuild it;
+- before the upgrade, the sync databases offer a hyprland the plugin was not built for: `Arch has hyprland X; …`, with this section as the fix.
+
+A package from before the stamp is read by its `hyprland=` pin instead.
 
 `hyprland.lua` loads both from `[dram]` with `hl.plugin.load("/usr/lib/hyprland/libhyprtasking.so")` and `…/libhyprfocus.so`.
 hyprpm left on 2026-10-06, and a host without `[dram]` runs without the plugins.
@@ -248,3 +273,11 @@ hyprpm left on 2026-10-06, and a host without `[dram]` runs without the plugins.
 ## Operating it
 
 Adding, removing and vendoring packages, and a key rotation on a fresh builder: [handbook chapter 7](../../records/handbook/07-packages.md).
+
+## Decisions
+
+| Decision | Record |
+|---|---|
+| GUI and GL programs from pacman, not nixpkgs | [0003](../../../decisions/0003-gui-apps-from-pacman-over-nixpkgs.md) |
+| A signed package repo of my own for everything from the AUR | [0005](../../../decisions/0005-own-package-repo.md) |
+| Every package passes three rules or carries a waiver; paru left on 2026-10-10 | [0013](../../../decisions/0013-software-rules-and-waivers.md) |
