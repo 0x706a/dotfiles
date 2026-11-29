@@ -5,6 +5,33 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 A commit's `Changelog:` trailer picks its group, and `bin/release.sh --help` says how.
 
+## v2026.11.7 (2026-11-29)
+
+Six warm paper themes join the set: kraft, parchment, ember, sepia, walnut and terracotta; gruvbox, Catppuccin, kanagawa and mountains take warm accents, five drinks fit their colors, selected text reads everywhere, and Halloy and qutebrowser follow the theme.
+
+### Added
+- bin: check-themes.py measures each theme's contrast, and new-theme.py adds a theme in one command
+- themes: Halloy, the chat role's IRC client, follows the theme
+- themes: terracotta, a light clay theme with a rust-orange accent, named Aperol Spritz
+- themes: walnut, a dark theme of reddish walnut wood with a honey accent, named Irish Coffee
+- themes: sepia, low-glare e-ink sepia paper for long reading
+- themes: ember, a near-black hearth with an amber accent
+- themes: parchment, light aged parchment with a burnt-orange accent
+- themes: kraft, dark brown kraft paper with an orange stamp
+
+### Changed
+- themes: dram theme finds a drink without its accents; the editor extension is 2026.11.29
+- themes: five drinks renamed to match their theme's color and mood
+- themes: mountains takes its clay as its accent
+- themes: kanagawa moves to Kanagawa Dragon, with dragonRed as its accent
+- themes: the two Catppuccin themes take Catppuccin's Peach as their accent
+- themes: gruvbox-dark takes gruvbox's orange as its one accent
+
+### Fixed
+- themes: selected text reads in every theme
+- dram: washi or washi-day picked by hand holds until the sun next rises or sets
+- themes: qutebrowser and Hyprland's workspace overview take the theme's colors
+
 ## v2026.11.6 (2026-11-29)
 
 The docs are written to be understood: a glossary, a how-it-works page, runbooks that say when, what, how to tell it worked and how to undo, and a symptom index; dram's help text is truthful and rollback --list marks old records.
