@@ -2147,7 +2147,7 @@ usage: dram apply [--dry-run] [--prune] [--yes] [--rollout]
               dependencies, then the ones nothing needs are removed (asks you to
               type the hostname; protected names never)
   --yes       install and run the 'auto' hooks without asking (never implies
-              --prune and never runs an 'ask' hook)
+              --prune; an 'ask' hook still asks, and is skipped with no terminal)
   --rollout   register verdicts swap/pending in the declared set are errors
 env: DRAM_CPU=amd|intel DRAM_GPUS="nvidia intel" DRAM_FORM=laptop|desktop|wsl override
      the hardware detection (install/lib/detect.sh) when it is wrong or for a test; wsl is

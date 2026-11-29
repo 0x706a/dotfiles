@@ -310,9 +310,16 @@ else
 fi
 # Packages the old tweaks script removed, and what the 2026-10-10 compliance swaps took
 # out (decisions/0013; `dram apply --prune` also catches them); report, do not remove.
-LEFTOVER=()
-for p in dolphin hyprpaper paru-debug scdoc paru 7zip unrar unzip qt6ct ipmitool xarchiver papirus-icon-theme papirus-folders bibata-cursor-theme wlogout iwgtk visual-studio-code-bin; do pacman -Qq "$p" >/dev/null 2>&1 && LEFTOVER+=("$p"); done
+# One that an installed package depends on is named with it: pacman -Rns would refuse it, and
+# whether it may stay is the register's call (a waiver as that package's dependency, or a swap).
+LEFTOVER=() HELD=()
+for p in dolphin hyprpaper paru-debug scdoc paru 7zip unrar unzip qt6ct ipmitool xarchiver papirus-icon-theme papirus-folders bibata-cursor-theme wlogout iwgtk visual-studio-code-bin; do
+  pacman -Qq "$p" >/dev/null 2>&1 || continue
+  req="$(LC_ALL=C pacman -Qi "$p" 2>/dev/null | sed -n 's/^Required By *: //p' | tr -s ' ')"
+  if [ -n "$req" ] && [ "$req" != None ]; then HELD+=("$p (needed by ${req// /, })"); else LEFTOVER+=("$p"); fi
+done
 [ "${#LEFTOVER[@]}" -gt 0 ] && warn "redundant packages installed: ${LEFTOVER[*]}  (sudo pacman -Rns ${LEFTOVER[*]})"
+[ "${#HELD[@]}" -gt 0 ] && warn "swapped-out packages back as dependencies: ${HELD[*]}  (packages/register.tsv: waive, or drop what needs them)"
 
 # --- 7) realtime limit for the compositor -------------------------------------
 # Hyprland asks for SCHED_RR at sched_get_priority_min on every start
