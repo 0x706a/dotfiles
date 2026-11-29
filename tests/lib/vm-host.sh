@@ -26,6 +26,7 @@
 #                               pack indexes (GNU tar on Linux writes none)
 #
 # Bash 3.2 or later. Each test keeps its own flags, steps and checks.
+# see: tests/README.md
 
 # shellcheck disable=SC2034 # the VM_* settings are read by the tests that source this file
 

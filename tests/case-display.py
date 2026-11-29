@@ -11,6 +11,7 @@ at the stop a blank frame, the interface released and usbhid given it back. bin/
 runs it (section 20) as `python3 -I tests/case-display.py`.
 
 exit: 0 every check passed · 1 a check failed
+see: tests/README.md, pkgbuilds/dram-case-display/README.md
 """
 import contextlib
 import ctypes

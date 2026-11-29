@@ -17,6 +17,7 @@
 # alone:  yes: any repo whose bundles should carry one branch's history
 # here:   sourced by bin/push-host.sh and bin/serve-clone.sh; tests/push-bundle.sh covers it
 #         (bin/check.sh §25)
+# see:    install/lib/README.md, docs/operations/releases/pushes.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT

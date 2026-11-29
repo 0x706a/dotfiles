@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
-# Hardware detection helpers. Sourced by bootstrap.sh; safe to source directly
-# for inspection:  bash -c '. install/lib/detect.sh && detect_report'
+# Sourced, not run: what this machine is, for the installer and `dram apply`. Safe to
+# source by hand: bash -c '. install/lib/detect.sh && detect_report'
+#
+#   detect_cpu              amd | intel | unknown, from /proc/cpuinfo
+#   detect_gpus             the vendors of the display controllers: nvidia, intel, amd
+#   detect_form_factor      laptop | desktop: a battery, else the chassis type
+#   detect_nvidia_open_ok   yes when the NVIDIA card is Turing or newer (nvidia-open), else no
+#   detect_boot_mode        uefi | bios
+#   detect_root_spec        what the bootloader needs for root=
+#   detect_report           all of the above, for a person
+#
+# needs:  bash, lspci (pciutils), /proc and /sys
+# alone:  yes
+# here:   sourced by install/arch-install.sh, install/bootstrap.sh and dram (libs_load)
+# see:    install/lib/README.md
 
 detect_cpu() { # -> amd | intel | unknown
   local v

@@ -6,9 +6,10 @@ starts a mock obs-websocket v5 server on 127.0.0.1 (RFC 6455 framing, the Hello/
 challenge-response with a password, GetRecordStatus/StartRecord/StopRecord) and drives
 `rec` against it: a wrong password is refused, start/status/stop/toggle change and report
 the state, and a server without the record requests answers with an error. bin/check.sh
-runs it.
+runs it (section 17).
 
 exit: 0 every check passed · 1 a check failed
+see: tests/README.md, docs/toolchain/profiles/creator.md
 """
 import base64, hashlib, json, os, socket, struct, subprocess, sys, tempfile, threading
 

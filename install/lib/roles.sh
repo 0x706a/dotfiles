@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Sourced, not run: the only reader of a host's roles and package lists
-# (decisions/0009-roles-and-host-shape.md). Used by install/bootstrap.sh, `dram apply`
-# / `dram doctor` and bin/check.sh, so they agree on what a host installs.
+# (decisions/0009-roles-and-host-shape.md). The installer, `dram apply` / `dram doctor`,
+# bin/check.sh, the system scripts and the Mac's tools that walk the hosts (release.sh,
+# sync-dram-repo.sh, pull-backups.sh, forget-host.sh) all source it, so they agree on what
+# a host installs.
 #
 # A host's roles live on one line of modules/hosts/<name>.nix, quoted, for example
 #   roles = [ "desktop" "gaming" "sysadmin" ];
@@ -18,6 +20,10 @@
 #   host_addresses <repo>             name=address for every host file that sets
 #                                     dram.address (the Mac's ssh targets)
 #   hosts_with_role <repo> <role>     host names whose roles include <role>
+#
+# needs:  bash 3.2 or later, sed, grep, tr
+# alone:  yes, with host files that keep their roles on one line
+# see:    install/lib/README.md
 
 roles_of() {
   [ -f "$1" ] || return 0

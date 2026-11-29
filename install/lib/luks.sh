@@ -4,6 +4,12 @@
 # the kernel command line edit, and the TPM2 keyslot's `prefer` priority. Sourced, never
 # run. tests/yubikey-offline.sh points DRAM_LUKS_JSON at a saved header dump and DRAM_CMDLINE
 # at a copy of /etc/kernel/cmdline.
+#
+# needs:  bash, cryptsetup, python3; root for a real volume
+# alone:  yes: each function takes the device
+# here:   sourced by system/tpm2-enroll.sh and system/fido2-enroll.sh; tests/yubikey-offline.sh
+#         covers it (bin/check.sh §18)
+# see:    install/lib/README.md
 
 # luks_meta <dev>: the volume's LUKS2 metadata as JSON
 luks_meta() {

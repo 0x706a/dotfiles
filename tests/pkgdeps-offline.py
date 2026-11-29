@@ -15,6 +15,7 @@ package's overrides, versioned conflicts, names no repo has, and bad usage; and
 bin/check.sh runs it (section 12) as `python3 -I tests/pkgdeps-offline.py`.
 
 exit: 0 every check passed · 1 a check failed
+see: tests/README.md, bin/check-pkgdeps.py
 """
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT

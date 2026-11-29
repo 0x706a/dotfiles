@@ -34,16 +34,17 @@
 #   --accel A       tcg or kvm (default: kvm where /dev/kvm opens, tcg elsewhere)
 #   -h, --help      this text
 #
-# env:   DRAM_VM_DIR    VM_DIR instead of /data/vm/bench (cabin) or ~/vm-bench (the Mac)
-#        DRAM_REPO_DIR  the [dram] repo to serve (default /srv/dram)
-#        DRAM_ARCHIVE   the Archive (default https://archive.archlinux.org)
-# needs: Linux with qemu-base, edk2-ovmf and swtpm (the sysadmin role), openssh, curl,
-#        bsdtar, GNU tar and timeout, python3 3.14; the Archive and the mirrors; 127.0.0.1
-#        ports 2225 and 8003 free. --dry-run: python3 3.14 and the network, on the Mac too
-# exit:  0 the upgrade resolves and boots, and every check is clean · 1 no verdict: a tool,
-#        the network, the replica or the run failed · 2 bad usage · 3 it resolves and boots,
-#        and a check or a pacman hook failed · 4 it blocks · 5 it breaks boot
-# see:   tests/README.md, docs/records/handbook/04-update-version-rollback.md, tests/upgrade-rehearsal-guest.sh
+# env:    DRAM_VM_DIR    VM_DIR instead of /data/vm/bench (cabin) or ~/vm-bench (the Mac)
+#         DRAM_REPO_DIR  the [dram] repo to serve (default /srv/dram)
+#         DRAM_ARCHIVE   the Archive (default https://archive.archlinux.org)
+# needs:  Linux with qemu-base, edk2-ovmf and swtpm (the sysadmin role), openssh, curl,
+#         bsdtar, GNU tar and timeout, python3 3.14; the Archive and the mirrors; 127.0.0.1
+#         ports 2225 and 8003 free. --dry-run: python3 3.14 and the network, on the Mac too
+# exit:   0 the upgrade resolves and boots, and every check is clean · 1 no verdict: a tool,
+#         the network, the replica or the run failed · 2 bad usage · 3 it resolves and boots,
+#         and a check or a pacman hook failed · 4 it blocks · 5 it breaks boot
+# see:    tests/README.md, docs/records/handbook/04-update-version-rollback.md,
+#         tests/upgrade-rehearsal-guest.sh
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
