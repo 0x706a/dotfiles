@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# usage: battlenet [--install]
+#
+# Battle.net on Arch (decisions/log.md, D216 and D218), for World of Warcraft and Hearthstone:
+# one Wine prefix, ~/games/battlenet (the data pool's games subvolume), run by umu-launcher on
+# GE-Proton, which umu downloads and keeps current. The first run fetches Blizzard's installer
+# into ~/.cache/dram/battlenet and runs it into the prefix; every later run starts Battle.net.
+# Battle.net and the games update themselves inside the prefix.
+#
+#   --install     run Blizzard's installer again (repairs the launcher; installed games stay)
+#   -h, --help    this text
+#
+# env:    BATTLENET_PREFIX   the prefix (default ~/games/battlenet)
+#         PROTONPATH         umu's Proton (default GE-Proton: the newest, which umu fetches)
+# needs:  umu-launcher and curl (packages/roles/gaming.txt)
+# alone:  yes: nothing here names a host
+# here:   modules/gaming.nix links it for the gaming role; battlenet.desktop runs it
+# exit:   0 ok · 1 umu-run missing, the download failed or umu-run failed · 2 bad usage
+# see:    docs/toolchain/profiles/gaming.md
+
+# SPDX-FileCopyrightText: 2026 Patrick Jordan
+# SPDX-License-Identifier: MIT
+
+INSTALL=0
+case "${1:-}" in
+  "") ;;
+  --install) INSTALL=1 ;;
+  -h | --help)
+    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    sed -n '2s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+    ;;
+esac
+set -uo pipefail
+export WINEPREFIX="${BATTLENET_PREFIX:-$HOME/games/battlenet}"
+# GAMEID 0: umu's default fixes; umu-protonfixes has no entry for the Battle.net app itself
+export GAMEID=0 PROTONPATH="${PROTONPATH:-GE-Proton}"
+exe="$WINEPREFIX/drive_c/Program Files (x86)/Battle.net/Battle.net.exe"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dram/battlenet"
+setup="$cache/Battle.net-Setup.exe"
+# Blizzard's own redirect to the current installer on downloader.battle.net
+url='https://downloader.battle.net/download/getInstallerForGame?os=win&gameProgram=BATTLENET_APP&version=Live'
+
+command -v umu-run >/dev/null || {
+  echo "battlenet: umu-run not found (umu-launcher comes with the gaming role: dram apply)" >&2
+  exit 1
+}
+if [ "$INSTALL" -eq 1 ] || [ ! -f "$exe" ]; then
+  mkdir -p "$cache" "$WINEPREFIX" || exit 1
+  echo "battlenet: fetching Blizzard's installer"
+  if ! curl -fL --proto '=https' --tlsv1.2 -o "$setup.part" "$url" || ! mv "$setup.part" "$setup"; then
+    echo "battlenet: the installer download failed" >&2
+    exit 1
+  fi
+  exec umu-run "$setup" --lang=enUS --installpath='C:\Program Files (x86)\Battle.net'
+fi
+exec umu-run "$exe"

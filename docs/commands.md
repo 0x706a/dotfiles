@@ -83,6 +83,31 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 
 Linked into `~/.local/bin`: `dram` and its two shims by `modules/cli.nix` on every host, the rest by `modules/desktop.nix` (the desktop's own commands).
 
+### `battlenet`
+
+invoked by: by hand
+
+```
+usage: battlenet [--install]
+
+Battle.net on Arch (decisions/log.md, D216 and D218), for World of Warcraft and Hearthstone:
+one Wine prefix, ~/games/battlenet (the data pool's games subvolume), run by umu-launcher on
+GE-Proton, which umu downloads and keeps current. The first run fetches Blizzard's installer
+into ~/.cache/dram/battlenet and runs it into the prefix; every later run starts Battle.net.
+Battle.net and the games update themselves inside the prefix.
+
+  --install     run Blizzard's installer again (repairs the launcher; installed games stay)
+  -h, --help    this text
+
+env:    BATTLENET_PREFIX   the prefix (default ~/games/battlenet)
+        PROTONPATH         umu's Proton (default GE-Proton: the newest, which umu fetches)
+needs:  umu-launcher and curl (packages/roles/gaming.txt)
+alone:  yes: nothing here names a host
+here:   modules/gaming.nix links it for the gaming role; battlenet.desktop runs it
+exit:   0 ok · 1 umu-run missing, the download failed or umu-run failed · 2 bad usage
+see:    docs/toolchain/profiles/gaming.md
+```
+
 ### `codium-themes-install`
 
 invoked by: `dram-theme`, on every switch

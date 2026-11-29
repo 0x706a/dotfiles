@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Battle.net
+Comment=World of Warcraft and Hearthstone: Blizzard's launcher through umu on GE-Proton
+Exec=battlenet
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupWMClass=battle.net.exe

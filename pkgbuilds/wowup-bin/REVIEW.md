@@ -6,7 +6,7 @@ WowUp 2.25.5, the World of Warcraft add-on manager's official Linux AppImage: th
 
 | | |
 |---|---|
-| Needs | Arch with makepkg; `fuse2` at run time; a World of Warcraft folder to manage (cabin: the Battle.net prefix Lutris made, D216); tested 2026-11 |
+| Needs | Arch with makepkg; `fuse2` at run time; a World of Warcraft folder to manage (cabin: the Battle.net prefix, D218); tested 2026-11 |
 | Copy alone | yes: `makepkg -si` in this directory |
 | License | GPL-3.0 (the repository's `LICENSE`, with no "or later" notice); the recipe is mine, MIT |
 

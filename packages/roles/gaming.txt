@@ -34,7 +34,8 @@ wine
 winetricks
 wine-mono
 wine-gecko
-# World of Warcraft and Hearthstone: Battle.net (waived, D216) through Lutris's Battle.net installer,
-# its prefix under ~/games; WoW add-ons through WowUp ([dram], the official AppImage, D217)
-lutris
+# World of Warcraft and Hearthstone: Battle.net (waived, D216) through umu-launcher on GE-Proton,
+# started by dotfiles/.local/bin/battlenet in ~/games/battlenet (D218; Lutris needs 7zip, a register
+# fail); WoW add-ons through WowUp ([dram], the official AppImage, D217)
+umu-launcher
 wowup-bin

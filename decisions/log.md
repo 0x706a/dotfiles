@@ -1473,13 +1473,23 @@ Lutris was on cabin before and left on 2026-10-06; it comes back with the gaming
 Its default installation folder is `~/games`, the data pool's games subvolume, seeded once in `~/.config/lutris/system.yml` by `modules/gaming.nix`, so no prefix lands in a `~/Games` that `dram doctor` flags.
 Steam with Proton, which needs no new package, was the other way; it was not taken, because adding the installer as a non-Steam game, forcing Proton and re-pointing the shortcut after the install are all done by hand.
 
-Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`manual:battle.net`, `lutris`), `packages/roles/gaming.txt`, `modules/gaming.nix`, `docs/toolchain/profiles/gaming.md`
+Decided 2026-11-28, amended by [D218](#d218) on 2026-11-28 · Security › Software supply · `packages/register.tsv` (`manual:battle.net`, `lutris`), `packages/roles/gaming.txt`, `modules/gaming.nix`, `docs/toolchain/profiles/gaming.md`
 
 ### D217
 
 World of Warcraft add-ons come through WowUp on cabin's Arch too, as `wowup-bin` from `[dram]`: the official Linux AppImage of the plain build, pinned by the digest GitHub publishes for the release, never WowUp-CF ([D150](#d150)).
 WowUp has no Arch or verified Flathub package, and the AUR's `wowup-bin` was three releases behind, so the recipe follows `rpcs3-bin`'s: the AppImage installed as it is, nothing from it run during the build.
 Since 2.25 WowUp is a shell that loads newer app bundles from `WowUp/wowup-bundles` on its own, each signed with an ed25519 key built into the shell, with no setting to stop it; the pin therefore covers the shell and the first bundle, not the interface that runs, on cabin-win as here.
-The add-on folder it manages is `~/games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_`, inside the prefix [D216](#d216) makes.
+The add-on folder it manages is `~/games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_retail_`, inside the Battle.net prefix ([D218](#d218)).
 
 Decided 2026-11-28 · Security › Software supply · `pkgbuilds/wowup-bin/REVIEW.md`, `packages/register.tsv` (`wowup-bin`), `packages/roles/gaming.txt`
+
+### D218
+
+Battle.net on cabin's Arch runs through umu-launcher, not Lutris: Arch's Lutris hard-depends on `p7zip`, which `7zip` provides, a register `fail` since [D7](#d7) (its sole author is documented in Novosibirsk), and on `unzip`, waived only as winetricks' dependency; Lutris itself passes, and its row is a `fail` now so it does not come back unnoticed.
+umu-launcher (GPL-3.0-only; Open Wine Components, lead GloriousEggroll in Denver; multilib; Community 4 of 4) is the runner Lutris used underneath, and it needs neither.
+`dotfiles/.local/bin/battlenet` keeps the prefix in `~/games/battlenet`, as [D216](#d216) placed it, has umu fetch the newest GE-Proton, downloads Blizzard's installer on the first run and starts Battle.net on every later one; `battlenet.desktop` starts it from the launcher.
+Lutris's per-game installer scripts are what this gives up: a quirk they handled is fixed in the script or by a newer GE-Proton.
+`system/maintenance.sh` names a swapped-out package that comes back as another package's dependency, with what needs it, instead of suggesting `pacman -Rns`, which would refuse.
+
+Decided 2026-11-28 · Security › Software supply · `packages/register.tsv` (`lutris`, `umu-launcher`, `manual:battle.net`), `packages/roles/gaming.txt`, `dotfiles/.local/bin/battlenet`, `modules/gaming.nix`, `system/maintenance.sh`
