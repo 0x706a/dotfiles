@@ -14,7 +14,7 @@
   "contributes": {
     "themes": [
       {
-        "label": "Letterpress — Southside",
+        "label": "Letterpress — Blue Lagoon",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-aqua-color-theme.json"
       },
@@ -34,7 +34,7 @@
         "path": "./themes/letterpress-catppuccin-mocha-color-theme.json"
       },
       {
-        "label": "Letterpress — Absinthe Drip",
+        "label": "Letterpress — Gin and Tonic",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-crt-color-theme.json"
       },
@@ -54,7 +54,7 @@
         "path": "./themes/letterpress-gruvbox-dark-color-theme.json"
       },
       {
-        "label": "Letterpress — Hakushu Highball",
+        "label": "Letterpress — Umeshu",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-kanagawa-color-theme.json"
       },
@@ -74,7 +74,7 @@
         "path": "./themes/letterpress-nord-color-theme.json"
       },
       {
-        "label": "Letterpress — Black Manhattan",
+        "label": "Letterpress — Dry Martini",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-oxocarbon-color-theme.json"
       },
@@ -94,7 +94,7 @@
         "path": "./themes/letterpress-sepia-color-theme.json"
       },
       {
-        "label": "Letterpress — Pisco Sour",
+        "label": "Letterpress — Clover Club",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-soft-color-color-theme.json"
       },

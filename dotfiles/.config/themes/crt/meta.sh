@@ -4,5 +4,5 @@ GTK_THEME_NAME="adw-gtk3-dark"   # adw-gtk3 (pacman adw-gtk-theme), recoloured b
 COLOR_SCHEME="prefer-dark"
 BAT_THEME="ansi"
 YAZI_FLAVOR="letterpress-crt"   # generated: dotfiles/.config/yazi/flavors/letterpress-crt.yazi (bin/gen-yazi-flavors.py)
-VSCODIUM_THEME="Letterpress — Absinthe Drip"   # pj.letterpress-themes (generated: bin/gen-vscode-themes.py)
-MENU_NAME="Absinthe Drip"   # what the picker and notifications call this theme (the dir name is the stable id)
+VSCODIUM_THEME="Letterpress — Gin and Tonic"   # pj.letterpress-themes (generated: bin/gen-vscode-themes.py)
+MENU_NAME="Gin and Tonic"   # what the picker and notifications call this theme (the dir name is the stable id)

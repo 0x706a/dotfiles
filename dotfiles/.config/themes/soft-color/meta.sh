@@ -4,5 +4,5 @@ GTK_THEME_NAME="adw-gtk3-dark"   # adw-gtk3 (pacman adw-gtk-theme), recoloured b
 COLOR_SCHEME="prefer-dark"
 BAT_THEME="ansi"
 YAZI_FLAVOR="letterpress-soft-color"   # generated: dotfiles/.config/yazi/flavors/letterpress-soft-color.yazi (bin/gen-yazi-flavors.py)
-VSCODIUM_THEME="Letterpress — Pisco Sour"   # pj.letterpress-themes (generated: bin/gen-vscode-themes.py)
-MENU_NAME="Pisco Sour"   # what the picker and notifications call this theme (the dir name is the stable id)
+VSCODIUM_THEME="Letterpress — Clover Club"   # pj.letterpress-themes (generated: bin/gen-vscode-themes.py)
+MENU_NAME="Clover Club"   # what the picker and notifications call this theme (the dir name is the stable id)

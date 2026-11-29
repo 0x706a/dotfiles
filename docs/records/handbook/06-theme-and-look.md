@@ -22,21 +22,21 @@ Either form works on the command line (`dram theme "Old Fashioned"` and `dram th
 
 | On the menu | id | light or dark |
 |---|---|---|
-| Absinthe Drip | `crt` | dark |
 | Aviation | `tokyo-night` | dark |
 | Bellini | `washi-day` | light |
-| Black Manhattan | `oxocarbon` | dark |
+| Blue Lagoon | `aqua` | dark |
 | Boulevardier | `washi` | dark |
+| Clover Club | `soft-color` | dark |
+| Dry Martini | `oxocarbon` | dark |
 | Espresso Martini | `catppuccin-mocha` | dark |
+| Gin and Tonic | `crt` | dark |
 | Gold Rush | `solarized-paper` | light |
-| Hakushu Highball | `kanagawa` | dark |
 | Jack Rose | `rose-pine` | dark |
 | Last Word | `everforest` | dark |
 | Old Fashioned | `cassette` | dark |
-| Pisco Sour | `soft-color` | dark |
 | Rob Roy | `mountains` | dark |
 | Rusty Nail | `gruvbox-dark` | dark |
-| Southside | `aqua` | dark |
+| Umeshu | `kanagawa` | dark |
 | Vesper | `nord` | dark |
 | White Russian | `catppuccin-latte` | light |
 
