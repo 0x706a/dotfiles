@@ -1,0 +1,11 @@
+/* Terracotta — swaync palette (imported by swaync/style.css) */
+@define-color base     #f4cfb2;
+@define-color mantle   #efc6a6;
+@define-color crust    #e8bc9a;
+@define-color text     #34211a;
+@define-color subtext  #694d41;
+@define-color surface0 #eac09e;
+@define-color surface1 #dfb18f;
+@define-color blue     #3d566f;
+@define-color red      #9e1f30;
+@define-color accent   #a23817;   /* the ONE accent ink (Letterpress) */

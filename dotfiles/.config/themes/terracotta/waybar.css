@@ -1,0 +1,24 @@
+/* Terracotta — waybar palette (imported by waybar/style.css)
+ * Light clay: a peachy terracotta page, dark brown ink, one rust-orange accent.
+ * Hues are darkened to read as ink on the clay (>= 4.5:1 on base). */
+@define-color base     #f4cfb2;
+@define-color mantle   #efc6a6;
+@define-color crust    #e8bc9a;
+@define-color text     #34211a;
+@define-color subtext  #694d41;
+@define-color overlay  #8a6b5c;
+@define-color surface0 #eac09e;
+@define-color surface1 #dfb18f;
+@define-color blue     #3d566f;
+@define-color lavender #69556e;
+@define-color sapphire #3a616d;
+@define-color sky      #36635f;
+@define-color teal     #356458;
+@define-color green    #526224;
+@define-color yellow   #77560b;
+@define-color peach    #884d1b;
+@define-color maroon   #7c2a1e;
+@define-color red      #9e1f30;
+@define-color mauve    #86405f;
+@define-color pink     #884955;
+@define-color accent   #a23817;   /* the ONE accent ink (Letterpress) */

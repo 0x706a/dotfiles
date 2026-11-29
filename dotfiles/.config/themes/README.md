@@ -202,6 +202,7 @@ Licenses checked on GitHub on 2026-10-13.
 | `rose-pine` | Rosé Pine (rose-pine/kitty) | MIT |
 | `sepia` | mine, an original palette: low-glare e-ink sepia, soft brown-black ink, a coffee-brown accent | MIT |
 | `solarized-paper` | Solarized Light's paper with darker accents (altercation/solarized) | MIT |
+| `terracotta` | mine, an original palette: light peachy clay, dark brown ink, a rust-orange accent | MIT |
 | `tokyo-night` | Tokyo Night (folke/tokyonight.nvim, its kitty extra) | Apache-2.0 |
 | `walnut` | mine, an original palette: reddish walnut wood, linen ink, a honey accent | MIT |
 | `washi-day` | mine: the light twin of washi, its hues darkened for paper | MIT |

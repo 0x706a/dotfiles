@@ -1,0 +1,6 @@
+/* Terracotta — swayosd palette (imported by swayosd/style.css) */
+@define-color osd-bg       #f4cfb2;
+@define-color osd-border   #a23817;
+@define-color osd-fg       #34211a;
+@define-color osd-progress #a23817;
+@define-color osd-trough   #eac09e;

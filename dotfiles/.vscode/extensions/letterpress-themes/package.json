@@ -104,6 +104,11 @@
         "path": "./themes/letterpress-solarized-paper-color-theme.json"
       },
       {
+        "label": "Letterpress — Aperol Spritz",
+        "uiTheme": "vs",
+        "path": "./themes/letterpress-terracotta-color-theme.json"
+      },
+      {
         "label": "Letterpress — Aviation",
         "uiTheme": "vs-dark",
         "path": "./themes/letterpress-tokyo-night-color-theme.json"

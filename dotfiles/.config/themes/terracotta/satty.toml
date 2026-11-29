@@ -1,0 +1,4 @@
+# Terracotta — satty annotation palette (spliced into ~/.config/satty/config.toml by dram-theme)
+# One line: dram-theme replaces the `palette = [...]` line with sed.
+[color-palette]
+palette = ["#a23817", "#526224", "#77560b", "#3d566f", "#86405f"]
