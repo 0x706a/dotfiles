@@ -10,7 +10,7 @@ Two scripts take a machine from a blank disk to a dram host.
 | | |
 |---|---|
 | Code | `install/arch-install.sh`, `install/bootstrap.sh`, `install/presets/`, `install/lib/detect.sh`, `install/lib/roles.sh`, `install/lib/bundle.sh`, `install/get-iso.sh`, `install/iso.pin`, `install/mirrorlist`, `install/nix-install.sha256`, `bin/serve-clone.sh`, `system/locale-setup.sh` |
-| Runs on | every Arch host; a WSL clone runs bootstrap's phases 1 and 3 only ([WSL](../wsl/README.md)) |
+| Runs on | every Arch host |
 | Needs | the Arch ISO 2026.10.01 that `install/iso.pin` names, tested 2026-10 in the VM tests and on cabin |
 | Decided in | [decision 0010](../../../decisions/0010-install-path.md) (the script), [decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (disk, boot, snapshots), [decision 0017](../../../decisions/0017-cabin-bench-layout.md) (cabin's disks) |
 
@@ -55,9 +55,9 @@ Each phase is safe to run again, and `--phase N` runs one.
 
 | Phase | Does |
 |---|---|
-| 0 | detection: CPU and GPU vendors, laptop or desktop, WSL or its own hardware, UEFI ([Roles](roles.md#what-bootstrap-detects)) |
+| 0 | detection: CPU and GPU vendors, laptop or desktop, UEFI ([Roles](roles.md#what-bootstrap-detects)) |
 | 1 | `[multilib]` on, one `pacman -Syu`, then `dram apply`: the lists for the host's roles and hardware, the enabled units, the role hooks |
-| 2 | the signed `[dram]` repo (`system/pacman-dram-repo.sh`), the packages every host takes from it, and `dram apply` again for the `[dram]` packages a role claims; skipped in WSL |
+| 2 | the signed `[dram]` repo (`system/pacman-dram-repo.sh`), the packages every host takes from it, and `dram apply` again for the `[dram]` packages a role claims |
 | 3 | Nix from its pinned installer (`install/nix-install.sha256`) unless one is present, flakes on, then the user layer built with the Home Manager that `flake.lock` pins |
 | 4 | the ly greeter on tty2, one Hyprland session in the greeter, then `system/maintenance.sh` ([System hooks](system-hooks.md)) |
 | 5 | a UKI preset for every installed kernel (`system/uki-presets.sh`), the GPU's early KMS modules in a mkinitcpio drop-in and `/etc/kernel/cmdline`, then `mkinitcpio -P` |

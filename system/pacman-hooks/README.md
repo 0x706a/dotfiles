@@ -9,11 +9,11 @@ They are pacman's transaction hooks, not the `dram apply` hooks of `system/apply
 
 | File | When it runs | What it does | Installed by |
 |---|---|---|---|
-| `00-dram-snap-pre.hook` | before each transaction | a snapper snapshot of `/` before the change ([decision 0011](../../decisions/0011-disk-boot-secure-boot-snapshots.md)) | `system/snapshots-setup.sh`, on metal hosts |
+| `00-dram-snap-pre.hook` | before each transaction | a snapper snapshot of `/` before the change ([decision 0011](../../decisions/0011-disk-boot-secure-boot-snapshots.md)) | `system/snapshots-setup.sh`, on every host |
 | `50-pkglist.hook` | after each transaction | writes the explicit and foreign package lists to `/var/lib/pacman/` | `system/maintenance.sh`, on every host |
 | `70-proton-pass-sandbox.hook` | after proton-pass-bin is installed or upgraded | strips the setuid bit from its bundled `chrome-sandbox` | `system/maintenance.sh`, on every host |
 | `99-refind.hook` | after refind is installed or upgraded | runs `/usr/local/lib/dram/refind-update`, which renews rEFInd on the ESP, signed when sbctl has keys | `system/refind-setup.sh`, on desktop hosts |
-| `zz-dram-snap-post.hook` | after each transaction, after mkinitcpio's hook | the matching post snapshot, then the snapshot boot entries | `system/snapshots-setup.sh`, on metal hosts |
+| `zz-dram-snap-post.hook` | after each transaction, after mkinitcpio's hook | the matching post snapshot, then the snapshot boot entries | `system/snapshots-setup.sh`, on every host |
 
 ## How it is wired here
 

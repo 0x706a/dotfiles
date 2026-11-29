@@ -9,9 +9,7 @@
 # The user layer is applied with the home-manager pinned in flake.lock. Two
 # safety prompts always ask, even with --yes ("repo not at ~/git/dotfiles -
 # continue anyway?" and "/nix half-removed - proceed regardless?"); phase 6
-# (hardening) always asks. Inside WSL (a host file with form = "wsl", the clone of
-# decisions/0021) only phases 1 and 3 run: Windows owns the kernel, the boot chain,
-# the firewall and the session, and the clone has no [dram] repo.
+# (hardening) always asks.
 #
 #   --dry-run     print every action, change nothing
 #   --yes, -y     accept detection, run phases 1-5 unasked
@@ -95,29 +93,13 @@ detect_report
 CPU=$(detect_cpu)
 GPUS=$(detect_gpus)
 FORM=$(detect_form_factor)
-PLATFORM=$(detect_platform)
 HOST=$(cat /etc/hostname 2>/dev/null)
 [ -n "$HOST" ] || die "/etc/hostname is empty or missing — set the hostname first (hostnamectl set-hostname <name>)"
-# The host file must be of this platform's kind (dram's platform guard, decisions/0021):
-# inside WSL the distro takes the Windows computer name unless /etc/wsl.conf names it,
-# and cabin's Windows is `cabin` — this would install the bench host's kernels and session
-if [ -f "$REPO/modules/hosts/$HOST.nix" ] && [ "$(host_form "$REPO" "$HOST")" != "$PLATFORM" ]; then
-  if [ "$PLATFORM" = wsl ]; then
-    die "this is WSL, but modules/hosts/$HOST.nix is a metal host: name the distro in /etc/wsl.conf ([network] hostname=<host>-wsl, system/wsl/wsl.conf; install/windows/dram-windows/wsl.ps1 does it), then wsl.exe --terminate <distro> from Windows"
-  fi
-  die "modules/hosts/$HOST.nix is a WSL clone (form = \"wsl\"), but this is not WSL — is /etc/hostname right?"
-fi
-if [ "$PLATFORM" = wsl ]; then
-  # the clone's GPU and devices are Windows': no hardware list to choose (roles.sh)
-  GPUS=""
-  info "WSL: Windows owns the kernel, the boot chain and the GPU; phases 1 and 3 run, 2 and 4-6 do not"
-else
-  [ "$(detect_boot_mode)" = uefi ] || warn "Not booted in UEFI mode. rEFInd and the ESP steps will not work."
-  [ "$CPU" = unknown ] && warn "Could not identify the CPU vendor."
-  [ -z "$GPUS" ] && warn "No display controller detected."
-fi
+[ "$(detect_boot_mode)" = uefi ] || warn "Not booted in UEFI mode. rEFInd and the ESP steps will not work."
+[ "$CPU" = unknown ] && warn "Could not identify the CPU vendor."
+[ -z "$GPUS" ] && warn "No display controller detected."
 
-if [ "$ASSUME" != 1 ] && [ "$DRY" != 1 ] && [ "$PLATFORM" != wsl ]; then
+if [ "$ASSUME" != 1 ] && [ "$DRY" != 1 ]; then
   echo
   if ! ask "Use this detection?"; then
     read -rp "  CPU vendor (amd/intel): " CPU
@@ -131,7 +113,7 @@ fi
 FACTS=/etc/dram/install-facts.env
 BOOTLOADER=refind
 [ -f "$FACTS" ] && BOOTLOADER="$(sed -n 's/^BOOTLOADER=//p' "$FACTS")"
-[ "$PLATFORM" = wsl ] || info "Boot: ${BOOTLOADER:-refind}$([ -f "$FACTS" ] && echo " (from $FACTS)")"
+info "Boot: ${BOOTLOADER:-refind}$([ -f "$FACTS" ] && echo " (from $FACTS)")"
 
 # NVIDIA: nvidia-open needs Turing+. Swap in nvidia-dkms for older cards.
 NV_PKGFILE=gpu-nvidia.txt
@@ -191,10 +173,7 @@ if phase_wanted 1; then
 fi
 
 # ---------------------------------------------------------------- phase 2 ----
-if phase_wanted 2 && [ "$PLATFORM" = wsl ]; then
-  say "2) [dram] packages — skipped in WSL"
-  info "no [dram] in the clone (v1, decisions/0021): its plan leaves the [dram] names out (packages/wsl-skip.tsv)"
-elif phase_wanted 2; then
+if phase_wanted 2; then
   say "2) [dram] packages (our signed repo; no AUR helper)"
   # Everything that used to come from the AUR is vendored into pkgbuilds/ and built on
   # the builder (decisions/0005); paru left the hosts 2026-10-10 (decisions/0013).
@@ -310,37 +289,21 @@ if phase_wanted 3; then
         [ -f "$f" ] && [ "$(cat "$f")" = "experimental-features = nix-command flakes" ] && run "rm -f '$f'"
       done
     fi
-    if [ "$PLATFORM" != wsl ]; then # the session's units; a WSL clone has no session
-      # The swaync package ships a user unit that races the dram's own autostart and
-      # leaves the user session "degraded" (dram-switch then warns every run).
-      run "systemctl --user mask swaync.service" || warn "could not mask swaync.service"
-      # PAM (pam_gnome_keyring in /etc/pam.d/ly) must own gnome-keyring-daemon: the
-      # socket-activated user unit starts it first without the login password and the
-      # login keyring then never unlocks (seen on cabin 2026-10-05).
-      run "systemctl --user mask gnome-keyring-daemon.socket gnome-keyring-daemon.service" || warn "could not mask gnome-keyring-daemon units"
-    fi
+    # The swaync package ships a user unit that races the dram's own autostart and
+    # leaves the user session "degraded" (dram-switch then warns every run).
+    run "systemctl --user mask swaync.service" || warn "could not mask swaync.service"
+    # PAM (pam_gnome_keyring in /etc/pam.d/ly) must own gnome-keyring-daemon: the
+    # socket-activated user unit starts it first without the login password and the
+    # login keyring then never unlocks (seen on cabin 2026-10-05).
+    run "systemctl --user mask gnome-keyring-daemon.socket gnome-keyring-daemon.service" || warn "could not mask gnome-keyring-daemon units"
     warn "From now on ALWAYS use 'dram switch'. NEVER bare 'home-manager switch' —"
     warn "it ignores the flake, reads ~/.config/home-manager/home.nix, and once tore"
     warn "down every dotfile symlink."
   fi
 fi
 
-# ---------------------------------------------------------------- phase 4-6 in WSL ----
-# The boot look, early KMS and the firewall are Windows' in a WSL clone (decisions/0021);
-# maintenance.sh, which phase 4 also runs, came with dram apply in phase 1 (its base hook)
-if [ "$PLATFORM" = wsl ]; then
-  for p in 4 5 6; do
-    phase_wanted "$p" || continue
-    case "$p" in
-      4) say "4) System ricing — skipped in WSL (no greeter, boot menu or session; maintenance.sh ran with dram apply)" ;;
-      5) say "5) Plymouth and early KMS — skipped in WSL (Microsoft's kernel boots the VM)" ;;
-      6) say "6) Hardening — skipped in WSL (Windows' firewall and the Hyper-V firewall; sshd stays on 127.0.0.1)" ;;
-    esac
-  done
-fi
-
 # ---------------------------------------------------------------- phase 4 ----
-if phase_wanted 4 && [ "$PLATFORM" != wsl ]; then
+if phase_wanted 4; then
   say "4) System ricing — rEFInd theme, ly greeter, single session"
   if [ "$BOOTLOADER" = systemd-boot ]; then
     info "systemd-boot + UKIs (install/arch-install.sh): the rEFInd menu and the Plymouth splash"
@@ -379,7 +342,7 @@ if phase_wanted 4 && [ "$PLATFORM" != wsl ]; then
 fi
 
 # ---------------------------------------------------------------- phase 5 ----
-if phase_wanted 5 && [ "$PLATFORM" != wsl ]; then
+if phase_wanted 5; then
   say "5) Plymouth boot splash (vendor-correct early KMS)"
   warn "This edits /etc/mkinitcpio.conf and the bootloader's kernel parameters."
   warn "It is boot-critical. Backups are written with a .bak-<timestamp> suffix."
@@ -427,7 +390,7 @@ if phase_wanted 5 && [ "$PLATFORM" != wsl ]; then
 fi
 
 # ---------------------------------------------------------------- phase 6 ----
-if phase_wanted 6 && [ "$PLATFORM" != wsl ]; then
+if phase_wanted 6; then
   say "6) Hardening (OPTIONAL — read this before you say yes)"
   warn "system/harden.sh installs system/nftables.conf: input policy DROP, with SSH"
   warn "allowed ONLY from this host's LAN, which it writes to /etc/dram/lan.nft once:"
@@ -439,12 +402,7 @@ if phase_wanted 6 && [ "$PLATFORM" != wsl ]; then
 fi
 
 say "Done"
-if [ "$PLATFORM" = wsl ]; then
-  info "Restart the distro so /etc/wsl.conf and linger apply: from Windows,"
-  info "wsl.exe --terminate $(host_wsl "$REPO" "$HOST" distro), then open it again and run dram doctor (docs/platforms/wsl/README.md)."
-else
-  info "Reboot before you rely on the machine — a kernel or initramfs change means"
-  info "the running kernel's modules may already be gone from disk."
-fi
+info "Reboot before you rely on the machine — a kernel or initramfs change means"
+info "the running kernel's modules may already be gone from disk."
 [ "$DRY" = 1 ] && info "(dry run: nothing was changed)"
 exit 0

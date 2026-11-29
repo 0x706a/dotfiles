@@ -4,7 +4,6 @@
 
 Arch is the primary OS on cabin and lantern, and on campfire once it is installed.
 This division installs it from a blank disk, decides which packages each host gets, converges the system layer with `dram apply`, and owns the boot chain from the firmware to the greeter.
-The WSL clones run the same user layer and roles without any of the system layer ([WSL](../wsl/README.md)).
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|

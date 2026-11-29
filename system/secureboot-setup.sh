@@ -17,7 +17,7 @@
 # needs:  sbctl, systemd-boot and UKIs at /efi (install/arch-install.sh's layout), python3;
 #         root unless --dry-run
 # alone:  yes on any systemd-boot + UKI host; put the firmware in Setup Mode to enroll
-# here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+# here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
 #         uki-presets.sh; `dram doctor --boot` checks the result
 # exit:   0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
 # see:    docs/security/boot-trust/secure-boot.md, docs/records/handbook/01-install.md §2 and §8,

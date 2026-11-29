@@ -22,7 +22,7 @@
 =platforms	Platforms	docs/platforms/README.md
 =platforms/arch	Arch Linux	docs/platforms/arch/README.md
 =platforms/windows	Windows	-
-=platforms/wsl	WSL clone	docs/platforms/wsl/README.md
+=platforms/wsl	WSL clone	-
 =platforms/macos	macOS	docs/platforms/macos/README.md
 =platforms/bench	Bench OSes	docs/platforms/bench/README.md
 =design	Design	docs/design/README.md
@@ -71,7 +71,6 @@ bin/check-docs.py	records	-	checks	docs/records/README.md
 # --- Platforms --------------------------------------------------------------------------
 docs/platforms/	platforms	-	-	docs/platforms/README.md
 docs/platforms/arch/	platforms	arch	-	docs/platforms/arch/README.md
-docs/platforms/wsl/	platforms	wsl	-	docs/platforms/wsl/README.md
 docs/platforms/macos/	platforms	macos	-	docs/platforms/macos/README.md
 docs/platforms/bench/	platforms	bench	-	docs/platforms/bench/README.md
 # Arch Linux: the user layer, the installer, roles and lists, the system layer, snapshots, hosts
@@ -99,16 +98,6 @@ system/snapper/	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/snapshots-setup.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/dram-snapshot.sh	platforms	arch	snapshots	docs/platforms/arch/README.md
 system/pacman-hooks/*dram-snap-*.hook	platforms	arch	snapshots	docs/platforms/arch/README.md
-# WSL clone
-modules/hosts/*-wsl.nix	platforms	wsl	clone	docs/platforms/wsl/README.md
-inventory/*-wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
-packages/wsl-skip.tsv	platforms	wsl	clone	docs/platforms/wsl/README.md
-system/wsl-setup.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
-system/wsl/	platforms	wsl	clone	docs/platforms/wsl/README.md
-install/windows/dram-windows/wsl.ps1	platforms	wsl	clone	docs/platforms/wsl/README.md
-install/windows/wslconfig	platforms	wsl	clone	docs/platforms/wsl/README.md
-install/windows/wsl-image.pin	platforms	wsl	clone	docs/platforms/wsl/README.md
-bin/pin-wsl-image.sh	platforms	wsl	clone	docs/platforms/wsl/README.md
 # macOS and the bench
 bin/mac-launchd.sh	platforms	macos	lodge	docs/platforms/macos/README.md
 system/bench-disk.sh	platforms	bench	bench-disk	docs/platforms/bench/README.md

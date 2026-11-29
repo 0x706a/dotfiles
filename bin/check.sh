@@ -10,8 +10,8 @@
 #   3. packages/*.txt + packages/roles/*.txt: no inline comments, no duplicates, no AUR
 #      names in repo lists; warns when a declared name is installed on no host, or a
 #      host's explicit package is in no manifest that host reads (inventory/<h>/packages/ is
-#      the evidence; a host's lists come from install/lib/roles.sh, decisions/0009; a
-#      metal host reads metal.txt and its hardware lists, a WSL clone neither);
+#      the evidence; a host's lists come from install/lib/roles.sh, decisions/0009:
+#      base.txt, metal.txt and its hardware lists, its roles' and its own);
 #      with CHECK_PKGDB=1, every name must resolve in core/extra/multilib or [dram]
 #      (bin/check-pkgnames.py; downloads the sync databases, so it is opt-in)
 #   4. shellcheck + shfmt -i 2 -ci -bn -d on every bash script (pkgbuilds/ and the vendored
@@ -58,9 +58,8 @@
 #      tag windows-final, decisions/log.md#d222)
 #  20. the case display (pkgbuilds/dram-case-display): tests/case-display.py (T0) — the frame's
 #      test vectors, the usbfs ioctls, the sysfs lookup, NVML and the loop against fakes
-#  21. WSL clones (decisions/0021): every packages/wsl-skip.tsv row has a reason and names
-#      something a list declares; a clone's plan (base + roles + the [dram] every-host set,
-#      minus wsl-skip) holds no metal/hardware name and no [dram] name; no session role
+#  21. (retired: the WSL clones' plans left with Windows on 2026-11-28, kept at the tag
+#      windows-final, decisions/log.md#d224)
 #  22. the org chart: docs/map.tsv places every tracked path, and every rule places at
 #      least one; every directorate and division of the chart has its page
 #      (bin/check-docs.py map); every path pattern of REUSE.toml matches a tracked file
@@ -219,12 +218,6 @@ fi
 host_lists() { # host_lists <h>: the packages/*.txt files host <h> reads, one per line
   local hw="inventory/$1/hardware.txt" cpu gpu
   echo packages/base.txt
-  # a WSL clone (decisions/0021): base + roles, no metal or hardware list (its harvest says form: wsl)
-  if [ "$(host_form . "$1")" = wsl ] || grep -qiE '^[[:space:]]*form:[[:space:]]*wsl' "$hw"; then
-    role_files . "$1" | sed 's|^\./||'
-    [ -f "packages/host-$1.txt" ] && echo "packages/host-$1.txt"
-    return 0
-  fi
   echo packages/metal.txt
   cpu="$(grep -im1 '^[[:space:]]*cpu' "$hw" | tr '[:upper:]' '[:lower:]')"
   gpu="$(grep -im1 '^[[:space:]]*gpu' "$hw" | tr '[:upper:]' '[:lower:]')"
@@ -255,8 +248,6 @@ if ls inventory/*/packages/versions.lock >/dev/null 2>&1; then
     lists="$(host_lists "$h" | tr '\n' ' ')"
     # shellcheck disable=SC2086
     wanted="$(names $lists)"
-    # a WSL clone never installs what packages/wsl-skip.tsv names, whatever its roles say
-    [ "$(host_form . "$h")" = wsl ] && wanted="$(printf '%s\n' "$wanted" | grep -vxF -f <(wsl_skip_names .) || true)"
     all_wanted="$all_wanted
 $wanted"
     # (b) explicit on the host, in no list the host reads, not a [dram] package
@@ -512,7 +503,7 @@ SANDBOX="$(mktemp -d)"
 git clone -q --shared "$REPO" "$SANDBOX/repo" 2>/dev/null
 mkdir -p "$SANDBOX/home"
 bad=0 n=0
-for sub in switch update receive version channel changelog theme check doctor pacnew rollback builds backup harvest apply pkgs yubikey; do
+for sub in switch update version channel changelog theme check doctor pacnew rollback builds backup harvest apply pkgs yubikey; do
   n=$((n + 1))
   out="$(HOME="$SANDBOX/home" DRAM_REPO="$SANDBOX/repo" PATH="$HPATH" bash dotfiles/.local/bin/dram "$sub" --help 2>&1 </dev/null)"
   rc=$?
@@ -714,64 +705,6 @@ else
   fail "tests/case-display.py:"
   grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
 fi
-# --- 21) the WSL clones: what they skip; nothing metal in their plan (decisions/0021) ----
-# A clone's plan is what `dram apply` declares there: base + its roles (+ host-<h>.txt) +
-# the [dram] every-host set, minus packages/wsl-skip.tsv. It must hold no name of a metal
-# or hardware list (kernel, firmware, boot, microcode, GPU driver, a metal host's own
-# extras) and no [dram] name ([dram] is not configured in the clone), and the clone takes
-# no session or hardware role. Every wsl-skip.tsv row names something a list declares.
-sec "21. WSL clones: packages/wsl-skip.tsv; no metal, hardware or [dram] name in a clone's plan"
-bad=0
-every_host="$(bash bin/pkgs.sh list --install 2>/dev/null)"
-dram_repo="$(bash bin/pkgs.sh list --repo 2>/dev/null)"
-declared_all="$(printf '%s\n%s\n' "$(names packages/*.txt packages/roles/*.txt)" "$every_host" | grep -v '^$' | sort -u)"
-n=0
-while IFS= read -r line; do
-  case "$line" in '' | '#'*) continue ;; esac
-  n=$((n + 1))
-  name="$(printf '%s\n' "$line" | cut -f1)"
-  [ -n "$(printf '%s\n' "$line" | cut -sf2-)" ] || {
-    fail "packages/wsl-skip.tsv: '$name' has no reason (name<TAB>why)"
-    bad=1
-  }
-  printf '%s\n' "$declared_all" | grep -qxF "$name" || {
-    fail "packages/wsl-skip.tsv: '$name' is declared by no packages list (drop the row)"
-    bad=1
-  }
-done <packages/wsl-skip.tsv
-metal_lists="packages/metal.txt packages/laptop.txt $(ls packages/cpu-*.txt packages/gpu-*.txt | tr '\n' ' ')"
-for h in $HOSTS; do
-  [ "$(host_form . "$h")" = metal ] && [ -f "packages/host-$h.txt" ] && metal_lists="$metal_lists packages/host-$h.txt"
-done
-# shellcheck disable=SC2086 # a list of paths without spaces
-metal_names="$(names $metal_lists)"
-clones=""
-for h in $HOSTS; do
-  [ "$(host_form . "$h")" = wsl ] || continue
-  clones="$clones $h"
-  for r in $(roles_of "modules/hosts/$h.nix"); do
-    case "$r" in desktop | gaming | emulation | creator | recording | builder)
-      fail "modules/hosts/$h.nix is a WSL clone with the $r role (a session, hardware or the build chroot: never in WSL, decisions/0021)"
-      bad=1
-      ;;
-    esac
-  done
-  # shellcheck disable=SC2046 # one file per line, no spaces in the repo's paths
-  plan="$(printf '%s\n%s\n' "$(names $(host_package_files . "$h" "" wsl))" "$every_host" \
-    | grep -v '^$' | sort -u | grep -vxF -f <(wsl_skip_names .) || true)"
-  hits="$(printf '%s\n' "$plan" | grep -xF -f <(printf '%s\n' "$metal_names") || true)"
-  [ -z "$hits" ] || {
-    fail "$h (form wsl) would install metal or hardware names: $(printf '%s' "$hits" | tr '\n' ' ') (move them to packages/metal.txt or list them in packages/wsl-skip.tsv)"
-    bad=1
-  }
-  hits="$(printf '%s\n' "$plan" | grep -xF -f <(printf '%s\n' "$dram_repo") || true)"
-  [ -z "$hits" ] || {
-    fail "$h (form wsl) would install [dram] names, which the clone cannot reach: $(printf '%s' "$hits" | tr '\n' ' ') (list them in packages/wsl-skip.tsv)"
-    bad=1
-  }
-done
-[ "$bad" -eq 0 ] && ok "$n wsl-skip row(s), each declared somewhere; clones:${clones:- none} — no metal, hardware or [dram] name in their plans"
-
 # --- 22) the org chart: every tracked path has a place (docs/map.tsv) -----------------
 # The last matching row of docs/map.tsv places a path in a directorate, a division and a
 # branch; a path that only the catch-all row matches is unmapped, and a row other than the

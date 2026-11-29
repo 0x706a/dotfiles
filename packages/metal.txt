@@ -1,14 +1,11 @@
-# Metal — every Arch host on its own hardware (form metal, the default in
-# modules/options.nix), never a WSL clone (decisions/0021-wsl-clone.md): the kernel and
-# its firmware, the boot chain, the disks, power, Wi-Fi, disk health, snapshots and the
-# firewall. In WSL, Windows owns all of that: Microsoft's kernel boots the VM, the root is
-# an ext4 VHDX, the network and the firewall are Windows' (Microsoft: a WSL rootfs "should
-# not contain a kernel or an initramfs"). install/lib/roles.sh adds this file, the
-# cpu-*/gpu-*/laptop lists and host-<name>.txt for metal hosts only. Split out of
-# packages/base.txt 2026-10-12; one name per line, own-line comments only.
+# Metal — what every Arch host needs of its own hardware: the kernel and its firmware, the
+# boot chain, the disks, power, Wi-Fi, disk health, snapshots and the firewall.
+# install/lib/roles.sh adds this file to every host, with the cpu-*/gpu-*/laptop lists and
+# host-<name>.txt. Split out of packages/base.txt 2026-10-12; one name per line, own-line
+# comments only.
 
 # btrfs-progs, cryptsetup: install/arch-install.sh pacstraps them (btrfs pools on every
-# metal host, cryptsetup for the LUKS2 presets and a systemd dependency anyway)
+# host, cryptsetup for the LUKS2 presets and a systemd dependency anyway)
 btrfs-progs
 cryptsetup
 # dosfstools: mkfs.fat/fsck.fat for the ESP (systemd-fsck checks /efi at boot) and FAT media
@@ -37,8 +34,7 @@ tuned
 tuned-ppd
 zram-generator
 # wireguard-tools: VPN client to the UniFi gateway (docs/security/network/vpn.md), no account needed.
-# Tailscale was tried and removed 2026-10-05 (requires a sign-in). In WSL the tunnel is
-# Windows' (mirrored networking carries it into the clone)
+# Tailscale was tried and removed 2026-10-05 (requires a sign-in).
 wireguard-tools
 
 # --- boot safety (decisions/0011) ---------------------------------------------

@@ -14,8 +14,7 @@
 #   5) timers       paccache, reflector, arch-audit (+ keyring WKD sync check)
 #   6) services     iwd (if a Wi-Fi device exists), bluetooth, WireGuard report
 #   7) limits       /etc/security/limits.d/20-hyprland.conf (rtprio 99, nice -10)
-# In a WSL clone (decisions/0021) smartd, Bluetooth and the WireGuard tunnel are Windows'
-# and are skipped. Root, unless --dry-run. Afterwards: dram doctor.
+# Root, unless --dry-run. Afterwards: dram doctor.
 #
 #   -n, --dry-run   no root needed; print what would change
 #   -h, --help      this text
@@ -46,10 +45,6 @@ esac
 }
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=install/lib/detect.sh
-. "$REPO/install/lib/detect.sh"
-# wsl: Arch inside WSL 2 (decisions/0021), which has no disks, radios or VPN of its own
-PLATFORM="$(detect_platform)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 COUNTRY="${MAINT_COUNTRY:-United States}"
 # RC: 1 once any step this script ATTEMPTED has failed (reports about the host's
@@ -212,13 +207,8 @@ say "Timers"
 enable_timer paccache.timer # weekly: paccache -r $PACCACHE_ARGS
 # smartmontools is in packages/metal.txt but its daemon was never enabled: the
 # stock /etc/smartd.conf (DEVICESCAN) watches every SMART-capable disk and logs
-# to the journal; `dram doctor` checks the unit (review 2026-10-07). A WSL clone has
-# no disk of its own (the VHDX is Windows'): smartmontools is metal-only there.
-if [ "$PLATFORM" = wsl ]; then
-  ok "WSL: no disk of its own — smartd not needed"
-else
-  enable_timer smartd.service # disk health: SMART self-test/attribute monitoring, journal only
-fi
+# to the journal; `dram doctor` checks the unit (review 2026-10-07).
+enable_timer smartd.service  # disk health: SMART self-test/attribute monitoring, journal only
 enable_timer reflector.timer # weekly: rewrite /etc/pacman.d/mirrorlist
 if systemctl list-unit-files arch-audit.timer --no-legend 2>/dev/null | grep -c arch-audit.timer >/dev/null; then
   enable_timer arch-audit.timer
@@ -294,16 +284,12 @@ fi
 if pacman -Qq bluez >/dev/null 2>&1; then
   systemctl is-enabled -q bluetooth 2>/dev/null && ok "bluetooth enabled" \
     || { run systemctl enable --now bluetooth && ok "bluetooth enabled" || failed "could not enable bluetooth"; }
-elif [ "$PLATFORM" = wsl ]; then
-  ok "WSL: no Bluetooth of its own"
 else
   warn "bluez not installed (packages/roles/desktop.txt) — skipping bluetooth"
 fi
 # WireGuard (docs/security/network/vpn.md): the client config is a per-host secret, never in
 # the repo. Report only; enabling wg-quick@home is a per-host choice.
-if [ "$PLATFORM" = wsl ]; then
-  ok "WSL: the WireGuard tunnel is Windows' (mirrored networking carries it into the clone)"
-elif [ -f /etc/wireguard/home.conf ]; then
+if [ -f /etc/wireguard/home.conf ]; then
   ok "/etc/wireguard/home.conf present (wg-quick@home: $(systemctl is-enabled wg-quick@home 2>/dev/null || echo disabled))"
 else
   warn "no /etc/wireguard/home.conf — export a client from UniFi (docs/security/network/vpn.md); fine on LAN-only desktops"

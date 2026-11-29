@@ -58,9 +58,8 @@ on a name in two repo lists, and on an AUR name in a repo list.
 
 | File | Who installs it |
 |---|---|
-| `base.txt` | every host, headless or not, on metal or in WSL (the implicit base role: the userland) |
-| `metal.txt` | every host on its own hardware, never a WSL clone: the kernel and firmware, the boot chain, disks, power, Wi-Fi, disk health, snapshots, the firewall |
-| `wsl-skip.tsv` | not a list: what a WSL clone leaves out although its roles declare it (the Windows build of an app, the VM kit, the GUIs, printing and scanning, `[dram]` names), one reason per row |
+| `base.txt` | every host, headless or not (the implicit base role: the userland) |
+| `metal.txt` | every host: the kernel and firmware, the boot chain, disks, power, Wi-Fi, disk health, snapshots, the firewall |
 | `roles/<role>.txt` | every host whose `modules/hosts/<name>.nix` lists the role in `roles = [ … ]` (one line; `decisions/0009-roles-and-host-shape.md`); `packages/roles/README.md` lists which host has which |
 | `cpu-amd.txt` / `cpu-intel.txt` | cabin / lantern (CPU microcode) |
 | `gpu-nvidia.txt` / `gpu-intel.txt` / `gpu-amd.txt` | cabin / lantern / no host today |
@@ -70,8 +69,7 @@ on a name in two repo lists, and on an AUR name in a repo list.
 
 `install/bootstrap.sh` detects CPU, GPU and form factor and picks the lists, adds the
 host's roles from its host file, plus `host-<name>.txt` when `/etc/hostname` has one —
-one reader for every caller, `install/lib/roles.sh`. Inside WSL the form factor is `wsl`:
-no `metal.txt` and no hardware list, and `dram apply` drops the `wsl-skip.tsv` names. `dram apply` on the host uses it
+one reader for every caller, `install/lib/roles.sh`. `dram apply` on the host uses it
 too: it detects the hardware, adds the roles and the `[dram]` install set, shows the plan
 (missing packages, undeclared explicit ones, units to enable, `/etc` drift, register
 verdicts) and asks before installing (`decisions/0008`). `bash bin/check.sh` §3 derives

@@ -33,14 +33,6 @@ die() {
   printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
   exit 1
 }
-# shellcheck source=install/lib/detect.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/install/lib/detect.sh"
-# a WSL clone prints from Windows: CUPS is left out there (packages/wsl-skip.tsv,
-# decisions/0021), and the hook row is college,metal
-if [ "$(detect_platform)" = wsl ]; then
-  ok "WSL: no CUPS in the clone (Windows prints) — nothing to do"
-  exit 0
-fi
 [ "$(id -u)" -eq 0 ] || [ "$DRY" -eq 1 ] || die "run with sudo (or --dry-run)"
 command -v cupsd >/dev/null || [ "$DRY" -eq 1 ] || die "CUPS is not installed (packages/roles/college.txt: dram apply)"
 

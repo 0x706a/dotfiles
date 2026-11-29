@@ -1,5 +1,5 @@
 {
-  description = "pj's dram: Home Manager for the Arch hosts and WSL clones";
+  description = "pj's dram: Home Manager for the Arch hosts";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -89,9 +89,7 @@
       # ~/.config/home-manager/home.nix, which once applied a near-empty config
       # and tore down every dotfile symlink. dram switch resolves the host for
       # you from /etc/hostname, so there is no wrong-host footgun either.
-      # named <user>@<host> from each host's dram.user (pj, or ranger on the travel laptop);
-      # the WSL clones are hosts like any other (form = "wsl": pj@cabin-wsl, pj@thermos-wsl,
-      # decisions/0021), so `nix flake check` builds home-cabin-wsl and home-thermos-wsl too
+      # named <user>@<host> from each host's dram.user (pj, or ranger on the travel laptop)
       homeConfigurations = lib.mapAttrs' (h: c: lib.nameValuePair "${c.config.dram.user}@${h}" c) configs;
 
       # `nix flake check` instantiates EVERY host's module tree (home-<host>), so

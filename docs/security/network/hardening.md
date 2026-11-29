@@ -9,7 +9,7 @@ It is an `ask` hook of `dram apply` on every host on its own hardware, because a
 | | |
 |---|---|
 | Code | `system/harden.sh`, `system/nftables.conf`, `keys/ssh.pub` |
-| Runs on | every Arch host on its own hardware (`system/apply-hooks.tsv`: role `metal`, mode `ask`) |
+| Runs on | every Arch host (`system/apply-hooks.tsv`: role `base`, mode `ask`) |
 | Needs | nftables, openssh, systemd-resolved, sudo, and ly through `system/ly-setup.sh`; tested 2026-10 |
 | Decided in | written 2026-10-05, applied 2026-10-06; the YubiKeys' keys file since [decision 0019](../../../decisions/0019-yubikeys.md) |
 

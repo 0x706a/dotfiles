@@ -1,10 +1,9 @@
-# Base — installed on EVERY Arch host, headless or not, on metal or in WSL
-# (decisions/0009-roles-and-host-shape.md, decisions/0021-wsl-clone.md): the userland.
+# Base — installed on EVERY Arch host, headless or not
+# (decisions/0009-roles-and-host-shape.md): the userland.
 # What a host does beyond this comes from its roles (packages/roles/<role>.txt, chosen by
-# `roles` in modules/hosts/<name>.nix). A host on its own hardware (form metal, the default)
-# also reads packages/metal.txt (kernel, firmware, boot, disks, power, firewall) and its
-# hardware lists (cpu-*.txt, gpu-*.txt, laptop.txt, chosen by install/lib/detect.sh); a WSL
-# clone reads neither (Windows owns its VM). Split out of the old all-in-one base.txt
+# `roles` in modules/hosts/<name>.nix). Every host also reads packages/metal.txt (kernel,
+# firmware, boot, disks, power, firewall) and its hardware lists (cpu-*.txt, gpu-*.txt,
+# laptop.txt, chosen by install/lib/detect.sh). Split out of the old all-in-one base.txt
 # 2026-10-10; metal.txt split off 2026-10-12.
 
 arch-audit
@@ -16,8 +15,7 @@ borg
 # borgmatic: modules/backup.nix drives /usr/bin/borgmatic from a HM user timer
 borgmatic
 # diffutils: cmp and diff, which the repo's scripts use (maintenance.sh, harden.sh, dram's
-# drift checks, pacdiff). A metal host has them through mkinitcpio; a WSL clone, with no
-# kernel to pull them in, would not (the image is `base` alone)
+# drift checks, pacdiff); declared, not left to come with mkinitcpio
 diffutils
 git
 less
@@ -61,5 +59,4 @@ jq
 # libfido2: FIDO2 for the YubiKeys (decisions/0019). openssh only optdepends on it, yet its
 # ssh-sk-helper needs it for every security-key SSH key; pam-u2f links it; and mkinitcpio's
 # sd-encrypt copies it into the initramfs (the LUKS FIDO2 unlock) only when it is installed.
-# In the WSL clone it serves a key attached with usbipd (docs/platforms/wsl/README.md)
 libfido2

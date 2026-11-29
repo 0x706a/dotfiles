@@ -3,13 +3,12 @@
 [Operations](../README.md) › dram CLI
 
 `dram` updates, applies, themes and checks a host.
-It runs on every Arch host and in the WSL clones.
-A Windows PC runs `dram.ps1` under the same name, with the commands that apply there ([dram.ps1](../../platforms/windows/dram-ps1.md)).
+It runs on every Arch host.
+A Windows PC ran `dram.ps1` under the same name until Windows left this repo on 2026-11-28; the tag `windows-final` keeps it ([D222](../../../decisions/log.md#d222)).
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | dram on Arch | the command, its two shims and its bash completion | `dotfiles/.local/bin/dram`, `dram-switch`, `sysupdate`, `dotfiles/.local/share/bash-completion/completions/dram` | no: it reads this repo's layout ([its README](../../../dotfiles/.local/bin/README.md)) |
-| dram on Windows | receive, apply, doctor and roll back a Windows release ([dram.ps1](../../platforms/windows/dram-ps1.md), under Platforms › Windows) | `install/windows/dram-windows/dram.ps1` | no: it applies a render of `windows/` |
 | Command reference | which command to reach for, and every script's `--help` on one page | `bin/gen-commands-doc.py` writes [Commands](../../commands.md) | yes, with Python 3 and scripts whose header is their `--help` |
 
 ## How the branches fit
@@ -26,7 +25,6 @@ The model behind `update`, `version`, `channel` and `rollback` is on [Releases a
 |---|---|
 | `dram switch` | applies the Home Manager flake for `<user>@<host>` and writes `~/.config/dram/release` |
 | `dram update` | the whole update, in the order below; `--check` exits 7 when nothing is pending |
-| `dram receive` | takes a release from a git bundle, for a WSL clone |
 | `dram version` | the running build: release tag, build id, channel, generation; `--json` for scripts |
 | `dram channel` | what `dram update` follows: `stable` (the newest `v*` tag) or `main` (`master`) |
 | `dram changelog` | release notes from `CHANGELOG.md` |
@@ -99,25 +97,6 @@ The Hyprland plugins are `[dram]` packages, so step 4 upgrades them with everyth
 Omarchy's `omarchy-update` runs the same steps with `--noconfirm`, a btrfs snapshot and a fixed package set.
 Here `pacman -Syu` asks, each `[dram]` PKGBUILD was reviewed when it was vendored, and the rollback is the previous build plus the pacman cache.
 
-Two steps differ in a WSL clone.
-Before step 0 it runs `dram receive` when the bundle `bin/push-host.sh --wsl` staged in `C:\ProgramData\dram` is newer than the checkout, and `--check` counts that bundle as pending.
-Step 10 becomes "restart the distro": WSL boots Microsoft's kernel, so only an `/etc/wsl.conf` changed since the distro started asks for `wsl.exe --terminate <distro>`.
-Inside WSL, `update`, `switch` and `apply` refuse a host file without `form = "wsl"`, and on metal they refuse one with it.
-
-## `dram receive`
-
-```sh
-dram receive                  # in WSL: /mnt/c/ProgramData/dram/dotfiles.bundle
-dram receive <bundle> --force # anywhere else name the file; --force discards edits to tracked files
-```
-
-A release as a file, for a host that ssh from the Mac does not reach: the WSL clone.
-`dram receive` verifies the bundle, then fetches the branch (`master` when the bundle carries it) and every tag into `~/git/dotfiles`.
-A checkout on a branch (channel `main`) is reset to the received tip.
-A checkout detached at a release (channel `stable`) keeps its place until `dram update`.
-These are the steps `bin/push-host.sh` runs over ssh ([Pushes](../releases/pushes.md)).
-`--force` works on branch checkouts only.
-
 ## `dram doctor`
 
 ```sh
@@ -145,9 +124,6 @@ dram doctor --supply # only the supply section
 | supply | altered package files, unaccounted foreign packages, the pins, the `[dram]` repo's health, Flatpak remotes, sshd keys-only, nftables loaded ([integrity](../../security/software-supply/integrity.md)) |
 
 `dram doctor` exits 1 when a warning fired.
-In a WSL clone the boot, network, login and firewall checks say they do not apply, and a `wsl` section checks the clone itself.
-It looks at the distro's name and host file, Microsoft's kernel, WSL 2.5 or newer, systemd as PID 1, the WSL-breaking units masked, `/` a shared mount, and `/etc/wsl.conf` and Windows' `.wslconfig` against the repo's copies.
-It also checks that no Windows directory is on `PATH`, the disk is under 75 % of its cap, Windows' SSH agent holds a YubiKey key from `keys/ssh.pub`, and the staged bundle is not ahead of the checkout.
 
 ## `dram pacnew`
 
@@ -225,9 +201,7 @@ dram apply --prune     # also remove what no role declares, after the host name 
 | Files | `system/files.tsv` | shows `/etc` copies that drifted, with the hook that rewrites them |
 
 The hardware lists come from `install/lib/detect.sh`, and `DRAM_CPU`, `DRAM_GPUS` and `DRAM_FORM` override it.
-In a WSL clone the plan is base plus roles minus `packages/wsl-skip.tsv`, with nothing from `[dram]`.
-`DRAM_FORM=wsl` previews that plan on any host.
-A row in the tables may name a pseudo-role: `base` (every host), `metal` (every host on its own hardware) or `wsl` (every clone).
+A row in the tables may name the pseudo-role `base` (every host).
 `!role` is every host without it, and `a,b` needs both.
 
 `dram apply` does not upgrade.

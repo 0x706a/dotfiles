@@ -29,7 +29,7 @@ This folder is never linked itself, so this README stays in the repo, and each a
 | `yazi/` | `modules/cli.nix`, every host | file by file, `flavors/` whole | [yazi](yazi/README.md) |
 
 `modules/desktop.nix` links on the hosts with the desktop role: cabin, lantern and campfire.
-`modules/cli.nix` links on every host, the WSL clones included.
+`modules/cli.nix` links on every host.
 
 | File | Linked by | What it sets | Page |
 |---|---|---|---|

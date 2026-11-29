@@ -31,7 +31,7 @@ btop rewrites its config when it exits, so the repo keeps only this seed, and `d
 
 ## How it is wired here
 
-`modules/cli.nix` links only `btop.conf.default`, to `~/.config/btop/btop.conf.default`, on every host, the WSL clones included.
+`modules/cli.nix` links only `btop.conf.default`, to `~/.config/btop/btop.conf.default`, on every host.
 The live `~/.config/btop/btop.conf` is btop's: it writes each of its keys back on exit (`save_config_on_exit`), in its own order.
 
 On each switch `dram theme` does three things:

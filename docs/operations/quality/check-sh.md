@@ -37,9 +37,9 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 16 | Gaming Mode | `tests/gaming-switch.sh` fails, or a `hypr/*.lua` file does not parse |
 | 17 | recording | `tests/rec-websocket.py` fails, or `dotfiles/obs/` holds a stream key, a password or a home path |
 | 18 | YubiKeys | `keys/ssh.pub` or `keys/pam-u2f.txt` breaks its format, a label repeats, or `tests/yubikey-offline.sh` fails |
-| 19 | Windows | `install/windows/letterpress/` or `windows/build/` is stale, a Windows source has a non-ASCII byte, or `tests/windows-push.sh` fails |
+| 19 | (retired) | Windows' builds and scripts, until Windows left on 2026-11-28 ([D222](../../../decisions/log.md#d222)) |
 | 20 | the case display | `tests/case-display.py` fails |
-| 21 | WSL clones | a `packages/wsl-skip.tsv` row has no reason or names nothing, or a clone's plan holds a metal, hardware or `[dram]` name or a session role |
+| 21 | (retired) | the WSL clones' plans, until the clones left with Windows on 2026-11-28 ([D224](../../../decisions/log.md#d224)) |
 | 22 | the org chart | `docs/map.tsv` leaves a tracked path to the catch-all row, has a rule that places no path, or a directorate or division of the chart has no page (`bin/check-docs.py map`); a path pattern of `REUSE.toml` matches no tracked file (`bin/check-docs.py reuse`) |
 | 23 | generated records pages | `docs/catalogue.md`, `decisions/README.md` or the chart in `README.md` and `docs/README.md` differs from what its generator writes |
 | 24 | private words | tracked text holds a word from the clone's own list in `.git/info/private.tsv` (`bin/check-docs.py private`) |

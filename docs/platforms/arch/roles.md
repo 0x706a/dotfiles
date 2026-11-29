@@ -8,9 +8,9 @@ A host is a hostname, its detected hardware and a list of roles, and that is eno
 | | |
 |---|---|
 | Code | `install/lib/roles.sh`, `install/lib/detect.sh`, `modules/hosts/`, `modules/options.nix`, `packages/base.txt`, `packages/metal.txt`, `packages/cpu-*.txt`, `packages/gpu-*.txt`, `packages/laptop.txt`, `packages/host-cabin.txt`, `packages/roles/` |
-| Runs on | every Arch host and WSL clone |
+| Runs on | every Arch host |
 | Needs | bash; `lspci` for the GPU |
-| Decided in | [decision 0009](../../../decisions/0009-roles-and-host-shape.md) (roles), [decision 0004](../../../decisions/0004-module-split.md) (host flags), [decision 0021](../../../decisions/0021-wsl-clone.md) (the WSL form) |
+| Decided in | [decision 0009](../../../decisions/0009-roles-and-host-shape.md) (roles), [decision 0004](../../../decisions/0004-module-split.md) (host flags) |
 
 ## How it works
 
@@ -21,24 +21,23 @@ roles = [ "desktop" "gaming" "dev" ];
 ```
 
 A role exists when `packages/roles/<role>.txt` does: `modules/options.nix` builds the list of allowed roles from that directory.
-The lists a host installs follow from its roles, its hardware and its form:
+The lists a host installs follow from its roles and its hardware:
 
 | List | Taken by | Holds |
 |---|---|---|
 | `packages/base.txt` | every host | the userland: shell, networking tools, the maintenance tools |
-| `packages/metal.txt` | every host on its own hardware | the kernel and firmware, the boot chain, disks, power, Wi-Fi, disk health, snapshots, the firewall |
-| `packages/cpu-amd.txt`, `cpu-intel.txt` | metal hosts, by detected CPU | the CPU's microcode |
-| `packages/gpu-nvidia.txt`, `gpu-intel.txt`, `gpu-amd.txt` | metal hosts, one per detected GPU vendor | the graphics driver, Vulkan, VA-API |
-| `packages/laptop.txt` | metal hosts with a battery | laptop audio firmware, the TPM2 library for the disk unlock |
+| `packages/metal.txt` | every host | the kernel and firmware, the boot chain, disks, power, Wi-Fi, disk health, snapshots, the firewall |
+| `packages/cpu-amd.txt`, `cpu-intel.txt` | each host, by detected CPU | the CPU's microcode |
+| `packages/gpu-nvidia.txt`, `gpu-intel.txt`, `gpu-amd.txt` | each host, one per detected GPU vendor | the graphics driver, Vulkan, VA-API |
+| `packages/laptop.txt` | hosts with a battery | laptop audio firmware, the TPM2 library for the disk unlock |
 | `packages/roles/<role>.txt` | each role on the host's line | what the role is for |
 | `packages/host-<host>.txt` | the host of that name | packages about that one machine: cabin's second kernel and its case display |
 
-A WSL clone (`form = "wsl"`) takes `base.txt`, its roles and its host list, minus the names in `packages/wsl-skip.tsv`, and never a metal or hardware list ([WSL](../wsl/README.md)).
 The `builder` role is the exception to "a role is a list": `system/dram-builder-setup.sh` installs its list itself, after it sets up the build chroot.
 
 ## The roles
 
-| Role | For | Hosts (2026-10-13) |
+| Role | For | Hosts (2026-11-28) |
 |---|---|---|
 | desktop | the Hyprland desktop, the Letterpress look, browser, mail, files, audio | cabin, lantern, campfire |
 | gaming | Steam and what games need | cabin, lantern |
@@ -46,26 +45,24 @@ The `builder` role is the exception to "a role is a list": `system/dram-builder-
 | dump-kit | reading my own discs and console images | cabin, lantern |
 | creator | OBS on the machine being recorded | cabin, campfire |
 | recording | editing on the recorder | cabin, campfire |
-| re-lab | reverse engineering and hardware hacking | cabin, lantern, thermos-wsl |
-| dev | languages, VSCodium, rootless Podman | cabin, lantern, cabin-wsl, thermos-wsl |
+| re-lab | reverse engineering and hardware hacking | cabin, lantern |
+| dev | languages, VSCodium, rootless Podman | cabin, lantern |
 | docker | Docker, for a tool that insists on it | cabin |
 | ml | local models and PyTorch on cabin's GPU | cabin |
 | ml-cuda | the CUDA toolkit, to compile CUDA code | none |
-| sysadmin | the homelab and network kit | cabin, lantern, campfire, cabin-wsl, thermos-wsl |
-| college | Computer Engineering coursework | cabin, lantern, cabin-wsl, thermos-wsl |
-| office | tasks, notes, money, documents | cabin, lantern, cabin-wsl, thermos-wsl |
-| chat | voice and IRC: Mumble and Halloy, the apps only | cabin |
+| sysadmin | the homelab and network kit | cabin, lantern, campfire |
+| college | Computer Engineering coursework | cabin, lantern |
+| office | tasks, notes, money, documents | cabin, lantern |
+| chat | voice and IRC: Mumble and Halloy, the apps only | cabin, lantern |
 | telephony | the Yate lab | cabin, lantern |
 | builder | the `[dram]` package builder | cabin |
 
 What each role installs, and why, is on [Toolchain](../../toolchain/README.md): the standard app set of the desktop role, the developer's kit, and one page per profile.
-The Windows PCs use the same role names for their own lists in `packages/winget/` ([renderer](../windows/renderer.md#roles)).
 
 ## What bootstrap detects
 
 | Fact | How | What it decides |
 |---|---|---|
-| WSL or its own hardware | WSL's interop markers, then `systemd-detect-virt -c`, then Microsoft's kernel string | the metal and hardware lists, the WSL hooks |
 | CPU vendor | `vendor_id` in `/proc/cpuinfo` | `cpu-amd.txt` or `cpu-intel.txt` |
 | GPU vendors | the PCI vendor IDs of display controllers (class `03xx`) in `lspci -nn`, never the names | one `gpu-<vendor>.txt` each; early KMS in bootstrap's phase 5 |
 | nvidia-open | the card's family: Turing or newer | `nvidia-open`, or `nvidia-dkms` for an older card |
@@ -73,7 +70,7 @@ The Windows PCs use the same role names for their own lists in `packages/winget/
 | Boot mode | `/sys/firmware/efi` exists | a warning when it is not UEFI |
 
 `bash -c '. install/lib/detect.sh && detect_report'` prints all of it on any machine.
-`DRAM_FORM=wsl`, `laptop` or `desktop` overrides the platform and form, for a test or a wrong guess.
+`DRAM_FORM=laptop` or `desktop` overrides the form, for a test or a wrong guess.
 
 ## Hardware lists
 
@@ -108,7 +105,6 @@ A new role is a new `packages/roles/<role>.txt` with a register row for each nam
 | §11 fails a desktop host with `no system/boot-screens/host-marks/<name>/background.png` | the host's name has not been rendered for the boot screens | `python3 system/boot-screens/gen-boot-assets.py --font <Fraunces.ttf> --name <name>`, then commit `host-marks/<name>/` |
 | §3 warns that a host's explicit package is in no list | `inventory/<host>/packages/` is the host's last harvest | declare it in a list, or remove it on the host |
 | §3 warns that a declared name is installed nowhere | the list has it, no harvest shows it | install it on a host and harvest, or drop the line |
-| `dram` refuses to run in WSL with a metal host file | the distro took the Windows computer's name | name the distro in `/etc/wsl.conf` ([WSL](../wsl/README.md#when-something-is-wrong)) |
 
 ## Limits
 

@@ -37,7 +37,7 @@ One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-as
 | Script | What it does |
 |---|---|
 | `release.sh` | cuts a release: the tag, the `CHANGELOG.md` section, the push to each host |
-| `push-host.sh` | carries the repo's commits and tags to a host's `~/git/dotfiles`, or a release bundle to a WSL clone's PC |
+| `push-host.sh` | carries the repo's commits and tags to a host's `~/git/dotfiles` |
 | `harvest.sh` | copies a host's packages, units, `/etc` files and hardware facts into `inventory/<host>/` over ssh |
 | `diff-hosts.sh` | compares the package sets two hosts' harvests record |
 | `forget-host.sh` | retires a host from the repo: its host files, records, keys and backups |
@@ -47,7 +47,6 @@ One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-as
 | `pkgs.sh` | the `[dram]` package repo: check, update, build, publish; `dram pkgs` runs it |
 | `sync-dram-repo.sh` | carries the `[dram]` repo from the builder to the other hosts through the Mac |
 | `repro.sh` | rebuilds packages in a clean container and reports which ones reproduce |
-| `pin-wsl-image.sh` | pins the Arch WSL image the clones are made from, after checking its signature |
 | `yubikey.sh` | the YubiKeys: status, enrolment, the ssh keys; `dram yubikey` runs it |
 
 ## How it is wired here

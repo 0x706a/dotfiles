@@ -11,9 +11,8 @@
 # host's whole declared set in one transaction, from an empty package database. The set
 # is what `dram apply` declares there: install/lib/roles.sh's host_package_files with
 # the form and GPU of the host file and the CPU vendor of inventory/<h>/hardware.txt
-# (none without one), the builder role's list, and `bin/pkgs.sh list --install`. A WSL
-# clone leaves out packages/wsl-skip.tsv's names and resolves without [dram], which it
-# does not have. One line per host, "ok <host>: ...", or a "FAIL <host>: ..." line per
+# (none without one), the builder role's list, and `bin/pkgs.sh list --install`.
+# One line per host, "ok <host>: ...", or a "FAIL <host>: ..." line per
 # error pacman gave. The upgrade canary (.github/workflows/canary.yml) runs it daily;
 # from the Mac (tests/README.md, Colima profile t1):
 #   docker --context colima-t1 run --rm --platform linux/amd64 -v "$PWD:/repo:ro" \
@@ -57,14 +56,10 @@ for h in $HOSTS; do
 done
 
 # host_hw <host>: "<cpu> <form> [<gpu>]" as dram apply would detect them on the host: the
-# form and GPU the host file declares (dram.form, dram.isLaptop, dram.gpu: modules/options.nix
+# form and GPU the host file declares (dram.isLaptop, dram.gpu: modules/options.nix
 # has them agree with the hardware), the CPU vendor of the host's last harvest
 host_hw() {
   local f="$REPO/modules/hosts/$1.nix" cpu=unknown form=desktop gpu
-  if [ "$(host_form "$REPO" "$1")" = wsl ]; then
-    echo "unknown wsl"
-    return 0
-  fi
   grep -qE '^[[:space:]]*(dram\.)?isLaptop[[:space:]]*=[[:space:]]*true' "$f" && form=laptop
   gpu="$(sed -nE 's/^[[:space:]]*(dram\.)?gpu[[:space:]]*=[[:space:]]*"([a-z]+)".*/\2/p' "$f" | head -1)"
   [ "$gpu" = none ] && gpu=""
@@ -80,8 +75,7 @@ EVERY_HOST="$(bash "$REPO/bin/pkgs.sh" list --install)" || {
   exit 1
 }
 # declared <host> <cpu> <form> [<gpu>...]: the names dram apply declares on the host (its
-# apply_declared): the host's lists, the builder role's, the [dram] every-host set; a WSL
-# clone without packages/wsl-skip.tsv's names
+# apply_declared): the host's lists, the builder role's, the [dram] every-host set
 declared() {
   local h="$1" cpu="$2" form="$3" f
   shift 3
@@ -93,9 +87,7 @@ declared() {
       grep -hvE '^[[:space:]]*(#|$)' "$f"
     done
     printf '%s\n' "$EVERY_HOST"
-  } | awk 'NF { print $1 }' | sort -u | if [ "$form" = wsl ]; then
-    grep -vxF -f <(wsl_skip_names "$REPO") || true
-  else cat; fi
+  } | awk 'NF { print $1 }' | sort -u
 }
 
 if [ "$LIST" -eq 1 ]; then
@@ -173,7 +165,6 @@ for h in $HOSTS; do
   # shellcheck disable=SC2086 # cpu, form and the GPU, split on purpose
   names="$(declared "$h" $hw)"
   conf="$DRAM_CONF" via="the stand-in [dram]"
-  case " $hw " in *" wsl "*) conf=/etc/pacman.conf via="no [dram], as in the clone" ;; esac
   # shellcheck disable=SC2086 # one package name per line
   if out="$(pacman --config "$conf" --dbpath "$DB" -Sp --noconfirm --print-format %n $names 2>&1)"; then
     printf 'ok %s: %s declared names resolve together into %s packages (%s; %s)\n' "$h" \

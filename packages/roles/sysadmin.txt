@@ -9,9 +9,8 @@ sshs
 # the pure-CLI k8s/IaC kit comes from nixpkgs (modules/dev.nix, ADR 0003)
 nmap
 wireshark-qt
-# wireshark-cli: tshark, dumpcap, editcap, mergecap - the GUI's own dependency, declared so a
-# WSL clone, which skips the GUI (packages/wsl-skip.tsv), keeps the capture tools; Windows'
-# Wireshark has no Npcap (decisions/log.md#d110), but its sshdump can capture in the clone
+# wireshark-cli: tshark, dumpcap, editcap, mergecap - the GUI's own dependency, declared so
+# the capture tools stay with the role on their own
 wireshark-cli
 tcpdump
 mtr

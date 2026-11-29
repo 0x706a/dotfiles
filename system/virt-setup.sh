@@ -37,14 +37,6 @@ die() {
   printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2
   exit 1
 }
-# shellcheck source=install/lib/detect.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/install/lib/detect.sh"
-# the VM kit stays on Arch: a WSL clone runs with nested virtualisation off and skips it
-# (packages/wsl-skip.tsv, decisions/0021)
-if [ "$(detect_platform)" = wsl ]; then
-  ok "WSL: no VM kit in the clone (the VMs run on Arch) — nothing to do"
-  exit 0
-fi
 [ "$(id -u)" -eq 0 ] || [ "$DRY" -eq 1 ] || die "run with sudo (or --dry-run)"
 command -v libvirtd >/dev/null || [ "$DRY" -eq 1 ] || die "libvirt is not installed (packages/roles/sysadmin.txt: dram apply)"
 

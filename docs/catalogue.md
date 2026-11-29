@@ -18,7 +18,6 @@ How copying works: [Take a piece](../README.md#take-a-piece).
 | [packages](../packages/README.md) | Arch Linux | `packages/` | pacman; a reader such as `install/lib/roles.sh`; tested 2026-10 | yes: each list is plain text, one name per line, comments on their own lines | MIT |
 | [roles](../packages/roles/README.md) | Arch Linux | `packages/roles/` | pacman; a reader such as `install/lib/roles.sh` that turns a host's roles into list paths; tested 2026-10 | yes: each list is plain text, one package name per line | MIT |
 | [system](../system/README.md) | Arch Linux | `system/` | Arch Linux, bash, root for a real run; `dram` for the tables; each script's header names its own packages | each script yes, after reading its header's notes; the tables need `dotfiles/.local/bin/dram` | MIT |
-| [wsl](../system/wsl/README.md) | WSL clone | `system/wsl/` | WSL 2 with the official Arch image, systemd in the distro, openssh, rootless Podman's `shadow` tools; on Windows, `install/windows/dram-windows/wsl.ps1` and `install/windows/wslconfig`; tested on cabin-win 2026-10-12 | no: the clone is this repo's Arch user layer and roles converged inside WSL, so it needs the rest of the repo | MIT |
 
 ## Design
 

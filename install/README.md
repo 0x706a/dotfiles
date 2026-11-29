@@ -37,7 +37,7 @@ Use `get-iso.sh` on its own to fetch and verify any Arch ISO: change `VERSION`, 
 | `bootstrap.sh` | at the first login: detection, then phases 1 to 6: packages and `dram apply`, `[dram]`, Nix and Home Manager, the greeter, early KMS, hardening |
 | [`presets/{desktop,bench,laptop,admin}.env`](presets/README.md) | the disk layouts: campfire and single-disk desktops, cabin, lantern, a homelab admin box |
 | `presets/vm-test.env` | the layout of the VM install test (`tests/install-vm.sh`) |
-| [`lib/detect.sh`](lib/README.md) | CPU, GPU, laptop or desktop, WSL or metal, boot mode; sourced, not run |
+| [`lib/detect.sh`](lib/README.md) | CPU, GPU, laptop or desktop, boot mode; sourced, not run |
 | `lib/roles.sh` | the only reader of a host's roles and lists; sourced by bootstrap, `dram`, `bin/check.sh` and the Mac's tools |
 | `lib/luks.sh` | the LUKS2 helpers the TPM2 and YubiKey enrolments share (`system/tpm2-enroll.sh`, `system/fido2-enroll.sh`) |
 | `get-iso.sh`, `iso.pin` | downloads the pinned ISO and checks its sha256 and Arch's release signature |

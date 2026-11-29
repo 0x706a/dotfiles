@@ -57,25 +57,24 @@ Handbook chapter 7 covers [an official package](../../docs/records/handbook/07-p
 |---|---|---|---|---|---|
 | `builder` | the `[dram]` builder | `builder.txt` | | cabin | [Packaging](../../docs/toolchain/packaging/README.md) |
 | `chat` | voice and IRC | `chat.txt` | | cabin, lantern | [Profiles](../../docs/toolchain/profiles/README.md) |
-| `college` | coursework | `college.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [College](../../docs/toolchain/profiles/college.md) |
+| `college` | coursework | `college.txt` | | cabin, lantern | [College](../../docs/toolchain/profiles/college.md) |
 | `creator` | OBS and the virtual camera | `creator.txt` | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
 | `desktop` | Hyprland, the look, browser, mail, files | `desktop.txt` | `desktop.txt` | cabin, lantern, campfire | [Toolchain](../../docs/toolchain/README.md) |
-| `dev` | the programmer's kit | `dev.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [Development](../../docs/toolchain/development/README.md) |
+| `dev` | the programmer's kit | `dev.txt` | | cabin, lantern | [Development](../../docs/toolchain/development/README.md) |
 | `docker` | Docker, by opt-in | `docker.txt` | | cabin | [Development](../../docs/toolchain/development/README.md) |
 | `dump-kit` | reading discs and images | `dump-kit.txt` | | cabin, lantern | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `emulation` | emulators | `emulation.txt` | `emulation.txt` | cabin | [Emulation](../../docs/toolchain/profiles/emulation.md) |
 | `gaming` | Steam and Gaming Mode | `gaming.txt` | | cabin, lantern | [Gaming](../../docs/toolchain/profiles/gaming.md) |
 | `ml` | local models | `ml.txt` | | cabin | [Development](../../docs/toolchain/development/README.md) |
 | `ml-cuda` | the CUDA toolkit, by opt-in | `ml-cuda.txt` | | none | [Development](../../docs/toolchain/development/README.md) |
-| `office` | tasks, notes, money | `office.txt` | | cabin, lantern, cabin-wsl, thermos-wsl | [Office](../../docs/toolchain/profiles/office.md) |
-| `re-lab` | reverse engineering | `re-lab.txt` | | cabin, lantern, thermos-wsl | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
+| `office` | tasks, notes, money | `office.txt` | | cabin, lantern | [Office](../../docs/toolchain/profiles/office.md) |
+| `re-lab` | reverse engineering | `re-lab.txt` | | cabin, lantern | [Re-lab](../../docs/toolchain/profiles/re-lab.md) |
 | `recording` | editing on the recorder | `recording.txt` | | cabin, campfire | [Creator](../../docs/toolchain/profiles/creator.md) |
-| `sysadmin` | the homelab kit | `sysadmin.txt` | | cabin, lantern, campfire, cabin-wsl, thermos-wsl | [Development](../../docs/toolchain/development/README.md) |
+| `sysadmin` | the homelab kit | `sysadmin.txt` | | cabin, lantern, campfire | [Development](../../docs/toolchain/development/README.md) |
 | `telephony` | the Yate lab | `telephony.txt` | | cabin, lantern | [Development](../../docs/toolchain/development/README.md) |
 
 The re-lab role also has per-user lists, which `re-lab-tools` installs: `packages/uv/re-lab.txt` (uv tools, `name==version`) and `packages/ghidra-extensions.tsv` (Ghidra extensions, with their sha256).
-base is no role: each host reads `packages/base.txt`, and a metal host its hardware lists too (`packages/metal.txt`, `cpu-*.txt`, `gpu-*.txt`, `laptop.txt`, `host-<host>.txt`).
-A WSL clone skips the names in `packages/wsl-skip.tsv`.
+base is no role: each host reads `packages/base.txt`, and its hardware lists too (`packages/metal.txt`, `cpu-*.txt`, `gpu-*.txt`, `laptop.txt`, `host-<host>.txt`).
 
 ## List format
 

@@ -38,7 +38,6 @@ A single script carries its facts in its header; this page indexes them and desc
 | `locale-setup.sh` | generates `en_US.UTF-8` and `ru_RU.UTF-8`, run by hand once | [Install](../docs/platforms/arch/install.md) |
 | `decommission.sh` | a host's local teardown before a reinstall or retirement | [handbook chapter 10](../docs/records/handbook/10-teardown.md) |
 | `bench-disk.sh` | lays out cabin's bench disk | [Bench OSes](../docs/platforms/bench/README.md) |
-| `wsl-setup.sh`, `wsl/` | a WSL clone's system half | [wsl/README.md](wsl/README.md) |
 | [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, each PC's name in `host-marks/`, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
 | `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
 | `harden.sh`, `nftables.conf`, `network-setup.sh`, [`networkmanager/`](networkmanager/README.md) | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/network/README.md) |
@@ -59,8 +58,8 @@ A single script carries its facts in its header; this page indexes them and desc
 `apply-hooks.tsv` is tab-separated: role, script, mode (`auto` or `ask`), when (`pre` or `post`), note.
 `files.tsv` maps a source here to its target under `/etc`, its role and the hook that writes it; `units.tsv` lists unit, role and note.
 A unit, a udev rule or a pacman hook keeps its installed name here, so the name `systemctl`, `udevadm` or pacman prints greps back to its source.
-A drop-in or a fragment is named for what it configures: `wsl/fstrim.conf` becomes `fstrim.timer.d/wsl.conf`, and `reflector-tolerant.conf` becomes `reflector.service.d/dram.conf`.
-A role column takes a role, `base`, `metal`, `wsl`, `!role` in `units.tsv`, or several joined by `,` that must all hold.
+A drop-in or a fragment is named for what it configures: `reflector-tolerant.conf` becomes `reflector.service.d/dram.conf`.
+A role column takes a role, `base`, `!role` in `units.tsv`, or several joined by `,` that must all hold.
 `maintenance.sh` on its own: `sudo bash system/maintenance.sh --dry-run`, then without `--dry-run`; `dram doctor` or `systemctl list-timers` shows the timers afterwards.
 
 ### The boot chain

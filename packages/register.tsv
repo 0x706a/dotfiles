@@ -419,7 +419,6 @@ wlogout	fail	-	swapped out 2026-10-10 (D30): Community fail; a rofi power menu i
 wlr-randr	pass	-	MIT; emersion (France) and the Sway org; Community 4 of 4
 woff2-font-awesome	pass	-	OFL / MIT / CC-BY; Fonticons, Inc. (US); Community 3 of 4
 wowup-bin	pass	-	= winget:WowUp.Wowup (D150), on Arch since 2026-11-28 (D217): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; the official Linux AppImage of the plain WowUp build (not WowUp-CF), pinned by its release digest in [dram]; Community 3 of 4 (not in Arch or verified on Flathub: vendored)
-wsl2-ssh-agent	pass	-	MIT; Yusuke Endoh (Japan), one maintainer; v0.9.7 2025-11-26; nixpkgs (pkgs/by-name/ws), the WSL clone's bridge to Windows' agent (modules/dev.nix); never the AUR package (its maintainer lists China)
 wtype	pass	-	MIT; atx (Prague, Czechia); Community 2 of 4 (last release 2022)
 xdg-desktop-portal-gtk	pass	-	MIT / LGPL; freedesktop.org (Red Hat); Community 4 of 4
 xdg-desktop-portal-hyprland	pass	-	BSD-3-Clause; Hypr Development, lead Vaxry (Poland, by his own account); Community 4 of 4; sponsor the Omacom Foundation (named US funders, HQ unpublished)

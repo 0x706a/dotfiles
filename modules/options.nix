@@ -43,27 +43,8 @@
     isLaptop = lib.mkOption { type = lib.types.bool; description = "Laptop (battery, lid switch, backlight) rather than a desktop."; };
     # Drives the session env in modules/gpu.nix. Must agree with install/lib/detect.sh
     # and packages/gpu-<vendor>.txt for the same machine. "none": no driver of this
-    # host's own, so no driver env either (the WSL clone: the GPU belongs to Windows).
+    # host's own, so no driver env either.
     gpu = lib.mkOption { type = lib.types.enum [ "intel" "nvidia" "amd" "none" ]; description = "GPU vendor whose driver is installed (VA-API / Wayland env vars); none = no driver of its own."; };
-    # Where this host runs (decisions/0021). "metal": its own hardware, kernel and boot
-    # chain, as every Arch host so far. "wsl": Arch inside WSL 2 on a Windows PC, the
-    # clone of the user layer and the CLI roles (no kernel, boot chain, session, firewall
-    # or GPU driver of its own). Platform, not a role: install/lib/roles.sh greps this
-    # line too (a WSL host reads base + its roles minus packages/wsl-skip.tsv; a metal
-    # one also metal.txt and the hardware lists), and `dram` refuses a host file whose
-    # form does not match the platform it detects. Keep it `form = "…";` on one line.
-    form = lib.mkOption { type = lib.types.enum [ "metal" "wsl" ]; default = "metal"; description = "metal (own hardware) or wsl (Arch in WSL 2 on a Windows PC)."; };
-    # Only for form = "wsl" (decisions/0021, docs/platforms/wsl/README.md). Keep each
-    # `key = "…";` on
-    # one line: bin/push-host.sh and system/wsl-setup.sh grep them.
-    wsl = {
-      windowsHost = lib.mkOption { type = lib.types.str; default = ""; description = "The Windows PC the clone runs on; its OpenSSH is reached as HostKeyAlias <windowsHost>-win."; };
-      distro = lib.mkOption { type = lib.types.str; default = config.dram.hostName; defaultText = lib.literalExpression "config.dram.hostName"; description = "The WSL distribution's name (wsl.exe -d <distro>)."; };
-      # "local": the host's own ssh-agent (modules/dev.nix). "windows": ssh and git
-      # signing use Windows' OpenSSH agent through wsl2-ssh-agent, so the YubiKey stays
-      # Windows' and the touch comes through Windows Hello (decisions/log.md#d79).
-      sshAgent = lib.mkOption { type = lib.types.enum [ "local" "windows" ]; default = "local"; description = "Which ssh-agent SSH_AUTH_SOCK points at: this host's own, or Windows' through wsl2-ssh-agent."; };
-    };
     # Where the sun is computed for dram-theme-auto (washi-day by day, night
     # light at night). One string "LAT LON", decimal degrees, east positive.
     # Written to ~/.config/dram/location and dram/facts.lua (modules/core.nix).
@@ -101,18 +82,4 @@
     repo = "${config.home.homeDirectory}/git/dotfiles";
     link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/dotfiles/${path}";
   };
-
-  # What a WSL clone can never be (decisions/0021, docs/platforms/wsl/README.md): its GPU is Windows'
-  # (an NVIDIA or VA-API env breaks WSLg's d3d12 path) and Hyprland cannot be its
-  # session. The Windows agent bridge only exists inside WSL.
-  config.assertions = let d = config.dram; in [
-    { assertion = d.form != "wsl" || d.gpu == "none";
-      message = "dram.form = \"wsl\" needs dram.gpu = \"none\" (the GPU belongs to Windows; modules/hosts/${d.hostName}.nix)"; }
-    { assertion = d.form != "wsl" || !(lib.elem "desktop" d.roles);
-      message = "dram.form = \"wsl\" cannot take the desktop role: Hyprland cannot be the session in WSL (decisions/0021)"; }
-    { assertion = d.form != "wsl" || d.wsl.windowsHost != "";
-      message = "dram.form = \"wsl\" needs dram.wsl.windowsHost (the Windows PC it runs on; modules/hosts/${d.hostName}.nix)"; }
-    { assertion = d.wsl.sshAgent != "windows" || d.form == "wsl";
-      message = "dram.wsl.sshAgent = \"windows\" needs dram.form = \"wsl\" (Windows' agent is reached only from inside WSL)"; }
-  ];
 }

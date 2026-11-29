@@ -2,8 +2,8 @@
 
 [Platforms](../docs/platforms/README.md) › [Arch Linux](../docs/platforms/arch/README.md) › [Roles](../docs/platforms/arch/roles.md)
 
-Every package list in the repo: what each host installs on Arch and in WSL, one name per line.
-A host's lists follow from its roles, its detected hardware and its form; `install/lib/roles.sh` is the only reader that decides which.
+Every package list in the repo: what each Arch host installs, one name per line.
+A host's lists follow from its roles and its detected hardware; `install/lib/roles.sh` is the only reader that decides which.
 
 | | |
 |---|---|
@@ -27,8 +27,8 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 
 | List | Who reads it | What decides | Documented on |
 |---|---|---|---|
-| `base.txt` | `install/lib/roles.sh` | every host, on metal or in WSL | [Roles](../docs/platforms/arch/roles.md) |
-| `metal.txt` | `install/lib/roles.sh` | every host on its own hardware | [Roles](../docs/platforms/arch/roles.md) |
+| `base.txt` | `install/lib/roles.sh` | every host | [Roles](../docs/platforms/arch/roles.md) |
+| `metal.txt` | `install/lib/roles.sh` | every host: the kernel, firmware and boot chain of its own hardware | [Roles](../docs/platforms/arch/roles.md) |
 | `cpu-amd.txt`, `cpu-intel.txt` | `install/lib/roles.sh` | the detected CPU | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | `gpu-amd.txt`, `gpu-intel.txt`, `gpu-nvidia.txt` | `install/lib/roles.sh`; bootstrap swaps in `nvidia-dkms` for a card older than Turing | the detected GPUs | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
 | `laptop.txt` | `install/lib/roles.sh` | a battery | [Roles](../docs/platforms/arch/roles.md#hardware-lists) |
@@ -36,7 +36,6 @@ A host's lists follow from its roles, its detected hardware and its form; `insta
 | `roles/<role>.txt` | `install/lib/roles.sh`; `modules/options.nix` builds the allowed roles from the file names | the host's roles line | [roles/README.md](roles/README.md) |
 | `flatpak/<role>.txt` | `system/flatpak-setup.sh` | the host's roles | [flatpak/README.md](flatpak/README.md) |
 | [`uv/re-lab.txt`](uv/README.md), `ghidra-extensions.tsv` | `re-lab-tools`, per user | the re-lab role | [Toolchain](../docs/toolchain/README.md) |
-| `wsl-skip.tsv` | `install/lib/roles.sh` | names a WSL clone's roles declare but it never installs, one reason each | [WSL](../docs/platforms/wsl/README.md) |
 | `register.tsv` | `bin/check-register.py`, `dram apply` | a verdict for every name in every list | [Register](../docs/security/software-supply/register.md) |
 
 `bin/check.sh` §3 lints the Arch lists: no inline comments, no duplicates, no AUR name in a repo list.

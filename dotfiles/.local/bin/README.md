@@ -14,7 +14,7 @@ The other scripts belong to the divisions in the table below, and each one's hea
 
 ## What it needs
 
-`dram` runs on Arch Linux and in a WSL 2 clone of it, tested in October 2026.
+`dram` runs on Arch Linux, tested in October 2026.
 
 - bash, git and coreutils; `nix` and `home-manager`, for the flake's `<user>@<host>` configuration.
 - `pacman`, `pacman-contrib` (`paccache`, `pacdiff`, `checkupdates`), `arch-audit` and `rebuild-detector`, for `update` and `doctor`.

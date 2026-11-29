@@ -1,8 +1,7 @@
 { config, pkgs, lib, dram, ... }:
 
 # Developer tooling: git (SSH-signed commits), delta, lazygit, direnv, ripgrep,
-# the homelab CLI kit, and the per-host ssh-agent (or, in a WSL clone, the bridge to
-# Windows' agent).
+# the homelab CLI kit, and the per-host ssh-agent.
 let
   # The SSH keys on my YubiKeys (keys/ssh.pub, decisions/0019): the lines
   # that start with a security-key type (bin/check.sh 18 allows no others).
@@ -89,45 +88,8 @@ in
     TALOSCONFIG = "${config.home.homeDirectory}/.talos/config";
   };
 
-  # One ssh-agent per host, managed (lantern had a hand-made socket; cabin none) —
-  # except a WSL clone with dram.wsl.sshAgent = "windows", below.
-  services.ssh-agent.enable = config.dram.wsl.sshAgent == "local";
-
-  # The WSL clone (decisions/0021, docs/platforms/wsl/README.md, decisions/log.md#d79): Windows keeps the YubiKey, and ssh and
-  # git signing (`ssh-keygen -Y sign` asks the agent first) reach Windows' OpenSSH agent
-  # through wsl2-ssh-agent (MIT; nixpkgs, never the AUR package): a Unix socket relayed to
-  # the `openssh-ssh-agent` pipe by a powershell.exe child, which it finds under /mnt/c when
-  # appendWindowsPath=false keeps Windows off PATH. The touch prompt is Windows Hello's. Same
-  # shape as NixOS-WSL's wsl.ssh-agent; SSH_AUTH_SOCK through Home Manager's sshAuthSock, as
-  # services.ssh-agent sets it (a forwarded agent still wins).
-  sshAuthSock = lib.mkIf (config.dram.wsl.sshAgent == "windows") {
-    enable = true;
-    initialization = {
-      bash = ''export SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$UID}/wsl2-ssh-agent.sock"'';
-      fish = ''set -x SSH_AUTH_SOCK "$XDG_RUNTIME_DIR/wsl2-ssh-agent.sock"'';
-      nushell = ''$env.SSH_AUTH_SOCK = $"($env.XDG_RUNTIME_DIR)/wsl2-ssh-agent.sock"'';
-    };
-    systemd.socketProviderUnit = "wsl2-ssh-agent.service";
-  };
-  # sshAuthSock sets it for login shells; VSCodium's terminal in the clone (an ssh session
-  # from Windows, no agent forwarded) is not one, so interactive shells set it too
-  programs.bash.initExtra = lib.mkIf (config.dram.wsl.sshAgent == "windows") (lib.mkBefore ''
-    if [ -z "$SSH_AUTH_SOCK" ] || [ -z "$SSH_CONNECTION" ]; then
-      export SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$UID}/wsl2-ssh-agent.sock"
-    fi
-  '');
-  systemd.user.services.wsl2-ssh-agent = lib.mkIf (config.dram.wsl.sshAgent == "windows") {
-    Unit = {
-      Description = "SSH agent bridge to Windows' OpenSSH agent (wsl2-ssh-agent; docs/platforms/wsl/README.md)";
-      Documentation = "https://github.com/mame/wsl2-ssh-agent";
-    };
-    Service = {
-      ExecStart = "${pkgs.wsl2-ssh-agent}/bin/wsl2-ssh-agent --foreground --socket=%t/wsl2-ssh-agent.sock";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
+  # One ssh-agent per host, managed (lantern had a hand-made socket; cabin none).
+  services.ssh-agent.enable = true;
 
   # re-lab role: the per-user tools (uv tools, Ghidra extensions), docs/toolchain/profiles/re-lab.md
   home.file.".local/bin/re-lab-tools" = lib.mkIf (lib.elem "re-lab" config.dram.roles) {
@@ -146,7 +108,7 @@ in
     '');
 
   # dev role: Rust's stable toolchain as rustup's default, once, when none is chosen. rustup
-  # alone leaves cargo refusing to run ("could not choose a version"), as on the new WSL clone
+  # alone leaves cargo refusing to run ("could not choose a version"), as on a new host
   # (2026-10-12), where it used to be a step by hand. Offline it says so.
   home.activation.rustupDefault = lib.mkIf (lib.elem "dev" config.dram.roles)
     (lib.hm.dag.entryAfter [ "linkGeneration" ] ''

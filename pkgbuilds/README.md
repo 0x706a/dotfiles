@@ -36,7 +36,7 @@ cabin builds and signs them, and each Arch host installs them from `/var/lib/dra
 
 `dram pkgs <command>` runs `bin/pkgs.sh`, and `bin/check.sh` §12 runs `bin/pkgs.sh check` on each check.
 cabin is the builder (`packages/roles/builder.txt`; `dram apply` asks before it runs `system/dram-builder-setup.sh`).
-Phase 2 of `install/bootstrap.sh` adds `[dram]` to a new host, and `system/apply-hooks.tsv` runs `system/pacman-dram-repo.sh` on each metal host before anything installs from it.
+Phase 2 of `install/bootstrap.sh` adds `[dram]` to a new host, and `system/apply-hooks.tsv` runs `system/pacman-dram-repo.sh` on each host before anything installs from it.
 The Mac carries the repo from cabin to lantern with `bin/sync-dram-repo.sh`, because the hosts' SSH keys for each other are pinned to `borg serve`.
 `packages/register.tsv` holds a verdict for each name in `manifest.txt`, and `bin/check.sh` §15 checks it.
 The runbook, with each command and its output, is the [Packaging](../docs/toolchain/packaging/README.md) page.

@@ -23,7 +23,7 @@
 # needs:  cryptsetup with systemd-cryptenroll, a TPM2, mkinitcpio and UKIs,
 #         install/lib/luks.sh; root unless --dry-run
 # alone:  yes on a LUKS2 volume, with luks.sh beside it in install/lib/
-# here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+# here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
 #         secureboot-setup.sh and before fido2-enroll.sh
 # exit:   0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
 # see:    docs/security/boot-trust/README.md, docs/security/identity/yubikeys.md,

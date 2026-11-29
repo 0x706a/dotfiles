@@ -147,10 +147,7 @@ and backups, and the [dram] package repo. Every command answers --help.
                           recorded) -> flatpak -> pacnew -> orphans -> check out the channel
                           target -> switch -> reboot? -> doctor --brief; a refused pacman
                           leaves the checkout as it was; --check exits 7 when nothing is
-                          pending; in a WSL clone it first receives a newer staged bundle
-  receive [<bundle>] [--force]
-                          take the branch and tags from a git bundle without ssh (a WSL clone:
-                          the one bin/push-host.sh --wsl staged in C:\ProgramData\dram)
+                          pending
   version [--json]        the running build: version, build id, channel, generation
   channel [stable|main|--target]
                           what `dram update` follows: stable = latest release tag, main = master
@@ -1613,8 +1610,7 @@ key /etc files and a hardware.txt (cpu, gpu, form, boot). The same files
   -h, --help    this text
 
 needs:  ssh to the host; pacman, systemctl, tar and base64 on it
-alone:  yes, with install/lib/detect.sh beside it: it writes inventory/<name>/ under
-        the repo it sits in
+alone:  yes: it writes inventory/<name>/ under the repo it sits in
 here:   by hand on the Mac; bin/check.sh §2 and §3 read what it writes
 exit:   0 ok · 1 ssh failed · 2 bad usage
 see:    docs/operations/releases/README.md, docs/records/handbook/02-first-login.md
@@ -1648,37 +1644,6 @@ copies under ~/backups/borg/ and the logs stay (docs/records/handbook/10-teardow
 
 exit: 0 ok · 1 launchctl failed or (--status) job not loaded · 2 bad usage
 see: docs/operations/backups/README.md, docs/platforms/macos/README.md
-```
-
-### `pin-wsl-image.sh`
-
-invoked by: by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)
-
-```
-usage: pin-wsl-image.sh <version> [--verify-only]
-
-Pins the official Arch Linux WSL image the clones are made from (decisions/0021,
-docs/platforms/wsl/README.md): downloads archlinux-<version>.wsl and its Sigstore bundle from
-the Arch mirror into ~/.cache/dram/wsl, verifies the signature with cosign (the bundle is
-signed by the archlinux-wsl project's GitLab CI: issuer https://gitlab.archlinux.org,
-identity https://gitlab.archlinux.org/archlinux/archlinux-wsl/...), computes the sha256 and
-writes the archlinux line of install/windows/wsl-image.pin. Without cosign it prints the
-command to run and still writes the pin, so the signature check is yours to do. Runs on the
-Mac; the image stays in the cache, never in the repo (118 MB). The wsl role stages the pin
-on the PC, where dram-windows/wsl.ps1 downloads the same URL and refuses it unless its sha256
-is the pinned one. The version is the mirror's directory name: 2026.10.01.179549 (monthly;
-https://geo.mirror.pkgbuild.com/wsl/ lists them).
-
-  <version>        the image to pin (a directory of https://geo.mirror.pkgbuild.com/wsl/)
-  --verify-only    download and verify, print the sha256, write nothing
-  -h, --help       this text
-
-needs:  curl, cosign (sigstore/cosign 2.5 or newer, for the v0.3 bundle format; brew install cosign),
-        sha256sum or shasum
-alone:  yes: it writes one line of a pin file whose format is "<id> <url> <sha256>"
-here:   by hand on the Mac at the monthly image, then bin/render-windows.sh and a commit
-exit:   0 pinned (or verified) · 1 a download, the signature or the pin write failed · 2 bad usage
-see:    docs/platforms/wsl/README.md, install/windows/wsl-image.pin
 ```
 
 ### `pkgs.sh`
@@ -1780,7 +1745,7 @@ see:    docs/operations/backups/README.md
 invoked by: by hand on the Mac; `bin/release.sh` for every host with `dram.address`
 
 ```
-usage: push-host.sh <ssh-target> [branch] [--force] | --wsl <host> <windows-ssh-target> [branch]
+usage: push-host.sh <ssh-target> [branch] [--force]
 
 Pushes this repo's committed state to a host's ~/git/dotfiles without
 touching gitignored runtime state there (themes/current, cava/config, the
@@ -1799,27 +1764,17 @@ files and names them: commit or stash them there, or pass --force to discard.
 A detached (stable) host is never reset, so its edits are left as they are.
 Needs a clean working tree here. Runs on the Mac.
 
---wsl <host>: a WSL clone (form = "wsl" in modules/hosts/<host>.nix, decisions/0021)
-has no ssh of its own. The bundle goes to its Windows PC's OpenSSH instead
-(HostKeyAlias <wsl.windowsHost>-win, as install/windows/apply-windows.sh connects) and
-is staged as C:\ProgramData\dram\dotfiles.bundle, beside what
-dram-windows/wsl.ps1 builds the clone with (wsl.ps1, wslconfig, wsl.conf). In the
-clone `dram update` receives it first (dram receive). Nothing runs in the clone from
-here; a failed connection (Windows off, or cabin booted into Arch) changes nothing.
-
   branch        the branch to push (default: the current one)
   --force       discard uncommitted edits to tracked files on the host
   -h, --help    this text
 
-needs:  git, ssh, scp; install/lib/bundle.sh; install/lib/roles.sh for --wsl;
-        ~/git/dotfiles cloned on the host
+needs:  git, ssh; install/lib/bundle.sh; ~/git/dotfiles cloned on the host
 alone:  yes, for hosts without a git remote: change the ~/git/dotfiles path in the
         host-side block
 here:   bin/release.sh runs it for each host with dram.address; by hand on the Mac
-env:    DRAM_WIN_SSH   extra ssh/scp options for --wsl (as for apply-windows.sh)
 exit:   0 ok · 1 dirty tree here, a refused bundle, uncommitted edits there, or ssh
         failed · 2 bad usage
-see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
+see:    docs/operations/releases/pushes.md
 ```
 
 ### `release.sh`
@@ -1847,9 +1802,6 @@ tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
   5. bin/push-host.sh <user>@<address> for every modules/hosts/*.nix that sets
      dram.address (tags ride in the bundle). A host on channel stable moves
      to the tag with `dram update` there; one on main is reset to it now.
-     A WSL clone (form = "wsl") gets `push-host.sh --wsl`: the bundle is staged
-     on its Windows PC, and a failure there (Windows off, or cabin in Arch) is
-     a warning, not a failed release: the clone catches up at the next push.
 
   -m <summary>   one line for the tag annotation and the CHANGELOG section (required unless --dry-run)
   --checkpoint   a build every host must pass through: the word "checkpoint"
@@ -2252,7 +2204,7 @@ nothing on a host without LUKS. Root, unless --dry-run.
 needs:  cryptsetup with systemd-cryptenroll, libfido2, mkinitcpio and UKIs,
         install/lib/luks.sh; one YubiKey with a FIDO2 PIN; root unless --dry-run
 alone:  yes on a LUKS2 volume with a TPM2 slot, with luks.sh beside it in install/lib/
-here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
         tpm2-enroll.sh
 exit:   0 ok (or nothing to do) · 1 not root, no single key with a FIDO2 PIN, or a step
         failed · 2 bad usage
@@ -2378,7 +2330,7 @@ keys/ssh.pub. Root, unless --dry-run.
 needs:  nftables, openssh, systemd-resolved, sudo; root unless --dry-run
 alone:  set `define LAN` in nftables.conf to your subnet first, or lose SSH;
         put your own public keys in keys/ssh.pub
-here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv);
+here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv);
         `dram doctor --supply` warns when sshd or nftables drift
 exit:   0 ok · 1 not root or a step failed · 2 bad usage
 see:    docs/security/network/hardening.md
@@ -2451,8 +2403,7 @@ here is boot-critical. Converges the host, does not update it (that is
   5) timers       paccache, reflector, arch-audit (+ keyring WKD sync check)
   6) services     iwd (if a Wi-Fi device exists), bluetooth, WireGuard report
   7) limits       /etc/security/limits.d/20-hyprland.conf (rtprio 99, nice -10)
-In a WSL clone (decisions/0021) smartd, Bluetooth and the WireGuard tunnel are Windows'
-and are skipped. Root, unless --dry-run. Afterwards: dram doctor.
+Root, unless --dry-run. Afterwards: dram doctor.
 
   -n, --dry-run   no root needed; print what would change
   -h, --help      this text
@@ -2714,7 +2665,7 @@ the firmware steps instead. Root, unless --dry-run.
 needs:  sbctl, systemd-boot and UKIs at /efi (install/arch-install.sh's layout), python3;
         root unless --dry-run
 alone:  yes on any systemd-boot + UKI host; put the firmware in Setup Mode to enroll
-here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
         uki-presets.sh; `dram doctor --boot` checks the result
 exit:   0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
 see:    docs/security/boot-trust/secure-boot.md, docs/records/handbook/01-install.md §2 and §8,
@@ -2807,7 +2758,7 @@ is only meaningful then). Does nothing on a host without LUKS. Root, unless
 needs:  cryptsetup with systemd-cryptenroll, a TPM2, mkinitcpio and UKIs,
         install/lib/luks.sh; root unless --dry-run
 alone:  yes on a LUKS2 volume, with luks.sh beside it in install/lib/
-here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
         secureboot-setup.sh and before fido2-enroll.sh
 exit:   0 ok (or nothing to do) · 1 not root or a step failed · 2 bad usage
 see:    docs/security/boot-trust/README.md, docs/security/identity/yubikeys.md,
@@ -2891,43 +2842,6 @@ Idempotent; an `ask` hook of `dram apply` (it touches the firewall). Root, unles
 env: DRAM_USER (default: the sudo caller, else pj)
 exit: 0 ok · 1 not root, libvirt missing, or a step failed · 2 bad usage
 see: docs/toolchain/development/README.md
-```
-
-### `wsl-setup.sh`
-
-invoked by: by hand
-
-```
-usage: wsl-setup.sh [--dry-run]
-
-The system half of a WSL clone (decisions/0021, docs/platforms/wsl/README.md): what turns
-the official
-Arch image into a converged host, written from the repo and changed only where it differs.
-The wsl pseudo-role's `dram apply` hook (system/apply-hooks.tsv); outside WSL it does
-nothing. In order:
-  1) /etc/wsl.conf from system/wsl/wsl.conf (hostname, default user, systemd,
-     appendWindowsPath=false) and /etc/hostname; a change takes effect once the distro
-     has stopped: `wsl.exe --terminate <distro>` from Windows (the last line says so)
-  2) the units Microsoft lists as breaking WSL stay masked (networkd, resolved,
-     NetworkManager, the tmpfiles units, tmp.mount); the metal units stay off;
-     fstrim.timer gets the drop-in that lets it run in WSL (system/wsl/fstrim.conf)
-  3) linger for the login: its user manager (the agent bridge, rootless Podman) runs
-     without a terminal open
-  4) rootless Podman: subordinate ids for the login, the file capabilities of
-     newuidmap/newgidmap (an imported rootfs loses them), / shared (dram-wsl-rshared);
-     root's password locked (`wsl -u root` needs none; `su` from a compromised session would)
-  5) sshd for VSCodium's Open Remote - SSH: 127.0.0.1:2222, keys only, a touch for a
-     security key (system/wsl/sshd.conf), the YubiKeys' keys from keys/ssh.pub in
-     /etc/ssh/authorized_keys.d/<login> (as system/harden.sh writes them on metal)
-  6) a YubiKey attached with usbipd: its hidraw node for wheel (system/wsl/*.rules)
-Root, unless --dry-run.
-
-  -n, --dry-run   print what would change
-  -h, --help      this text
-
-env: DRAM_USER (default: the sudo caller, else pj), DRAM_HOST (default: /etc/hostname)
-exit: 0 ok (or not WSL) · 1 not root, not a WSL host file, or a step failed · 2 bad usage
-see: docs/platforms/wsl/README.md, system/wsl/README.md
 ```
 
 ### `yubikey-setup.sh`
@@ -3033,9 +2947,7 @@ modules and kernel parameters. Idempotent: every phase is safe to re-run.
 The user layer is applied with the home-manager pinned in flake.lock. Two
 safety prompts always ask, even with --yes ("repo not at ~/git/dotfiles -
 continue anyway?" and "/nix half-removed - proceed regardless?"); phase 6
-(hardening) always asks. Inside WSL (a host file with form = "wsl", the clone of
-decisions/0021) only phases 1 and 3 run: Windows owns the kernel, the boot chain,
-the firewall and the session, and the clone has no [dram] repo.
+(hardening) always asks.
 
   --dry-run     print every action, change nothing
   --yes, -y     accept detection, run phases 1-5 unasked

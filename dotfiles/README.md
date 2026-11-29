@@ -71,7 +71,7 @@ It also keeps out the file manager's bookmarks in `gtk-3.0/` and the private hos
 ### Why the folder is called dotfiles
 
 This folder holds the dotfiles in the narrow sense, the files that mirror `$HOME`, and the repo around it holds the rest of each machine, so the path on a host reads `~/git/dotfiles/dotfiles/`.
-The name stays because every link on each Arch host and WSL clone points into that path, `~/.local/bin/dram` included, and the gitignored live copies sit inside it.
+The name stays because every link on each Arch host points into that path, `~/.local/bin/dram` included, and the gitignored live copies sit inside it.
 A rename would strand those live copies on each host, and a compatibility symlink in their place would make git delete them.
 Moving it would take three releases: a `dram` that carries the ignored files across after a checkout, then the move, then the removal of the old name.
 

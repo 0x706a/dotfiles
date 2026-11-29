@@ -9,14 +9,13 @@ _dram() {
   prev="${COMP_WORDS[COMP_CWORD - 1]}"
   cmd="${COMP_WORDS[1]:-}"
   if [ "$COMP_CWORD" -eq 1 ]; then
-    mapfile -t COMPREPLY < <(compgen -W "switch update receive version channel changelog theme check doctor pacnew rollback builds backup harvest apply pkgs yubikey help" -- "$cur")
+    mapfile -t COMPREPLY < <(compgen -W "switch update version channel changelog theme check doctor pacnew rollback builds backup harvest apply pkgs yubikey help" -- "$cur")
     return 0
   fi
   case "$cmd" in
     update) mapfile -t COMPREPLY < <(compgen -W "--check --full --clean --aur-only --no-switch" -- "$cur") ;;
     pkgs) mapfile -t COMPREPLY < <(compgen -W "check update build publish log list" -- "$cur") ;;
     doctor) mapfile -t COMPREPLY < <(compgen -W "--boot --brief --supply" -- "$cur") ;;
-    receive) mapfile -t COMPREPLY < <(compgen -f -- "$cur") ;;
     theme)
       [ "$COMP_CWORD" -eq 2 ] || return 0
       # --ids: directory ids only; --list is two columns and its bar names contain spaces

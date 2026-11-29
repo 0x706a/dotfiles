@@ -2,7 +2,7 @@
 
 [Platforms](../../docs/platforms/README.md) › [Arch Linux](../../docs/platforms/arch/README.md) › [Boot chain](../../docs/platforms/arch/boot-chain.md)
 
-The snapper configurations of the metal hosts, one per snapshotted subvolume, installed into `/etc/snapper/configs/`.
+The snapper configurations of the hosts, one per snapshotted subvolume, installed into `/etc/snapper/configs/`.
 
 ## Contents
 

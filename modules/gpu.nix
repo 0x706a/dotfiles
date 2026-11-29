@@ -49,8 +49,6 @@ in {
 
     # "amd": nothing yet. Mesa's radeonsi picks itself up without env vars; add a
     # branch here when the first AMD-GPU host needs one.
-    # "none": nothing. The WSL clone's GPU is Windows' (CUDA through the
-    # driver's /usr/lib/wsl/lib, GL through Mesa's d3d12 under WSLg): the NVIDIA vars
-    # above would break that path. GALLIUM_DRIVER=d3d12 only if WSLg is on.
+    # "none": nothing: a host with no GPU driver of its own gets no driver env.
   ];
 }

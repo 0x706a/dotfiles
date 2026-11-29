@@ -19,7 +19,7 @@ in {
       # full bar on externals + compact bar on eDP-1, battery module included).
     })
 
-    # the bar is the desktop role's: a headless box or the WSL clone writes no waybar config
+    # the bar is the desktop role's: a headless box writes no waybar config
     (lib.mkIf (!config.dram.isLaptop && lib.elem "desktop" config.dram.roles) {
       # Deliberately NOT linked on a desktop (see the laptop branch above):
       #   lid.sh                 - no "Lid Switch" device exists

@@ -15,7 +15,7 @@
 # needs:  nftables, openssh, systemd-resolved, sudo; root unless --dry-run
 # alone:  set `define LAN` in nftables.conf to your subnet first, or lose SSH;
 #         put your own public keys in keys/ssh.pub
-# here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv);
+# here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv);
 #         `dram doctor --supply` warns when sshd or nftables drift
 # exit:   0 ok · 1 not root or a step failed · 2 bad usage
 # see:    docs/security/network/hardening.md

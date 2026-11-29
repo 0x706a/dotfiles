@@ -4,13 +4,13 @@
 
 How a commit on the Mac becomes what a host runs.
 A build is a commit, a release is a tagged build with release notes, a channel decides which build a host follows, and the previous build is one command away.
-The vocabulary is the Steam Deck's, and the hosts are the Arch machines, the WSL clones and the Windows PCs.
+The vocabulary is the Steam Deck's, and the hosts are the Arch machines.
 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | Releases | tags the next `vYYYY.MM.N`, writes its `CHANGELOG.md` section, pushes it to every host | `bin/release.sh` | yes, with `bin/push-host.sh` and a check script to gate on |
 | Channels | decides whether a host follows the newest release or the newest push | `dram channel`, `dram update` | no: part of `dram` |
-| Pushes | carries commits and tags to the hosts as a git bundle, a release to a Windows PC, and the `[dram]` repo from the builder to the other hosts | `bin/push-host.sh`, `bin/push-windows.sh`, `install/lib/windows-stage.sh`, `bin/sync-dram-repo.sh` | each script's header says ([Pushes](pushes.md)) |
+| Pushes | carries commits and tags to the hosts as a git bundle, and the `[dram]` repo from the builder to the other hosts | `bin/push-host.sh`, `bin/sync-dram-repo.sh` | each script's header says ([Pushes](pushes.md)) |
 | Host records | writes a host's packages, units and `/etc` copies into `inventory/<host>/`, compares two hosts, forgets a retired one | `bin/harvest.sh`, `bin/diff-hosts.sh`, `bin/forget-host.sh` | yes, with ssh and an `inventory/<host>/` layout |
 
 ## How the branches fit
@@ -18,7 +18,6 @@ The vocabulary is the Steam Deck's, and the hosts are the Arch machines, the WSL
 The hosts have no git remote.
 `bin/release.sh` gates on `bin/check.sh` and on the flake's evaluation, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).
 On a host, `dram update` resolves the channel's target among those tags and checks it out ([dram CLI](../dram/README.md#dram-update)).
-A WSL clone gets the same bundle through its Windows PC, and a Windows PC gets its own release from `bin/push-windows.sh` ([Pushes](pushes.md)).
 
 ```text
 Mac:  edit, commit -> bin/check.sh -> bin/release.sh -> bin/push-host.sh (bundle: master + tags)
@@ -45,16 +44,14 @@ bin/release.sh -m "<summary>" --no-eval       # no Nix and Colima down: the anno
 It runs these steps in order:
 
 1. It checks that the tree is clean, on `master`, and that `bash bin/check.sh` passes.
-   Then the flake must evaluate: `nix flake check --all-systems --no-build`, with Nix where it is installed, else in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), fed the commit's files on stdin and caching its downloads in the docker volume `dram-nix-cache`, as `bin/render-windows.sh` renders.
+   Then the flake must evaluate: `nix flake check --all-systems --no-build`, with Nix where it is installed, else in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), fed the commit's files on stdin and caching its downloads in the docker volume `dram-nix-cache`.
    With neither Nix nor an answering docker it refuses; `--no-eval` releases anyway and adds `released without flake evaluation` to the tag's annotation.
    A dry run evaluates nothing, so it needs neither, and says what a release would evaluate with.
 2. It computes the next tag for this month from the existing `v*` tags.
 3. It writes a section at the top of `CHANGELOG.md`: the tag, the date, the summary, and the commits since the previous tag.
    The commits are grouped Removed, Added, Changed, Fixed and Security by each commit's `Changelog:` trailer; a commit without one is Changed, and `Changelog: skip` leaves it out ([Changelog](../../records/changelog.md)).
 4. It commits that file as `release vX: <summary>` and tags the commit, with the summary as the annotation.
-5. It runs `bin/push-host.sh <user>@<address>` for every `modules/hosts/*.nix` that sets `dram.address`, and `bin/push-host.sh --wsl` for a WSL clone.
-
-A clone whose Windows PC is off, or booted into Arch, gets a warning, and the release still counts.
+5. It runs `bin/push-host.sh <user>@<address>` for every `modules/hosts/*.nix` that sets `dram.address`.
 
 A security fix need not wait on the documentation.
 When only the documentation guards fail (`bin/check.sh` §6, §22 and §24), `CHECK_DOCS=warn bin/release.sh -m "<summary>"` turns their findings into warnings for that run, and `bin/release.sh` lists them; every other check and the flake's evaluation still gate.

@@ -27,43 +27,7 @@ detect_gpus() { # -> space-separated list of: nvidia intel amd
   echo "$out" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ' | sed 's/ $//'
 }
 
-detect_platform() { # -> wsl | metal
-  # Arch inside WSL 2 (decisions/0021): the interop markers WSL itself creates, then
-  # systemd's own verdict (it classes WSL as a container), then Microsoft's kernel string
-  # (6.x-microsoft-standard-WSL2). Anything else runs on its own hardware (or a VM that
-  # boots its own kernel, which is metal here: it has a boot chain of its own).
-  # DRAM_FORM=wsl (or laptop|desktop) forces the answer, for a test or a wrong guess; every
-  # reader (dram, bootstrap, the system/ hooks) goes through here, so they agree.
-  case "${DRAM_FORM:-}" in
-    wsl)
-      echo wsl
-      return
-      ;;
-    laptop | desktop)
-      echo metal
-      return
-      ;;
-  esac
-  if [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] \
-    || [ -e /proc/sys/fs/binfmt_misc/WSLInterop-late ] || [ -d /run/WSL ]; then
-    echo wsl
-    return
-  fi
-  if [ "$(systemd-detect-virt -c 2>/dev/null)" = wsl ] \
-    || grep -qi 'microsoft-standard-wsl' /proc/sys/kernel/osrelease 2>/dev/null; then
-    echo wsl
-    return
-  fi
-  echo metal
-}
-
-detect_form_factor() { # -> laptop | desktop | wsl
-  # WSL first: the VM has no battery or chassis of its own, and `wsl` is what
-  # host_package_files (install/lib/roles.sh) reads as "no hardware lists".
-  [ "$(detect_platform)" = wsl ] && {
-    echo wsl
-    return
-  }
+detect_form_factor() { # -> laptop | desktop
   # A battery is the most reliable signal; chassis type is the fallback.
   local b
   for b in /sys/class/power_supply/BAT*; do
@@ -104,7 +68,6 @@ detect_root_spec() { # what the bootloader needs for root=
 }
 
 detect_report() {
-  printf '  Platform ............ %s\n' "$(detect_platform)"
   printf '  CPU vendor .......... %s\n' "$(detect_cpu)"
   printf '  GPU(s) .............. %s\n' "$(detect_gpus)"
   printf '  nvidia-open usable .. %s\n' "$(detect_nvidia_open_ok)"

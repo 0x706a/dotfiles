@@ -10,7 +10,7 @@ Nothing on a host updates unattended; the timers only trim the cache, rank mirro
 | | |
 |---|---|
 | Code | `system/apply-hooks.tsv`, `system/files.tsv`, `system/units.tsv`, `system/maintenance.sh`, `system/pacman-hooks/50-pkglist.hook`, `system/pacman-hooks/70-proton-pass-sandbox.hook`, `system/pacman-contrib.conf`, `system/reflector.conf`, `system/reflector-tolerant.conf` |
-| Runs on | every Arch host; a WSL clone takes the `base` and `wsl` rows and skips what Windows owns |
+| Runs on | every Arch host |
 | Needs | pacman-contrib, reflector, arch-audit, rebuild-detector, all in `packages/base.txt` |
 | Decided in | [decision 0008](../../../decisions/0008-system-layer-converge.md) |
 
@@ -23,7 +23,7 @@ Rows run from top to bottom, and `dram apply --dry-run` passes `--dry-run` to ev
 
 | Column | Values |
 |---|---|
-| role | a role, `base` (every host), `metal` (every host on its own hardware), `wsl` (every clone), or `a,b` for a row that needs both |
+| role | a role, `base` (every host), or `a,b` for a row that needs both |
 | mode | `auto` runs on every apply, unasked with `--yes`; `ask` runs only after a yes at the terminal, never with `--yes` alone |
 | when | `pre` runs before the package install, `post` after it |
 
@@ -33,10 +33,9 @@ The hooks this division owns:
 | Hook | Role | Mode | What it does |
 |---|---|---|---|
 | `system/maintenance.sh` | base | auto | the pacman upkeep below |
-| `system/snapshots-setup.sh` | metal | auto | snapper, the snapshot pacman hooks, a boot entry per snapshot ([Boot chain](boot-chain.md#snapshots)) |
-| `system/uki-presets.sh` | metal | auto | a UKI for every installed kernel |
+| `system/snapshots-setup.sh` | base | auto | snapper, the snapshot pacman hooks, a boot entry per snapshot ([Boot chain](boot-chain.md#snapshots)) |
+| `system/uki-presets.sh` | base | auto | a UKI for every installed kernel |
 | `system/boot-screens-setup.sh` | desktop | ask | rEFInd, the splash, the greeter, one Hyprland session ([Boot chain](boot-chain.md)) |
-| `system/wsl-setup.sh` | wsl | auto | the clone's own system half ([WSL](../wsl/README.md)) |
 
 The firewall, Secure Boot, TPM2 and YubiKey rows are [Security](../../security/README.md)'s; the `[dram]` repo, Flatpak, builder and role setup rows are [Toolchain](../../toolchain/README.md)'s.
 
@@ -51,7 +50,7 @@ Files a hook builds from a template (`reflector.conf`, the `pacman.conf` options
 
 `system/units.tsv` lists the system units a host must have enabled, by role.
 `dram apply` enables the missing ones, timers with `--now`, and `dram doctor` reports drift.
-Its role column also takes `!role` (every host without it) and several conditions joined by `,` that must all hold: `metal,!desktop` is a headless host on its own hardware.
+Its role column also takes `!role` (every host without it) and several conditions joined by `,` that must all hold: `college,!desktop` is a host with college and without the desktop role.
 Units whose state depends on something else stay with their script.
 NetworkManager must stop networkd and iwd in the same step, iwd runs only with a Wi-Fi device, and Docker is a role a host opts into.
 User units belong to Home Manager.
@@ -76,7 +75,6 @@ User units belong to Home Manager.
 
 The script exits 1 when a step it attempted failed, and the other steps still run.
 Reports about the host's state, such as no Wi-Fi device, no WireGuard config or a swapped-out package still installed, stay `[!]` lines and leave the exit status at 0.
-In a WSL clone it skips smartd, Bluetooth and the WireGuard report.
 
 ### How an update flows
 

@@ -143,7 +143,6 @@ INVOKED = {
     "gen-tui-themes.py": THEME_GEN,
     "gen-vscode-themes.py": THEME_GEN,
     "gen-yazi-flavors.py": THEME_GEN,
-    "pin-wsl-image.sh": "by hand on the Mac at the monthly Arch WSL image, then `bin/render-windows.sh` (`docs/platforms/wsl/README.md`)",
     "pkgs.sh": "`dram pkgs <cmd>`; `bin/check.sh` §12 (`check`)",
     "pull-backups.sh": "launchd daily 06:00 (`bin/mac-launchd.sh`); by hand",
     "release.sh": "by hand on the Mac, when a batch is ready for the hosts (`docs/operations/releases/README.md`)",

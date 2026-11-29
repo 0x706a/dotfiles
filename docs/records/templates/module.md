@@ -55,7 +55,7 @@ A single-file module keeps the shell header that `--help` prints and adds three 
 ```bash
 # needs:  nftables, openssh, systemd-resolved, sudo; root unless --dry-run
 # alone:  set `define LAN` in nftables.conf to your subnet first, or lose SSH
-# here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv)
+# here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv)
 # see:    docs/security/network/README.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan

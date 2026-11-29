@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: push-host.sh <ssh-target> [branch] [--force] | --wsl <host> <windows-ssh-target> [branch]
+# usage: push-host.sh <ssh-target> [branch] [--force]
 #
 # Pushes this repo's committed state to a host's ~/git/dotfiles without
 # touching gitignored runtime state there (themes/current, cava/config, the
@@ -18,27 +18,17 @@
 # A detached (stable) host is never reset, so its edits are left as they are.
 # Needs a clean working tree here. Runs on the Mac.
 #
-# --wsl <host>: a WSL clone (form = "wsl" in modules/hosts/<host>.nix, decisions/0021)
-# has no ssh of its own. The bundle goes to its Windows PC's OpenSSH instead
-# (HostKeyAlias <wsl.windowsHost>-win, as install/windows/apply-windows.sh connects) and
-# is staged as C:\ProgramData\dram\dotfiles.bundle, beside what
-# dram-windows/wsl.ps1 builds the clone with (wsl.ps1, wslconfig, wsl.conf). In the
-# clone `dram update` receives it first (dram receive). Nothing runs in the clone from
-# here; a failed connection (Windows off, or cabin booted into Arch) changes nothing.
-#
 #   branch        the branch to push (default: the current one)
 #   --force       discard uncommitted edits to tracked files on the host
 #   -h, --help    this text
 #
-# needs:  git, ssh, scp; install/lib/bundle.sh; install/lib/roles.sh for --wsl;
-#         ~/git/dotfiles cloned on the host
+# needs:  git, ssh; install/lib/bundle.sh; ~/git/dotfiles cloned on the host
 # alone:  yes, for hosts without a git remote: change the ~/git/dotfiles path in the
 #         host-side block
 # here:   bin/release.sh runs it for each host with dram.address; by hand on the Mac
-# env:    DRAM_WIN_SSH   extra ssh/scp options for --wsl (as for apply-windows.sh)
 # exit:   0 ok · 1 dirty tree here, a refused bundle, uncommitted edits there, or ssh
 #         failed · 2 bad usage
-# see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
+# see:    docs/operations/releases/pushes.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
@@ -51,15 +41,6 @@ case "${1:-}" in
     ;;
 esac
 set -euo pipefail
-WSLHOST=""
-if [ "${1:-}" = --wsl ]; then
-  WSLHOST="${2:-}"
-  [ $# -ge 3 ] && [ -n "$WSLHOST" ] || {
-    usage_line
-    exit 2
-  }
-  shift 2
-fi
 case "${1:-}" in
   "" | -*)
     usage_line
@@ -95,40 +76,6 @@ trap 'rm -f "$B"' EXIT
 . "$REPO/install/lib/bundle.sh"
 bundle_history "$REPO" "$BRANCH" "$B" || exit 1
 
-if [ -n "$WSLHOST" ]; then
-  # shellcheck source=install/lib/roles.sh
-  . "$REPO/install/lib/roles.sh"
-  [ "$(host_form "$REPO" "$WSLHOST")" = wsl ] || {
-    echo "error: modules/hosts/$WSLHOST.nix is not a WSL clone (form = \"wsl\"); push a metal host without --wsl" >&2
-    exit 1
-  }
-  WIN="$(host_wsl "$REPO" "$WSLHOST" windowsHost)"
-  [ -n "$WIN" ] || {
-    echo "error: modules/hosts/$WSLHOST.nix sets no wsl.windowsHost" >&2
-    exit 1
-  }
-  # Windows' host key under its own alias, never Arch's at the same address: when cabin runs
-  # Arch the key differs and ssh refuses, so nothing is copied to the wrong system
-  # shellcheck disable=SC2206 # DRAM_WIN_SSH is a list of options, split into words
-  # on a connection of its own, as bin/push-windows.sh connects: a multiplexed master to the
-  # PC's Arch must never carry a Windows command
-  O=(-o "HostKeyAlias=$WIN-win" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ControlMaster=no -o ControlPath=none -o LogLevel=ERROR ${DRAM_WIN_SSH:-})
-  D='C:\ProgramData\dram'
-  ssh "${O[@]}" "$TARGET" "if not exist $D mkdir $D" >/dev/null || {
-    echo "error: ssh to $TARGET as $WIN-win failed (Windows on, its OpenSSH up? cabin may be booted into Arch)" >&2
-    exit 1
-  }
-  # the bundle under a temporary name, then renamed: a clone never reads half a file
-  scp -q "${O[@]}" "$B" "$TARGET:C:/ProgramData/dram/dotfiles.bundle.part"
-  ssh "${O[@]}" "$TARGET" "move /y $D\\dotfiles.bundle.part $D\\dotfiles.bundle" >/dev/null
-  # what dram-windows/wsl.ps1 builds the clone with, from this same commit
-  scp -q "${O[@]}" "$REPO/install/windows/dram-windows/wsl.ps1" "$TARGET:C:/ProgramData/dram/wsl.ps1"
-  scp -q "${O[@]}" "$REPO/install/windows/wslconfig" "$TARGET:C:/ProgramData/dram/wslconfig"
-  scp -q "${O[@]}" "$REPO/system/wsl/wsl.conf" "$TARGET:C:/ProgramData/dram/wsl.conf"
-  echo "staged for $WSLHOST on $WIN-win: $D\\dotfiles.bundle ($BRANCH $(git log -1 --format=%h "$BRANCH"), $(git tag -l 'v*' --merged "$BRANCH" --sort=-v:refname | head -1)), wsl.ps1, wslconfig, wsl.conf"
-  echo "in the clone: dram update (it receives the bundle first), or dram receive; a new clone: wsl.ps1 (docs/platforms/wsl/README.md)"
-  exit 0
-fi
 # ssh pipe rather than scp: the sftp subsystem dropped the connection on cabin under load (2026-10-05)
 ssh "$TARGET" 'cat > /tmp/dotfiles.bundle' <"$B"
 ssh "$TARGET" bash -s "$BRANCH" "$FORCE" <<'REMOTE'

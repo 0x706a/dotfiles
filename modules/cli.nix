@@ -5,8 +5,8 @@
 # The command-line layer every host gets, desktop or not: the `dram` CLI and its two
 # shims, the ssh client config, the prompt, the file manager and the monitor templates,
 # the theme directory the CLI tools read their colours from, and EDITOR. Moved out of
-# desktop.nix and theme.nix (2026-10-12, decisions/0021): a host without the desktop
-# role (a headless box, the WSL clone) had no `dram` on PATH, stock prompts, and an fzf
+# desktop.nix and theme.nix (2026-10-12): a host without the desktop role (a headless
+# box) had no `dram` on PATH, stock prompts, and an fzf
 # that exits at once on the FZF_DEFAULT_OPTS_FILE modules/shell.nix exports. The
 # desktop's own scripts, dram-theme and the session stay in desktop.nix and theme.nix.
 let
@@ -51,7 +51,7 @@ in
   # The editor the terminal tools open: Taskwarrior's `task edit` and vit, zk, crontab -e,
   # sudoedit (git's own is core.editor, modules/dev.nix). Moved from desktop.nix
   # (2026-10-12): without it `task edit` runs `vi`, which Arch's vim does not ship, and zk
-  # refuses to open a note, so a host without the desktop role (the WSL clone) had neither.
+  # refuses to open a note, so a host without the desktop role had neither.
   home.sessionVariables = {
     EDITOR = "vim";
     VISUAL = "vim";

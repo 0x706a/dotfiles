@@ -51,7 +51,7 @@ On a yazi other than 26.9.1, `Status:mode()` may have changed: delete `init.lua`
 The files are linked one by one because `~/.config/yazi/theme.toml` is machine state that `dram-theme` writes, and it stays out of the repo.
 `dram-theme` seeds `theme.toml` from `theme.toml.default` on its first run and names the theme's flavor in it on each switch, as described under [The flavors](#the-flavors).
 `dram-theme` sends yazi no signal, so start yazi again after a switch.
-`dram-theme` belongs to the desktop role (`modules/theme.nix`), so on a host without that role, such as the WSL clones, `theme.toml` is not written and yazi shows its preset colors.
+`dram-theme` belongs to the desktop role (`modules/theme.nix`), so on a host without that role `theme.toml` is not written and yazi shows its preset colors.
 
 `bin/check.sh` §14 runs `bin/check-themes.py`, which fails when a theme's `YAZI_FLAVOR` in `meta.sh` is not `letterpress-<id>` or its flavor directory is missing.
 `dram doctor` reports that `package.toml` declares no `ya pkg` dependencies, and warns about one added without a `rev` pin.

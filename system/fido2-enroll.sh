@@ -20,7 +20,7 @@
 # needs:  cryptsetup with systemd-cryptenroll, libfido2, mkinitcpio and UKIs,
 #         install/lib/luks.sh; one YubiKey with a FIDO2 PIN; root unless --dry-run
 # alone:  yes on a LUKS2 volume with a TPM2 slot, with luks.sh beside it in install/lib/
-# here:   an `ask` hook of `dram apply` on metal hosts (system/apply-hooks.tsv), after
+# here:   an `ask` hook of `dram apply` on every host (system/apply-hooks.tsv), after
 #         tpm2-enroll.sh
 # exit:   0 ok (or nothing to do) · 1 not root, no single key with a FIDO2 PIN, or a step
 #         failed · 2 bad usage

@@ -2,7 +2,7 @@
 
 [Platforms](../docs/platforms/README.md) › Host records
 
-One directory per Arch or WSL host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
+One directory per Arch host: what `dram harvest` last recorded on that machine, and a README written by hand about its hardware and quirks.
 The records are evidence, not configuration: nothing reads them to decide what a host installs.
 What a host is declared to be is its host file in `modules/hosts/`; this folder is the inventory of what each machine is and has.
 `bin/check.sh` compares them with the package lists, and `bin/diff-hosts.sh` compares two hosts.
@@ -33,22 +33,19 @@ To keep records of your own machines, copy `bin/harvest.sh` and the `install/lib
 | `aur.txt` in `packages/` | harvest | `pacman -Qqm`: foreign packages, empty since the AUR helper left the hosts |
 | `versions.lock` in `packages/` | harvest | every installed package and its version |
 | `enabled-system.txt`, `enabled-user.txt`, `default-target.txt` in `systemd/` | harvest | the enabled units and the default target |
-| `etc/` | harvest | copies of the edited `/etc` files: `fstab`, `mkinitcpio.conf`, `pacman.conf`, `locale.gen`, `locale.conf`, `vconsole.conf`, `hostname`, `default-grub` on a GRUB host and `wsl.conf` on a WSL clone; `pacman-hooks.txt` names the pacman hooks in use, without their contents |
+| `etc/` | harvest | copies of the edited `/etc` files: `fstab`, `mkinitcpio.conf`, `pacman.conf`, `locale.gen`, `locale.conf`, `vconsole.conf`, `hostname` and `default-grub` on a GRUB host; `pacman-hooks.txt` names the pacman hooks in use, without their contents |
 | `secureboot-baseline-<date>.txt` | hand | cabin's Secure Boot variables as accepted on that date ([Boot trust](../docs/security/boot-trust/README.md)) |
 
 `bin/harvest.sh` over ssh from the Mac and `dram harvest` on the host write the same files.
 The one line that depends on where it runs is `session:` in `hardware.txt`: `tty` over ssh, `wayland` from a terminal on the desktop.
 
 `bin/check.sh` §3 warns about a host's explicit package that no list it reads declares, and about a declared package that no host has.
-A WSL clone's directory fills on its first `dram harvest` in the clone, with a `hardware.txt` that says `form: wsl`.
 
 | Host | Record |
 |---|---|
 | [cabin](cabin/README.md) | the desktop and bench; harvested 2026-10-11 after its reinstall |
 | [lantern](lantern/README.md) | the travel laptop's old install, until it is reinstalled |
 | [campfire](campfire/README.md) | not installed |
-| [cabin-wsl](cabin-wsl/README.md) | the WSL clone on cabin-win |
-| [thermos-wsl](thermos-wsl/README.md) | the WSL clone planned on thermos |
 
 ## License
 

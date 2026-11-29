@@ -12,10 +12,7 @@
 #                           recorded) -> flatpak -> pacnew -> orphans -> check out the channel
 #                           target -> switch -> reboot? -> doctor --brief; a refused pacman
 #                           leaves the checkout as it was; --check exits 7 when nothing is
-#                           pending; in a WSL clone it first receives a newer staged bundle
-#   receive [<bundle>] [--force]
-#                           take the branch and tags from a git bundle without ssh (a WSL clone:
-#                           the one bin/push-host.sh --wsl staged in C:\ProgramData\dram)
+#                           pending
 #   version [--json]        the running build: version, build id, channel, generation
 #   channel [stable|main|--target]
 #                           what `dram update` follows: stable = latest release tag, main = master
@@ -74,7 +71,7 @@ done
 export PATH
 
 REPO="${DRAM_REPO:-$HOME/git/dotfiles}"
-# uname -n, not hostname(1): inetutils is not in a WSL clone's base image
+# uname -n, not hostname(1), which needs inetutils
 HOST="$(cat /etc/hostname 2>/dev/null || uname -n)"
 ME="$(id -un)" # the flake names each host's configuration <user>@<host> (dram.user)
 STATE="$HOME/.local/state/dram"
@@ -266,13 +263,8 @@ checkout_target() { # checkout_target <ref>: the slot switch; refuses over uncom
   return 0
 }
 
-# -------------------------------------------------------------- platform ----
-# Where this runs (decisions/0021): on its own hardware (metal), or as a WSL clone, Arch
-# inside WSL 2 on a Windows PC, whose kernel, boot chain, disks, network and GPU are
-# Windows'. install/lib/detect.sh decides (DRAM_FORM=wsl or laptop|desktop forces it there,
-# as for dram apply's other detection overrides). A host file says which it is (`form`),
-# and the commands that change this machine refuse a host file of the other kind.
-LIBS_LOADED=0 PLATFORM=""
+# ------------------------------------------------------------------ libs ----
+LIBS_LOADED=0
 libs_load() { # the shared readers, once: install/lib/detect.sh and install/lib/roles.sh
   [ "$LIBS_LOADED" -eq 1 ] && return 0
   # shellcheck source=/dev/null
@@ -280,37 +272,6 @@ libs_load() { # the shared readers, once: install/lib/detect.sh and install/lib/
   # shellcheck source=/dev/null
   . "$REPO/install/lib/roles.sh" || die "cannot read install/lib/roles.sh"
   LIBS_LOADED=1
-}
-platform() { # metal | wsl, detected once
-  if [ -z "$PLATFORM" ]; then
-    libs_load
-    PLATFORM="$(detect_platform)"
-  fi
-  echo "$PLATFORM"
-}
-# platform_init: detect in this shell, so the $(platform) subshells after it inherit the
-# answer instead of each detecting again (the commands that ask call it first)
-platform_init() { platform >/dev/null; }
-# The bundle a WSL clone receives: bin/push-host.sh --wsl stages it in Windows'
-# C:\ProgramData\dram through Windows' OpenSSH, seen here through WSL's automount
-WSL_BUNDLE=/mnt/c/ProgramData/dram/dotfiles.bundle
-wsl_distro() { # the clone's distro name (wsl.exe -d <distro>): its host file's wsl.distro
-  libs_load
-  host_wsl "$REPO" "$HOST" distro
-}
-# platform_guard: refuse to change this machine through a host file of the other kind.
-# Inside WSL the distro takes the Windows computer name unless wsl.conf names it, and
-# cabin's Windows is `cabin`: dram would then install the bench host's kernels and session.
-platform_guard() {
-  [ -f "$REPO/modules/hosts/$HOST.nix" ] || return 0
-  libs_load
-  local p f
-  p="$(platform)" f="$(host_form "$REPO" "$HOST")"
-  [ "$p" = "$f" ] && return 0
-  if [ "$p" = wsl ]; then
-    die "this is WSL, but modules/hosts/$HOST.nix is a metal host (it sets no form = \"wsl\"): the distro is named after Windows. Give it its own name — [network] hostname=<host>-wsl in /etc/wsl.conf (system/wsl/wsl.conf), then from Windows: wsl.exe --terminate <distro> — docs/platforms/wsl/README.md"
-  fi
-  die "modules/hosts/$HOST.nix is a WSL clone (form = \"wsl\"), but this is not WSL: is /etc/hostname right? (decisions/0021)"
 }
 
 # ---------------------------------------------------------------- switch ----
@@ -331,7 +292,6 @@ cmd_switch() {
     ;;
   esac
   have home-manager || die "home-manager not on PATH (install/bootstrap.sh phase 3)"
-  platform_guard
   mkdir -p "$STATE"
   run home-manager switch --flake "$REPO#$ME@$HOST" "${NIXF[@]}" \
     -b "bak-$(date +%Y%m%d-%H%M)" "$@"
@@ -476,100 +436,6 @@ cmd_changelog() {
   ' "$f" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
 }
 
-# --------------------------------------------------------------- receive ----
-# A host with no ssh path from the Mac takes a release as a file: the WSL clone, whose
-# Windows PC's OpenSSH is the door (bin/push-host.sh --wsl stages the bundle in
-# C:\ProgramData\dram). The same steps as bin/push-host.sh's remote half, run here: the
-# branch and every tag are fetched; a checkout on a branch (channel main) is reset to the
-# pushed tip, one detached at a release (stable) keeps its checkout until `dram update`.
-receive_usage() {
-  cat <<'EOF'
-usage: dram receive [<bundle>] [--force]
-  fetch the branch (master when the bundle has it) and every tag from a git bundle into
-  ~/git/dotfiles, after git bundle verify. A checkout on a branch (channel main) is reset
-  to the received tip; a detached one (channel stable) keeps its checkout until dram
-  update. Inside WSL the bundle defaults to /mnt/c/ProgramData/dram/dotfiles.bundle,
-  which bin/push-host.sh --wsl stages from the Mac; dram update runs this first when that
-  bundle is newer. --force discards uncommitted edits to tracked files (branch only).
-EOF
-}
-# staged_newer: exit 0 when the staged WSL bundle carries a tag this checkout lacks, or a
-# branch tip ahead of the local branch
-staged_newer() {
-  local sha ref mine
-  [ -r "$WSL_BUNDLE" ] || return 1
-  while read -r sha ref; do
-    case "$ref" in
-      refs/tags/*) g rev-parse -q --verify "$ref" >/dev/null || return 0 ;;
-      refs/heads/*)
-        mine="$(g rev-parse -q --verify "$ref" 2>/dev/null)"
-        [ "$mine" = "$sha" ] && continue
-        [ -n "$mine" ] || return 0
-        g cat-file -e "$sha" 2>/dev/null || return 0
-        g merge-base --is-ancestor "$mine" "$sha" 2>/dev/null && return 0
-        ;;
-    esac
-  done < <(g bundle list-heads "$WSL_BUNDLE" 2>/dev/null)
-  return 1
-}
-cmd_receive() {
-  local b="" force=0 a heads br on_branch=0 dirty t
-  for a in "$@"; do
-    case "$a" in
-      --force) force=1 ;;
-      -h | --help)
-        receive_usage
-        return 0
-        ;;
-      -*)
-        receive_usage >&2
-        return 2
-        ;;
-      *) b="$a" ;;
-    esac
-  done
-  if [ -z "$b" ]; then
-    [ "$(platform)" = wsl ] || die "name the bundle: dram receive <file> (only a WSL clone has a default, $WSL_BUNDLE)"
-    b="$WSL_BUNDLE"
-  fi
-  [ -r "$b" ] || die "no readable bundle at $b — stage one from the Mac: bin/push-host.sh --wsl $HOST <user>@<windows address> (docs/platforms/wsl/README.md)"
-  g rev-parse --git-dir >/dev/null 2>&1 || die "$REPO is not a git checkout"
-  g bundle verify -q "$b" >/dev/null 2>&1 || die "$b does not verify (git bundle verify): cut short, or not this repo's — stage it again"
-  heads="$(g bundle list-heads "$b" 2>/dev/null | sed -n 's|^[0-9a-f]* refs/heads/||p')"
-  if grep -qx master <<<"$heads"; then br=master; else br="$(head -1 <<<"$heads")"; fi
-  [ -n "$br" ] || die "$b carries no branch"
-  g symbolic-ref -q HEAD >/dev/null && on_branch=1
-  if [ "$on_branch" -eq 1 ]; then
-    # only the branch arm resets the checkout, so only there can edits be lost
-    dirty="$(g status --porcelain --untracked-files=no)"
-    if [ -n "$dirty" ] && [ "$force" -ne 1 ]; then
-      echo "$dirty" | sed 's/^/    /'
-      die "uncommitted edits to tracked files in $REPO — the reset would discard them: commit or stash them, or dram receive --force"
-    fi
-    [ -n "$dirty" ] && warn "--force: discarding edits to: $(awk '{print $2}' <<<"$dirty" | paste -sd' ' -)"
-  fi
-  say "Receiving $br and the tags from $b"
-  run git -C "$REPO" fetch -q "$b" "$br" || die "git fetch from $b failed"
-  if [ "$on_branch" -eq 1 ]; then
-    run git -C "$REPO" reset -q --hard FETCH_HEAD || die "git reset --hard failed"
-  else
-    run git -C "$REPO" update-ref "refs/heads/$br" FETCH_HEAD || die "git update-ref failed"
-  fi
-  # the tags: fetching the branch does not carry them; + = a re-cut tag wins
-  git -C "$REPO" fetch -q "$b" '+refs/tags/*:refs/tags/*' 2>/dev/null || true
-  badge_refresh
-  if [ "$on_branch" -eq 1 ]; then
-    ok "checkout now at $(g log -1 --format='%h %s' | cut -c1-70) (dram switch, or dram update)"
-  else
-    t="$(latest_tag)"
-    if [ -n "$t" ] && [ "$(g rev-parse "$t^{commit}" 2>/dev/null)" = "$(head_sha)" ]; then
-      ok "checkout stays at $(head_name) (detached: channel stable), the newest release; $br -> $(short_sha "$br")"
-    else
-      ok "checkout stays at $(head_name) (detached: channel stable); $br -> $(short_sha "$br")${t:+, newest tag $t: dram update applies it}"
-    fi
-  fi
-}
-
 # ---------------------------------------------------------------- update ----
 # Omarchy-style order, pacman-wiki-correct: keyring first (only when it is
 # actually behind), trim the cache BEFORE
@@ -598,10 +464,7 @@ gone through. A run that stops, at any step (a failed switch too), leaves
 ~/.local/state/dram/last-update-failed until one goes through; dram doctor, the
 bar's badge and the welcome toast show it. A release tagged "checkpoint" on the
 way from the switched build is applied first, even when an earlier failed run
-left the checkout past it; run dram update again after it. In a WSL clone a
-newer bundle staged in C:\ProgramData\dram (bin/push-host.sh --wsl) is received
-first (dram receive), and "reboot" means restarting the distro after
-/etc/wsl.conf changed.
+left the checkout past it; run dram update again after it.
 EOF
 }
 
@@ -720,18 +583,6 @@ pkgver() { pacman -Q "$1" 2>/dev/null | awk '{print $2}'; }
 
 reboot_needed() { # prints reasons, one per line; exit 0 if any
   local running found=0 k reasons=()
-  if [ "$(platform)" = wsl ]; then
-    # A WSL clone boots no Arch kernel (Microsoft's runs the VM) and no Hyprland, so neither
-    # check below means anything; what a restart of the distro applies is a changed
-    # /etc/wsl.conf (WSL reads it only when the distro starts; PID 1 is the distro's systemd)
-    local started
-    started="$(date -d "$(ps -o lstart= -p 1 2>/dev/null)" +%s 2>/dev/null || echo 0)"
-    if [ -f /etc/wsl.conf ] && [ "${started:-0}" -gt 0 ] && [ "$(stat -c %Y /etc/wsl.conf)" -gt "$started" ]; then
-      echo "/etc/wsl.conf changed since the distro started: from Windows, wsl.exe --terminate $(wsl_distro), then open it again"
-      return 0
-    fi
-    return 1
-  fi
   running="$(uname -r)"
   for k in /usr/lib/modules/*/vmlinuz; do
     [ -f "$k" ] || continue
@@ -775,7 +626,6 @@ cmd_update() {
     esac
   done
   mkdir -p "$STATE"
-  platform_init
 
   # --- --check: read-only preview, then stop ---------------------------------
   if [ "$CHECK" -eq 1 ]; then
@@ -806,10 +656,6 @@ cmd_update() {
     say "Dram (channel $(channel): $(channel_desc))"
     local target cp
     target="$(channel_target)"
-    if [ "$(platform)" = wsl ] && staged_newer; then
-      echo "dram: a newer bundle is staged in C:\\ProgramData\\dram (dram update receives it first)"
-      pending=1
-    fi
     if [ -z "$target" ]; then
       warn "nothing to follow yet: no $([ "$(channel)" = stable ] && echo 'v* tag' || echo 'master branch') on this host (dram channel main; bin/release.sh on the Mac cuts a tag)"
     elif out="$(dram_pending)"; then
@@ -844,23 +690,6 @@ cmd_update() {
   UPDATE_STEP=lock
   trap on_exit EXIT
   [ -e "$PACMAN_LOCK" ] && die "$PACMAN_LOCK exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
-  UPDATE_STEP=start
-  platform_guard
-
-  # --- 0a) a WSL clone: the bundle its Windows PC holds -----------------------
-  # No ssh reaches the clone; bin/push-host.sh --wsl leaves the release in Windows'
-  # C:\ProgramData\dram. Taken in first, so the channel target below sees its tags.
-  # This is the push arriving: a clone detached at a release (stable) only gains refs,
-  # and one on a branch (main) is reset to the pushed tip, as bin/push-host.sh resets a
-  # metal host on main when it pushes; the update's own checkout waits for pacman.
-  if [ "$(platform)" = wsl ]; then
-    UPDATE_STEP=receive
-    if staged_newer; then
-      cmd_receive || die "the staged bundle was not received (above); nothing else was run"
-    else
-      ok "no newer bundle staged in C:\\ProgramData\\dram$([ -r "$WSL_BUNDLE" ] || echo ' (none there)')"
-    fi
-  fi
 
   # --- 0) the plan: the target, a checkout that can move, the running build ----
   # The system steps run first, and the checkout moves only after pacman -Syu went
@@ -1057,22 +886,12 @@ cmd_update() {
   UPDATE_STEP=""
   badge_refresh
   local why
-  if [ "$(platform)" = wsl ]; then
-    say "Restart the distro?"
-    if why="$(reboot_needed)"; then
-      echo "$why" | sed 's/^/    /'
-      warn "restart the clone when convenient"
-    else
-      ok "no restart needed (the kernel is Windows' WSL kernel; wsl --update on Windows updates it)"
-    fi
+  say "Reboot?"
+  if why="$(reboot_needed)"; then
+    echo "$why" | sed 's/^/    /'
+    warn "reboot when convenient"
   else
-    say "Reboot?"
-    if why="$(reboot_needed)"; then
-      echo "$why" | sed 's/^/    /'
-      warn "reboot when convenient"
-    else
-      ok "no reboot needed"
-    fi
+    ok "no reboot needed"
   fi
   cmd_doctor --brief || true
   if [ "$switch_failed" -eq 1 ]; then
@@ -1133,7 +952,6 @@ update_fix() { # update_fix <step>: what to do about a dram update that stopped 
     sudo) echo "dram update at a terminal: sudo asks for the password once" ;;
     lock) echo "pgrep -a pacman: wait for the pacman that runs, or, when none does, sudo rm $PACMAN_LOCK; then dram update" ;;
     record) echo "df -h ~/.local/state; pacman -Q; then dram update" ;;
-    receive) echo "stage the bundle again from the Mac (bin/push-host.sh --wsl), then dram update" ;;
     *) echo "dram update; its output says what stopped it" ;;
   esac
 }
@@ -1339,9 +1157,7 @@ doctor_supply() {
 
   # 5) the [dram] repo on this host: package count vs manifest, signed database
   local rconf=/etc/pacman.d/dram.conf rdb=/var/lib/dram-repo/dram.db
-  if [ ! -f "$rconf" ] && [ "$(platform)" = wsl ]; then
-    dinfo "no [dram] in a WSL clone (v1): its plan leaves the [dram] names out (packages/wsl-skip.tsv)"
-  elif [ ! -f "$rconf" ]; then
+  if [ ! -f "$rconf" ]; then
     if [ -f "$manifest" ]; then dinfo "[dram] repo not configured on this host ($rconf missing) — system/pacman-dram-repo.sh"; else dskip "[dram] repo not set up (Phase 2)"; fi
   else
     if grep -qE '^[[:space:]]*SigLevel[[:space:]]*=.*Required.*DatabaseRequired' "$rconf"; then dok "[dram] SigLevel = Required DatabaseRequired"; else dwarn "[dram] repo stanza does not require package + database signatures" "edit $rconf: SigLevel = Required DatabaseRequired"; fi
@@ -1375,9 +1191,7 @@ doctor_supply() {
     if grep -qiE '^[[:space:]]*PasswordAuthentication[[:space:]]+no' <<<"$sshcfg"; then dok "sshd: PasswordAuthentication no"; else dwarn "sshd: password authentication is not explicitly off" "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf && sudo systemctl reload sshd  (docs/security/network/hardening.md)"; fi
     grep -qiE '^[[:space:]]*PermitRootLogin[[:space:]]+yes' <<<"$sshcfg" && dwarn "sshd: PermitRootLogin yes" "set PermitRootLogin no in /etc/ssh/sshd_config.d/10-keys-only.conf"
   else dskip "no sshd on this host"; fi
-  if [ "$(platform)" = wsl ]; then
-    dskip "WSL: no firewall of its own — Windows' firewall and the Hyper-V firewall filter the clone, and its sshd listens on 127.0.0.1 only"
-  elif have systemctl; then
+  if have systemctl; then
     # nftables.service is a oneshot without RemainAfterExit: "inactive" is its
     # resting state. Loaded = enabled + last run succeeded.
     if [ "$(systemctl is-enabled nftables 2>/dev/null)" = enabled ] && [ "$(systemctl show nftables -p Result --value 2>/dev/null)" = success ]; then dok "nftables firewall loaded (enabled, last load succeeded)"; else dwarn "nftables is not loaded — no firewall" "sudo bash $REPO/system/harden.sh  (docs/security/network/hardening.md)"; fi
@@ -1411,7 +1225,6 @@ cmd_doctor() {
     esac
   done
   local n out
-  platform_init
   if [ "$D_SUPPLY" -eq 1 ]; then
     doctor_supply
     doctor_finish
@@ -1485,16 +1298,11 @@ cmd_doctor() {
   local pc=/etc/pacman.conf
   if grep -q '^Color' $pc && grep -q '^ParallelDownloads' $pc && grep -qF 'NoExtract = usr/share/wayland-sessions/hyprland-uwsm.desktop' $pc; then dok "pacman.conf: Color, ParallelDownloads, NoExtract(uwsm) present"; else dwarn "pacman.conf is missing Color / ParallelDownloads / the uwsm NoExtract line" "sudo bash $REPO/system/maintenance.sh"; fi
   local t missing="" timers="paccache.timer reflector.timer arch-audit.timer smartd.service"
-  # a WSL clone has no disk of its own to watch (smartmontools is metal.txt's)
-  [ "$(platform)" = wsl ] && timers="paccache.timer reflector.timer arch-audit.timer"
   for t in $timers; do systemctl is-active -q "$t" 2>/dev/null || missing="$missing $t"; done
   [ -f /etc/pacman.d/hooks/50-pkglist.hook ] || missing="$missing 50-pkglist.hook"
   if [ -n "$missing" ]; then dwarn "maintenance not installed:$missing" "sudo bash $REPO/system/maintenance.sh"; else dok "maintenance timers + hooks in place"; fi
 
-  if [ "$D_BOOT" -eq 1 ] && [ "$(platform)" = wsl ]; then
-    sec "boot"
-    dskip "WSL: no boot chain of its own (Microsoft's kernel boots the VM; wsl --update on Windows updates it)"
-  elif [ "$D_BOOT" -eq 1 ] && grep -qx 'BOOTLOADER=systemd-boot' /etc/dram/install-facts.env 2>/dev/null; then
+  if [ "$D_BOOT" -eq 1 ] && grep -qx 'BOOTLOADER=systemd-boot' /etc/dram/install-facts.env 2>/dev/null; then
     doctor_boot_sdboot
   elif [ "$D_BOOT" -eq 1 ]; then
     sec "boot"
@@ -1585,8 +1393,7 @@ cmd_doctor() {
     fv="$(sed -nE 's/^ *\["gpu"\] = "([^"]*)",?$/\1/p' "$facts")"
     dv="$(lspci -d ::03xx -n 2>/dev/null | awk '{print $3}' | sed -E 's/^8086:.*/intel/; s/^10de:.*/nvidia/; s/^1002:.*/amd/' | sort -u | paste -sd,)"
     if [ "$fv" = none ]; then
-      # no driver of its own: a WSL clone's GPU is Windows' (lspci shows Microsoft's 1414 device)
-      dok "facts.lua: gpu = none (no driver env$([ "$(platform)" = wsl ] && echo '; the GPU belongs to Windows'))"
+      dok "facts.lua: gpu = none (no driver env)"
     elif [ -z "$dv" ]; then
       dinfo "lspci shows no display controller; facts.lua gpu '$fv' not checked"
     elif [[ ",$dv," == *",$fv,"* ]]; then
@@ -1619,11 +1426,6 @@ print(a[-1]["start"] if a else "")' 2>/dev/null)"
     else dwarn "backup peer ${peer:-?} unreachable (backups skip quietly while it is off)" "wake $peer; dram backup run"; fi
   else dinfo "backups are paused until the NAS (decisions/0014): no borgmatic config on this host"; fi
   local f keyfile="$HOME/.ssh/id_ed25519"
-  # a WSL clone whose ssh-agent is Windows' (wsl.sshAgent = "windows") has no local key by design
-  if [ "$(platform)" = wsl ]; then
-    libs_load
-    [ "$(host_wsl "$REPO" "$HOST" sshAgent)" = windows ] && keyfile=""
-  fi
   for f in $keyfile $([ -f "$bm" ] && echo "$HOME/.config/borgmatic/passphrase"); do
     if [ -e "$f" ]; then
       if [ "$(stat -c %a "$f")" = 600 ]; then dok "$(basename "$f") is 0600"; else dwarn "$f is $(stat -c %a "$f"), not 0600" "chmod 600 $f"; fi
@@ -1653,7 +1455,6 @@ print(a[-1]["start"] if a else "")' 2>/dev/null)"
   fi
 
   doctor_network
-  [ "$(platform)" = wsl ] && doctor_wsl
   doctor_yubikey
   doctor_gaming
   doctor_emulation
@@ -1725,20 +1526,13 @@ doctor_yubikey() {
   fi
   dinfo "enrolled: $(grep -oE 'yubikey:[a-z0-9-]+' "$REPO/keys/ssh.pub" | cut -d: -f2 | paste -sd' ' -) — $nssh SSH key(s), $nu2f pam-u2f credential(s)"
   if [ "$nssh" -gt 0 ]; then
-    # on metal harden.sh writes sshd's side; in a WSL clone wsl-setup.sh does, for its
-    # loopback sshd (VSCodium), and Windows' agent holds the key (the bridge, modules/dev.nix)
+    # harden.sh writes sshd's side
     local fixer=system/harden.sh dropin=/etc/ssh/sshd_config.d/10-keys-only.conf
-    [ "$(platform)" = wsl ] && fixer=system/wsl-setup.sh dropin=/etc/ssh/sshd_config.d/10-dram-wsl.conf
     f="/etc/ssh/authorized_keys.d/$ME"
     if [ "$(grep '^sk-' "$f" 2>/dev/null)" = "$(grep '^sk-' "$REPO/keys/ssh.pub")" ]; then dok "sshd accepts the YubiKeys' SSH keys ($f)"; else dwarn "$f does not match keys/ssh.pub" "sudo bash $REPO/$fixer  (dram apply runs it$([ "$fixer" = system/harden.sh ] && echo ' after asking'))"; fi
     grep -qs 'authorized_keys.d/%u' "$dropin" || dwarn "sshd does not read /etc/ssh/authorized_keys.d/%u" "sudo bash $REPO/$fixer"
     if [ -e "$HOME/.ssh/id_ed25519_sk" ] && [ -e "$HOME/.ssh/id_ed25519_sk.pub" ]; then
       dok "git signs with $(readlink "$HOME/.ssh/id_ed25519_sk" 2>/dev/null || echo id_ed25519_sk) (a touch per commit)"
-    elif [ "$(platform)" = wsl ] && [ -e "$HOME/.ssh/id_ed25519_sk.pub" ]; then
-      # the bridge needs only the public half: ssh and ssh-keygen -Y sign find the key in the agent
-      dok "git signs with id_ed25519_sk.pub through Windows' agent (a touch in Windows Hello per commit)"
-    elif [ "$(platform)" = wsl ]; then
-      dwarn "no ~/.ssh/id_ed25519_sk.pub: git cannot sign (modules/dev.nix signs with the YubiKey Windows' agent holds)" "grep ' yubikey:primary\$' $REPO/keys/ssh.pub | cut -d' ' -f1,2 > ~/.ssh/id_ed25519_sk.pub  (the key you carry; docs/platforms/wsl/README.md)"
     else dwarn "no ~/.ssh/id_ed25519_sk: git cannot sign (modules/dev.nix signs with the YubiKey)" "dram yubikey ssh  (a key plugged in; asks for its FIDO2 PIN)"; fi
   fi
   grep -q '"desktop"' "$REPO/modules/hosts/$HOST.nix" || return 0
@@ -1793,10 +1587,6 @@ doctor_yubikey() {
 doctor_network() {
   [ -f "$REPO/modules/hosts/$HOST.nix" ] || return 0
   sec "network"
-  if [ "$(platform)" = wsl ]; then
-    dskip "WSL: the network, DNS and the firewall are Windows' (mirrored networking); the wsl section checks the clone's side"
-    return 0
-  fi
   local nm nd
   nm="$(systemctl is-active NetworkManager 2>/dev/null)"
   nd="$(systemctl is-active systemd-networkd 2>/dev/null)"
@@ -1809,108 +1599,6 @@ doctor_network() {
   else
     if [ "$nd" = active ]; then dok "systemd-networkd runs the network (headless host)"; else dinfo "systemd-networkd: $nd"; fi
   fi
-  return 0
-}
-
-# --- the WSL clone (decisions/0021, docs/platforms/wsl/README.md) -----------------------------------------
-# Only inside WSL: the host file and the running distro agree, systemd runs it, Microsoft's
-# masks hold and nothing metal is on, the user manager lingers, wsl.conf and Windows'
-# .wslconfig are the repo's, the disk keeps room under its cap, ssh and git reach Windows'
-# agent, and the staged bundle is not ahead of the checkout. Windows' side is read through
-# interop by full path (appendWindowsPath=false keeps it off PATH).
-win_exe() { # win_exe <name.exe> [args]: a Windows program by its full path, output without CR/NUL
-  local exe="/mnt/c/Windows/System32/$1"
-  shift
-  [ -x "$exe" ] || return 1
-  WSL_UTF8=1 timeout 20 "$exe" "$@" 2>/dev/null | tr -d '\r\000'
-}
-# wslconfig_rendered <windows-host>: install/windows/wslconfig filled from its "#:" row
-wslconfig_rendered() {
-  local t="$REPO/install/windows/wslconfig" mem swap vhd
-  read -r mem swap vhd < <(awk -v h="$1" '$1 == "#:" && $2 == h { print $3, $4, $5 }' "$t" 2>/dev/null)
-  [ -n "$vhd" ] || return 1
-  sed -e "s/@MEMORY@/$mem/g" -e "s/@SWAP@/$swap/g" -e "s/@VHD@/$vhd/g" "$t"
-}
-# settings_of: a config's lines that matter - trimmed, no comments, no blank lines, no CR - so
-# a header that moved with the docs (the Windows side writes its own) is not drift
-settings_of() { tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d'; }
-doctor_wsl() {
-  sec "wsl"
-  libs_load
-  local distro winhost u bad="" metal="" want prof ver n size sock keys line
-  distro="$(wsl_distro)" winhost="$(host_wsl "$REPO" "$HOST" windowsHost)"
-  # the platform and the name
-  if [ "$(host_form "$REPO" "$HOST")" = wsl ]; then dok "WSL, and modules/hosts/$HOST.nix is a WSL clone (distro $distro on ${winhost:-?})"; else dwarn "this is WSL, but modules/hosts/$HOST.nix is a metal host: dram would install its kernels and session" "[network] hostname=<host>-wsl in /etc/wsl.conf, then from Windows: wsl.exe --terminate <distro> (docs/platforms/wsl/README.md)"; fi
-  if [ "$(uname -n)" = "$HOST" ]; then dok "running as $HOST (/etc/wsl.conf's hostname)"; else dwarn "the distro runs as $(uname -n), /etc/hostname says $HOST: wsl.conf changed since it started" "from Windows: wsl.exe --terminate $distro, then open it again"; fi
-  if grep -qi 'microsoft-standard-wsl' /proc/sys/kernel/osrelease 2>/dev/null; then dok "kernel $(uname -r): Microsoft's, updated with WSL on Windows"; else dinfo "kernel $(uname -r) does not carry WSL 2's string"; fi
-  ver="$(win_exe wsl.exe --version | sed -nE '1s/^[^0-9]*([0-9][0-9.]*).*/\1/p')"
-  if [ -z "$ver" ]; then
-    dskip "wsl.exe --version: Windows' side not readable (interop off?)"
-  elif [ "$(printf '%s\n2.5\n' "$ver" | sort -V | head -1)" = 2.5 ]; then
-    dok "WSL $ver"
-  else dwarn "WSL $ver: older than 2.5, so no wsl --manage --resize for the disk" "on Windows (admin): wsl --update"; fi
-  # systemd and the units
-  if [ "$(ps -o comm= -p 1 2>/dev/null)" = systemd ]; then dok "systemd is PID 1"; else dwarn "PID 1 is $(ps -o comm= -p 1 2>/dev/null), not systemd: no units, timers or user manager" "[boot] systemd=true in /etc/wsl.conf (sudo bash $REPO/system/wsl-setup.sh), then wsl.exe --terminate $distro"; fi
-  for u in systemd-networkd.service systemd-resolved.service NetworkManager.service systemd-tmpfiles-setup.service tmp.mount; do
-    [ "$(systemctl is-enabled "$u" 2>/dev/null)" = masked ] || bad="$bad $u"
-  done
-  for u in nftables.service smartd.service snapper-cleanup.timer snapper-timeline.timer systemd-timesyncd.service; do
-    systemctl is-enabled -q "$u" 2>/dev/null && metal="$metal $u"
-  done
-  if [ -n "$bad" ]; then dwarn "not masked (Microsoft: they break WSL):$bad" "sudo bash $REPO/system/wsl-setup.sh"; else dok "Microsoft's list of units that break WSL is masked"; fi
-  if [ -n "$metal" ]; then dwarn "metal unit(s) enabled in the clone:$metal" "sudo bash $REPO/system/wsl-setup.sh  (it turns them off)"; else dok "no metal unit is enabled"; fi
-  if [ -e "/var/lib/systemd/linger/$ME" ]; then dok "linger on for $ME (the user manager runs without a terminal)"; else dwarn "no linger for $ME: the agent bridge and rootless Podman stop with the last terminal" "sudo bash $REPO/system/wsl-setup.sh  (loginctl enable-linger $ME)"; fi
-  if [ "$(findmnt -no PROPAGATION / 2>/dev/null)" = shared ]; then dok "/ is a shared mount (rootless Podman)"; else dwarn "/ is not a shared mount: rootless Podman warns and some volume mounts fail" "sudo bash $REPO/system/wsl-setup.sh  (dram-wsl-rshared.service)"; fi
-  # the configuration, both sides
-  want="$(sed -e "s/@HOST@/$HOST/g" -e "s/@USER@/$ME/g" -e "s/@DISTRO@/$distro/g" "$REPO/system/wsl/wsl.conf" | settings_of)"
-  if [ "$(settings_of </etc/wsl.conf 2>/dev/null)" = "$want" ]; then dok "/etc/wsl.conf is the repo's (system/wsl/wsl.conf, comments aside)"; else dwarn "/etc/wsl.conf differs from system/wsl/wsl.conf" "sudo bash $REPO/system/wsl-setup.sh, then from Windows: wsl.exe --terminate $distro"; fi
-  # root: locked by wsl-setup.sh (wsl -u root is the console; su from a compromised session is not)
-  case "$(passwd -S root 2>/dev/null | awk '{print $2}')" in
-    L | LK) dok "root's password is locked (wsl -u root needs none)" ;;
-    "") dskip "passwd -S root: not readable as $ME" ;;
-    *) dwarn "root has a usable password: su from any session could become root" "sudo passwd -l root  (sudo bash $REPO/system/wsl-setup.sh does it)" ;;
-  esac
-  # from a Windows folder: cmd.exe started in a Linux path warns about UNC paths first
-  prof="$(cd /mnt/c 2>/dev/null && win_exe cmd.exe /c echo %USERPROFILE% | head -1)"
-  [ -n "$prof" ] && prof="$(wslpath -u "$prof" 2>/dev/null)"
-  if [ -z "$prof" ] || [ ! -d "$prof" ]; then
-    dskip ".wslconfig: Windows' profile folder not readable (interop off?)"
-  elif ! want="$(wslconfig_rendered "$winhost")"; then
-    dwarn "install/windows/wslconfig has no row for '${winhost:-?}' (wsl.windowsHost)" "add a '#: $winhost <memory> <swap> <vhd>' row to install/windows/wslconfig"
-  elif [ "$(settings_of <"$prof/.wslconfig" 2>/dev/null)" = "$(printf '%s\n' "$want" | settings_of)" ]; then
-    dok "$prof/.wslconfig is the repo's (install/windows/wslconfig, $winhost's row, comments aside)"
-  else dwarn "$prof/.wslconfig differs from install/windows/wslconfig ($winhost's row)" "on Windows: dram apply (the wsl role's wsl-config unit), or dram-windows/wsl.ps1 -Machine $winhost; WSL reads it at its next start"; fi
-  case ":$PATH:" in
-    *:/mnt/[a-z]/*) dwarn "PATH holds Windows directories: Windows tools can shadow Linux ones" "[interop] appendWindowsPath=false in /etc/wsl.conf (system/wsl-setup.sh), then wsl.exe --terminate $distro" ;;
-    *) dok "PATH holds no Windows directory" ;;
-  esac
-  # the disk: an ext4 VHDX that grows up to its cap (defaultVhdSize when it was made)
-  n="$(df --output=pcent / 2>/dev/null | tail -1 | tr -dc '0-9')" size="$(df -h --output=size / 2>/dev/null | tail -1 | tr -d ' ')"
-  if [ "${n:-0}" -ge 75 ]; then dwarn "/ is ${n}% full of its ${size} cap" "podman system prune; dram update --clean (old generations); or a bigger cap: wsl --manage $distro --resize <size> (WSL 2.5+)"; else dok "/ is ${n:-?}% full of its ${size:-?} cap"; fi
-  # the GPU only matters to ml: Windows' driver is the clone's (/usr/lib/wsl/lib), never Arch's
-  if grep -q '"ml"' "$REPO/modules/hosts/$HOST.nix" 2>/dev/null; then
-    if pacman -Q nvidia-utils nvidia-open >/dev/null 2>&1; then dwarn "an NVIDIA driver package is installed: in WSL the Windows driver's libcuda is the only one" "sudo pacman -Rns nvidia-utils nvidia-open"; fi
-    if [ -e /usr/lib/wsl/lib/libcuda.so.1 ] && /usr/lib/wsl/lib/nvidia-smi -L >/dev/null 2>&1; then dok "CUDA through Windows' driver: $(/usr/lib/wsl/lib/nvidia-smi -L 2>/dev/null | head -1 | cut -c1-60)"; else dinfo "no GPU through /usr/lib/wsl/lib (no NVIDIA driver on Windows, or [gpu] off)"; fi
-  fi
-  # the keys: Windows' agent through the bridge (modules/dev.nix)
-  if [ "$(host_wsl "$REPO" "$HOST" sshAgent)" = windows ]; then
-    sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wsl2-ssh-agent.sock"
-    if systemctl --user is-active -q wsl2-ssh-agent.service 2>/dev/null; then dok "wsl2-ssh-agent bridges to Windows' agent ($sock)"; else dwarn "wsl2-ssh-agent is not running: ssh and git signing have no agent" "systemctl --user status wsl2-ssh-agent; dram switch"; fi
-    if [ "${SSH_AUTH_SOCK:-}" = "$sock" ]; then dok "SSH_AUTH_SOCK is the bridge"; elif [ -n "${SSH_CONNECTION:-}" ] && [ -n "${SSH_AUTH_SOCK:-}" ]; then dinfo "SSH_AUTH_SOCK is a forwarded agent in this ssh session"; else dwarn "SSH_AUTH_SOCK is '${SSH_AUTH_SOCK:-unset}', not the bridge" "a new login shell (~/.profile sets it), or: export SSH_AUTH_SOCK=$sock"; fi
-    if [ "$(win_exe sc.exe query ssh-agent | grep -c RUNNING)" -gt 0 ]; then dok "Windows' OpenSSH Authentication Agent is running"; else dwarn "Windows' OpenSSH Authentication Agent is not running (or not readable)" "on Windows (admin): Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent (dram-windows/wsl.ps1 does it)"; fi
-    keys="$(SSH_AUTH_SOCK="$sock" timeout 15 ssh-add -L 2>/dev/null | awk '{print $1, $2}')"
-    n=0
-    while read -r line; do
-      [ -n "$line" ] && grep -cxF "$line" <<<"$keys" >/dev/null && n=$((n + 1))
-    done < <(grep '^sk-' "$REPO/keys/ssh.pub" 2>/dev/null | awk '{print $1, $2}')
-    if [ "$n" -gt 0 ]; then dok "Windows' agent holds $n of the YubiKeys' SSH keys (keys/ssh.pub)"; else dwarn "Windows' agent holds none of the YubiKeys' SSH keys (keys/ssh.pub)" "on Windows, the key plugged in: ssh-add -K (asks its FIDO2 PIN); docs/platforms/wsl/README.md"; fi
-  fi
-  # the release door: the bundle bin/push-host.sh --wsl stages
-  if [ ! -r "$WSL_BUNDLE" ]; then
-    dinfo "no bundle staged in C:\\ProgramData\\dram (from the Mac: bin/push-host.sh --wsl $HOST <user>@<address>)"
-  elif staged_newer; then
-    dwarn "a newer bundle is staged in C:\\ProgramData\\dram ($(age_days "$(stat -c %Y "$WSL_BUNDLE")") days old)" "dram update  (it receives it first)"
-  else dok "the staged bundle ($(age_days "$(stat -c %Y "$WSL_BUNDLE")") days old) is already in the checkout"; fi
   return 0
 }
 
@@ -2291,9 +1979,8 @@ usage: dram apply [--dry-run] [--prune] [--yes] [--rollout]
   --yes       install and run the 'auto' hooks without asking (never implies
               --prune; an 'ask' hook still asks, and is skipped with no terminal)
   --rollout   register verdicts swap/pending in the declared set are errors
-env: DRAM_CPU=amd|intel DRAM_GPUS="nvidia intel" DRAM_FORM=laptop|desktop|wsl override
-     the hardware detection (install/lib/detect.sh) when it is wrong or for a test; wsl is
-     a WSL clone's plan: base + roles minus packages/wsl-skip.tsv, the wsl units and hooks
+env: DRAM_CPU=amd|intel DRAM_GPUS="nvidia intel" DRAM_FORM=laptop|desktop override
+     the hardware detection (install/lib/detect.sh) when it is wrong or for a test
 U
 }
 
@@ -2314,16 +2001,15 @@ tsv_rows() {
 # with pkgs.sh's own message, when it cannot be read
 dram_every_host() { bash "$REPO/bin/pkgs.sh" list --install; }
 
-# apply_roles: base + the platform's pseudo-role (metal or wsl) + this host's roles, one per line
+# apply_roles: the pseudo-role base (every host) + this host's roles, one per line
 apply_roles() {
   echo base
-  platform
   roles_of "$REPO/modules/hosts/$HOST.nix"
 }
 
 # role_match <spec> <roles>: a system/*.tsv role column against apply_roles' output: a role
-# or pseudo-role, "!role" (every host WITHOUT it), or several joined by "," that must all
-# hold ("metal,!desktop": a metal host without the desktop role)
+# or base, "!role" (every host WITHOUT it), or several joined by "," that must all hold
+# ("college,!desktop": a host with college and without the desktop role)
 role_match() {
   local term rest="$1,"
   while [ -n "$rest" ]; do
@@ -2340,16 +2026,11 @@ role_match() {
 # apply_declared: every package name this host should have, sorted, one per line; dies when
 # the [dram] every-host set cannot be read (left out, --prune would offer to remove it)
 apply_declared() {
-  local cpu form gpus f wsl=0 everyhost
+  local cpu form gpus f everyhost
   everyhost="$(dram_every_host)" || die "bin/pkgs.sh list --install failed (above): without the [dram] every-host set there is no plan"
   cpu="${DRAM_CPU:-$(detect_cpu)}"
   form="${DRAM_FORM:-$(detect_form_factor)}"
   gpus="${DRAM_GPUS-$(detect_gpus)}"
-  # a WSL clone reads no metal or hardware list (install/lib/roles.sh), and leaves out what
-  # packages/wsl-skip.tsv names though a role declares it (decisions/0021)
-  if [ "$(platform)" = wsl ]; then
-    wsl=1 form=wsl gpus=""
-  fi
   {
     # shellcheck disable=SC2086 # gpus is a space-separated vendor list
     for f in $(host_package_files "$REPO" "$HOST" "$cpu" "$form" $gpus); do
@@ -2365,9 +2046,7 @@ apply_declared() {
     if [[ " $gpus " == *" nvidia "* ]] && [ -z "${DRAM_GPUS:-}" ] && [ "$(detect_nvidia_open_ok)" != yes ]; then
       sed 's/^nvidia-open$/nvidia-dkms/'
     else cat; fi
-  } | sort -u | {
-    if [ "$wsl" -eq 1 ]; then grep -vxF -f <(wsl_skip_names "$REPO") || true; else cat; fi
-  }
+  } | sort -u
 }
 
 # apply_protected: undeclared names that are never pruned (boot, kernel, toolchain)
@@ -2404,7 +2083,7 @@ apply_units_todo() {
   roles="$(apply_roles)"
   while IFS=$'\t' read -r unit role _; do
     [ -n "$unit" ] || continue
-    # "!role": every host WITHOUT that role; "metal,!desktop": headless metal hosts (networkd)
+    # "!role": every host WITHOUT that role; "!desktop": the headless hosts (networkd)
     role_match "$role" "$roles" || continue
     systemctl is-enabled --quiet "$unit" 2>/dev/null || echo "$unit"
   done <<<"$rows"
@@ -2510,10 +2189,8 @@ cmd_apply() {
   have pacman || die "dram apply converges an Arch host; pacman is not here"
   [ "$prune" -eq 1 ] && [ "$dry" -eq 0 ] && [ ! -t 0 ] && die "--prune needs a terminal (you type the hostname to confirm)"
   apply_load_libs
-  platform_init
-  platform_guard
   local declared missing undeclared protected prunable reg units files why rc=0 everyhost
-  say "Plan for $HOST — roles: $(roles_of "$REPO/modules/hosts/$HOST.nix" | paste -sd' ') (base implicit; platform $(platform))"
+  say "Plan for $HOST — roles: $(roles_of "$REPO/modules/hosts/$HOST.nix" | paste -sd' ') (base implicit)"
   # left empty, the [dram] every-host set would make every [dram] package undeclared
   if [ "$prune" -eq 1 ]; then
     everyhost="$(dram_every_host)" || die "bin/pkgs.sh list --install failed (above) — nothing was changed"
@@ -2698,7 +2375,6 @@ cmd_harvest() {
   esac
   no_args harvest "$@" || return 2
   local D="$REPO/inventory/$HOST" f
-  platform_init
   say "Harvesting $HOST into inventory/$HOST/"
   mkdir -p "$D"/{packages,etc,systemd}
   # replace the three subtrees so files the host no longer produces do not linger
@@ -2719,7 +2395,7 @@ cmd_harvest() {
   } | sort -u >"$D/systemd/enabled-user.txt"
   systemctl get-default >"$D/systemd/default-target.txt"
   for f in /etc/fstab /etc/mkinitcpio.conf /etc/default/grub /etc/locale.gen \
-    /etc/locale.conf /etc/vconsole.conf /etc/hostname /etc/pacman.conf /etc/wsl.conf; do
+    /etc/locale.conf /etc/vconsole.conf /etc/hostname /etc/pacman.conf; do
     [ -f "$f" ] && cp "$f" "$D/etc/$(basename "$f" | sed 's|^grub$|default-grub|')"
   done
   ls /etc/pacman.d/hooks/ >"$D/etc/pacman-hooks.txt" 2>/dev/null || true
@@ -2730,9 +2406,7 @@ cmd_harvest() {
     echo "kernel:     $(uname -r)"
     echo "boot mode:  $([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)"
     # systemd-boot hosts (installed since 2026-10) say so in the install facts; the ESP is /efi there
-    if [ "$(platform)" = wsl ]; then
-      echo "bootloader: none (WSL 2: Windows boots the VM with Microsoft's kernel)"
-    elif grep -qs '^BOOTLOADER=systemd-boot' /etc/dram/install-facts.env; then
+    if grep -qs '^BOOTLOADER=systemd-boot' /etc/dram/install-facts.env; then
       echo "bootloader: systemd-boot $(pacman -Q systemd 2>/dev/null | awk '{print $2}') (UKIs, $(pacman -Q sbctl 2>/dev/null | paste -sd' '))"
     else
       echo "bootloader: $(pacman -Q refind grub 2>/dev/null | paste -sd' ')"
@@ -2742,8 +2416,6 @@ cmd_harvest() {
     echo "nix:        $(nix --version 2>/dev/null || /nix/var/nix/profiles/default/bin/nix --version 2>/dev/null || "$HOME/.nix-profile/bin/nix" --version 2>/dev/null || echo 'not installed')"
     local form=desktop b
     for b in /sys/class/power_supply/BAT*; do [ -e "$b" ] && form=laptop && break; done
-    # bin/check.sh reads `form: wsl` as a WSL clone: no metal or hardware list (decisions/0021)
-    [ "$(platform)" = wsl ] && form=wsl
     echo "form:       $form"
     echo
     lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID
@@ -2773,7 +2445,6 @@ cmd="${1:-help}"
 case "$cmd" in
   switch) cmd_switch "$@" ;;
   update) cmd_update "$@" ;;
-  receive) cmd_receive "$@" ;;
   version) cmd_version "$@" ;;
   channel) cmd_channel "$@" ;;
   changelog) cmd_changelog "$@" ;;

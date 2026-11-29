@@ -19,9 +19,6 @@
 #   5. bin/push-host.sh <user>@<address> for every modules/hosts/*.nix that sets
 #      dram.address (tags ride in the bundle). A host on channel stable moves
 #      to the tag with `dram update` there; one on main is reset to it now.
-#      A WSL clone (form = "wsl") gets `push-host.sh --wsl`: the bundle is staged
-#      on its Windows PC, and a failure there (Windows off, or cabin in Arch) is
-#      a warning, not a failed release: the clone catches up at the next push.
 #
 #   -m <summary>   one line for the tag annotation and the CHANGELOG section (required unless --dry-run)
 #   --checkpoint   a build every host must pass through: the word "checkpoint"
@@ -270,9 +267,7 @@ for h in modules/hosts/*.nix; do
 done
 say "Push targets (bin/push-host.sh)"
 for t in $TARGETS; do
-  if [ "$(host_form "$REPO" "${t%%=*}")" = wsl ]; then
-    echo "    ${t%%=*}  ${t#*=}  (WSL clone: staged through Windows' OpenSSH, HostKeyAlias $(host_wsl "$REPO" "${t%%=*}" windowsHost)-win)"
-  else echo "    ${t%%=*}  ${t#*=}"; fi
+  echo "    ${t%%=*}  ${t#*=}"
 done
 [ -n "$TARGETS" ] || warn "no host has dram.address — nothing will be pushed"
 
@@ -297,13 +292,6 @@ ok "$TAG -> $(git log -1 --format='%h %s' | cut -c1-70)"
 rc=0
 for t in $TARGETS; do
   say "Push -> ${t%%=*} (${t#*=})"
-  if [ "$(host_form "$REPO" "${t%%=*}")" = wsl ]; then
-    # the clone's Windows PC may be off, or cabin booted into Arch: not a failed release
-    if bin/push-host.sh --wsl "${t%%=*}" "${t#*=}" master; then ok "${t%%=*}: $TAG staged on its Windows PC (dram update in the clone)"; else
-      warn "${t%%=*}: not staged (its Windows PC is off or in another OS) — later: bin/push-host.sh --wsl ${t%%=*} ${t#*=}"
-    fi
-    continue
-  fi
   if bin/push-host.sh "${t#*=}" master; then ok "${t%%=*} has $TAG"; else
     warn "push to ${t%%=*} failed — retry: bin/push-host.sh ${t#*=}"
     rc=1
