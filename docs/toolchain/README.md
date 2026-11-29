@@ -2,7 +2,8 @@
 
 [Docs](../README.md) › Toolchain
 
-The toolchain is the software a machine runs on top of its base system: one app per everyday job, the developer's kit, and the tools for the jobs a host takes on, such as play or study.
+The toolchain is the software a machine runs on top of its base system.
+It is one app per everyday job, the developer's kit, and the tools for the jobs a host takes on, such as play or study.
 An Arch [host](../glossary.md) opts into it through the [roles](../glossary.md) in its host file, `modules/hosts/<host>.nix`, so a machine carries only what it is for.
 `install/lib/roles.sh` turns each role into its package lists, and the rules at the end of this page decide where each package comes from.
 

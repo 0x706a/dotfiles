@@ -103,9 +103,13 @@ It does not mean the sources are what upstream published: the pinned `sha256sums
   A valid signature on an Arch package says a packager's key signed that archive.
   It does not say the source was reviewed or the build machine was clean.
   Reproducible builds close part of that gap, and the recipe review in `dram pkgs update` another part.
-- `repro` needs every build input in the Arch archive: official packages, and a `[dram]` package whose chroot held nothing from `[dram]`. For the rest, the double build proves determinism and nothing more.
-- A pin freezes what you got, so an upstream change becomes a visible diff instead of a silent drift. It does not review what you froze.
+- `repro` needs every build input in the Arch archive: official packages, and a `[dram]` package whose chroot held nothing from `[dram]`.
+  For the rest, the double build proves determinism and nothing more.
+- A pin freezes what you got, so an upstream change becomes a visible diff instead of a silent drift.
+  It does not review what you froze.
 - `[dram]` is signed with my own key, and its signature says "built on cabin from `pkgbuilds/<name>/PKGBUILD` at that commit".
   The trust is in the git history of `pkgbuilds/` and the chroot build, not in the key.
-- The sshd and firewall checks read configuration, not state. `PasswordAuthentication no` in a file takes effect only after `systemctl reload sshd`, and `dram doctor` cannot run `sshd -T` without root.
-- Flatpak is a sandbox, not provenance. Flathub verifies little about who uploads; the "verified" badge is the only signal, and `dram doctor` does not check it.
+- The sshd and firewall checks read configuration, not state.
+  `PasswordAuthentication no` in a file takes effect only after `systemctl reload sshd`, and `dram doctor` cannot run `sshd -T` without root.
+- Flatpak is a sandbox, not provenance.
+  Flathub verifies little about who uploads; the "verified" badge is the only signal, and `dram doctor` does not check it.

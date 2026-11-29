@@ -215,8 +215,8 @@ Older builds survive in the pacman caches, and in `pkgbuilds/BUILDLOG` by hash.
 
 A Hyprland plugin is compiled against one Hyprland's exact ABI, so each new Hyprland needs the plugins built again.
 Both plugin packages carry an unversioned `depends=('hyprland')`, so a Hyprland upgrade never holds up `pacman -Syu`.
-Instead each package carries a build stamp.
-It writes the Hyprland version it was built against to `/usr/share/dram/hyprland-plugins/<name>.built-for`: one line, the pkgver without pkgrel.
+Instead each package installs a build stamp, `/usr/share/dram/hyprland-plugins/<name>.built-for`.
+The stamp is one line: the Hyprland version the plugin was built against, the pkgver without pkgrel.
 `hyprland.lua` loads a plugin only while its stamp equals `hl.version()`, the running Hyprland.
 
 ```sh
