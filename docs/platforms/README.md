@@ -12,7 +12,7 @@ Windows 11 was rendered from the same flake, with an Arch clone in WSL 2 on each
 |---|---|
 | [Arch Linux](arch/README.md) | the disk installer and first-boot bootstrap, roles and package lists, the system hooks `dram apply` runs, the boot chain, the host records |
 | [macOS](macos/README.md) | lodge, the Mac where I edit, check and release |
-| [Bench OSes](bench/README.md) | cabin's test-system disk, the systems on it and `dram boot-to` |
+| [Bench OSes](bench/README.md) | cabin's test-system disk and the systems on it |
 
 Windows and WSL clone are retired divisions: they own no page any more and keep the decisions they made ([the index](../../decisions/README.md#by-division)).
 
