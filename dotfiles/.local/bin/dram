@@ -843,9 +843,10 @@ cmd_update() {
   fi
 
   # from here on a run that stops leaves $UPDATE_FAILED (on_exit)
-  UPDATE_STEP=start
+  UPDATE_STEP=lock
   trap on_exit EXIT
   [ -e "$PACMAN_LOCK" ] && die "$PACMAN_LOCK exists — another pacman is running (or crashed: check pgrep -a pacman, then sudo rm it)"
+  UPDATE_STEP=start
   platform_guard
 
   # --- 0a) a WSL clone: the bundle its Windows PC holds -----------------------
@@ -894,6 +895,7 @@ cmd_update() {
     echo "    $(head_name) -> $target ($(g rev-list --count "HEAD...$target") commits), checked out once the upgrade has gone through"
     checkout_refuse_dirty
   fi
+  UPDATE_STEP=record
   say "Recording the running build (dram rollback goes back to it)"
   snapshot_build "$BUILD_STAGE" || die "could not record the running build in $BUILD_STAGE (pacman -Q, or a write to $STATE failed) — nothing was changed"
   ok "taken: $(release_get VERSION_ID "$BUILD_STAGE/release"), generation $(cut -d' ' -f1 "$BUILD_STAGE/hm-generation"); filed under builds/ once the upgrade has gone through"
@@ -1131,6 +1133,8 @@ update_fix() { # update_fix <step>: what to do about a dram update that stopped 
     plan | checkout) echo "git -C $REPO status: commit, stash or discard the edits to tracked files; then dram update" ;;
     switch) echo "dram switch shows why the switch fails; fix that, then dram update" ;;
     sudo) echo "dram update at a terminal: sudo asks for the password once" ;;
+    lock) echo "pgrep -a pacman: wait for the pacman that runs, or, when none does, sudo rm $PACMAN_LOCK; then dram update" ;;
+    record) echo "df -h ~/.local/state; pacman -Q; then dram update" ;;
     receive) echo "stage the bundle again from the Mac (bin/push-host.sh --wsl), then dram update" ;;
     *) echo "dram update; its output says what stopped it" ;;
   esac
