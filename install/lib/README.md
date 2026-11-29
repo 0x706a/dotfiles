@@ -18,6 +18,7 @@ Each one is sourced, not run, and defines functions.
 - `luks.sh`: cryptsetup and systemd-cryptenroll, root, a LUKS2 volume.
 - `windows-host.sh`: `roles.sh` in the same folder, and host files with one `address = "…"` line.
 - `windows-stage.sh`: python3, curl, bsdtar, and `sha256sum` or `shasum`.
+- `bundle.sh`: git.
 - Not needed: Nix, Home Manager or `dram`.
 
 ## Copy it alone
@@ -37,8 +38,9 @@ Each one is sourced, not run, and defines functions.
 | `luks.sh` | the tokens a LUKS2 volume holds, the `rd.luks.options=` they call for, the TPM2 keyslot's priority | `system/tpm2-enroll.sh`, `system/fido2-enroll.sh`; `tests/yubikey-offline.sh` drives it with a saved header |
 | `windows-stage.sh` | a Windows build's files, staged as `C:\ProgramData\dram` holds them, each with the manifest's sha256 | `bin/push-windows.sh`, `install/windows/apply-windows.sh`, `bin/render-windows.sh` (for `fonts.lock`) |
 | `windows-host.sh` | a Windows PC's address and user | `bin/push-windows.sh`, `bin/win.sh`, `bin/forget-host.sh` |
+| `bundle.sh` | the git bundle a push or an installer carries: one branch and the tags merged into it, every other ref refused | `bin/push-host.sh`, `bin/serve-clone.sh` |
 
-`tests/windows-push.sh` and `tests/yubikey-offline.sh` cover the Windows and LUKS libraries in `bin/check.sh` §19 and §18.
+`tests/windows-push.sh` and `tests/yubikey-offline.sh` cover the Windows and LUKS libraries in `bin/check.sh` §19 and §18, and `tests/push-bundle.sh` covers `bundle.sh` in §25.
 
 ## License
 

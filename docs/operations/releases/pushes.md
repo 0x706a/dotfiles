@@ -9,7 +9,7 @@ The hosts other than the builder get the `[dram]` package repo through the Mac.
 
 | | |
 |---|---|
-| Code | `bin/push-host.sh`, `bin/push-windows.sh`, `bin/win.sh`, `install/lib/windows-stage.sh`, `install/lib/windows-host.sh`, `bin/sync-dram-repo.sh` |
+| Code | `bin/push-host.sh`, `install/lib/bundle.sh`, `bin/push-windows.sh`, `bin/win.sh`, `install/lib/windows-stage.sh`, `install/lib/windows-host.sh`, `bin/sync-dram-repo.sh` |
 | Runs on | the Mac (bash 3.2, BSD tools); `install/lib/windows-stage.sh` also on Arch |
 | Needs | git, ssh, scp, rsync; python3, curl and bsdtar for a Windows push |
 | Decided in | [decision 0020](../../../decisions/0020-windows-from-the-flake.md) for Windows, [decision 0021](../../../decisions/0021-wsl-clone.md) for the WSL clones, [D64](../../../decisions/log.md#d64) for explicit pushes |
@@ -18,7 +18,7 @@ The hosts other than the builder get the `[dram]` package repo through the Mac.
 
 | Push | Script | Carries | Lands in |
 |---|---|---|---|
-| Arch host | `bin/push-host.sh <user>@<address>` | a git bundle of the branch and every tag, piped over ssh | `~/git/dotfiles` on the host |
+| Arch host | `bin/push-host.sh <user>@<address>` | a git bundle of the branch and the tags merged into it, piped over ssh | `~/git/dotfiles` on the host |
 | WSL clone | `bin/push-host.sh --wsl <host> <user>@<pc>` | the same bundle, plus `wsl.ps1`, `wslconfig` and `wsl.conf` from the same commit | `C:\ProgramData\dram` on the clone's Windows PC |
 | Windows PC | `bin/push-windows.sh <host>` | the render of `windows/build/<host>/` and each file its manifest lists, only the ones that changed | `C:\ProgramData\dram\incoming`, until `dram receive` takes them |
 | `[dram]` repo | `bin/sync-dram-repo.sh` | the signed packages and the database the builder published | `/var/lib/dram-repo` on every other host with an address |
@@ -28,7 +28,7 @@ The other three run by hand.
 
 ### Arch hosts
 
-`bin/push-host.sh` bundles the branch and every tag, pipes the bundle over ssh, and runs `git fetch` on the host.
+`bin/push-host.sh` bundles the branch and the tags merged into it, pipes the bundle over ssh, and runs `git fetch` on the host.
 It pipes through ssh because scp's sftp subsystem dropped the connection on cabin under load on 2026-10-05.
 Tracked files update in place, and untracked and ignored files stay as they are, including runtime state such as `themes/current`.
 
@@ -42,6 +42,24 @@ What happens to the checkout depends on the host's channel:
 On a branch, the host side refuses to reset over uncommitted edits to tracked files, names them, and asks for a commit, a stash or `--force`.
 A detached host is not reset, so its edits stay.
 `bin/push-host.sh` needs a clean tree on the Mac and `~/git/dotfiles` already cloned on the host.
+
+### Only the branch's history travels
+
+`install/lib/bundle.sh` makes the bundle for `bin/push-host.sh` and for `bin/serve-clone.sh`, the installer's clone.
+It carries the branch and the tags whose commit is an ancestor of it, and nothing else.
+The Mac's clone also holds the archive tags, which are not ancestors of `master` and reach commits it does not; they stay on the Mac.
+After the bundle is written, each ref in it is checked again, and a bundle that carries another branch or a tag the branch does not reach is refused before anything is sent.
+`tests/push-bundle.sh` proves it in `bin/check.sh` §25.
+
+A host pushed to before the bundle was narrowed still holds the archive tags, and so does a WSL clone that received such a bundle.
+Once it has a push of the current `master`, this deletes every tag there that `master` does not reach:
+
+```sh
+git -C ~/git/dotfiles tag -l --no-merged master | xargs -r git -C ~/git/dotfiles tag -d
+```
+
+It names `master`, not `HEAD`: a host on channel `stable` sits detached at its release, and a newer release it has not applied yet is not merged into `HEAD`.
+The commits those tags reached stay in the host's object store until `git gc` prunes them, once no reflog entry names them either.
 
 ### WSL clones
 
@@ -123,6 +141,7 @@ On a host after a push: `dram update --check`, then `dram update`.
 | Symptom | Check | Fix |
 |---|---|---|
 | `error: uncommitted changes; commit first` | `git status` on the Mac | commit; a push carries commits only |
+| `refusing a bundle that carries what master does not reach` | the refs it names; `bash tests/push-bundle.sh` | `install/lib/bundle.sh` let in a tag or a branch beyond `git tag --merged`: put its selection back |
 | the host refuses with a list of files | someone edited tracked files on the host | commit or stash them there, or push again with `--force` to discard them |
 | `ssh to <pc> as <host>-win failed` | the PC is off, its OpenSSH is down, or cabin is booted into Arch | boot Windows and push again; a release still counts without the clone |
 | `<clone>: its bundle was not staged` after a Windows push | `bin/push-host.sh --wsl` could not stage (above it: the reason) | `bin/push-host.sh --wsl <clone> <user>@<pc> master` later; the PC's release is in |

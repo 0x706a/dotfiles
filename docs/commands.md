@@ -23,7 +23,7 @@ Every script in `~/.local/bin`, `bin/`, `system/` and `install/` answers `-h` / 
 | go back one Home Manager generation | `dram rollback [N]` | asks first; `dram switch` goes forward again |
 | take a vendored package to its new AUR version | `dram pkgs update <name>` | **packaging, not updating**: edits `pkgbuilds/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it |
 | converge `/etc`, hooks, timers, services | `sudo bash system/maintenance.sh` | **convergence, not updating**: idempotent, `--dry-run` first |
-| get this repo's commits onto a host | `bin/push-host.sh pj@<host>` (Mac) | deploys the repo (tracked files only) plus every tag; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update` |
+| get this repo's commits onto a host | `bin/push-host.sh pj@<host>` (Mac) | deploys the repo (tracked files only) plus the tags merged into the branch; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update` |
 | get a release onto a Windows PC | `bin/push-windows.sh <host> [--apply]` (Mac) | the flake's render and every file its manifest lists, only what changed since the PC's live release; `dram receive` there checks each sha256 and switches `C:\ProgramData\dram`, `--apply` converges, `--dry-run` changes nothing on Windows (`docs/operations/releases/pushes.md`) |
 
 ### Release
@@ -1769,10 +1769,12 @@ usage: push-host.sh <ssh-target> [branch] [--force] | --wsl <host> <windows-ssh-
 
 Pushes this repo's committed state to a host's ~/git/dotfiles without
 touching gitignored runtime state there (themes/current, cava/config, the
-files dram-theme writes): git bundle (the branch + every tag) -> ssh pipe ->
-`git fetch` on the host. The hosts have no remote, so this is how release
-tags (bin/release.sh) and master reach them. What happens to the checkout
-depends on the host's channel (dram channel, docs/operations/releases/README.md):
+files dram-theme writes): git bundle (the branch + the tags merged into it,
+install/lib/bundle.sh) -> ssh pipe -> `git fetch` on the host. The hosts have
+no remote, so this is how release tags (bin/release.sh) and master reach them.
+A tag that is not an ancestor of the branch stays here, with the commits only
+it reaches. What happens to the checkout depends on the host's channel (dram
+channel, docs/operations/releases/README.md):
   on a branch (channel main)        `git reset --hard` to the pushed tip, as before
   detached at a release (stable)    refs updated, checkout untouched; `dram update`
                                     there moves it to the newest tag
@@ -1794,12 +1796,14 @@ here; a failed connection (Windows off, or cabin booted into Arch) changes nothi
   --force       discard uncommitted edits to tracked files on the host
   -h, --help    this text
 
-needs:  git, ssh, scp; install/lib/roles.sh for --wsl; ~/git/dotfiles cloned on the host
+needs:  git, ssh, scp; install/lib/bundle.sh; install/lib/roles.sh for --wsl;
+        ~/git/dotfiles cloned on the host
 alone:  yes, for hosts without a git remote: change the ~/git/dotfiles path in the
         host-side block
 here:   bin/release.sh runs it for each host with dram.address; by hand on the Mac
 env:    DRAM_WIN_SSH   extra ssh/scp options for --wsl (as for apply-windows.sh)
-exit:   0 ok · 1 dirty tree here, uncommitted edits there, or ssh failed · 2 bad usage
+exit:   0 ok · 1 dirty tree here, a refused bundle, uncommitted edits there, or ssh
+        failed · 2 bad usage
 see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
 ```
 
@@ -1981,19 +1985,21 @@ invoked by: by hand
 usage: serve-clone.sh [--port N | --out FILE]
 
 Hands a clone of this repo to a machine booted from the Arch ISO (handbook 01 §4): the
-checked-out branch with every release tag (the installed host's `dram update` follows
-the tags), packed as a tar — the ISO has curl and tar but no git — with its sha256 and
-the commands to type in the ISO, served over HTTP on this machine's LAN address until
-Ctrl-C. Only committed work travels (a clean tree is required, and the clone is made
-from a bundle of the branch); the sha256 typed in the ISO is what proves the download
-is the tar made here. No macOS ._* metadata files. Runs on the Mac (or any machine
-with git, tar and python3).
+checked-out branch with the release tags merged into it (the installed host's `dram
+update` follows the tags), packed as a tar — the ISO has curl and tar but no git — with
+its sha256 and the commands to type in the ISO, served over HTTP on this machine's LAN
+address until Ctrl-C. Only committed work of the branch's own history travels (a clean
+tree is required, and the clone is made from a bundle of the branch and those tags,
+install/lib/bundle.sh: a tag the branch does not reach stays here); the sha256 typed in
+the ISO is what proves the download is the tar made here. No macOS ._* metadata files.
+Runs on the Mac (or any machine with git, tar and python3).
 
   --port N      the HTTP port (default 8000)
   --out FILE    write the tar to FILE (a USB stick, no network between the machines) and stop
   -h, --help    this text
 
-exit: 0 stopped with Ctrl-C · 1 dirty tree, no LAN address, or the clone or tar failed · 2 bad usage
+exit: 0 stopped with Ctrl-C · 1 dirty tree, no LAN address, a refused bundle, or the clone or
+      tar failed · 2 bad usage
 see: docs/records/handbook/01-install.md, docs/platforms/arch/install.md
 ```
 

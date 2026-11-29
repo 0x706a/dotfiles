@@ -72,7 +72,7 @@ WHEN = [
          "**packaging, not updating**: edits `pkgbuilds/<name>` on cabin; then `dram pkgs build`, `dram pkgs publish`, `bin/sync-dram-repo.sh`, and `dram update` installs it"),
         ("converge `/etc`, hooks, timers, services", "`sudo bash system/maintenance.sh`", "**convergence, not updating**: idempotent, `--dry-run` first"),
         ("get this repo's commits onto a host", "`bin/push-host.sh pj@<host>` (Mac)",
-         "deploys the repo (tracked files only) plus every tag; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update`"),
+         "deploys the repo (tracked files only) plus the tags merged into the branch; `~/.local/bin` is symlinked into it, so scripts are live at once; `dram switch` on the host only when `modules/` changed. A host detached at a release (channel stable) keeps its checkout until `dram update`"),
         ("get a release onto a Windows PC", "`bin/push-windows.sh <host> [--apply]` (Mac)",
          "the flake's render and every file its manifest lists, only what changed since the PC's live release; `dram receive` there checks each sha256 and switches `C:\\ProgramData\\dram`, `--apply` converges, `--dry-run` changes nothing on Windows (`docs/operations/releases/pushes.md`)"),
     ]),

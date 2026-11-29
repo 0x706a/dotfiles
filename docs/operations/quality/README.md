@@ -18,7 +18,7 @@ What checks the repo before anything reaches a host.
 ## How the branches fit
 
 `dram check` runs `bin/check.sh`, then `nix flake check` where Nix is installed.
-`bin/check.sh` runs the T0 tests itself, in sections 16 to 22, and the checkers and the generators' `--check` modes in their sections.
+`bin/check.sh` runs the T0 tests itself, in sections 13, 16 to 20 and 25, and the checkers and the generators' `--check` modes in their sections.
 The T1 tests run in a throwaway amd64 Arch container, the T2 and T3 tests in QEMU on the Mac, and T4 on the machines ([tests](../../../tests/README.md)).
 On the Mac, Nix runs in a throwaway `nixos/nix` container under Colima ([D26](../../../decisions/log.md#d26)), and `bin/render-windows.sh` starts it itself.
 

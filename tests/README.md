@@ -43,7 +43,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 
 ## How it is wired here
 
-- `bin/check.sh` runs the T0 tests: §13 `dram-checkpoint.sh`, §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`.
+- `bin/check.sh` runs the T0 tests: §13 `dram-checkpoint.sh`, §16 `gaming-switch.sh`, §17 `rec-websocket.py`, §18 `yubikey-offline.sh`, §19 `windows-push.sh` and `windows-units.sh` (with `ps-parse.sh` when `pwsh` is absent), §20 `case-display.py`, §25 `push-bundle.sh`.
 - The VM tests install with the preset `install/presets/vm-test.env`: one disk, no LUKS, a small system pool, a serial console, sshd on.
 - [`fixtures/`](fixtures/README.md) holds a small render for `windows-push.sh`: a manifest in the renderer's shape and three winget documents; the test fills in the sha256 values.
 - [`schemas/dsc/`](schemas/README.md) holds DSC's configuration document schema and the resources' schemas that `windows-dsc3.sh` validates against, each file's source and sha256 in `schemas.pin`.
@@ -64,6 +64,7 @@ To reuse it, copy both files, then replace the installer call in `install-vm-aut
 | `ps-parse.sh` | T0 | PowerShell 7's parser over any `.ps1` where `pwsh` is absent, in a `nixos/nix` container under Colima: parse errors, the syntax Windows PowerShell 5.1 lacks read off the AST and tokens (`??`, `?.`, the ternary, `&&` and `\|\|`, `clean {}`), and non-ASCII text without a byte-order mark | `windows-units.sh` when `pwsh` is absent; by hand on the Mac |
 | `windows-dsc3.sh` | none | a host's documents in DSC 3's form (`windows/render-dsc3.nix`): rendered beside the build, the same units as the committed 0.2 build by `bin/winget-diff.rb --v3`, valid against DSC's configuration document schema and each resource's schema (`schemas/dsc/`) | by hand on the Mac, before a host switches to DSC 3 |
 | `case-display.py` | T0 | the case display's frame encoder, USB calls and loop against fakes (`pkgbuilds/dram-case-display`) | `bin/check.sh` §20 |
+| `push-bundle.sh` | T0 | what a push and the installer's clone carry: `install/lib/bundle.sh`, `bin/push-host.sh` against a stand-in ssh and `bin/serve-clone.sh --out`, in a repo with tags `master` does not reach; only `master` and its own tags travel, and a `--tags` bundle is refused | `bin/check.sh` §25 |
 | `yubikey-container.sh` | T1 | the YubiKey PAM line with real packages, the self-test, the initramfs with libfido2, `install/lib/luks.sh`, `harden.sh`'s sshd drop-in | by hand, in the container |
 | `install-vm.sh`, `install-vm-auto.sh` | T2 | `install/arch-install.sh` unattended, then a boot with checks; `--bench` for cabin's two-disk preset | by hand on the Mac, tens of minutes |
 | `bootstrap-vm.sh` | T2b | `install/bootstrap.sh` on a copy of the T2 disk, and what handbook chapter 1 promises after it | by hand on the Mac, an hour or more |

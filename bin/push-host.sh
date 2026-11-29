@@ -3,10 +3,12 @@
 #
 # Pushes this repo's committed state to a host's ~/git/dotfiles without
 # touching gitignored runtime state there (themes/current, cava/config, the
-# files dram-theme writes): git bundle (the branch + every tag) -> ssh pipe ->
-# `git fetch` on the host. The hosts have no remote, so this is how release
-# tags (bin/release.sh) and master reach them. What happens to the checkout
-# depends on the host's channel (dram channel, docs/operations/releases/README.md):
+# files dram-theme writes): git bundle (the branch + the tags merged into it,
+# install/lib/bundle.sh) -> ssh pipe -> `git fetch` on the host. The hosts have
+# no remote, so this is how release tags (bin/release.sh) and master reach them.
+# A tag that is not an ancestor of the branch stays here, with the commits only
+# it reaches. What happens to the checkout depends on the host's channel (dram
+# channel, docs/operations/releases/README.md):
 #   on a branch (channel main)        `git reset --hard` to the pushed tip, as before
 #   detached at a release (stable)    refs updated, checkout untouched; `dram update`
 #                                     there moves it to the newest tag
@@ -28,12 +30,14 @@
 #   --force       discard uncommitted edits to tracked files on the host
 #   -h, --help    this text
 #
-# needs:  git, ssh, scp; install/lib/roles.sh for --wsl; ~/git/dotfiles cloned on the host
+# needs:  git, ssh, scp; install/lib/bundle.sh; install/lib/roles.sh for --wsl;
+#         ~/git/dotfiles cloned on the host
 # alone:  yes, for hosts without a git remote: change the ~/git/dotfiles path in the
 #         host-side block
 # here:   bin/release.sh runs it for each host with dram.address; by hand on the Mac
 # env:    DRAM_WIN_SSH   extra ssh/scp options for --wsl (as for apply-windows.sh)
-# exit:   0 ok · 1 dirty tree here, uncommitted edits there, or ssh failed · 2 bad usage
+# exit:   0 ok · 1 dirty tree here, a refused bundle, uncommitted edits there, or ssh
+#         failed · 2 bad usage
 # see:    docs/operations/releases/pushes.md, docs/platforms/wsl/README.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
@@ -85,7 +89,11 @@ cd "$REPO"
 B=$(mktemp -t dotfiles.XXXXXX.bundle)
 # the trap also fires when the ssh copy below fails under set -e
 trap 'rm -f "$B"' EXIT
-git bundle create -q "$B" "$BRANCH" --tags # tags ride along: releases are tags (bin/release.sh)
+# the branch and the tags merged into it: releases are tags (bin/release.sh), and a tag the
+# branch does not reach (the archive tags) would carry commits the branch does not
+# shellcheck source=install/lib/bundle.sh
+. "$REPO/install/lib/bundle.sh"
+bundle_history "$REPO" "$BRANCH" "$B" || exit 1
 
 if [ -n "$WSLHOST" ]; then
   # shellcheck source=install/lib/roles.sh
@@ -117,7 +125,7 @@ if [ -n "$WSLHOST" ]; then
   scp -q "${O[@]}" "$REPO/install/windows/dram-windows/wsl.ps1" "$TARGET:C:/ProgramData/dram/wsl.ps1"
   scp -q "${O[@]}" "$REPO/install/windows/wslconfig" "$TARGET:C:/ProgramData/dram/wslconfig"
   scp -q "${O[@]}" "$REPO/system/wsl/wsl.conf" "$TARGET:C:/ProgramData/dram/wsl.conf"
-  echo "staged for $WSLHOST on $WIN-win: $D\\dotfiles.bundle ($BRANCH $(git log -1 --format=%h "$BRANCH"), $(git tag -l 'v*' --sort=-v:refname | head -1)), wsl.ps1, wslconfig, wsl.conf"
+  echo "staged for $WSLHOST on $WIN-win: $D\\dotfiles.bundle ($BRANCH $(git log -1 --format=%h "$BRANCH"), $(git tag -l 'v*' --merged "$BRANCH" --sort=-v:refname | head -1)), wsl.ps1, wslconfig, wsl.conf"
   echo "in the clone: dram update (it receives the bundle first), or dram receive; a new clone: wsl.ps1 (docs/platforms/wsl/README.md)"
   exit 0
 fi

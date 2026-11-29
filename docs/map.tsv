@@ -367,6 +367,7 @@ bin/push-windows.sh	operations	releases	pushes	docs/operations/releases/README.m
 bin/win.sh	operations	releases	pushes	docs/operations/releases/README.md
 install/lib/windows-stage.sh	operations	releases	pushes	docs/operations/releases/README.md
 install/lib/windows-host.sh	operations	releases	pushes	docs/operations/releases/README.md
+install/lib/bundle.sh	operations	releases	pushes	docs/operations/releases/README.md
 # Backups
 modules/backup.nix	operations	backups	borgmatic	docs/operations/backups/README.md
 bin/pull-backups.sh	operations	backups	mac-pull	docs/operations/backups/README.md

@@ -2,19 +2,21 @@
 # usage: serve-clone.sh [--port N | --out FILE]
 #
 # Hands a clone of this repo to a machine booted from the Arch ISO (handbook 01 §4): the
-# checked-out branch with every release tag (the installed host's `dram update` follows
-# the tags), packed as a tar — the ISO has curl and tar but no git — with its sha256 and
-# the commands to type in the ISO, served over HTTP on this machine's LAN address until
-# Ctrl-C. Only committed work travels (a clean tree is required, and the clone is made
-# from a bundle of the branch); the sha256 typed in the ISO is what proves the download
-# is the tar made here. No macOS ._* metadata files. Runs on the Mac (or any machine
-# with git, tar and python3).
+# checked-out branch with the release tags merged into it (the installed host's `dram
+# update` follows the tags), packed as a tar — the ISO has curl and tar but no git — with
+# its sha256 and the commands to type in the ISO, served over HTTP on this machine's LAN
+# address until Ctrl-C. Only committed work of the branch's own history travels (a clean
+# tree is required, and the clone is made from a bundle of the branch and those tags,
+# install/lib/bundle.sh: a tag the branch does not reach stays here); the sha256 typed in
+# the ISO is what proves the download is the tar made here. No macOS ._* metadata files.
+# Runs on the Mac (or any machine with git, tar and python3).
 #
 #   --port N      the HTTP port (default 8000)
 #   --out FILE    write the tar to FILE (a USB stick, no network between the machines) and stop
 #   -h, --help    this text
 #
-# exit: 0 stopped with Ctrl-C · 1 dirty tree, no LAN address, or the clone or tar failed · 2 bad usage
+# exit: 0 stopped with Ctrl-C · 1 dirty tree, no LAN address, a refused bundle, or the clone or
+#       tar failed · 2 bad usage
 # see: docs/records/handbook/01-install.md, docs/platforms/arch/install.md
 
 PORT=8000 OUT=""
@@ -71,9 +73,13 @@ fi
 
 DIR="$(mktemp -d)"
 trap 'rm -rf "$DIR"' EXIT
-# the branch and the tags only, through a bundle, so nothing else of this clone travels
-git -C "$REPO" bundle create "$DIR/dotfiles.bundle" "$BRANCH" --tags 2>/dev/null || die "git bundle create failed"
+# the branch and the tags merged into it, through a bundle, so nothing else of this clone
+# travels: not another branch, nor a tag the branch does not reach (the archive tags)
+# shellcheck source=install/lib/bundle.sh
+. "$REPO/install/lib/bundle.sh"
+bundle_history "$REPO" "$BRANCH" "$DIR/dotfiles.bundle" || die "no bundle of $BRANCH (above)"
 git clone -q -b "$BRANCH" "$DIR/dotfiles.bundle" "$DIR/dotfiles" || die "git clone of the bundle failed"
+NTAGS="$(git -C "$DIR/dotfiles" tag -l | grep -c .)"
 git -C "$DIR/dotfiles" remote remove origin
 mkdir "$DIR/www"
 # macOS tar writes ._* AppleDouble files for extended attributes unless told not to
@@ -84,7 +90,7 @@ if command -v sha256sum >/dev/null 2>&1; then SUM="$(sha256sum "$DIR/www/dotfile
 if [ -n "$OUT" ]; then
   cp "$DIR/www/dotfiles.tar" "$OUT" || die "could not write $OUT"
   cat <<EOF
-Wrote $BRANCH at $(git -C "$REPO" rev-parse --short HEAD) with $(git -C "$REPO" tag -l | grep -c .) tag(s) to $OUT
+Wrote $BRANCH at $(git -C "$REPO" rev-parse --short HEAD) with $NTAGS tag(s) to $OUT
   sha256 $SUM
 In the Arch ISO (as root), the stick mounted at /media:
   sha256sum /media/$(basename "$OUT")   # must print $SUM
@@ -94,7 +100,7 @@ EOF
 fi
 
 cat <<EOF
-Serving $BRANCH at $(git -C "$REPO" rev-parse --short HEAD) with $(git -C "$REPO" tag -l | grep -c .) tag(s)
+Serving $BRANCH at $(git -C "$REPO" rev-parse --short HEAD) with $NTAGS tag(s)
   sha256 $SUM
 In the Arch ISO (as root):
   curl -fO http://$IP:$PORT/dotfiles.tar

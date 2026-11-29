@@ -43,6 +43,7 @@ The script's header lists the sections, and this table follows it as of 2026-10-
 | 22 | the org chart | `docs/map.tsv` leaves a tracked path to the catch-all row, has a rule that places no path, or a directorate or division of the chart has no page (`bin/check-docs.py map`); a path pattern of `REUSE.toml` matches no tracked file (`bin/check-docs.py reuse`) |
 | 23 | generated records pages | `docs/catalogue.md`, `decisions/README.md` or the chart in `README.md` and `docs/README.md` differs from what its generator writes |
 | 24 | private words | tracked text holds a word from the clone's own list in `.git/info/private.tsv` (`bin/check-docs.py private`) |
+| 25 | pushes | `tests/push-bundle.sh` fails: a bundle from `install/lib/bundle.sh`, `bin/push-host.sh` or `bin/serve-clone.sh` carries a tag the branch does not reach, a second branch, or an object of a history the branch does not reach |
 
 ### Sections 6 and 13 in detail
 

@@ -16,7 +16,7 @@ The vocabulary is the Steam Deck's, and the hosts are the Arch machines, the WSL
 ## How the branches fit
 
 The hosts have no git remote.
-`bin/release.sh` gates on `bin/check.sh`, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and every tag.
+`bin/release.sh` gates on `bin/check.sh`, tags the release, and hands each host to `bin/push-host.sh`, whose bundle carries the branch and the tags merged into it ([Pushes](pushes.md#only-the-branchs-history-travels)).
 On a host, `dram update` resolves the channel's target among those tags and checks it out ([dram CLI](../dram/README.md#dram-update)).
 A WSL clone gets the same bundle through its Windows PC, and a Windows PC gets its own release from `bin/push-windows.sh` ([Pushes](pushes.md)).
 

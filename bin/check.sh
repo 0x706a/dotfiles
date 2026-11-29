@@ -76,6 +76,9 @@
 #      and docs/README.md (bin/gen-org-doc.py)
 #  24. no private words in tracked text (bin/check-docs.py private): addresses, serial
 #      numbers, mail addresses and other terms the clone's own list names, outside the repo
+#  25. pushes: a host's bundle (bin/push-host.sh) and the installer's clone
+#      (bin/serve-clone.sh) carry one branch and only the tags merged into it, never a tag's
+#      history the branch does not reach (install/lib/bundle.sh; tests/push-bundle.sh, T0)
 #
 # Exit 1 on any failure; warnings do not fail. A shfmt diff is a failure (the
 # scripts have been shfmt-clean since 2026-10-07); the remaining style finding
@@ -840,6 +843,17 @@ fi
 # format), and a clone without one checks nothing. DOCS_GUARDS sets warn or fail.
 sec "24. no private words in tracked text (bin/check-docs.py private; $DOCS_GUARDS)"
 docs_check private
+
+# --- 25) pushes: one branch's history travels ------------------------------------------
+# A tag that is not an ancestor of the branch (the archive tags) reaches commits the branch
+# does not; a bundle that carried it would hand them to every host and every installer.
+sec "25. pushes: a bundle carries one branch and the tags merged into it (tests/push-bundle.sh, T0)"
+if out="$(bash tests/push-bundle.sh 2>&1)"; then
+  ok "$(tail -1 <<<"$out")"
+else
+  fail "tests/push-bundle.sh:"
+  grep -E '^FAIL' <<<"$out" | sed 's/^/      /'
+fi
 
 # --- summary -------------------------------------------------------------------------
 echo
