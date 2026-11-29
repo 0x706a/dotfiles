@@ -181,9 +181,24 @@ with tempfile.TemporaryDirectory() as TMP:
           rc == 0 and out == "ok: 3 constraints of 1 [dram] recipes hold in core/extra/multilib and [dram]",
           (rc, out, err))
     rc, out, err = run("--db-dir", day2, "--pkgbuilds", pins)
-    check("the pin fails once [extra] has hyprland 0.57.0-1, exit 1",
-          rc == 1 and out == "FAIL hyprland-plugin-hyprfocus: depends hyprland=0.56.2: the repos have 0.57.0-1 (extra)",
+    check("the pin fails once [extra] has hyprland 0.57.0-1, exit 1, and the plugin is out of date",
+          rc == 1 and out.splitlines() == [
+              "FAIL hyprland-plugin-hyprfocus: depends hyprland=0.56.2: the repos have 0.57.0-1 (extra)",
+              "FAIL hyprland-plugin-hyprfocus: built for hyprland 0.56.2: the repos have 0.57.0-1 (extra); "
+              "rebuild it (docs/toolchain/packaging/README.md §9)"],
           (rc, out, err))
+    # unpinned (depends = hyprland): nothing blocks pacman, but a plugin built for another
+    # hyprland is skipped at login, so the canary asks for a rebuild
+    unpinned = write_recipes(os.path.join(TMP, "unpinned"), {
+        "hyprland-plugin-hyprfocus": srcinfo("hyprland-plugin-hyprfocus", "0.56.2", "4", [
+            "makedepends = git", "makedepends = hyprland", "depends = hyprland"]),
+    })
+    rc, out, err = run("--db-dir", day2, "--pkgbuilds", unpinned)
+    check("an unpinned plugin built for 0.56.2 asks for a rebuild once [extra] has 0.57.0-1",
+          rc == 1 and out == "FAIL hyprland-plugin-hyprfocus: built for hyprland 0.56.2: the repos have 0.57.0-1 (extra); "
+          "rebuild it (docs/toolchain/packaging/README.md §9)", (rc, out, err))
+    rc, out, err = run("--db-dir", day1, "--pkgbuilds", unpinned)
+    check("an unpinned plugin built for 0.56.2 passes while [extra] has 0.56.2-4", rc == 0, (rc, out, err))
 
     # the rules, one recipe each
     rules = write_recipes(os.path.join(TMP, "rules"), {

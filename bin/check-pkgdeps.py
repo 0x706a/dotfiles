@@ -10,8 +10,11 @@ provides; a versioned conflicts must match none of them. Versions follow alpm:
 without -pkgrel ignores the pkgrel, and only a provides with =version meets a
 versioned constraint. When Arch moves past a pin (hyprland=0.56.2 once [extra]
 had 0.57.0), `pacman -Syu` refuses on every host; this sees it the day the repos
-change. Prints one "ok: ..." line, or a line per broken constraint:
+change. A Hyprland plugin's pkgver is the Hyprland it was built for; once the
+repos carry another, the plugin is skipped at login until it is rebuilt, so that
+fails too. Prints one "ok: ..." line, or a line per broken constraint:
   FAIL <recipe>: <field> <constraint>: the repos have <version> (<repo>)
+  FAIL <recipe>: built for hyprland <ver>: the repos have <version> (<repo>); rebuild it
 The databases are downloaded as bin/check-pkgnames.py does it, into
 ~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory. --stubs
 writes a stand-in [dram] for pacman to resolve against instead.
@@ -293,7 +296,32 @@ def check(recipes, offers):
                         fails.append("FAIL %s: %s %s: the repos have no %s" % (recipe, field, c, name))
                     elif not any(meets(o, op, want) for o in cands):
                         fails.append("FAIL %s: %s %s: the repos have %s" % (recipe, field, c, listed(cands)))
+    fails += built_for(recipes, offers)
     return fails, n
+
+
+# A Hyprland plugin runs only on the Hyprland it was compiled against, and its package no
+# longer pins it: the plugin's pkgver is that Hyprland's, and hyprland.lua skips a plugin
+# whose build stamp does not match the running compositor. So a newer hyprland in the repos
+# breaks no upgrade but turns the plugin off at the next login until it is rebuilt.
+TRACKS = ("hyprland-plugin-", "hyprland")
+
+
+def built_for(recipes, offers):
+    """A FAIL line for each plugin recipe built for another hyprland than the repos carry."""
+    prefix, target = TRACKS
+    repo = [o for o in offers.get(target, []) if o[0] is not None and o[1] != "[dram]" and "provided by" not in o[1]]
+    if not repo:
+        return []
+    have = evr(repo[0][0])[1]
+    fails = []
+    for recipe, version, _ in recipes:
+        if recipe.startswith(prefix):
+            mine = evr(version)[1]
+            if mine != have:
+                fails.append("FAIL %s: built for %s %s: the repos have %s (%s); rebuild it "
+                             "(docs/toolchain/packaging/README.md §9)" % (recipe, target, mine, repo[0][0], repo[0][1]))
+    return fails
 
 
 def write_stubs(recipes, out):

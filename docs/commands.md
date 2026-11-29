@@ -885,8 +885,11 @@ provides; a versioned conflicts must match none of them. Versions follow alpm:
 without -pkgrel ignores the pkgrel, and only a provides with =version meets a
 versioned constraint. When Arch moves past a pin (hyprland=0.56.2 once [extra]
 had 0.57.0), `pacman -Syu` refuses on every host; this sees it the day the repos
-change. Prints one "ok: ..." line, or a line per broken constraint:
+change. A Hyprland plugin's pkgver is the Hyprland it was built for; once the
+repos carry another, the plugin is skipped at login until it is rebuilt, so that
+fails too. Prints one "ok: ..." line, or a line per broken constraint:
   FAIL <recipe>: <field> <constraint>: the repos have <version> (<repo>)
+  FAIL <recipe>: built for hyprland <ver>: the repos have <version> (<repo>); rebuild it
 The databases are downloaded as bin/check-pkgnames.py does it, into
 ~/.cache/dram/pkgdb/ (re-used for 24 h), or read from a directory. --stubs
 writes a stand-in [dram] for pacman to resolve against instead.

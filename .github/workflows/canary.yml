@@ -126,7 +126,7 @@ jobs:
   report:
     name: the canary issue
     needs: [versions, hosts]
-    if: always()
+    if: ${{ !cancelled() }} # a run cancelled by hand opens no issue
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
