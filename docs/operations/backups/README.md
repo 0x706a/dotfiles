@@ -249,7 +249,6 @@ As of 2026-11-28:
 As of 2026-10-13:
 
 - No host runs borgmatic, and the Mac's pull job is unloaded until the NAS ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)).
-- Windows has restic on PATH (`packages/winget/base.txt`, since 2026-10-19), because borg has no Windows build: `restic backup --use-fs-snapshot C:\Users\pj` to eva by hand until the NAS, then a scheduled task with a REST or sftp target there.
 - The Crucial P2 still holds keepers to copy off before it becomes a Borg target.
 - borg was not installed on the Mac when last checked on 2026-10-10, so the Mac's copies have not been test-restored there.
 - The Mac had no Time Machine destination when checked on 2026-10-07, so a copy on the Mac survives the Mac only on an external disk.

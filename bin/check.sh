@@ -329,7 +329,9 @@ done
 # backticked repo path (`system/...`) must exist, from the root or the page's directory;
 # `...`, ALL-CAPS segments (inventory/OLD/) and newbox are placeholders. docs/history/ holds
 # frozen pages that describe a different tree on purpose (its README says so), and
-# decisions/0007 (the rice -> dram rename) tabulates the old paths next to the new ones.
+# decisions/0007 (the rice -> dram rename) tabulates the old paths next to the new ones. On
+# decisions/ and CHANGELOG.md, which record what was, a path that left the tree for a tag
+# (ARCHIVED in bin/check-docs.py) resolves there; every other page cites only what exists.
 # Then the see: line of every script and module header. DOCS_GUARDS sets warn or fail.
 sec "6. docs: links, backticked repo paths and see: lines resolve (bin/check-docs.py; $DOCS_GUARDS)"
 docs_check links see

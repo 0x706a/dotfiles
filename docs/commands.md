@@ -849,8 +849,9 @@ Checks that the documentation holds together, with the standard library only.
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
            exists; docs/history/ (frozen pages), decisions/0007 and decisions/0028
-           (old paths tabulated beside the new) are left out, and a path that left the
-           tree for an archive tag (ARCHIVED below) resolves there
+           (old paths tabulated beside the new) are left out, and on a page that records
+           what was (decisions/, CHANGELOG.md) a path that left the tree for a tag
+           (ARCHIVED below) resolves there
   see      every repo path on a `see:` line of a script or module header exists (and
            its #anchor, when it has one)
   private  tracked text carries none of the words this clone keeps out of the tree:

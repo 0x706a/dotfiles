@@ -11,8 +11,9 @@ Checks that the documentation holds together, with the standard library only.
   links    in every tracked *.md at any depth: each relative Markdown link (and its
            #anchor) resolves, and each backticked repo path (`system/...`, `docs/...`)
            exists; docs/history/ (frozen pages), decisions/0007 and decisions/0028
-           (old paths tabulated beside the new) are left out, and a path that left the
-           tree for an archive tag (ARCHIVED below) resolves there
+           (old paths tabulated beside the new) are left out, and on a page that records
+           what was (decisions/, CHANGELOG.md) a path that left the tree for a tag
+           (ARCHIVED below) resolves there
   see      every repo path on a `see:` line of a script or module header exists (and
            its #anchor, when it has one)
   private  tracked text carries none of the words this clone keeps out of the tree:
@@ -51,26 +52,32 @@ TOPDIRS = ("system", "bin", "install", "modules", "packages", "docs", "dotfiles"
 # Pages that describe another tree on purpose: frozen history, the rename tables.
 LINKS_SKIP = (re.compile(r"^docs/history/"), re.compile(r"^decisions/0007-"),
               re.compile(r"^decisions/0028-"))
-# Paths that left the tree and live on at an archive tag (git show <tag>:<path>): a page may
-# cite one, in backticks or as a link, as the record of what was, and it resolves at the tag.
-# A directory ends in /. Windows and the WSL clones inside it left master on 2026-11-28 for
-# the tag windows-final (decisions/log.md#d222).
-ARCHIVED = ("windows-final", (
-    # the Windows engine: the renderer, the units, dram.ps1, the lists, their tests and pages
-    "windows/", "install/windows/", "packages/winget/", "tests/fixtures/", "tests/schemas/",
-    "bin/gen-windows-look.py", "bin/push-windows.sh", "bin/render-windows.sh", "bin/win.sh",
-    "bin/winget-diff.rb", "install/lib/windows-host.sh", "install/lib/windows-stage.sh",
-    "tests/ps-parse.sh", "tests/windows-dsc3.sh", "tests/windows-push.sh",
-    "tests/windows-units.sh", "tests/windows-vm.sh",
-    "docs/platforms/windows/", "docs/design/themes/windows-look.md",
-    "docs/design/shell-and-bars/zebar.md", "docs/security/boot-trust/bitlocker-windows.md",
-    # Windows on cabin's boot chain
-    "system/windows-esp-retire.sh",
-    # the WSL clones and their host form
-    "modules/hosts/cabin-wsl.nix", "modules/hosts/thermos-wsl.nix", "inventory/cabin-wsl/",
-    "inventory/thermos-wsl/", "packages/wsl-skip.tsv", "system/wsl-setup.sh", "system/wsl/",
-    "bin/pin-wsl-image.sh", "docs/platforms/wsl/",
-))
+# The pages that record what was: the decisions and the release notes. A path they cite may
+# have left the tree since; it resolves at the tag that keeps it (ARCHIVED). Every other page
+# describes the tree as it is, so a path it cites must exist.
+HISTORY = (re.compile(r"^decisions/"), re.compile(r"^CHANGELOG\.md$"))
+# Paths that left the tree and live on at a tag (git show <tag>:<path>): a history page may cite
+# one, in backticks or as a link, and it resolves at the tag. A directory ends in /.
+ARCHIVED = (
+    # Windows and the WSL clones inside it left master on 2026-11-28 for the tag windows-final
+    # (decisions/log.md#d222).
+    ("windows-final", (
+        # the Windows engine: the renderer, the units, dram.ps1, the lists, their tests and pages
+        "windows/", "install/windows/", "packages/winget/", "tests/fixtures/", "tests/schemas/",
+        "bin/gen-windows-look.py", "bin/push-windows.sh", "bin/render-windows.sh", "bin/win.sh",
+        "bin/winget-diff.rb", "install/lib/windows-host.sh", "install/lib/windows-stage.sh",
+        "tests/ps-parse.sh", "tests/windows-dsc3.sh", "tests/windows-push.sh",
+        "tests/windows-units.sh", "tests/windows-vm.sh",
+        "docs/platforms/windows/", "docs/design/themes/windows-look.md",
+        "docs/design/shell-and-bars/zebar.md", "docs/security/boot-trust/bitlocker-windows.md",
+        # Windows on cabin's boot chain
+        "system/windows-esp-retire.sh",
+        # the WSL clones and their host form
+        "modules/hosts/cabin-wsl.nix", "modules/hosts/thermos-wsl.nix", "inventory/cabin-wsl/",
+        "inventory/thermos-wsl/", "packages/wsl-skip.tsv", "system/wsl-setup.sh", "system/wsl/",
+        "bin/pin-wsl-image.sh", "docs/platforms/wsl/",
+    )),
+)
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".icns", ".bmp", ".webp", ".ttf",
               ".otf", ".woff", ".woff2", ".crt", ".der", ".cer", ".p7b", ".vsix", ".zip",
               ".gz", ".xz", ".zst", ".tar", ".pdf", ".mp4", ".webm", ".ogg", ".wav", ".bin"}
@@ -212,14 +219,17 @@ PLACEHOLDER = re.compile(r"(^|/)[A-Z][A-Z0-9_]+(\.[a-z]+|/|$)")
 
 
 def archived(rel):
-    """True when rel names a path that ARCHIVED keeps at its tag."""
+    """The tag that keeps rel, when ARCHIVED names it; None otherwise."""
     rel = rel.rstrip("/")
-    return any(rel == p.rstrip("/") or (p.endswith("/") and rel.startswith(p)) for p in ARCHIVED[1])
+    for tag, kept in ARCHIVED:
+        if any(rel == p.rstrip("/") or (p.endswith("/") and rel.startswith(p)) for p in kept):
+            return tag
+    return None
 
 
 def path_problem(paths, rel, frag=None, archive=None):
     """None when rel (repo-relative, no leading ./) exists and frag resolves in it; with
-    archive (a list), a path ARCHIVED keeps resolves too, and is appended to it."""
+    archive (a list), a path ARCHIVED keeps at a tag resolves too, and is appended to it."""
     rel = posixpath.normpath(rel) if rel not in ("", ".") else ""
     if rel.startswith(".."):
         return "points outside the repo"
@@ -238,12 +248,13 @@ def path_problem(paths, rel, frag=None, archive=None):
 def check_links(paths, files, report):
     pages = [f for f in files if f.endswith(".md") and not any(p.search(f) for p in LINKS_SKIP)]
     n_links = n_paths = 0
-    kept = []  # the citations that resolved at the archive tag
+    kept = []  # the citations, on a history page, that resolved at a tag
     for page in pages:
         text = read_text(page)
         if text is None:
             continue
         here = posixpath.dirname(page)
+        archive = kept if any(p.search(page) for p in HISTORY) else None
         for n, line in md_lines(text):
             # backticked repo paths, as §6 always read them: from the repo root
             for m in INLINE_CODE.finditer(line):
@@ -253,7 +264,7 @@ def check_links(paths, files, report):
                 n_paths += 1
                 path, _, frag = span.partition("#")
                 path = path[2:] if path.startswith("./") else path
-                prob = path_problem(paths, path, frag or None, kept)
+                prob = path_problem(paths, path, frag or None, archive)
                 if prob and not frag and paths.prefix(path.rstrip("/")):
                     prob = None
                 if prob and not frag:
@@ -278,11 +289,11 @@ def check_links(paths, files, report):
                         report("%s:%d: link #%s: no such heading or anchor on this page" % (page, n, frag))
                     continue
                 rel = path.lstrip("/") if path.startswith("/") else posixpath.join(here, path)
-                prob = path_problem(paths, rel, frag or None, kept)
+                prob = path_problem(paths, rel, frag or None, archive)
                 if prob:
                     report("%s:%d: link %s %s" % (page, n, t, prob))
-    return "%d page(s): %d relative link(s), %d backticked path(s); %d citation(s) of a path kept at %s" % (
-        len(pages), n_links, n_paths, len(kept), ARCHIVED[0])
+    return "%d page(s): %d relative link(s), %d backticked path(s); %d citation(s) on a history page of a path kept at a tag" % (
+        len(pages), n_links, n_paths, len(kept))
 
 
 # --------------------------------------------------------------------------- see:

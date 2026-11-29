@@ -2,8 +2,8 @@
 
 - **What**: my own code for the temperature panel on the side of cabin's Antec Flux Pro
   (Noctua Edition), USB `2022:0522` (decisions/log.md#d123; `pkgbuilds/dram-case-display/README.md`). It is
-  Arch's half; `install/windows/dram-windows/case-display.ps1` sends the same frame from
-  Windows. No third-party code. Files:
+  Arch's half; Windows' half sent the same frame until Windows left on 2026-11-28, and the tag
+  `windows-final` keeps it (decisions/log.md#d229). No third-party code. Files:
   - `/usr/lib/dram/case-display` (Python 3, standard library and `ctypes`). Every second it
     reads two temperatures and writes them to the panel as one 12-byte frame through usbfs.
     - **CPU**: `Tctl` from the `k10temp` hwmon.
