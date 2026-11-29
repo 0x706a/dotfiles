@@ -7,7 +7,9 @@
 # one symlink, patches the few apps without include support (sed) and fires the
 # reloads. Nothing leaves $HOME (the boot chain and ly are untouched). A name
 # is the bar name (MENU_NAME in meta.sh) or the directory id; without one, the
-# rofi picker (SUPER+T). `dram theme` is the same command.
+# rofi picker (SUPER+T). `dram theme` is the same command. On the Mac, which has
+# no Linux desktop, it switches the terminal's half (the link, bat, btop, yazi,
+# kitty) with bash 3.2 and the BSD tools, and without a name prints the list.
 #
 #   --list        bar name and id of every theme
 #   --ids         directory ids only (completion)
@@ -20,9 +22,32 @@ set -euo pipefail
 
 THEMES_DIR="$HOME/.config/themes"
 CUR="$THEMES_DIR/current"
+# The Mac (docs/platforms/macos/README.md) has no Linux desktop: GTK, the bars and the
+# compositor are skipped there, and the terminal's half switches alone.
+DESKTOP=1
+[ "$(uname -s)" != Darwin ] || DESKTOP=0
 
-# -L: ~/.config/themes is itself a home-manager symlink into the repo
-list_themes() { find -L "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name current -printf '%f\n' | sort; }
+# every theme directory but `current`; ~/.config/themes is itself a home-manager symlink
+# into the repo, which the glob follows. A glob, not GNU find's -printf, for the Mac.
+list_themes() {
+  local d
+  for d in "$THEMES_DIR"/*/; do
+    d="${d%/}"
+    d="${d##*/}"
+    if [ "$d" != current ] && [ -d "$THEMES_DIR/$d" ]; then printf '%s\n' "$d"; fi
+  done | sort
+}
+# sed -i the way GNU and BSD sed both take it: the edit goes through a temp file and back
+# into the same file. sed_i <file> <sed arguments...>
+sed_i() {
+  local f="$1" t rc=0
+  shift
+  t="$(mktemp "${TMPDIR:-/tmp}/dram-theme.XXXXXX")" || return 1
+  sed "$@" "$f" >"$t" || rc=$?
+  [ "$rc" -ne 0 ] || cat "$t" >"$f" || rc=$?
+  rm -f "$t"
+  return "$rc"
+}
 # Themes are shown by their MENU_NAME (meta.sh) — a drink from the bar, never
 # the upstream palette name. The directory name stays the stable id used by
 # symlinks, scripts and dram-theme-auto; both forms are accepted on the CLI.
@@ -59,6 +84,11 @@ case "${1:-}" in
     exit 0
     ;;
   "")
+    if [ "$DESKTOP" -eq 0 ]; then
+      while read -r d; do printf '%-20s %s\n' "$(menu_name "$d")" "$d"; done < <(list_themes)
+      echo "no picker without a Linux desktop: dram-theme <name>" >&2
+      exit 0
+    fi
     active="$(basename "$(readlink -f "$CUR" 2>/dev/null || true)")"
     # rofi is the standard picker. On ESC/cancel rofi exits nonzero; the `|| true`
     # keeps `set -e` from aborting so cancel is a clean no-op (name stays empty).
@@ -86,12 +116,15 @@ THEME="$THEMES_DIR/$name"
 MENU="$(menu_name "$name")"
 
 # One switch at a time: dram-theme-auto (10-min timer) and a hand-run switch
-# both kill and restart waybar; two at once could leave two bars.
+# both kill and restart waybar; two at once could leave two bars. macOS has no
+# flock, and no timer or bar to race.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/dram-theme.lock"
-flock -w 30 9 || {
-  echo "another dram-theme is still running" >&2
-  exit 1
-}
+if [ "$DESKTOP" -eq 1 ]; then
+  flock -w 30 9 || {
+    echo "another dram-theme is still running" >&2
+    exit 1
+  }
+fi
 
 # 1) meta: things that aren't file includes — read BEFORE the symlink moves, so a
 #    theme whose meta.sh does not parse cannot leave a half-applied switch
@@ -121,23 +154,25 @@ ln -sfn "$THEME" "$CUR"
 # user stylesheet at startup only: GTK apps already open keep the previous
 # colours until restarted (the toast says so). The assets/gtk-dark.css links
 # are leftovers of the per-theme /usr/share/themes/<T>/gtk-4.0 era (< 2026-10-06).
-if [ -d "/usr/share/themes/$GTK_THEME_NAME" ] || [ -d "$HOME/.local/share/themes/$GTK_THEME_NAME" ]; then
-  gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_NAME" 2>/dev/null || true
+if [ "$DESKTOP" -eq 1 ]; then
+  if [ -d "/usr/share/themes/$GTK_THEME_NAME" ] || [ -d "$HOME/.local/share/themes/$GTK_THEME_NAME" ]; then
+    gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME_NAME" 2>/dev/null || true
+  fi
+  gsettings set org.gnome.desktop.interface color-scheme "$COLOR_SCHEME" 2>/dev/null || true
+  # UI fonts (docs/design/typography/README.md): on Wayland GTK3/GTK4/libadwaita read
+  # the UI font from gsettings via the settings portal, NOT from settings.ini
+  # (rewritten below only to stay in sync). Chromium/Electron, VS Code's
+  # workbench and the LibreWolf/Thunderbird chrome follow this same value.
+  gsettings set org.gnome.desktop.interface font-name 'Literata 11' 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface document-font-name 'Literata 12' 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface monospace-font-name 'Monaspace Xenon 11' 2>/dev/null || true
+  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+  for stale in "$HOME/.config/gtk-4.0/assets" "$HOME/.config/gtk-4.0/gtk-dark.css"; do
+    [ -L "$stale" ] && rm -f "$stale"
+  done
+  ln -sfn "$CUR/gtk3.css" "$HOME/.config/gtk-3.0/gtk.css"
+  ln -sfn "$CUR/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
 fi
-gsettings set org.gnome.desktop.interface color-scheme "$COLOR_SCHEME" 2>/dev/null || true
-# UI fonts (docs/design/typography/README.md): on Wayland GTK3/GTK4/libadwaita read
-# the UI font from gsettings via the settings portal, NOT from settings.ini
-# (rewritten below only to stay in sync). Chromium/Electron, VS Code's
-# workbench and the LibreWolf/Thunderbird chrome follow this same value.
-gsettings set org.gnome.desktop.interface font-name 'Literata 11' 2>/dev/null || true
-gsettings set org.gnome.desktop.interface document-font-name 'Literata 12' 2>/dev/null || true
-gsettings set org.gnome.desktop.interface monospace-font-name 'Monaspace Xenon 11' 2>/dev/null || true
-mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
-for stale in "$HOME/.config/gtk-4.0/assets" "$HOME/.config/gtk-4.0/gtk-dark.css"; do
-  [ -L "$stale" ] && rm -f "$stale"
-done
-ln -sfn "$CUR/gtk3.css" "$HOME/.config/gtk-3.0/gtk.css"
-ln -sfn "$CUR/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
 # ---- end GTK -----------------------------------------------------------------
 
 # Icons + cursor: GNOME's Adwaita set for every theme (2026-10-10; Papirus failed the
@@ -176,7 +211,7 @@ if [ -f "$BTOP_CONF" ] || : >"$BTOP_CONF"; then
   for kv in 'color_theme = "dram"' 'rounded_corners = false' 'theme_background = false'; do
     k="${kv%% =*}"
     if grep -q "^$k *=" "$BTOP_CONF"; then
-      sed -i "s|^$k *=.*|$kv|" "$BTOP_CONF"
+      sed_i "$BTOP_CONF" "s|^$k *=.*|$kv|"
     else printf '%s\n' "$kv" >>"$BTOP_CONF"; fi
   done
 fi
@@ -204,7 +239,7 @@ PY
 fi
 
 # cava: bar_width is design (thin bars), not machine state — pin it like btop's keys.
-[ -f "$CAVA_CONF" ] && sed -i -e 's|^bar_width *=.*|bar_width = 1|' "$CAVA_CONF"
+[ -f "$CAVA_CONF" ] && sed_i "$CAVA_CONF" -e 's|^bar_width *=.*|bar_width = 1|'
 
 # yazi: flavor selector. The flavor is ours, generated into the linked
 # ~/.config/yazi/flavors/letterpress-<theme>.yazi (bin/gen-yazi-flavors.py).
@@ -213,14 +248,16 @@ fi
 YAZI_THEME="$HOME/.config/yazi/theme.toml"
 # A theme.toml seeded before the Letterpress flavors (e.g. by `ya pkg`) may lack
 # one of the two lines; sed only rewrites lines that exist, so add the missing
-# one under [flavor] first, then set both.
+# one under [flavor] first, then set both. The append is POSIX sed's `a\` and a
+# second line, which GNU and BSD sed read alike.
 yazi_pin_flavor() {
   local f="$1" v="$2" k
   grep -q '^\[flavor\]' "$f" || printf '\n[flavor]\n' >>"$f"
   for k in dark light; do
-    grep -q "^$k = " "$f" || sed -i "/^\[flavor\]/a $k = \"$v\"" "$f"
+    grep -q "^$k = " "$f" || sed_i "$f" "/^\[flavor\]/a\\
+$k = \"$v\""
   done
-  sed -i -e "s|^dark = \".*\"|dark = \"$v\"|" -e "s|^light = \".*\"|light = \"$v\"|" "$f"
+  sed_i "$f" -e "s|^dark = \".*\"|dark = \"$v\"|" -e "s|^light = \".*\"|light = \"$v\"|"
 }
 if [ -n "$YAZI_FLAVOR" ] && [ -f "$YAZI_THEME" ]; then
   yazi_pin_flavor "$YAZI_THEME" "$YAZI_FLAVOR"
@@ -282,11 +319,11 @@ GTK_DARK=1
 for GTK_DIR in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
   GTK_INI="$GTK_DIR/settings.ini"
   [ -e "$GTK_INI" ] || cp "$GTK_INI.default" "$GTK_INI" 2>/dev/null || continue
-  sed -i "s|^gtk-theme-name=.*|gtk-theme-name=$GTK_THEME_NAME|" "$GTK_INI"
-  sed -i "s|^gtk-application-prefer-dark-theme=.*|gtk-application-prefer-dark-theme=$GTK_DARK|" "$GTK_INI"
-  sed -i "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$ICON_THEME|" "$GTK_INI"
-  sed -i "s|^gtk-font-name=.*|gtk-font-name=Literata 11|" "$GTK_INI"
-  sed -i "s|^gtk-cursor-theme-name=.*|gtk-cursor-theme-name=$CURSOR_THEME|" "$GTK_INI"
+  sed_i "$GTK_INI" "s|^gtk-theme-name=.*|gtk-theme-name=$GTK_THEME_NAME|"
+  sed_i "$GTK_INI" "s|^gtk-application-prefer-dark-theme=.*|gtk-application-prefer-dark-theme=$GTK_DARK|"
+  sed_i "$GTK_INI" "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$ICON_THEME|"
+  sed_i "$GTK_INI" "s|^gtk-font-name=.*|gtk-font-name=Literata 11|"
+  sed_i "$GTK_INI" "s|^gtk-cursor-theme-name=.*|gtk-cursor-theme-name=$CURSOR_THEME|"
 done
 
 # Qt: no per-theme step. Qt apps use Qt's own gtk3 platform theme
@@ -301,7 +338,7 @@ SATTY_CONF="$HOME/.config/satty/config.toml"
 [ -e "$SATTY_CONF" ] || cp "$SATTY_CONF.default" "$SATTY_CONF" 2>/dev/null || true
 if [ -f "$SATTY_CONF" ] && [ -f "$THEME/satty.toml" ]; then
   SATTY_PAL="$(grep -m1 '^palette = ' "$THEME/satty.toml" || true)"
-  [ -n "$SATTY_PAL" ] && sed -i "s|^palette = .*|$SATTY_PAL|" "$SATTY_CONF"
+  [ -n "$SATTY_PAL" ] && sed_i "$SATTY_CONF" "s|^palette = .*|$SATTY_PAL|"
 fi
 
 # yazi: the live theme.toml is seeded from the tracked theme.toml.default
@@ -354,6 +391,14 @@ while read -r p; do
   fi
 done < <(profile_dirs "$HOME/.thunderbird")
 # ---- end browser + mail chrome -----------------------------------------------
+
+# 3) on the Mac, the terminal's reloads alone: kitty reads its colors again, btop its theme
+if [ "$DESKTOP" -eq 0 ]; then
+  pkill -USR1 -x kitty 2>/dev/null || true
+  pkill -USR2 -x btop 2>/dev/null || true
+  echo "switched to $MENU ($name)"
+  exit 0
+fi
 
 # 3) reloads — everything that can hot-reload, does
 # Everything started below outlives this script, so none of it may inherit fd 9 (the

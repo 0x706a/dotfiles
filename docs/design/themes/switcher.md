@@ -9,7 +9,7 @@ A user timer switches between washi and washi-day at sunrise and sunset unless a
 | | |
 |---|---|
 | Code | `dotfiles/.local/bin/dram-theme`, `dotfiles/.local/bin/dram-theme-auto`, `dotfiles/.local/bin/nightlight.sh`, `dotfiles/.config/hypr/hyprsunset.conf`, `modules/theme.nix`, the user timer in `modules/desktop.nix`, `dram.location` in `modules/options.nix` |
-| Runs on | the Arch hosts with the desktop role: cabin, lantern, campfire |
+| Runs on | the Arch hosts with the desktop role: cabin, lantern, campfire; the terminal's half on the Mac |
 | Needs | Hyprland 0.56.2, hyprsunset 0.4.0, rofi 2.0.0, `gsettings` from glib2 2.90.1, libnotify 0.8.8, Python 3.14.8 and systemd 262, tested 2026-10; the theme directories in `dotfiles/.config/themes/` |
 | Decided in | the switcher in the desktop role ([decision 0009](../../../decisions/0009-roles-and-host-shape.md)); Adwaita icons and pointer for each theme ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md), [the pointer, 2026-10-12](../../../decisions/log.md#d132)) |
 
@@ -62,6 +62,13 @@ The processes the switch starts close the lock's file descriptor (`9>&-`).
 On 2026-10-11 on cabin, a Waybar that held it made each later switch wait 30 s and give up with `another dram-theme is still running`.
 
 A notification titled with the bar name says what still needs a restart, and the terminal gets `switched to <bar name> (<id>)`.
+
+### On the Mac
+
+The Mac has no Linux desktop, so `dram-theme` switches the terminal's half there: it repoints `current`, writes bat's config, pins btop's keys, seeds and pins yazi's `theme.toml`, and sends SIGUSR1 to kitty and SIGUSR2 to btop.
+It takes no lock, makes no GTK folder, starts nothing, and without a name prints the list instead of the picker.
+It runs with Apple's bash 3.2 and the BSD tools: the theme list is a glob rather than GNU find's `-printf`, and each edit in place goes through a temp file, since BSD `sed -i` wants a suffix.
+`tests/theme-switch.sh` switches a throwaway home twice with stand-ins for every command that reaches the desktop, on the Mac and on a host alike, and `bin/check.sh` §14 runs it.
 
 ## Machine-state files
 

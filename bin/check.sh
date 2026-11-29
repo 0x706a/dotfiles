@@ -44,7 +44,9 @@
 #      hardcoded nowhere under dotfiles/.config; every committed theme output is
 #      what its generator renders from the tracked themes (the seven theme
 #      generators' --check: bin/gen-browser-css.py, gen-gtk-css.py, gen-kitty-tabs.py,
-#      gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py, gen-yazi-flavors.py)
+#      gen-rofi-themes.py, gen-tui-themes.py, gen-vscode-themes.py, gen-yazi-flavors.py);
+#      dram-theme switches the terminal's half of a throwaway HOME with this machine's
+#      bash and sed, the Mac's 3.2 and BSD sed included (tests/theme-switch.sh, T0)
 #  15. every installed name has a verdict in packages/register.tsv; no expired waiver,
 #      no forbidden name (bin/check-register.py, decisions/0013); a waiver due within 30
 #      days, swap and pending warn, and swap/pending fail under CHECK_ROLLOUT=1 (set it
@@ -572,7 +574,7 @@ fi
 # themes git tracks to memory and lists every file that differs. check-themes.py
 # also reads only the tracked themes, so a theme a host keeps untracked cannot fail
 # `dram check` there.
-sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current"
+sec "14. themes: identical schema; no hardcoded /home/pj under dotfiles/.config; the generated theme outputs are current; tests/theme-switch.sh (T0)"
 hits="$(git grep -l '/home/pj' -- dotfiles/.config)"
 if [ -n "$hits" ]; then
   fail "hardcoded /home/pj (use a relative @import, or \$HOME): $(echo "$hits" | tr '\n' ' ')"
@@ -595,6 +597,13 @@ for g in browser-css gtk-css kitty-tabs rofi-themes tui-themes vscode-themes yaz
 done
 if [ "$stale" = 0 ]; then
   ok "the theme outputs match what the seven theme generators render (--check)"
+fi
+# dram-theme's terminal half in a throwaway HOME, with this machine's bash and sed
+if out="$(bash tests/theme-switch.sh 2>&1)"; then
+  ok "dram-theme: $(printf '%s\n' "$out" | tail -1)"
+else
+  fail "dram-theme's terminal half (tests/theme-switch.sh):"
+  printf '%s\n' "$out" | grep '^FAIL' | sed 's/^/      /'
 fi
 
 # --- 15) the software register: FOSS / Origin / Community verdicts (decisions/0013) ----

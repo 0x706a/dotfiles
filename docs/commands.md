@@ -226,7 +226,9 @@ include the stable path ~/.config/themes/current/..., and this repoints that
 one symlink, patches the few apps without include support (sed) and fires the
 reloads. Nothing leaves $HOME (the boot chain and ly are untouched). A name
 is the bar name (MENU_NAME in meta.sh) or the directory id; without one, the
-rofi picker (SUPER+T). `dram theme` is the same command.
+rofi picker (SUPER+T). `dram theme` is the same command. On the Mac, which has
+no Linux desktop, it switches the terminal's half (the link, bat, btop, yazi,
+kitty) with bash 3.2 and the BSD tools, and without a name prints the list.
 
   --list        bar name and id of every theme
   --ids         directory ids only (completion)
