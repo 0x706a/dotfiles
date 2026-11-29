@@ -55,6 +55,11 @@ It runs these steps in order:
 5. It runs `bin/push-host.sh <user>@<address>` for every `modules/hosts/*.nix` that sets `dram.address`, and `bin/push-host.sh --wsl` for a WSL clone.
 
 A clone whose Windows PC is off, or booted into Arch, gets a warning, and the release still counts.
+
+A security fix need not wait on the documentation.
+When only the documentation guards fail (`bin/check.sh` §6, §22 and §24), `CHECK_DOCS=warn bin/release.sh -m "<summary>"` turns their findings into warnings for that run, and `bin/release.sh` lists them; every other check and the flake's evaluation still gate.
+A §24 finding is a private word in tracked text, which comes out before the commit leaves for GitHub.
+
 `CHANGELOG.md` holds the release notes, newest first, and `dram changelog` prints them on a host.
 
 ## The identity file

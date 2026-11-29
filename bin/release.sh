@@ -34,6 +34,13 @@
 #                  gets the line "released without flake evaluation"
 #   -h, --help     this text
 #
+# A security fix that must not wait on the documentation: when only check.sh's
+# documentation guards fail (§6 links and paths, §22 the org chart, §24 private words),
+#   CHECK_DOCS=warn bin/release.sh -m "<summary>"
+# turns their findings into warnings for that run; every other check and the flake's
+# evaluation still gate. Read the warnings: a §24 finding is a private word in tracked
+# text, which comes out before the commit leaves for GitHub. Fix the docs next release.
+#
 # needs:  git, ssh; Nix, or docker answering on Colima with the image nixos/nix:latest
 #         (not for --dry-run or --no-eval); bin/check.sh, bin/push-host.sh,
 #         install/lib/roles.sh; runs on the Mac
@@ -99,7 +106,15 @@ ok "tree clean, on master at $(git log -1 --format='%h %s' | cut -c1-70)"
 CHECKLOG="$(mktemp "${TMPDIR:-/tmp}/release-check.XXXXXX")"
 if bash bin/check.sh >"$CHECKLOG" 2>&1; then
   ok "bin/check.sh: $(tail -1 "$CHECKLOG" | sed 's/\x1b\[[0-9;]*m//g')"
-  rm -f "$CHECKLOG"
+  if [ "${CHECK_DOCS:-fail}" = fail ]; then
+    rm -f "$CHECKLOG"
+  else
+    # check.sh reads CHECK_DOCS itself: anything but fail makes §6, §22 and §24 warn
+    warn "CHECK_DOCS=$CHECK_DOCS: the documentation guards (bin/check.sh §6, §22, §24) only warned (log: $CHECKLOG)"
+    # each guard's warning line and the findings check.sh lists under it
+    sed 's/\x1b\[[0-9;]*m//g' "$CHECKLOG" | awk '/\(DOCS_GUARDS=warn\)$/ { on = 1; print "    " $0; next }
+      on && /^      / { print "    " $0; next } { on = 0 }'
+  fi
 else
   tail -15 "$CHECKLOG"
   die "bin/check.sh failed — fix it first (log: $CHECKLOG)"

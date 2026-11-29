@@ -1909,6 +1909,13 @@ tag vYYYY.MM.N on one (calendar, like SteamOS build ids). In order:
                  gets the line "released without flake evaluation"
   -h, --help     this text
 
+A security fix that must not wait on the documentation: when only check.sh's
+documentation guards fail (§6 links and paths, §22 the org chart, §24 private words),
+  CHECK_DOCS=warn bin/release.sh -m "<summary>"
+turns their findings into warnings for that run; every other check and the flake's
+evaluation still gate. Read the warnings: a §24 finding is a private word in tracked
+text, which comes out before the commit leaves for GitHub. Fix the docs next release.
+
 needs:  git, ssh; Nix, or docker answering on Colima with the image nixos/nix:latest
         (not for --dry-run or --no-eval); bin/check.sh, bin/push-host.sh,
         install/lib/roles.sh; runs on the Mac
