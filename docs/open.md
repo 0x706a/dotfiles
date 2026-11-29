@@ -11,6 +11,7 @@ The decisions that wait on a ruling are also listed, from the log, in [the decis
 
 | Since | Open | Closes when | Detail |
 |---|---|---|---|
+| 2026-11-29 | lantern was offline for v2026.11.3: its `[dram]` copy still has the Hyprland plugins pinned to `hyprland=0.56.2`, so its first `dram update` would refuse | on the Mac, with cabin and lantern up: `bin/sync-dram-repo.sh` (the stamped plugins reach lantern's `[dram]`), then `bin/push-host.sh ranger@lantern`; on lantern, `dram update` and `dram apply` | [Pushes](operations/releases/pushes.md) |
 | 2026-10-13 | lantern still runs its old install, and `inventory/lantern/` holds that install's records | lantern is reinstalled from this repo | [handbook chapter 1](records/handbook/01-install.md), [lantern](../inventory/lantern/README.md) |
 | 2026-10-13 | campfire, the recorder, is not installed, so the recording role runs nowhere | its hardware is built and installed | [campfire](../inventory/campfire/README.md), [Creator](toolchain/profiles/creator.md) |
 | 2026-11-28 | lodge's user layer, `pj@lodge`, evaluates but is not applied: Nix waits for the Mac's move to macOS 27 ([0030](../decisions/0030-mac-user-layer.md)), and the Mac's YubiKey setup is paused | Nix is installed with the pinned upstream installer after macOS 27, and `bin/mac-switch.sh` runs | [macOS](platforms/macos/README.md) |
