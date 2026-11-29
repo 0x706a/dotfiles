@@ -8,9 +8,10 @@ Origin, Community). Names come from four places: the pacman lists
 (pkgbuilds/manifest.txt minus pkgbuilds/BUILD-ONLY), the Flatpak apps
 (packages/flatpak/<role>.txt, read by system/flatpak-setup.sh) and the Nix
 user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
-modules/*.nix). Windows has lists of its own: packages/winget/<role>.txt and
-host-<host>.txt, one winget:<id>, msstore:<id> or manual:<name> (a Script
-unit's or a hand install) per line.
+modules/*.nix). A row named manual:<name> is what no list declares: a launcher a
+script installs, a game through Steam, an editor extension, or what must never
+be installed by any route. Its verdict and its waiver date count like any other
+row's, and it needs no list to declare it.
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -19,18 +20,14 @@ be installed).
 
 Failures: a declared name with no row; an unknown verdict; a duplicate row; a
 waiver without a date or past its date; a declared name whose verdict is fail.
+Also a failure: a row whose name has a prefix other than manual:, or a manual:
+name that is not lowercase letters, digits and . + -.
 Warnings: each waiver whose date is 30 days away or less, with its date (from the
 day after it, the waiver fails every check, and so every release); declared
 names still marked swap or pending (failures with --rollout,
 run before a machine is rebuilt), and rows whose name nothing declares (fail rows
-excepted: they exist to forbid).
-The Windows names follow the same rules, and besides fail on: a list line that
-is not one prefixed name, or a name in two lists; a WinGetPackage unit of a
-rendered build (windows/build/<host>/*.winget, decisions/0020) whose package no
-list names (an Ensure: Absent one needs a fail row instead); a
-Windows row whose note starts "= <name> (Arch)" with another verdict or until
-than that Arch row. Windows swap and pending names only warn: --rollout is the
-gate of an Arch rebuild.
+and manual: rows excepted: the first exist to forbid, the second are declared by
+no list).
 Output lines start with FAIL, WARN or OK; bin/check.sh §15 runs this.
 
   --rollout     swap and pending (Arch names) are failures, not warnings
@@ -60,15 +57,9 @@ VERDICTS = ("pass", "pass-flag", "waiver", "swap", "pending", "fail")
 # a waiver warns this many days before its date, and fails from the day after it
 DUE_DAYS = 30
 NIX_WORDS = {"with", "pkgs", "lib", "optionals", "elem", "config", "dram", "roles", "in", "let", "inherit"}
-# a Windows name: winget's PackageIdentifier (two to eight dotted parts), a Microsoft Store
-# product id, or a lowercase name for what a Script unit installs or is installed by hand
-WIN_IDS = {
-    "winget": re.compile(r'[^.\s\\/:*?"<>|]{1,32}(\.[^.\s\\/:*?"<>|]{1,32}){1,7}'),
-    "msstore": re.compile(r"[0-9A-Z]{12}|XP[0-9A-Z]{12}"),
-    "manual": re.compile(r"[a-z0-9][a-z0-9.+-]*"),
-}
-WIN_PREFIXES = tuple(k + ":" for k in WIN_IDS)
-TWIN = re.compile(r"= (\S+) \(Arch\)")
+# what no list declares: a lowercase name after the prefix (manual:battle.net)
+MANUAL = "manual:"
+MANUAL_NAME = re.compile(r"[a-z0-9][a-z0-9.+-]*")
 
 
 def usage(code):
@@ -157,136 +148,8 @@ def declared():
     return out
 
 
-def is_windows(name):
-    return name.startswith(WIN_PREFIXES)
-
-
-def winget_names(out, fails):
-    # packages/winget/<role>.txt and host-<host>.txt: one prefixed name per line, own-line
-    # comments only, a name in ONE list (bin/check.sh §3's rules for the Arch lists)
-    d = os.path.join(ROOT, "packages", "winget")
-    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        if not fn.endswith(".txt"):
-            continue
-        src = os.path.join("packages", "winget", fn)
-        with open(os.path.join(d, fn), encoding="utf-8") as f:
-            for n, line in enumerate(f, 1):
-                s = line.strip()
-                if not s or s.startswith("#"):
-                    continue
-                kind, _, ident = s.partition(":")
-                if kind not in WIN_IDS or not WIN_IDS[kind].fullmatch(ident):
-                    fails.append("%s:%d: %r is not one winget:<Publisher.Package>, msstore:<Store id> or "
-                                 "manual:<lowercase-name> (own-line comments only)" % (src, n, s))
-                elif s in out:
-                    fails.append("%s:%d: %s is listed in %s already (a name sits in one list)" % (src, n, s, out[s]))
-                else:
-                    out[s] = src
-
-
-def flow_map(text):
-    # '{ id: X, source: winget }' -> {"id": "X", "source": "winget"}: the one-line flow mapping
-    # the .winget files give settings (keys lower-cased, quotes stripped, no nesting)
-    out = {}
-    if "}" not in text:
-        return out
-    for part in re.findall(r"""(?:[^,'"]|'[^']*'|"[^"]*")+""", text[text.index("{") + 1:text.rindex("}")]):
-        k, sep, v = part.partition(":")
-        if sep:
-            out[k.strip().lower()] = v.strip().strip("'\"")
-    return out
-
-
-def winget_units(fails):
-    # every Microsoft.WinGet.DSC/WinGetPackage unit of the rendered builds,
-    # windows/build/<host>/*.winget (decisions/0020; configuration 0.2, Microsoft.WinGet/Package
-    # once DSC v3): ("file:line", register name, absent)
-    out = []
-    builds = os.path.join(ROOT, "windows", "build")
-    files = [(h, fn) for h in (sorted(os.listdir(builds)) if os.path.isdir(builds) else [])
-             if os.path.isdir(os.path.join(builds, h))
-             for fn in sorted(os.listdir(os.path.join(builds, h))) if fn.endswith(".winget")]
-    for h, fn in files:
-        src = "windows/build/%s/%s" % (h, fn)
-        with open(os.path.join(builds, h, fn), encoding="utf-8") as f:
-            text = f.read().split("\n")
-        for i, line in enumerate(text):
-            m = re.match(r"""(\s*)- resource:\s*['"]?([^'"\s#]+)""", line)
-            if not m or not re.search(r"(^|/)WinGetPackage$|^Microsoft\.WinGet/Package$", m.group(2)):
-                continue
-            settings = None
-            for j in range(i + 1, len(text)):
-                s = text[j]
-                if s.strip() and not s.lstrip().startswith("#") and len(s) - len(s.lstrip()) <= len(m.group(1)):
-                    break  # the next unit
-                sm = re.match(r"(\s*)settings:\s*(.*)$", s)
-                if sm and sm.group(2).startswith("{"):
-                    settings = flow_map(sm.group(2))
-                elif sm:  # a block mapping: the more-indented lines below
-                    settings = {}
-                    for t in text[j + 1:]:
-                        if t.strip() and len(t) - len(t.lstrip()) <= len(sm.group(1)):
-                            break
-                        km = re.match(r"\s*([A-Za-z_]+):\s*(.*?)\s*$", t)
-                        if km:
-                            settings[km.group(1).lower()] = re.sub(r"\s+#.*$", "", km.group(2)).strip("'\"")
-                if settings is not None:
-                    break
-            pkg = (settings or {}).get("id", "")
-            if not pkg:
-                fails.append("%s:%d: a WinGetPackage unit whose settings name no package id" % (src, i + 1))
-                continue
-            kind = "msstore" if settings.get("source", "winget").lower() == "msstore" else "winget"
-            absent = settings.get("ensure", "").lower() == "absent" or settings.get("_exist", "").lower() == "false"
-            out.append(("%s:%d" % (src, i + 1), "%s:%s" % (kind, pkg), absent))
-    return out
-
-
-def check_windows(rows, wnames, fails, warns):
-    # the Windows half: a row per listed name, the verdict rules, the twins, the .winget units;
-    # returns the listed names by verdict, the units and the number of twin rows
-    missing = sorted(n for n in wnames if n not in rows)
-    if missing:
-        fails.append("%d Windows name(s) without a register row: %s" % (len(missing), " ".join(
-            "%s (%s)" % (n, wnames[n]) for n in missing)))
-    by = {v: [] for v in VERDICTS}
-    for name in sorted(wnames):
-        verdict = rows.get(name, (None,))[0]
-        if verdict in by:
-            by[verdict].append(name)
-    if by["fail"]:
-        fails.append("listed for Windows but forbidden (verdict fail): %s" % " ".join(
-            "%s (%s)" % (n, wnames[n]) for n in by["fail"]))
-    for verdict, what in (("swap", "decided to go"),
-                          ("pending", "awaiting a ruling (docs/security/software-supply/register.md)")):
-        if by[verdict]:
-            warns.append("%d Windows name(s) %s: %s" % (len(by[verdict]), what, " ".join(by[verdict])))
-    twins = 0
-    for name, (verdict, until, note, n) in sorted(rows.items()):
-        m = TWIN.match(note) if is_windows(name) else None
-        if not m:
-            continue
-        twins += 1
-        arch = rows.get(m.group(1))
-        if arch is None or is_windows(m.group(1)):
-            fails.append("register.tsv:%d: %s twins %s, which has no Arch row" % (n, name, m.group(1)))
-        elif (verdict, until) != arch[:2]:
-            fails.append("register.tsv:%d: %s is %s %s, but its Arch twin %s is %s %s (line %d): a twin keeps "
-                         "the Arch verdict and date" % (n, name, verdict, until, m.group(1), arch[0], arch[1], arch[3]))
-    unused = sorted(n for n, r in rows.items() if is_windows(n) and n not in wnames and r[0] != "fail")
-    if unused:
-        warns.append("%d Windows register row(s) name nothing in packages/winget/ (drop them, or mark fail to "
-                     "forbid): %s" % (len(unused), " ".join(unused)))
-    units = winget_units(fails)
-    loose = ["%s (%s)" % (name, where) for where, name, absent in units if not absent and name not in wnames]
-    if loose:
-        fails.append("%d WinGetPackage unit(s) in windows/build/*/*.winget install what no packages/winget list "
-                     "names: %s" % (len(loose), " ".join(loose)))
-    gone = ["%s (%s)" % (name, where) for where, name, absent in units if absent and rows.get(name, (None,))[0] != "fail"]
-    if gone:
-        fails.append("%d Ensure: Absent unit(s) in windows/build/*/*.winget remove what no fail row forbids: %s" % (
-            len(gone), " ".join(gone)))
-    return by, units, twins
+def is_manual(name):
+    return name.startswith(MANUAL)
 
 
 def read_register(fails):
@@ -301,6 +164,9 @@ def read_register(fails):
                 fails.append("register.tsv:%d: want 4 tab-separated columns (name, verdict, until, note), got %d" % (n, len(cols)))
                 continue
             name, verdict, until, note = (c.strip() for c in cols)
+            if ":" in name and not (is_manual(name) and MANUAL_NAME.fullmatch(name[len(MANUAL):])):
+                fails.append("register.tsv:%d: %s: a name with a prefix is manual:<lowercase-name>, what "
+                             "no list declares" % (n, name))
             if name in rows:
                 fails.append("register.tsv:%d: duplicate row for %s" % (n, name))
             if verdict not in VERDICTS:
@@ -344,19 +210,16 @@ def main():
         else:
             usage(2)
     fails, warns = [], []
-    wfails, wwarns = [], []  # the Windows names' (packages/winget/)
     if not os.path.exists(REGISTER):
         print("FAIL packages/register.tsv does not exist")
         sys.exit(1)
     rows = read_register(fails)
     names = declared()
-    wnames = {}
-    winget_names(wnames, wfails)
     if listing:
         for name, src in sorted(names.items()):
             print("%-34s %-10s %s" % (name, rows.get(name, ("-",))[0], src))
-        for name, src in sorted(wnames.items(), key=lambda kv: kv[0].lower()):
-            print("%-34s %-10s %s" % (name, rows.get(name, ("-",))[0], src))
+        for name in sorted(n for n in rows if is_manual(n)):
+            print("%-34s %-10s %s" % (name, rows[name][0], "by hand (no list declares it)"))
         sys.exit(0)
     missing = sorted(n for n in names if n not in rows)
     if missing:
@@ -367,23 +230,20 @@ def main():
         verdict = rows.get(name, (None,))[0]
         if verdict in by:
             by[verdict].append(name)
-    soon, wsoon = [], []  # (date, name) of the waivers due within DUE_DAYS
+    soon = []  # (date, name) of the waivers due within DUE_DAYS
     for name, (verdict, until, note, n) in sorted(rows.items()):
         if verdict == "waiver":
-            f = wfails if is_windows(name) else fails
             try:
                 due = datetime.date.fromisoformat(until)
             except ValueError:
-                f.append("register.tsv:%d: waiver %s needs a re-check date YYYY-MM-DD in the until column" % (n, name))
+                fails.append("register.tsv:%d: waiver %s needs a re-check date YYYY-MM-DD in the until column" % (n, name))
                 continue
             if due < today:
-                f.append("waiver for %s expired %s — re-check it (decisions/0013) and move the date or the package" % (name, until))
+                fails.append("waiver for %s expired %s — re-check it (decisions/0013) and move the date or the package" % (name, until))
             elif (due - today).days <= DUE_DAYS:
-                (wsoon if is_windows(name) else soon).append((due, name))
+                soon.append((due, name))
     if soon:
         warns.append(due_soon(soon, today))
-    if wsoon:
-        wwarns.append("Windows: " + due_soon(wsoon, today))
     if by["fail"]:
         fails.append("declared but forbidden (verdict fail): %s" % " ".join(
             "%s (%s)" % (n, names[n]) for n in by["fail"]))
@@ -392,28 +252,21 @@ def main():
         if by[verdict]:
             msg = "%d declared name(s) %s: %s" % (len(by[verdict]), what, " ".join(by[verdict]))
             (fails if rollout else warns).append(msg)
-    unused = sorted(n for n, r in rows.items() if n not in names and r[0] != "fail" and not is_windows(n))
+    unused = sorted(n for n, r in rows.items() if n not in names and r[0] != "fail" and not is_manual(n))
     if unused:
         warns.append("%d register row(s) name nothing declared (drop them, or mark fail to forbid): %s" % (
             len(unused), " ".join(unused)))
-    wby, units, twins = check_windows(rows, wnames, wfails, wwarns)
-    for m in fails + wfails:
+    for m in fails:
         print("FAIL " + m)
-    for m in warns + wwarns:
+    for m in warns:
         print("WARN " + m)
     if not fails:
         counts = ", ".join("%d %s" % (len(by[v]), v) for v in VERDICTS if by[v])
-        print("OK %d declared names all have a verdict (%s); %d waiver(s) in date" % (
-            len(names), counts, sum(1 for n, r in rows.items() if r[0] == "waiver" and not is_windows(n))))
-    if not wfails:
-        counts = ", ".join("%d %s" % (len(wby[v]), v) for v in VERDICTS if wby[v])
-        converged = {name for _, name, absent in units if not absent}
-        print("OK %d Windows names (packages/winget/) all have a verdict (%s); %d waiver(s) in date; %d twin "
-              "row(s) agree with Arch; the %d WinGetPackage unit(s) of windows/build are listed (%d listed "
-              "winget/msstore name(s) no build installs)" % (
-                  len(wnames), counts, sum(1 for n, r in rows.items() if r[0] == "waiver" and is_windows(n)), twins,
-                  len(converged), sum(1 for n in wnames if not n.startswith("manual:") and n not in converged)))
-    sys.exit(1 if fails or wfails else 0)
+        manual = sorted(n for n in rows if is_manual(n))
+        print("OK %d declared names all have a verdict (%s); %d waiver(s) in date; %d manual: row(s), %d of "
+              "them fail" % (len(names), counts, sum(1 for r in rows.values() if r[0] == "waiver"), len(manual),
+                             sum(1 for n in manual if rows[n][0] == "fail")))
+    sys.exit(1 if fails else 0)
 
 
 if __name__ == "__main__":

@@ -352,36 +352,15 @@ is still open are in `docs/security/software-supply/README.md`.
 The repo was called `[rice]` until 2026-10-06, and the old hosts carried a one-off
 cleanup list on 2026-10-07; both are history (git log) since the 2026-10 reinstall.
 
-## Windows: `packages/winget/`
+## By hand: `manual:` rows
 
-The register's three rules cover Windows too (`decisions/0013` is for every
-machine). Windows lists its apps under Arch's role names,
-`packages/winget/<role>.txt` (base, desktop, chat, gaming, creator, office,
-college, dev, sysadmin, re-lab), plus `host-<host>.txt` for what is about one box
-(cabin-win's case panel and NVIDIA App), the
-way `packages/host-cabin.txt` works on Arch. One name per line, own-line comments
-only, each name in one list and prefixed: `winget:<id>` (a winget package,
-`winget:Valve.Steam`), `msstore:<id>` (a Microsoft Store product: Spotify is
-`msstore:9NCBCSZSJRSB`) or `manual:<name>` (installed by a Script unit or by hand:
-`manual:jagex-launcher`, `manual:nvidia-app`). The flake renders these lists
-(decisions/0020, docs/platforms/windows/README.md): a Windows host installs every name of the
-lists its roles name, unless its host file holds it back (`windows/hosts/<host>.nix`),
-through its committed build (`windows/build/<host>/`) and
-`install/windows/apply-windows.sh`; a `manual:` name is a Script unit's or is
-installed by hand (`windows/packages.nix` says how). The house fonts come from
-`install/windows/fonts.pin`, whose fonts carry their Arch rows.
-
-`bin/check-register.py` (§15) keeps the lists and the converge honest: every
-listed name needs a register row under the Arch rules (no row, an expired waiver
-or a `fail` verdict fails; `swap` and `pending` warn, also under `--rollout`,
-which stays the Arch rebuilds' gate), every `WinGetPackage` unit of a rendered
-build must be listed (an `Ensure: Absent` unit needs a `fail` row instead), and
-a row whose note starts `= <name> (Arch)` must carry that Arch row's verdict and
-date: `winget:Valve.Steam` is `= steam (Arch)`, so renewing the Steam waiver
-renews both rows in one commit. `python3 bin/check-register.py --list` prints
-every name with its list and verdict. Adding a Windows app is its list line, its
-register row and a render (`bin/render-windows.sh`, which commits nothing: commit
-`windows/build/` with them), in one commit.
+What no list declares still gets a register row, named `manual:<name>`: a launcher a
+script installs (`manual:battle.net`, `manual:hytale`), a game Steam installs
+(`manual:helldivers-2`), an editor extension (`manual:open-remote-ssh`), and the
+`fail` rows that forbid an install by any route (`manual:curseforge`). Their verdicts
+and waiver dates count like any other row's, and `bin/check-register.py` (§15) wants no
+list to declare them; a row with any other prefix fails. The Windows lists and their
+`winget:` and `msstore:` rows left with Windows on 2026-11-28 (decisions/log.md#d225).
 
 ## Done when
 

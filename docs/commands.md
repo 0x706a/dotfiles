@@ -959,9 +959,10 @@ Origin, Community). Names come from four places: the pacman lists
 (pkgbuilds/manifest.txt minus pkgbuilds/BUILD-ONLY), the Flatpak apps
 (packages/flatpak/<role>.txt, read by system/flatpak-setup.sh) and the Nix
 user layer (home.packages lists, programs.* and ${pkgs.<name>} references in
-modules/*.nix). Windows has lists of its own: packages/winget/<role>.txt and
-host-<host>.txt, one winget:<id>, msstore:<id> or manual:<name> (a Script
-unit's or a hand install) per line.
+modules/*.nix). A row named manual:<name> is what no list declares: a launcher a
+script installs, a game through Steam, an editor extension, or what must never
+be installed by any route. Its verdict and its waiver date count like any other
+row's, and it needs no list to declare it.
 
 Verdicts: pass · pass-flag (Origin unclear, accepted by a ruling) · waiver
 (signed exception; the until column is its re-check date) · swap (decided to go,
@@ -970,18 +971,14 @@ be installed).
 
 Failures: a declared name with no row; an unknown verdict; a duplicate row; a
 waiver without a date or past its date; a declared name whose verdict is fail.
+Also a failure: a row whose name has a prefix other than manual:, or a manual:
+name that is not lowercase letters, digits and . + -.
 Warnings: each waiver whose date is 30 days away or less, with its date (from the
 day after it, the waiver fails every check, and so every release); declared
 names still marked swap or pending (failures with --rollout,
 run before a machine is rebuilt), and rows whose name nothing declares (fail rows
-excepted: they exist to forbid).
-The Windows names follow the same rules, and besides fail on: a list line that
-is not one prefixed name, or a name in two lists; a WinGetPackage unit of a
-rendered build (windows/build/<host>/*.winget, decisions/0020) whose package no
-list names (an Ensure: Absent one needs a fail row instead); a
-Windows row whose note starts "= <name> (Arch)" with another verdict or until
-than that Arch row. Windows swap and pending names only warn: --rollout is the
-gate of an Arch rebuild.
+and manual: rows excepted: the first exist to forbid, the second are declared by
+no list).
 Output lines start with FAIL, WARN or OK; bin/check.sh §15 runs this.
 
   --rollout     swap and pending (Arch names) are failures, not warnings

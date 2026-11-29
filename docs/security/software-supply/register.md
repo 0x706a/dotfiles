@@ -40,13 +40,14 @@ Four TAB-separated columns: the name, the verdict, the re-check date of a waiver
 | `fail` | forbidden: listed to block it | fails when anything declares it |
 
 A note gives the license, who leads the project and where (as published), how many of the four Community criteria it meets, and any ruling with its date and decision ID.
-Windows names carry a prefix: `winget:<id>`, `msstore:<id>`, or `manual:<name>` for what a Script unit installs or is installed by hand.
-A Windows row whose note starts `= <name> (Arch)` is that Arch row's twin, and the checker holds it to the same verdict and date.
+A name with the prefix `manual:` is what no list declares: a launcher a script installs (`manual:battle.net`, `manual:hytale`), a game Steam installs (`manual:helldivers-2`), an editor extension (`manual:open-remote-ssh`), or what must never be installed by any route (`manual:curseforge`).
+Its verdict and its waiver date count like any other row's, and no list needs to declare it.
+Any other prefix fails: the Windows names, `winget:<id>` and `msstore:<id>`, left with Windows on 2026-11-28 ([D225](../../../decisions/log.md#d225)).
 
 ## Add a package
 
 1. Score it against the three rules with documented facts; the note says what you found.
-2. Add the manifest line and the register row in the same commit: `packages/<list>.txt`, `packages/roles/<role>.txt`, `packages/flatpak/<role>.txt`, `packages/winget/<role>.txt`, or a `home.packages` line in `modules/`.
+2. Add the manifest line and the register row in the same commit: `packages/<list>.txt`, `packages/roles/<role>.txt`, `packages/flatpak/<role>.txt`, or a `home.packages` line in `modules/`; a `manual:<name>` row for what a script or a store installs.
 3. An unclear Origin goes in as `pending` until I rule it.
 4. Run `bash bin/check.sh`; §15 must say every declared name has a verdict.
 
@@ -56,31 +57,27 @@ A name the register lists that nothing declares is a warning: drop the row, or m
 
 The register is the waiver register: each waived name has a row with its re-check date, and the checker fails an expired one.
 From 30 days before a date, every `bin/check.sh` warns with the waivers that fall due, listed by date, so a re-check is done before the day after the date, when the waiver would fail every check and with it every release.
-On 2026-10-19 the Arch side carries 13 waivers and the Windows side 9.
+On 2026-11-28 the register carries 16 waivers.
 
 | Waived | Rule failed | Scope | Signed | Re-check |
 |---|---|---|---|---|
 | Steam; NVIDIA's driver userspace; firmware and CPU microcode; Spotify; the Jagex Launcher; nmap; CUDA and cuDNN | FOSS | as each row says; CUDA only in the opt-in `ml-cuda` role | 2026-10-10 ([D6](../../../decisions/log.md#d6)) | 2027-10-10 |
 | playerctl | Community: no release since 2021 | desktop | 2026-10-11 | 2027-04-11 |
 | unzip, only as winetricks' dependency | Community and license | the Wine role | 2026-10-12 | 2027-10-12 |
-| Steam, the Jagex Launcher, Spotify and the NVIDIA App on Windows | FOSS | cabin-win | 2026-10-12 ([D102](../../../decisions/log.md#d102)) | 2027-10-10 |
-| the EA app, Battle.net, Hytale's launcher | FOSS | cabin-win | 2026-10-12 ([D97](../../../decisions/log.md#d97) to [D99](../../../decisions/log.md#d99)) | 2027-10-12 |
 | Battle.net on Arch, through umu-launcher | FOSS | cabin | 2026-11-28 ([D216](../../../decisions/log.md#d216), [D218](../../../decisions/log.md#d218)) | 2027-10-12 |
-| Helldivers 2, with nProtect GameGuard, its kernel anti-cheat | FOSS | cabin-win | 2026-10-19 ([D208](../../../decisions/log.md#d208)) | 2027-10-19 |
-| Hytale's launcher on Arch, Hypixel's Flatpak bundle pinned by sha256 | FOSS | cabin | 2026-11-28 ([D219](../../../decisions/log.md#d219)) | 2027-10-12 |
+| Hytale's launcher on Arch, Hypixel's Flatpak bundle pinned by sha256 (`manual:hytale`) | FOSS | cabin | 2026-11-28 ([D219](../../../decisions/log.md#d219), [D225](../../../decisions/log.md#d225)) | 2027-10-12 |
 | Helldivers 2 on Arch, through Steam and Proton, its Easy Anti-Cheat with no kernel driver | FOSS | cabin | 2026-11-28 ([D220](../../../decisions/log.md#d220)) | 2027-10-19 |
 | TeamSpeak | FOSS | the chat role, every build | 2026-10-12 ([D46](../../../decisions/log.md#d46)) | 2027-10-12 |
 
-Three waivers have no row, because no list installs them as a package:
+Two waivers have no row, because no list installs them as a package:
 
 | Waived | Rule failed | Scope | Signed | Re-check |
 |---|---|---|---|---|
 | the Discord service behind Vesktop (the client itself passes) | FOSS | desktop | 2026-10-10 ([D6](../../../decisions/log.md#d6)) | 2027-10-10 |
-| tools a course requires (MATLAB, Quartus, Vivado and the like) | FOSS | per tool and per term, on Windows by preference | 2026-10-10 ([D6](../../../decisions/log.md#d6)) | the end of each term |
-| Windows 11 and the closed software tested inside it | FOSS | cabin's Windows disk, thermos | 2026-10-11 | 2027-10-11 |
+| tools a course requires (MATLAB, Quartus, Vivado and the like) | FOSS | per tool and per term | 2026-10-10 ([D6](../../../decisions/log.md#d6)) | the end of each term |
 
-Whether the Windows 11 waiver covers the FOSS side of closed Windows apps, such as the Epic and Ubisoft launchers, is open ([D121](../../../decisions/log.md#d121)).
-So is a waiver class for tools a job mandates ([D128](../../../decisions/log.md#d128)).
+The waiver for Windows 11 and the closed software tested inside it ([D148](../../../decisions/log.md#d148)) lapsed when Windows left on 2026-11-28, with the Windows side of every waiver that named cabin-win or thermos ([D222](../../../decisions/log.md#d222)).
+A waiver class for tools a job mandates is still open ([D128](../../../decisions/log.md#d128)).
 
 ## Origin rulings
 
@@ -97,6 +94,8 @@ The evidence for each installed one is in its register row; a ruled project that
 | 2026-10-11, the YubiKeys | age-plugin-yubikey ([D38](../../../decisions/log.md#d38)) |
 | 2026-10-12 | RuneLite, VLC (the SageMath precedent), Transmission; the Epic and Ubisoft launchers with a flag; PawnIO ([D124](../../../decisions/log.md#d124)); KiCad and LibreOffice with a flag, each with one documented core contributor in Moscow ([D139](../../../decisions/log.md#d139)) |
 
+The rows of the rulings for Windows apps left the register with Windows on 2026-11-28; the tag `windows-final` keeps them.
+
 Swapped or skipped instead of accepted: duf (Community: no commits in a year) on 2026-10-11; flashprog (flashrom passes), Tenacity (Ardour and Kdenlive cover it) and the Switch Ghidra loader (no Switch work), skipped on 2026-10-11; qBittorrent (a lead with no location and a yandex.ru address), swapped for Transmission on 2026-10-12.
 The lib32 Wine libraries left `[dram]` instead of being ruled ([D31](../../../decisions/log.md#d31)).
 
@@ -111,7 +110,8 @@ Transitive dependencies with no published location (python-pskc through ykman, l
 ## Never added
 
 Known failures for the planned roles, each forbidden by a `fail` row where it has a package name: Audacity (a Russian-founded owner), OnlyOffice, WPS Office, Logseq, AFFiNE, showmethekey, DuckStation, BigPEmu, the Model 2 emulator, the libretro cores with non-commercial licenses, and model weights from Chinese labs.
-The Windows never-add list is the `fail` rows of the Windows section ([D61](../../../decisions/log.md#d61)); on 2026-10-19 it grew by Everything (binary only), HWiNFO and GPU-Z (closed, with kernel drivers), Fan Control (closed since its sources went private), Stellarium (its maintainer of record in Barnaul), Notepads (its author in Hangzhou), Microsoft PC Manager (Microsoft's China team), Zoom (proprietary; its 10-K puts much of its development in China) and RustDesk (Origin unresolved; its winget package was withdrawn), so the next review never scores them again.
+The Windows never-add list, the `fail` rows of the Windows section ([D61](../../../decisions/log.md#d61), [D175](../../../decisions/log.md#d175)), left with Windows on 2026-11-28, and the tag `windows-final` keeps it.
+Its `manual:` rows for what can reach an Arch host stayed: CurseForge's client, the Steam client mods Millennium and SFP, Spicetify, RustDesk, and the games ruled out on Origin or for their anti-cheat, Marvel Rivals, the Riot client, WARDOGS and Delta Force ([D225](../../../decisions/log.md#d225)).
 
 ## Copy it alone
 
@@ -120,11 +120,9 @@ The Windows never-add list is the `fail` rows of the Windows section ([D61](../.
 3. Run `python3 bin/check-register.py --list`: every declared name with its source and verdict, `-` where a row is missing.
 4. Add a row per name until `python3 bin/check-register.py` exits 0.
 
-The Windows half reads `packages/winget/*.txt` and the WinGetPackage units of `windows/build/*/*.winget`; without them it reports zero Windows names and passes.
-
 ## How it is checked
 
-`bin/check.sh` §15 runs `bin/check-register.py` and fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver without a date or past it, a declared name marked `fail`, a Windows twin that disagrees with its Arch row, and a WinGetPackage unit of a rendered Windows build whose package no list names.
+`bin/check.sh` §15 runs `bin/check-register.py` and fails on a declared name without a row, an unknown verdict, a duplicate row, a waiver without a date or past it, a declared name marked `fail`, and a row name with a prefix other than `manual:`.
 It warns on each waiver whose date is 30 days away or less; `python3 bin/check-register.py --today <YYYY-MM-DD>` shows what falls due or lapses by a given day, and `tests/register-waivers.sh` proves the 30 days and the day after against a register of its own.
 `CHECK_ROLLOUT=1 bash bin/check.sh`, run before a machine is rebuilt, turns the `swap` and `pending` warnings into failures.
 The monthly review re-checks every `pass-flag` row and every waiver whose date comes due.

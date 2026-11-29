@@ -3,7 +3,7 @@
 # checks it (bin/check.sh §15); docs/security/software-supply/register.md says how to read a row,
 # how to add one, and lists the waivers and the Origin rulings.
 # Names: the pacman lists, the [dram] install set, Flatpak app IDs, Nix home.packages and
-# programs, and Windows' packages/winget/*.txt (winget:<id>, msstore:<id>, manual:<name>).
+# programs, and manual:<name> for what no list declares (the by-hand section below).
 # Four TAB-separated columns: name, verdict, until (a waiver's re-check date, else -), note.
 # A note gives the evidence: the license; who leads the project and where, as published; how
 # many of the four Community criteria it meets (in Arch's repos or verified on Flathub; two or
@@ -79,7 +79,7 @@ delta	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; it
 dev.vencord.Vesktop	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-3.0-or-later; the Vencord org's lead Vendicated publishes no location (others in England and Vienna); Flathub verified (vencord.dev); Community 4 of 4; the Discord service itself is waived (D6)
 devtools	pass	-	the Arch Linux project (devtools team, Germany); Community 2 of 4 (in Arch's repos, a steward)
 diffoscope	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-3.0-or-later; lead Chris Lamb publishes no location; the Reproducible Builds project, fiscal host Software Freedom Conservancy (US); extra; releases 331 to 333 in 2026-09/10
-diffutils	pass	-	GNU project (FSF steward); core; cmp/diff for the repo's scripts, declared 2026-10-12 so a WSL clone has them (a metal host had them through mkinitcpio)
+diffutils	pass	-	GNU project (FSF steward); core; cmp/diff for the repo's scripts, declared 2026-10-12 rather than left to come with mkinitcpio
 direnv	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; the direnv org (zimbatm, numtide) publishes no location; Community 4 of 4
 distrobox	pass	-	GPL-3.0; Luca Di Maio and team (Italy, SUSE employees); extra
 dkms	pass	-	GPL-2.0-or-later; the dkms project (Dell origin), committers in Switzerland; Community 4 of 4 (v3.4.4 2026-10-05)
@@ -411,14 +411,14 @@ waybar	pass	-	MIT; Alexays (Nantes, France); Community 4 of 4
 wget	pass	-	GPL-3.0-or-later; the GNU project; Community 4 of 4
 wireguard-tools	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-2.0; Jason A. Donenfeld (zx2c4) publishes no location, Edge Security LLC lists the US and France; Community 3 of 4
 wireplumber	pass	-	MIT; WirePlumber (freedesktop.org, Red Hat steward); Community 4 of 4
-wireshark-cli	pass	-	Wireshark (as wireshark-qt): tshark, dumpcap; declared 2026-10-12 so a WSL clone keeps them (a metal host has them as wireshark-qt's dependency)
+wireshark-cli	pass	-	Wireshark (as wireshark-qt): tshark, dumpcap; declared 2026-10-12, so the capture tools stay with the sysadmin role on their own
 wireshark-qt	pass	-	GPL-2.0-only; the Wireshark Foundation (US non-profit); Community 4 of 4
 wl-clip-persist	pass	-	MIT; Linus789 (Germany); Community 2 of 4 (release 2025-09)
 wl-clipboard	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; GPL-3.0-or-later; Sergey Bugaev (bugaevc) publishes no location; Community 2 of 4
 wlogout	fail	-	swapped out 2026-10-10 (D30): Community fail; a rofi power menu instead; re-adding needs a new decision
 wlr-randr	pass	-	MIT; emersion (France) and the Sway org; Community 4 of 4
 woff2-font-awesome	pass	-	OFL / MIT / CC-BY; Fonticons, Inc. (US); Community 3 of 4
-wowup-bin	pass	-	= winget:WowUp.Wowup (D150), on Arch since 2026-11-28 (D217): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; the official Linux AppImage of the plain WowUp build (not WowUp-CF), pinned by its release digest in [dram]; Community 3 of 4 (not in Arch or verified on Flathub: vendored)
+wowup-bin	pass	-	ruled 2026-10-19 (D150) for cabin-win, on Arch since 2026-11-28 (D217): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry is a switch, off here; the official Linux AppImage of the plain WowUp build (not WowUp-CF, Overwolf's ad kit for CurseForge), pinned by its release digest in [dram]; Community 3 of 4 (not in Arch or verified on Flathub: vendored)
 wtype	pass	-	MIT; atx (Prague, Czechia); Community 2 of 4 (last release 2022)
 xdg-desktop-portal-gtk	pass	-	MIT / LGPL; freedesktop.org (Red Hat); Community 4 of 4
 xdg-desktop-portal-hyprland	pass	-	BSD-3-Clause; Hypr Development, lead Vaxry (Poland, by his own account); Community 4 of 4; sponsor the Omacom Foundation (named US funders, HQ unpublished)
@@ -441,112 +441,13 @@ zk	pass	-	GPL-3.0; the zk-org community (leads in Melbourne/Berlin and the Nethe
 zoxide	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; ajeetdsouza publishes no location; Community 3 of 4
 zram-generator	pass	-	MIT; the systemd project; Community 3 of 4
 
-# --- Windows: packages/winget/*.txt (winget:<id>, msstore:<id>, manual:<name>) -------
-# A note that starts "= <name> (Arch)" twins that Arch row: the same verdict and until,
-# kept so by bin/check-register.py. FOSS for the closed Windows apps rests on the waiver
-# for Windows 11 and the closed software tested inside it (signed 2026-10-11, re-check
-# 2027-10-11), where D121 confirms it (open).
-manual:adwaita-cursors	pass	-	= adwaita-cursors (Arch): the same pointer in GNOME's own Windows build (.cur/.ani from adwaita-icon-theme 51.0, the last tag that ships them), pinned by sha256 in install/windows/cursors.pin; common.winget's cursors-machine and pointer-adwaita units; LGPL-3.0 or CC-BY-SA-3.0 US
-manual:archlinux-wsl	pass	-	Arch Linux's official WSL image (gitlab.archlinux.org/archlinux/archlinux-wsl; Arch's base packages, each under its own free license): monthly, reproducible, Sigstore-signed by its CI (issuer gitlab.archlinux.org), which bin/pin-wsl-image.sh verifies before install/windows/wsl-image.pin records the URL and sha256; the wsl role's wsl-distro-present unit (windows/roles/wsl.nix); WSL itself checks only the sha256 in Microsoft's DistributionInfo.json
-manual:battle.net	waiver	2027-10-12	waiver signed 2026-10-12 (D98): FOSS: proprietary launcher; Blizzard (Microsoft), Origin passes; cabin-win; cabin.winget's battle-net unit runs winget's Blizzard.BattleNet with an install location; extended to cabin's Arch 2026-11-28 (D216), same date: dotfiles/.local/bin/battlenet runs it through umu-launcher in the Wine prefix ~/games/battlenet (D218)
-manual:evga-precision-x1	fail	-	removed from Windows 2026-10-12: FOSS: proprietary; a kernel driver at every boot that may block Memory Integrity; debloat.ps1 removes it and its driver; re-adding needs a new decision
-manual:helldivers-2	waiver	2027-10-19	waiver signed 2026-10-19 (D208), its grounds replaced 2026-11-28 (D220): FOSS: a closed game; Origin passes (Arrowhead Game Studios, Sweden; published by Sony Interactive Entertainment); since patch 7.2.0 (2026-10-20) its anti-cheat is Easy Anti-Cheat with Proton support on, not nProtect GameGuard; on cabin's Arch Steam installs it and runs it on Proton, where Easy Anti-Cheat is a Linux library in the game's own process and no kernel driver loads; ruled again if it moves to Easy Anti-Cheat Linux v2 (a root systemd service and eBPF); cabin-win through Steam
-manual:jagex-launcher	waiver	2027-10-10	= jagex-launcher (Arch): extended to Windows 2026-10-12 (D102); the signed installer from jagex.com (cabin.winget's jagex-launcher unit)
-manual:librehardwaremonitor-lib	pass	-	D123: MPL-2.0; the LibreHardwareMonitor project; 0.9.6's library from the release zip, pinned by SHA-256, read by case-display.ps1
-manual:marvel-rivals	fail	-	removed from Windows 2026-10-19 (D151; the waiver D138 of 2026-10-12 lapsed with it): Origin: NetEase Games (China) and FOSS, with its own kernel anti-cheat; re-adding needs a new decision
-manual:nixos-wsl	fail	-	ruled 2026-10-12 (D139): struck; the Arch clone (decisions/0021) covers WSL; Apache-2.0, nix-community; Origin flag: K900, the second human committer of the last 12 months, lists Moscow (nzbr, Dortmund, leads); an option for the later one-flake work (decisions/0018), never installed
-manual:nvidia-app	waiver	2027-10-10	= nvidia-utils (Arch): the NVIDIA App, by hand; extended to Windows 2026-10-12 (D102); the driver comes from Windows Update
-manual:obs-backgroundremoval	pass	-	D93, D122: GPL-3.0; royshil (US), umireon (Tokyo) 184 of 222 commits; 1.4.1 pinned by SHA-256 (winget's 1.1.13 is stale)
-manual:open-remote-ssh	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; jeanp413 publishes no location; from Open VSX; VSCodium's way into the WSL clone (D55; not Open Remote - WSL, stale with an open shell-injection report); cabin.winget's vscodium-open-remote-ssh unit; Arch installs it through modules/dev.nix (codiumRemoteSsh)
-manual:psfzf	pass	-	ruled 2026-10-19 (D168): MIT; Michael Kelley, kelleyma49 (Kirkland, WA, US); 2.7.12 (2026-06-20) from the PowerShell Gallery, pinned by sha256 in install/windows/modules.pin and expanded by look.ps1 (no Gallery call at converge); Ctrl-T, Alt-C and Ctrl-R over fzf, as fzf's bash keys on Arch
-manual:riot-client	fail	-	removed from Windows 2026-10-19 (D149; the waiver D92 of 2026-10-12 lapsed with it): Origin: Riot Games is wholly Tencent's (since 2015-12-16), and FOSS; the Riot Client, League and the Vanguard kernel driver; uninstalled by hand from cabin-win, with Blitz; re-adding needs a new decision
-manual:ubisoft-connect	pass-flag	-	ruled 2026-10-12 (D96): accepted with the Origin flag: Tencent's minority stakes, the Guillemot family controls; FOSS: proprietary, under the Windows 11 waiver (D121, open); its own Ubisoft-signed installer
-manual:wardogs	fail	-	removed from Windows 2026-10-19 (D207): Origin: Elytra, the kernel anti-cheat Steam installs with it (the Elytra Anti-Cheat Framework: a service that stayed up with no game running, a driver while one runs), is signed by Vaiiya Corporate Limited (Sheung Wan, Hong Kong), and FOSS; the game is BULKHEAD's (UK); debloat.ps1 uninstalls Elytra; re-adding needs a new decision
-manual:wch-ch34x-driver	fail	-	D142 (2026-10-12): WCH's CH340/CH341/CH9102 Windows driver (Nanjing Qinheng, China), which Windows Update installs when such a board is plugged in; cabin.winget denies its device ids; on Arch the kernel's ch341 serves them
-msstore:9NCBCSZSJRSB	waiver	2027-10-10	= spotify-launcher (Arch): the Spotify client itself (the Store build); extended to Windows 2026-10-12 (D102)
-winget:AdrienAllard.FileConverter	fail	-	dropped from Windows 2026-10-12 (D106): Community: one maintainer, a tracker barely answered; HandBrake, PowerToys' Image Resizer and the clone's tools instead; re-adding needs a new decision
-winget:akeo.ie.Zadig	pass	-	GPL-3.0-or-later (libwdi); Pete Batard, Akeo Consulting (Ireland), as Rufus; 2.9 2024-06-13 (winget 2.9.788); Community 2 of 4 (one maintainer, an answered tracker); binds WinUSB to the analyzers and programmers thermos hands to the clone through usbipd (D118); a portable exe, nothing to silence
-winget:ajeetdsouza.zoxide	pass-flag	-	= zoxide (Arch): ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; ajeetdsouza publishes no location; Community 3 of 4
-winget:Anki.Anki	pass-flag	-	= anki (Arch)
-winget:AntibodySoftware.WizTree	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; WinDirStat instead; re-adding needs a new decision
-winget:ArduinoSA.CLI	pass	-	= arduino-cli (Arch)
-winget:AutoHotkey.AutoHotkey	fail	-	removed from cabin-win 2026-10-12 (D136): anti-cheat, not the three rules (it passes them: GPL-2.0; AutoHotkey Foundation LLC, Indiana, US): ARC Raiders' anti-cheat FAQ counts "AutoHotkey active" as a detection, and no binds script ever used it; debloat.ps1 uninstalls it; re-adding needs a new decision
-winget:Bruno.Bruno	pass	-	MIT; Anoop M D (India), Anusree P S and contributors; 4.2.1 2026-09-30; Community 4 of 4; collections as files in the repo, no account or cloud; its paid tiers are a closed add-on behind a licence key, not installed; Postman's swap (its fail row); thermos' dev role installs it, cabin-win holds it back
-winget:bootandy.dust	pass	-	= dust (Arch)
-winget:BurntSushi.ripgrep.MSVC	pass	-	= ripgrep (Arch): the MSVC build
-winget:calibre.calibre	pass	-	GPL-3.0; Kovid Goyal (Mumbai, India), 2,151 of 2,761 commits
-winget:CrystalDewWorld.CrystalDiskInfo	pass	-	MIT; Crystal Dew World (Noriyuki Miyazaki, Sapporo, Japan), one maintainer; 9.9.3 2026-10-11; Community 2 of 4 (a release in the year, an answered tracker); the plain edition (the Shizuku, Kurei Kei and Aoi editions carry a bundled offer and are not it); its resident tray mode stays off; smartmontools' twin for SMART on the SATA and NVMe disks
-winget:DigitalScholar.Zotero	pass	-	AGPL-3.0-only; the Corporation for Digital Scholarship (Falls Church, Virginia, US), a steward org; lead dstillman publishes no location; 10.0.6 2026-10-07; Community 4 of 4; its update checks (app, translators, styles) are switchable; the college role on Windows first, Arch's [dram] package to follow
-winget:dorssel.usbipd-win	pending	-	D118 (open): GPL-3.0; Frans van Dorsselaer (Netherlands); Community 1 to 2 of 4 (last release 2025-10-11): a waiver to 2027-10-12 if usbip is used
-winget:ElectronicArts.EADesktop	waiver	2027-10-12	waiver signed 2026-10-12 (D97): FOSS: proprietary (the EA app and EA Javelin); Origin passes (PIF, Silver Lake, Affinity since 2026-08-04); cabin-win
-winget:emoacht.Monitorian	pass	-	MIT; emoacht (Tokyo, Japan), one maintainer; 4.16.2 2026-10-12; Community 2 of 4 (a release in the year, an answered tracker); no telemetry; its start at sign-in is its own opt-in switch (autostart.ps1 allows the Run entry); brightnessctl's twin for the external monitors (DDC/CI); Twinkle Tray phones home by default and was not taken
-winget:EpicGames.EpicGamesLauncher	pass-flag	-	ruled 2026-10-12 (D94): accepted with the Origin flag: Tencent holds about 28 %, without control (Tim Sweeney holds the majority); FOSS: proprietary, under the Windows 11 waiver (D121, open); Heroic optional
-winget:eza-community.eza	pass	-	= eza (Arch): the x86_64-pc-windows-gnu build of its release
-winget:Git.Git	fail	-	not installed (2026-10-12, D58, D108): Origin flag: Git for Windows carries mingw-w64, whose committer of record is documented in China; git lives only in the WSL clone; re-adding needs a new decision
-winget:glzr-io.glazewm	pending	-	held 2026-10-12 (D131): GPL-3.0; glzr.io (Singapore; lead lars-berger publishes no location); 3.10.1 2026-03-21; security: its IPC on 127.0.0.1:6123 takes commands, shell-exec among them, from any WebSocket client with no Origin check; not installed until upstream's fix lands (glzr-io/glazewm#1443, open), then a test beside the anti-cheats; the masthead is built without it
-winget:glzr-io.zebar	pass	-	ruled 2026-10-12 (the masthead, D130): GPL-3.0; glzr.io (Glzr Software Pte. Ltd.), an org documented in Singapore; Community 2 of 4 (v3.3.1 2026-03-16, a steward org); reviewed: WebView2 widgets, nothing injected; its asset server (127.0.0.1:6124) serves only token-gated widget files; its tray is a spy window of Shell_TrayWnd's class (test it beside anti-cheat); the network only from its own settings window's marketplace (api.glzr.io), when opened; pinned 3.3.1 (common.winget)
-winget:GNU.Octave	pass	-	= octave (Arch)
-winget:HulubuluSoftware.AdvancedRenamer	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; PowerToys' PowerRename instead; re-adding needs a new decision
-winget:HypixelStudios.Hytale	waiver	2027-10-12	waiver signed 2026-10-12 (D99): FOSS: proprietary launcher; Origin passes (Hypixel Studios, Canada, its own again since 2025-11-17); cabin-win; extended to cabin's Arch 2026-11-28 (D219), same date: dotfiles/.local/bin/hytale installs Hypixel's Flatpak bundle com.hypixel.HytaleLauncher, not on Flathub, pinned by version and sha256, into the system installation; its runtime, Flathub's org.gnome.Platform 49 (GNOME Foundation, US), passes
-winget:JGraph.Draw	pass	-	= drawio-desktop (Arch)
-winget:junegunn.fzf	pass-flag	-	= fzf (Arch): ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; sole lead junegunn publishes no location; Community 3 of 4
-winget:KiCad.KiCad	pass-flag	-	ruled 2026-10-12 (D139): accepted with the Origin flag, re-check 2027-10-12, as kicad (Arch), before college.txt was installed (cabin.winget's kicad unit)
-winget:LibreWolf.LibreWolf	pass-flag	-	= librewolf (Arch)
-winget:LocalSend.LocalSend	pass	-	= org.localsend.localsend_app (Arch): the Flatpak there
-winget:MediaArea.MediaInfo.GUI	pass-flag	-	= mediainfo (Arch): the GUI build (MediaArea.MediaInfo is the CLI); BSD-2-Clause; 26.10 2026-10-06
-winget:Microsoft.PowerShell	pass	-	MIT; Microsoft (US); PowerShell 7
-winget:Microsoft.PowerToys	pass	-	MIT; Microsoft (US); PowerRename replaced Advanced Renamer (D61)
-winget:Microsoft.WSL	pass	-	MIT; Microsoft (US); github.com/microsoft/WSL, open source since 2025-05-19; from GitHub through winget, not the Store (SignatureKind Developer); version pinned in windows/packages.nix, a bump there is the update; CVE-2025-53788 (an elevation of privilege, fixed in 2.5.10)
-winget:Mozilla.Thunderbird	pass	-	= thunderbird (Arch)
-winget:Mumble.Mumble.Client	pass	-	D45, D122: BSD-3-Clause; davidebeatrici (Italy); the chat role, every build
-winget:namazso.PawnIO	pass-flag	-	ruled 2026-10-12 (D124): accepted with the flag: the kernel driver LibreHardwareMonitor needs for the CPU temperature; FOSS unclear (GPL-2.0-or-later source, a signed build without a license file); Origin unclear (maintainer: "Europe"); Community 1 to 2 of 4
-winget:nomacs.nomacs	pass	-	GPL-3.0; publisher TU Wien; replaced JPEGView (D61)
-winget:Notepad++.Notepad++	pass	-	GPL-3.0; Don Ho (Paris); the 2025 update hijack was fixed in 8.8.9 and 8.9.2
-winget:Nvidia.GeForceNow	fail	-	dropped 2026-10-12 (D100): FOSS: proprietary, and no need: the 3080 Ti plays locally; debloat.ps1 removes it; re-adding needs a new decision
-winget:OBSProject.OBSStudio	pass	-	= obs-studio (Arch): its virtual camera replaced XSplit VCam (D93)
-winget:OpenVPNTechnologies.OpenVPN	pass	-	GPL-2.0; OpenVPN Inc.'s community client (openvpn-gui); leads in Karlsruhe, Canada, Munich and Oulu; replaced OpenVPN Connect (D61)
-winget:OpenVPNTechnologies.OpenVPNConnect	fail	-	swapped out on Windows 2026-10-12 (D61): FOSS: proprietary; OpenVPNTechnologies.OpenVPN (the community client) instead; re-adding needs a new decision
-winget:PDFArranger.PDFArranger	pass-flag	-	= pdfarranger (Arch)
-winget:Playnite.Playnite	pass	-	MIT; Josef Nemec (Czech Republic), one maintainer, no steward; 10.58 2026-09-10 (10.62 upstream); Community 2 of 4 (a release in the year, an answered tracker); its library plugins (Steam, Battle.net, Epic, Ubisoft, EA, GOG) use the stores' own sessions; no telemetry, an add-on database check at launch, nothing at sign-in; a trial on cabin-win
-winget:PrismLauncher.PrismLauncher	pass	-	= prismlauncher (Arch)
-winget:sharkdp.bat	pass	-	= bat (Arch): winget installs the VC++ runtime it needs
-winget:sharkdp.fd	pass	-	= fd (Arch)
-winget:Proton.ProtonMailBridge	pass	-	= protonmail-bridge (Arch)
-winget:Proton.ProtonPass	pass	-	= proton-pass-bin (Arch)
-winget:Proton.ProtonPass.CLI	pass	-	= proton-pass-cli (Arch)
-winget:PuTTY.PuTTY	pass	-	MIT; Simon Tatham and others (UK); serial consoles
-winget:Qalculate.Qalculate	pass	-	= libqalculate (Arch): Qalculate! (Hanna Knutsson, Gothenburg)
-winget:qBittorrent.qBittorrent	fail	-	swapped out on Windows 2026-10-12 (D104): Origin unclear: a lead with no location and only a yandex.ru address; Transmission instead; re-adding needs a new decision
-winget:QPDF.QPDF	pass	-	= qpdf (Arch)
-winget:restic.restic	pass	-	BSD-2-Clause; Michael Eischer (Erlangen) and Alexander Neumann (Aachen), Germany; 0.19.1 2026-07-05; Community 4 of 4; Windows' backup tool (borg has no Windows build): VSS snapshots with --use-fs-snapshot, a REST or sftp target on the NAS later; by hand to eva until then (decisions/0014); borg's twin for the Windows PCs
-winget:Rufus.Rufus	pass	-	GPL-3.0; Pete Batard (Ireland)
-winget:RuneLite.RuneLite	pass-flag	-	ruled 2026-10-12 (D103): accepted with the Origin flag; BSD-2-Clause; leads Adam- and abextm publish no location
-winget:Sigrok.PulseView	pass	-	= pulseview (Arch): the 0.4.2 installer (2020-03-31), the last release; sigrok's nightlies (Sigrok.PulseView.Nightly) are current but cannot be pinned; GPL-3.0-or-later
-winget:simonmichael.hledger	pass	-	= hledger (Arch)
-winget:SplitmediaLabs.VCam	fail	-	swapped out on Windows 2026-10-12 (D93): Origin: SplitmediaLabs Limited, Hong Kong, and FOSS; OBS's virtual camera and obs-backgroundremoval instead; re-adding needs a new decision
-winget:squidowl.halloy	pass	-	D45, D122: GPL-3.0; leads in Denmark, Genoa, Seattle and Vancouver (the top committer publishes no location); the chat role, every build
-winget:Starship.Starship	pass	-	= starship (Arch): the prompt (common.winget)
-winget:SumatraPDF.SumatraPDF	pass	-	GPL-3.0; Krzysztof Kowalczyk, kjk (Kraków, Poland)
-winget:sylikc.JPEGView	fail	-	swapped out on Windows 2026-10-12 (D61): Community: no commit since 2024-08, no release since 2023-10; nomacs instead; re-adding needs a new decision
-winget:TeamSpeakSystems.TeamSpeakClient	waiver	2027-10-12	waiver signed 2026-10-12 (D46): FOSS: proprietary client; TeamSpeak Systems (Chula Vista, US; Krün, Germany); the chat role, every build
-winget:TheDocumentFoundation.LibreOffice	pass-flag	-	ruled 2026-10-12 (D139): accepted with the Origin flag, re-check 2027-10-12, as libreoffice-still (Arch); winget has one channel (the newer line); ruled before office.txt was installed (cabin.winget's libreoffice unit)
-winget:Transmission.Transmission	pass-flag	-	ruled 2026-10-12 (D104): accepted with the Origin flag; GPL-2.0/3.0; top committer tearfur publishes no location (ckerr: New Orleans); replaced qBittorrent
-winget:Typst.Typst	pass	-	= typst (Arch)
-winget:Valve.Steam	waiver	2027-10-10	= steam (Arch): extended to Windows 2026-10-12 (D102); never starts at sign-in (D51)
-winget:Vencord.Vesktop	pass-flag	-	= dev.vencord.Vesktop (Arch): the Flatpak there; the Discord service is waived (D6)
-winget:VideoLAN.VLC	pass-flag	-	ruled 2026-10-12 (D105): accepted with the Origin flag; GPL-2.0-or-later; VideoLAN (France); one 12-month lead lists Hong Kong (the SageMath precedent)
-winget:VSCodium.VSCodium	pass-flag	-	= vscodium-bin (Arch): with Open Remote - SSH into the clone (D55)
-winget:WerWolv.ImHex	pass	-	= imhex-bin (Arch): the MSI from its GitHub release; 1.38.1 2025-12-21; thermos' re-lab list
-winget:WinDirStat.WinDirStat	pass	-	GPL-3.0; Bryan Berns (Clifton Park, NY) and harryytm (Southampton, UK); replaced WizTree (D61)
-winget:WinSCP.WinSCP	pass	-	GPL-3.0-or-later; Martin Prikryl (Prague, Czechia), one maintainer; 6.7 2026-10-14; Community 2 of 4 (a release in the year, an answered tracker); no bundled offers since 5.5.5; its update check and usage statistics are switched off (look.ps1); the twin of Thunar's sftp mounts
-winget:WinsiderSS.SystemInformer	pass	-	MIT; Winsider Seminars & Solutions (Canada), lead dmex (Australia); for Sysinternals' Process Explorer and TCPView (D111)
-winget:WireGuard.WireGuard	pass-flag	-	= wireguard-tools (Arch)
-winget:WiresharkFoundation.Wireshark	pass	-	= wireshark-qt (Arch): without Npcap (D110)
-winget:WowUp.Wowup	pass	-	ruled 2026-10-19 (D150): GPL-3.0; WowUp LLC (Missouri, US), lead jliddev; add-ons from Wago Addons, WoWInterface, GitHub and tukui.org; telemetry is a switch, off here; the WowUp.CF build (Overwolf's ad kit for CurseForge) is not it; winget list shows the installed app as WowUp.Wowup.Beta, since only the Beta manifest names the installer's product code (the release build is this id)
-winget:x64dbg.x64dbg	pass	-	GPL-3.0; leads 3rdit (England) and Duncan Ogilvie (Poland)
-winget:Xournal++.Xournal++	pass-flag	-	= xournalpp (Arch)
-winget:Yubico.YubiKeyManagerCLI	pass	-	= yubikey-manager (Arch): ykman
-winget:Zettlr.Zettlr	pass	-	= zettlr (Arch): the git Markdown vault (Obsidian's swap, D5)
+# --- by hand: what no list declares (manual:<name>) -----------------------
+# A launcher a script installs, a game through Steam, an editor extension: bin/check-register.py
+# counts their verdicts and waiver dates and wants no list to declare them.
+manual:battle.net	waiver	2027-10-12	waiver signed 2026-10-12 (D98) for cabin-win, extended to cabin's Arch 2026-11-28 (D216) with the same date, which it kept when Windows left cabin that day (D222): FOSS: proprietary launcher; Blizzard (Microsoft), Origin passes; dotfiles/.local/bin/battlenet runs it through umu-launcher in the Wine prefix ~/games/battlenet (D218)
+manual:helldivers-2	waiver	2027-10-19	waiver signed 2026-10-19 (D208), its grounds replaced 2026-11-28 (D220): FOSS: a closed game; Origin passes (Arrowhead Game Studios, Sweden; published by Sony Interactive Entertainment); since patch 7.2.0 (2026-10-20) its anti-cheat is Easy Anti-Cheat with Proton support on, not nProtect GameGuard; on cabin's Arch Steam installs it and runs it on Proton, where Easy Anti-Cheat is a Linux library in the game's own process and no kernel driver loads; ruled again if it moves to Easy Anti-Cheat Linux v2 (a root systemd service and eBPF)
+manual:hytale	waiver	2027-10-12	waiver signed 2026-10-12 (D99) for cabin-win as winget:HypixelStudios.Hytale, extended to cabin's Arch 2026-11-28 (D219) with the same date, and carried by this row since Windows left cabin that day (D225): FOSS: proprietary launcher; Origin passes (Hypixel Studios, Canada, its own again since 2025-11-17); dotfiles/.local/bin/hytale installs Hypixel's Flatpak bundle com.hypixel.HytaleLauncher, not on Flathub, pinned by version and sha256, into the system installation; its runtime, Flathub's org.gnome.Platform 49 (GNOME Foundation, US), passes
+manual:open-remote-ssh	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; MIT; jeanp413 publishes no location; from Open VSX; VSCodium's editing on another host over SSH; the dev role installs it through modules/dev.nix (codiumRemoteSsh)
 
 # --- forbidden: never install (verdict fail) ------------------------------
 affine-bin	fail	-	Origin: its top committer lists Guangzhou; the operating company is in Hangzhou, funded by Chinese venture firms
@@ -561,21 +462,15 @@ libretro-picodrive	fail	-	FOSS: non-commercial license; Arch's metadata mislabel
 libretro-snes9x	fail	-	FOSS: non-commercial license; libretro-bsnes instead
 logseq-desktop-bin	fail	-	Origin unclear, leaning fail (no first-party location; one third party puts the CEO in Hangzhou); maintenance-only, the DB version in beta; not ruled in
 lsp-plugins	fail	-	Origin: its sole lead self-reported St Petersburg, Russia, and announces releases in Russian
-manual:delta-force	fail	-	Origin: TiMi Studio Group, a Tencent subsidiary (Shenzhen) (D61); it was in the old drive's Downloads
-manual:explorerblurmica	fail	-	Origin: Maplespe's, as winget:Maplespe.DWMBlurGlass (Bilibili, winmoes.com with a Henan ICP filing); glass in Explorer, against the house look; not in winget
-manual:iunity	fail	-	FOSS: Antec's proprietary iUnity (a driver, a firmware updater, a service; Origin passes: Taipei) -> case-display.ps1 (D123); debloat.ps1 removes it
-manual:jwno	fail	-	Origin: its author (agent-kilo) lists Guangzhou; MIT; not in winget; GlazeWM is the tiling candidate
 manual:curseforge	fail	-	D150 (2026-10-19): CurseForge's client is Overwolf's (closed, ad-funded, an injecting overlay); WoW add-ons come through WowUp instead
+manual:delta-force	fail	-	Origin: TiMi Studio Group, a Tencent subsidiary (Shenzhen) (D61); it was in the old drive's Downloads
+manual:marvel-rivals	fail	-	removed from Windows 2026-10-19 (D151; the waiver D138 of 2026-10-12 lapsed with it): Origin: NetEase Games (China) and FOSS, with its own kernel anti-cheat; re-adding needs a new decision
 manual:millennium	fail	-	security and terms: inline hooks in steam.exe and libcef next to EAC and Vanguard (its maintainer: EAC watches the Steam client for hooks); the Steam Subscriber Agreement section 4.B; Steam stays unthemed
-manual:npcap	fail	-	FOSS: its own EULA, which the nmap waiver does not cover; not installed (2026-10-12, D110): capture with etwdump, pktmon, sshdump, or on Arch
-manual:rustdesk	fail	-	dropped 2026-10-19 (D175): AGPL-3.0; Purslane Tech Pte. Ltd. (Singapore), two of its three leads publish no location, Origin unresolved; its winget package was removed 2026-03-25 at the publisher's request after a Defender flag; RDP over WireGuard instead
-manual:scoop	fail	-	Origin: lead committers based in China (D61); winget is the engine
+manual:riot-client	fail	-	removed from Windows 2026-10-19 (D149; the waiver D92 of 2026-10-12 lapsed with it): Origin: Riot Games is wholly Tencent's (since 2015-12-16), and FOSS; the Riot Client, League and the Vanguard kernel driver; uninstalled by hand from cabin-win, with Blitz; re-adding needs a new decision
+manual:rustdesk	fail	-	dropped 2026-10-19 (D175): AGPL-3.0; Purslane Tech Pte. Ltd. (Singapore), two of its three leads publish no location, Origin unresolved; its winget package was removed 2026-03-25 at the publisher's request after a Defender flag
 manual:sfp	fail	-	security: restarts Steam with an open CEF debugger (-devtools-port 8080) any local process can drive, which Steam-hijacking malware abused in 2026-05
-manual:spicetify	fail	-	terms and fit: Spotify's guidelines forbid modifying the client (a suspension clause); it wants the spotify.com build, not the Store build cabin-win runs; its top committer publishes no location
-manual:ultrauxthemepatcher	fail	-	FOSS and security: proprietary freeware that patches uxtheme.dll (D61)
-msstore:9MTFTXSJ9M7F	fail	-	RoundedTB: Community: archived 2023-10-16, last release 3.1 on 2021-11-14
-msstore:9P1741LKHQS9	fail	-	FancyWM: FOSS: PolyForm Perimeter 1.0.1, not OSI
-msstore:9PM860492SZD	fail	-	ruled 2026-10-19 (D175): Microsoft PC Manager: Origin: developed by Microsoft's China team (its zh-cn terms are the primary page); a tweak suite besides, whose runs no converge test sees (D134's class)
+manual:spicetify	fail	-	terms: Spotify's guidelines forbid modifying the client (a suspension clause); its top committer publishes no location
+manual:wardogs	fail	-	removed from Windows 2026-10-19 (D207): Origin: Elytra, the kernel anti-cheat Steam installs with it (the Elytra Anti-Cheat Framework: a service that stayed up with no game running, a driver while one runs), is signed by Vaiiya Corporate Limited (Sheung Wan, Hong Kong), and FOSS; the game is BULKHEAD's (UK); debloat.ps1 uninstalls Elytra; re-adding needs a new decision
 onlyoffice-bin	fail	-	Origin: Russian origins and a Shanghai office (HQ Riga under a Singapore holding; reported Russian development); LibreOffice instead
 rizin	fail	-	Origin: a code owner lists Shanghai; replaced by radare2 (D21)
 rz-cutter	fail	-	Origin: release manager lists Shanghai; replaced by radare2 (D21)
@@ -583,57 +478,12 @@ showmethekey	fail	-	Origin: its author lists Beijing (his profile and his own si
 snes9x	fail	-	FOSS: non-commercial license; libretro-bsnes instead
 snes9x-gtk	fail	-	FOSS: non-commercial license; libretro-bsnes instead
 srain	fail	-	Origin: its author lists China (github.com/SilverRainZ), AUR only (D61)
-winget:7zip.7zip	fail	-	= 7zip (Arch): Explorer reads 7z, rar and tar through libarchive
-winget:AIMP.AIMP	fail	-	Origin and FOSS: Artem Izmaylov, a Russian developer (Wikipedia); proprietary; VLC plays music
-winget:aristocratos.btop4win	fail	-	ruled 2026-10-19 (D168): Community: its last release (1.0.5, 2025-10-12) is past the 12-month window on 2026-10-19 (Apache-2.0; aristocratos, Sweden); btop runs in the WSL clone, Task Manager and Get-Process cover the rest
-winget:Audacity.Audacity	fail	-	= audacity (Arch): Muse Group
-winget:ChuyuTeam.DISM++	fail	-	Origin: the Chuyu Team org and its top contributor list Beijing
-winget:DEVCOM.JetBrainsMonoNerdFont	fail	-	Community: a stale third-party repackage; install/windows/fonts.pin pins Nerd Fonts upstream (D61)
-winget:Flow-Launcher.Flow-Launcher	fail	-	Origin: its 12-month commit leader (Jack251970) lists China on GitHub; PowerToys' Command Palette launches
-winget:Foxit.FoxitReader	fail	-	Origin and FOSS: Fujian Foxit Software Development Joint Stock Co., Fuzhou (SSE 688095); proprietary; SumatraPDF reads PDFs
-winget:gerardog.gsudo	fail	-	not needed (2026-10-19, D170): the inbox Sudo for Windows of 24H2 and later gives sudo in its forceNewWindow mode (the unit sudo-inbox); MIT, Gerardo Grignoli (Buenos Aires); re-adding needs a new decision
-winget:Giorgiotani.Peazip	fail	-	Origin and FOSS: bundles 7-Zip's (author documented as Russian) and unRAR's binaries (D61)
-winget:GlavSoft.TightVNC	fail	-	Origin: GlavSoft started at Tomsk Polytechnic University, Russia (D61); RDP over WireGuard instead
-winget:Guru3D.Afterburner	fail	-	Origin: its developer, Alexey Nicolaychuk, is based in Russia (D61); PresentMon or Steam's overlay instead
-winget:Guru3D.RTSS	fail	-	Origin: as Guru3D.Afterburner (D61)
-winget:HexChat.HexChat	fail	-	= hexchat (Arch)
-winget:Insecure.Nmap	fail	-	FOSS: the Windows installer bundles Npcap, whose own EULA the nmap waiver does not cover (D110); nmap runs in the WSL clone, raw scans from Arch
-winget:JackieLiu.NotepadsApp	fail	-	ruled 2026-10-19 (D175): Origin: its author (0x7c13) lists Hangzhou; MIT; dormant since 2025-03; Store telemetry with no switch; Notepad++ is the editor
-winget:JanDeDobbeleer.OhMyPosh	fail	-	the prompt is starship on Windows as on Arch (D86); a second prompt engine buys nothing
-winget:LGUG2Z.komorebi	fail	-	FOSS: the Komorebi License 2.0.0 (a PolyForm Strict fork: source-available, personal and non-commercial use only) is not OSI; MIT until 2024-04; its bar too; FancyZones snaps windows
-winget:LGUG2Z.whkd	fail	-	FOSS: komorebi's hotkey daemon, under the same Komorebi License
-winget:M2Team.NanaZip	fail	-	Origin: its lead (MouriNaruto) is a Tencent employee in China by his own résumé (D61)
-winget:Maplespe.DWMBlurGlass	fail	-	Origin: distributed through Bilibili and winmoes.com (a Henan ICP filing); security: patches DWM (MinHook, Microsoft's symbols); glass, against the house look
-winget:memstechtips.Winhance	fail	-	FOSS: PolyForm Shield 1.0.0, a non-compete license, not OSI; a tweak suite besides, whose runs no converge test sees
-winget:MPC-BE.MPC-BE	fail	-	Origin: its maintainer (Aleksoid1978) lists the Russian Federation on GitHub; VLC is the player
-winget:namazso.SecureUXTheme	fail	-	security and Community: loads into winlogon through IFEO VerifierDlls (D61)
-winget:Nilesoft.Shell	fail	-	Community and security: dormant (winget's 1.9.18 of 2024-11 is the last build), hooks Explorer and any third-party process that loads it, reported broken on 26300
-winget:Obsidian.Obsidian	fail	-	= obsidian (Arch): proprietary; Zettlr and the git vault on Windows too
-winget:ONLYOFFICE.DesktopEditors	fail	-	= onlyoffice-bin (Arch); LibreOffice for documents
-winget:Open-Shell.Open-Shell-Menu	fail	-	loads into Explorer and the file dialogs (D87's class); a Windows 7 menu, foreign to Letterpress; Origin unclear (lead ge0rdi, no location)
-winget:Postman.Postman	fail	-	FOSS: proprietary; thermos swaps it for Bruno or Hoppscotch when it is rebuilt
-winget:RamenSoftware.Windhawk	fail	-	D133 (2026-10-12, D87 sharpened): its engine injects into every process by default (a remote thread and a CreateProcessInternalW hook); Vanguard reports critical errors until it is disabled (#926), Vanguard's own vgc.exe left off its exclusions until the 2.0 alpha, an unproven League ban (#495); Origin unclear (m417z, no published location); re-adding needs a ruling and an inclusion-only trial
-winget:REALiX.HWiNFO	fail	-	ruled 2026-10-19 (D175): FOSS: closed freeware, with a kernel driver (HWiNFO64A.sys) at run time; REALiX s.r.o. (Malacky, Slovakia) passes Origin; LibreHardwareMonitor's library serves the case panel
-winget:Rem0o.FanControl	fail	-	ruled 2026-10-19 (D175): FOSS: closed since its sources went private (the Fan Control License Agreement); Remi Mercier Software Inc publishes no location; fan curves stay in the firmware
-winget:rocksdanister.LivelyWallpaper	fail	-	Community 1 of 4 (one committer, no release since 2025-09-18); a still wallpaper needs no engine
-winget:Seelen.SeelenUI	fail	-	injects sluhk.dll into Explorer through SetWindowsHookEx (D87's class); EAC games refused to start beside it (#1191); a whole replacement shell
-winget:Spicetify.Spicetify	fail	-	as manual:spicetify: Spotify's guidelines, the Store build
-winget:StartIsBack.StartAllBack	fail	-	FOSS and Origin: proprietary, strong Russian ties (signed by Stanislav Zinukhov, sold in rubles) (D61)
-winget:Stellarium.Stellarium	fail	-	ruled 2026-10-19 (D175): Origin: its maintainer of record, Alexander Wolf (354 of the year's commits), lists Barnaul, Russia (Altai State Pedagogical University); GPL-2.0; no swap needed
-winget:sxyazi.yazi	fail	-	not on Windows (2026-10-19, D168): its only recommended file-type path is Git for Windows' file.exe (D108); its lead publishes no location (pass-flag on Arch, D13); yazi runs in the WSL clone
-winget:TeamSophia.SophiaScript	fail	-	Origin: the team is documented in Russia (its Habr post of 2022-08-19; Russia-only features); a tweak suite that switches off what anti-cheats and the converge rely on
-winget:TechPowerUp.GPU-Z	fail	-	ruled 2026-10-19 (D175): FOSS: closed freeware with a kernel driver (GPU-Z.sys, CVE-2019-7245); TechPowerUp LLC (Spokane, US) passes Origin; the NVIDIA App shows the card
-winget:valinet.ExplorerPatcher	fail	-	Community and security: unsigned, flagged by Defender in 2024 and 2026; patches Explorer and its hosts through the DLL search order, optionally every Open/Save dialog; BattlEye blocked its DLL (2023-25); breaks on updates (#5182, 2026-09); two maintainers now, Satrio leading (D61)
-winget:Ventoy.Ventoy	fail	-	Origin: its author (ventoy, longpanda) lists China and Shanghai on GitHub; Rufus writes boot sticks
-winget:voidtools.Everything	fail	-	ruled 2026-10-19 (D175): FOSS: binary only; its License.txt is MIT text (David Carpenter, 2018) but no source is published; voidtools PTY LTD (Australia) passes Origin; Command Palette's file search and Explorer's index instead
-winget:winaero.tweaker	fail	-	FOSS and Origin: closed freeware; Wikipedia (uncited) calls its author a Russian software developer, in Penza
 wps-office	fail	-	Origin: Kingsoft, China
 snap-pac	fail	-	Community: no release since 2021; replaced 2026-10-11 by system/pacman-hooks/*dram-snap*, which also number the boot entries: two would double every snapshot
 dosfstools	pass	-	GPL-3.0; dosfstools on GitHub (Andreas Bombe, Pali Rohár; Germany/Slovakia); core; mkfs.fat/fsck.fat for the ESP
 edk2-ovmf	pass	-	BSD-2-Clause-Patent; TianoCore edk2 (Intel, Arm, Red Hat, Microsoft maintainers); extra; UEFI + Secure Boot firmware for VMs
-mtools	pass	-	GPL-3.0; GNU mtools (Alain Knaff, Luxembourg); extra; FAT images without root (tests/windows-vm.sh)
 qemu-base	pass	-	GPL-2.0 and others; QEMU, a Software Freedom Conservancy member project (US); extra; the headless x86 system emulator for VMs on /data/vm
-swtpm	pass	-	BSD-3-Clause; Stefan Berger (IBM, US); extra; the software TPM 2.0 Windows 11 VMs need
+swtpm	pass	-	BSD-3-Clause; Stefan Berger (IBM, US); extra; a software TPM 2.0 for the VMs on /data/vm
 refind	pass	-	GPL-3.0 (+ BSD, CC-BY-SA icons); Roderick W. Smith (US); extra 0.14.2; the themed boot menu in front of the UKIs, signed by sbctl
 alsa-utils	pass	-	GPL-2.0; the ALSA project; extra; alsamixer/amixer/aplay
 cups	pass	-	Apache-2.0; OpenPrinting (Linux Foundation); extra; printing, driverless IPP Everywhere
@@ -648,4 +498,3 @@ wine	pass	-	LGPL-2.1; WineHQ (CodeWeavers, US); multilib; Windows programs outsi
 wine-gecko	pass	-	MPL-2.0; WineHQ; multilib; HTML rendering for Wine
 wine-mono	pass	-	MIT/various; WineHQ; extra; .NET for Wine
 winetricks	pass	-	LGPL-2.1; the winetricks community; multilib; Wine helper for runtimes
-winget:Zoom.Zoom	fail	-	ruled 2026-10-19 (D175): FOSS: proprietary; Origin flag: Zoom's own FY2026 10-K puts a significant portion of its research and development organization in China; the browser client joins a meeting without the app (a course that mandates it: a per-term waiver, D6)

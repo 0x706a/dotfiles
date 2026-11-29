@@ -36,12 +36,11 @@ bad() {
 }
 expect_eq() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "want '$3', got '$2'"; fi; }
 
-# --- a tree: five Arch names and one Windows name, four waivers on three dates ---------
+# --- a tree: five listed names and one by hand, five waivers on three dates ---------------
 R="$T/repo"
-mkdir -p "$R/bin" "$R/packages/roles" "$R/packages/winget" "$R/pkgbuilds" "$R/modules"
+mkdir -p "$R/bin" "$R/packages/roles" "$R/pkgbuilds" "$R/modules"
 cp "$ROOT/bin/check-register.py" "$R/bin/"
 printf '%s\n' alpha bravo charlie delta echo >"$R/packages/base.txt"
-printf 'winget:Example.App\n' >"$R/packages/winget/base.txt"
 : >"$R/pkgbuilds/manifest.txt"
 : >"$R/pkgbuilds/BUILD-ONLY"
 : >"$R/packages/ghidra-extensions.tsv"
@@ -51,7 +50,7 @@ printf 'winget:Example.App\n' >"$R/packages/winget/base.txt"
   printf 'charlie\twaiver\t2027-10-12\ta test waiver\n'
   printf 'delta\twaiver\t2027-12-01\ta test waiver\n'
   printf 'echo\twaiver\t2027-10-10\ta test waiver\n'
-  printf 'winget:Example.App\twaiver\t2027-10-10\ta test waiver\n'
+  printf 'manual:example\twaiver\t2027-10-10\ta test waiver for what no list declares\n'
 } >"$R/packages/register.tsv"
 
 # run <day>: the checker's output as of <day> in $T/out, its exit status in RC
@@ -61,25 +60,22 @@ run() {
 }
 # the WARN line about waivers falling due ("" when none), and the expired waivers' names
 due() { grep -E '^WARN [0-9]+ waiver\(s\) fall due' "$T/out" | sed 's/ Each fails.*//'; }
-wdue() { grep -E '^WARN Windows: [0-9]+ waiver\(s\) fall due' "$T/out" | sed 's/ Each fails.*//'; }
 expired() { sed -n 's/^FAIL waiver for \([^ ]*\) expired .*/\1/p' "$T/out" | tr '\n' ' ' | sed 's/ $//'; }
 
 run 2027-09-09
-expect_eq "31 days before: no waiver falls due" "$(due)$(wdue)" ""
+expect_eq "31 days before: no waiver falls due" "$(due)" ""
 expect_eq "31 days before: exit 0" "$RC" 0
 run 2027-09-10
-expect_eq "30 days before: bravo and echo warn, with their date" "$(due)" \
-  "WARN 2 waiver(s) fall due within 30 days — 2027-10-10 (in 30 days): bravo echo."
-expect_eq "30 days before: the Windows waiver warns on its own line" "$(wdue)" \
-  "WARN Windows: 1 waiver(s) fall due within 30 days — 2027-10-10 (in 30 days): winget:Example.App."
+expect_eq "30 days before: bravo, echo and the by-hand waiver warn, with their date" "$(due)" \
+  "WARN 3 waiver(s) fall due within 30 days — 2027-10-10 (in 30 days): bravo echo manual:example."
 expect_eq "30 days before: a warning, not a failure (exit 0)" "$RC" 0
 run 2027-10-10
 expect_eq "on the date: still in date, listed by date" "$(due)" \
-  "WARN 3 waiver(s) fall due within 30 days — 2027-10-10 (today): bravo echo; 2027-10-12 (in 2 days): charlie."
+  "WARN 4 waiver(s) fall due within 30 days — 2027-10-10 (today): bravo echo manual:example; 2027-10-12 (in 2 days): charlie."
 expect_eq "on the date: nothing expired" "$(expired)" ""
 expect_eq "on the date: exit 0" "$RC" 0
 run 2027-10-11
-expect_eq "the day after: bravo, echo and the Windows waiver fail" "$(expired)" "bravo echo winget:Example.App"
+expect_eq "the day after: bravo, echo and the by-hand waiver fail" "$(expired)" "bravo echo manual:example"
 expect_eq "the day after: charlie still only warns" "$(due)" \
   "WARN 1 waiver(s) fall due within 30 days — 2027-10-12 (in 1 day): charlie."
 expect_eq "the day after: exit 1" "$RC" 1
@@ -88,6 +84,9 @@ expect_eq "delta, 30 days ahead, warns as the others fail" "$(due)" \
   "WARN 1 waiver(s) fall due within 30 days — 2027-12-01 (in 30 days): delta."
 python3 -I "$R/bin/check-register.py" --today 2027-13-01 >/dev/null 2>&1
 expect_eq "--today with no date in it: exit 2" "$?" 2
+printf 'winget:Example.App\tpass\t-\ta prefix of no list here\n' >>"$R/packages/register.tsv"
+run 2027-09-09
+expect_eq "a name with another prefix than manual: fails" "$RC" 1
 
 if [ "$FAILS" -eq 0 ]; then
   echo "register-waivers: all checks passed"

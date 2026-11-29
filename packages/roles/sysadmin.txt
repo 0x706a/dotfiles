@@ -22,12 +22,10 @@ freeipmi
 arp-scan
 ethtool
 # VMs on /data/vm: QEMU/KVM with UEFI Secure Boot firmware (OVMF) and a software TPM 2.0
-# (swtpm) — what Windows 11 needs; tests/windows-vm.sh tries an install there first
-# (docs/platforms/windows/README.md). mtools fills and reads FAT images without root.
+# (swtpm), for a guest that wants Secure Boot or a TPM
 qemu-base
 edk2-ovmf
 swtpm
-mtools
 # virt-manager on top of the VM kit: libvirt (system/virt-setup.sh enables its socket and
 # puts the main user in `libvirt`), dnsmasq for its NAT network, qemu-desktop for the
 # display modules (SPICE, virtio-gpu) a desktop VM needs (2026-10-12; docs/toolchain/development/README.md)
