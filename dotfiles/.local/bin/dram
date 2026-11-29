@@ -31,12 +31,15 @@
 #                           --system: the snapper snapshots, --system N: restore one as / (decisions/0011)
 #   builds                  = rollback --list
 #   backup [run|list|check|restore <path>]
-#                           borgmatic to the peer host; restore lands in /tmp/dram-restore
+#                           borgmatic to the peer host, on a host that sets dram.backup.enable
+#                           (none does until the NAS, decisions/0014); restore lands in
+#                           /tmp/dram-restore. The local-backup role's nightly btrbk backups
+#                           (cabin) are not this command: system/btrbk/; dram doctor checks them
 #   apply [--dry-run] [--prune] [--yes] [--rollout]
 #                           converge the system layer to this host's roles: declared packages,
 #                           units, role hooks; reports what no role declares (decisions/0008)
 #   harvest                 refresh inventory/<host>/ (packages, units, /etc copies) from this box
-#   pkgs <check|update|build|publish|log|list>
+#   pkgs <check|update|build|publish|log|list|key>
 #                           the [dram] package repo (bin/pkgs.sh)
 #   yubikey <status|enroll|ssh|use>
 #                           the YubiKeys: enrol one, fetch its SSH handle on this host, choose
@@ -53,9 +56,11 @@
 #         dram-switch and sysupdate are one-line shims onto it
 # here:   linked into ~/.local/bin by modules/cli.nix on every host; bin/check.sh
 #         §13 runs each subcommand's --help and a bad flag in a throwaway clone, and
-#         tests/dram-*.sh, which source it: sourced, it only defines its functions
+#         tests/dram-*.sh and tests/sata-disks.sh, which source it: sourced, it only
+#         defines its functions
 # exit:   0 ok · 1 the command failed · 2 bad usage · 7 `update --check`: nothing pending
-# see:    docs/operations/dram/README.md, docs/operations/releases/README.md
+# see:    docs/operations/dram/README.md, docs/operations/releases/README.md,
+#         docs/glossary.md
 
 # SPDX-FileCopyrightText: 2026 Patrick Jordan
 # SPDX-License-Identifier: MIT
@@ -447,12 +452,14 @@ update_usage() {
 usage: dram update [--check] [--full] [--clean] [--no-switch]
   --check      read-only: pending repo ([dram] included)/flatpak updates, and
                whether pacman -Syu resolves them ("blocked: <pacman's reason>" when not),
-               the channel target ("dram: <current> -> <target> (N commits)" or
-               "dram: up to date"), then build (not switch) the dram. Exit 7 when
-               nothing is pending.
-  --full       also `nix flake update` (bump pinned nix inputs); flake.lock is
-               restored if the rebuilt dram fails to switch
-  --clean      also expire HM generations >7d and nix-collect-garbage
+               the fixable CVEs (arch-audit -u, where installed), the channel target
+               ("dram: <current> -> <target> (N commits)" or "dram: up to date"), then
+               build the user layer without switching it (home-manager build). Exit 7
+               when nothing is pending and the build went through.
+  --full       also `nix flake update` (bump pinned nix inputs) before the switch;
+               flake.lock is restored if the switch fails. With --no-switch it does nothing
+  --clean      also expire Home Manager generations older than 7 days and
+               nix-collect-garbage --delete-older-than 7d
   --no-switch  skip `dram switch` at the end
 The system steps come first (keyring, paccache, pacman -Syu, flatpak); the
 checkout moves to the channel target (dram channel: the latest v* tag on stable,
@@ -1201,9 +1208,13 @@ doctor_supply() {
 doctor_usage() {
   cat <<'EOF'
 usage: dram doctor [--boot] [--brief] [--supply]
-  --boot     also the boot chain (ESP, refind.conf, initramfs, ly)
-  --brief    only the warnings, each with its fix
-  --supply   provenance and integrity only (docs/security/software-supply/integrity.md); also at the end of dram update
+  --boot     also the boot chain: the firmware's boot order and the ESP's free space;
+             rEFInd, its fallback loader and the fallback initramfs, or, on a host
+             install/arch-install.sh made, Secure Boot, the signed UKIs, the splash
+             and the snapshot boot entries
+  --brief    only the warnings, each with its fix (dram update ends with it)
+  --supply   provenance and integrity only (docs/security/software-supply/integrity.md);
+             the full report and --brief include it
 EOF
 }
 cmd_doctor() {
@@ -1802,7 +1813,7 @@ cmd_check() {
 
 cmd_pacnew() {
   case "${1:-}" in -h | --help)
-    echo "usage: dram pacnew   (pacdiff -s with vim -d; merges every *.pacnew)"
+    echo "usage: dram pacnew   (pacdiff -s: view, merge or remove each *.pacnew and *.pacsave; DIFFPROG, else vim -d)"
     return 0
     ;;
   esac
@@ -1985,7 +1996,11 @@ cmd_rollback() {
 backup_usage() {
   cat <<'EOF'
 usage: dram backup [run|list|check|restore <path>]
-  run              borgmatic now (default; the 03:00 timer does the same)
+  borgmatic, on a host whose host file sets dram.backup.enable (none does until the
+  NAS, decisions/0014); without its config, run, list and check say so and stop.
+  The local-backup role's nightly btrbk backups (cabin) are not this command: they
+  run from btrbk.timer, and dram doctor checks them (docs/operations/backups/README.md)
+  run              borgmatic now (default; the daily 03:00 timer does the same)
   list [args]      borgmatic list
   check            borgmatic check
   restore <path>   extract <path> from the latest archive into /tmp/dram-restore/
