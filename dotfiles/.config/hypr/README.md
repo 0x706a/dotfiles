@@ -109,7 +109,6 @@ That target binds `graphical-session.target`, and the user services that wait fo
 Its two lines name my user.
 `dram doctor` warns when a plugin package was built for another Hyprland than the installed one.
 `bin/check.sh` §16 parses each `hypr/*.lua` with `luac -p` when `luac` is installed.
-`bin/gen-commands-doc.py` reads the keys and autostart lines that run a script into `docs/commands.md`, and `bin/check.sh` §13 fails while that page is stale.
 
 ## Monitors
 

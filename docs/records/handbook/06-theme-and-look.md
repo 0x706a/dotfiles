@@ -9,8 +9,8 @@ fixed house palette on purpose.
 Reference: `docs/design/README.md` (the rules of the look), `docs/design/themes/README.md`
 (the themes and their files),
 `docs/design/themes/wallpaper.md` (wallpaper, grain shader, day/night, night light),
-`docs/commands.md` (`dram theme --help`, `dram-theme-auto --help`,
-`quote-wallpaper.sh --help`, `wallpaper-menu.sh --help`, `nightlight.sh --help`).
+`dram theme --help`, `dram-theme-auto --help`, `quote-wallpaper.sh --help`,
+`wallpaper-menu.sh --help`, `nightlight.sh --help`.
 
 ## Before you start
 

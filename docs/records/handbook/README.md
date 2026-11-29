@@ -57,6 +57,6 @@ The depth behind each chapter lives in the directorates of [the org chart](../..
 | [Security](../../security/README.md) | the YubiKeys and secrets, boot trust, the network and the software register |
 | [Operations](../../operations/README.md) | `dram`, releases and pushes, backups, the checks and tests |
 
-Every script's `--help` is on one page, [commands](../../commands.md), with "which command when".
+Each script answers `--help`, and [Common tasks](../../operations/README.md#common-tasks) says which command to reach for.
 The decisions behind the chapters are indexed in [decisions](../../../decisions/README.md).
 [History](../../history/README.md) holds dated pages about how the hosts got here; they are not maintained.

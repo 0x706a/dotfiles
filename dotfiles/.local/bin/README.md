@@ -36,7 +36,6 @@ Set `DRAM_REPO` when your checkout is not at `~/git/dotfiles`.
 - `modules/desktop.nix`, `theme.nix`, `laptop.nix`, `creator.nix`, `office.nix`, `gaming.nix` and `dev.nix` link the other scripts file by file, so this README stays in the repo.
 - `modules/shell.nix` links the completion, `dotfiles/.local/share/bash-completion/completions/dram`.
 - `bin/check.sh` §4 lints each bash script here, and §13 runs each script's `--help` and each `dram` subcommand's.
-- `bin/gen-commands-doc.py` copies each header into [Commands](../../../docs/commands.md).
 
 ## Names
 

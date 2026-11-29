@@ -4,7 +4,7 @@ What the greeter and the desktop show on a freshly installed host, and the thing
 once per machine because no installer can do them: a key of its own, its state committed
 back to the Mac, the YubiKeys, an account login, a GUI's first run. Each has a command that
 proves it. Depth: `docs/security/identity/yubikeys.md` (the keys), `docs/toolchain/README.md` (one app per job and where each
-is configured), `docs/design/shell-and-bars/keybinds.md` (every bind), `docs/commands.md` (every script's `--help`).
+is configured), `docs/design/shell-and-bars/keybinds.md` (every bind), and each script's own `--help`.
 
 ## Before you start
 

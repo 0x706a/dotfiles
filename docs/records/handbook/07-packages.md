@@ -11,7 +11,7 @@ Reference: `docs/toolchain/packaging/README.md` (the `[dram]` runbook end to end
 the status), `docs/security/software-supply/integrity.md` (what every `dram doctor --supply` line
 means), `docs/toolchain/packaging/flatpak.md`, `docs/toolchain/README.md` (one app per job and where each
 comes from), `decisions/0003-gui-apps-from-pacman-over-nixpkgs.md`,
-`decisions/0005-own-package-repo.md`, `docs/commands.md` (`dram pkgs --help`).
+`decisions/0005-own-package-repo.md`, `dram pkgs --help`.
 
 ## Before you start
 

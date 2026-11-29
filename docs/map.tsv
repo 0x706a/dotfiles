@@ -291,8 +291,6 @@ docs/operations/dram/	operations	dram	-	docs/operations/dram/README.md
 docs/operations/releases/	operations	releases	-	docs/operations/releases/README.md
 docs/operations/backups/	operations	backups	-	docs/operations/backups/README.md
 docs/operations/quality/	operations	quality	-	docs/operations/quality/README.md
-docs/commands.md	operations	dram	commands	docs/operations/dram/README.md
-bin/gen-commands-doc.py	operations	dram	commands	docs/operations/dram/README.md
 bin/README.md	operations	dram	commands	docs/operations/dram/README.md
 # dram CLI
 dotfiles/.local/bin/dram	operations	dram	dram	docs/operations/dram/README.md

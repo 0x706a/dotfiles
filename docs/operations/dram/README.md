@@ -9,7 +9,6 @@ A Windows PC ran `dram.ps1` under the same name until Windows left this repo on 
 | Branch | What it does | Code | Copy alone |
 |---|---|---|---|
 | dram on Arch | the command, its two shims and its bash completion | `dotfiles/.local/bin/dram`, `dram-switch`, `sysupdate`, `dotfiles/.local/share/bash-completion/completions/dram` | no: it reads this repo's layout ([its README](../../../dotfiles/.local/bin/README.md)) |
-| Command reference | which command to reach for, and every script's `--help` on one page | `bin/gen-commands-doc.py` writes [Commands](../../commands.md) | yes, with Python 3 and scripts whose header is their `--help` |
 
 ## How the branches fit
 

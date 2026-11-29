@@ -179,7 +179,7 @@ do_plan() {
 
   item "modules/hosts/$HOST.nix and inventory/$HOST/" "Mac"
   cmd "git rm -r modules/hosts/$HOST.nix inventory/$HOST     # forget-host.sh does this; flake.nix needs no edit (readDir)"
-  note "docs that reference inventory/$HOST/…: $(git -C "$REPO" grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || echo none)"
+  note "docs that reference inventory/$HOST/…: $(git -C "$REPO" grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | paste -sd' ' - || echo none)"
 
   if [ -n "$DEPENDANTS" ]; then
     item "hosts whose backupPeer is $HOST" "Mac + that host"

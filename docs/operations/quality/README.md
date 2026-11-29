@@ -43,7 +43,6 @@ It runs with `CHECK_PKGDB=1` too, and `tests/pkgdeps-offline.py` tests it offlin
 
 | Generator | Writes | Checked by |
 |---|---|---|
-| `bin/gen-commands-doc.py` | `docs/commands.md` | `--check`, `bin/check.sh` §13 |
 | `bin/gen-gtk-css.py` and the other theme generators | each theme's adapter files | `--check`, `bin/check.sh` §14 |
 | `dotfiles/.local/bin/keybind-cheatsheet.sh --markdown` | `docs/design/shell-and-bars/keybinds.md` | nothing yet |
 

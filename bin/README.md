@@ -1,10 +1,10 @@
 # bin
 
-[Operations](../docs/operations/README.md) › [dram CLI](../docs/operations/dram/README.md) › [Commands](../docs/commands.md)
+[Operations](../docs/operations/README.md) › [dram CLI](../docs/operations/dram/README.md) › bin
 
 The repo's own tools: the checks, the generators, and the scripts that carry the repo to the hosts.
 Most of them run on the Mac; `check.sh`, `pkgs.sh` and `yubikey.sh` also run on the Arch hosts, through `dram`.
-The `--help` of each bash and Python script is in [Commands](../docs/commands.md), and the scripts that run on the hosts themselves are in `dotfiles/.local/bin/`.
+Each bash and Python script answers `--help` with its own header, and the scripts that run on the hosts themselves are in `dotfiles/.local/bin/`.
 
 ## Contents
 
@@ -27,7 +27,6 @@ The `--help` of each bash and Python script is in [Commands](../docs/commands.md
 | `gen-browser-css.py`, `gen-gtk-css.py`, `gen-kitty-tabs.py`, `gen-rofi-themes.py`, `gen-tui-themes.py`, `gen-vscode-themes.py`, `gen-yazi-flavors.py` | the theme outputs under `dotfiles/`, from each theme's palette files | §14 (`--check`) |
 | `gen-avatar.sh` | the "pj" seal, the account picture, in `dotfiles/.local/share/dram/avatar/` | by hand, after a change to the seal |
 | `gen-catalogue.py` | `docs/catalogue.md`, from the fact box of each module README | §23 (`--check`) |
-| `gen-commands-doc.py` | `docs/commands.md`, from each script's `usage:` header | §13 (`--check`) |
 | `gen-org-doc.py` | `decisions/README.md` and the chart in `README.md` and `docs/README.md` | §23 (`--check`) |
 
 One generator sits beside its outputs instead: [`system/boot-screens/gen-boot-assets.py`](../system/boot-screens/README.md) renders the boot screens' PNGs and each desktop PC's name, by hand, and §11 fails a desktop host without its name.
@@ -60,6 +59,6 @@ These paths are read by code that runs outside this folder, so a rename here cha
 | `bin/yubikey.sh` | `dram yubikey` on the hosts |
 | `bin/pull-backups.sh` | the Mac's launchd job, whose plist `bin/mac-launchd.sh` writes with this path |
 
-`bin/check.sh` §13 runs `--help` for each `bin/*.sh` and `bin/*.py`, and `bin/gen-commands-doc.py` lists them in [Commands](../docs/commands.md).
-Both read this folder's top level only, so a script in a subfolder of `bin/` has no `--help` check and no entry in Commands.
+`bin/check.sh` §13 runs `--help` for each `bin/*.sh` and `bin/*.py`.
+It reads this folder's top level only, so a script in a subfolder of `bin/` has no `--help` check.
 Each script names its own documentation on its `see:` line, and `docs/map.tsv` places each one in the chart.

@@ -35,8 +35,7 @@
 #      recipe's depends, makedepends, checkdepends and versioned conflicts hold against
 #      today's core/extra/multilib and [dram] (bin/check-pkgdeps.py; downloads, so opt-in)
 #  13. every script answers --help on a stub PATH, a bogus flag exits 2, scripts
-#      with a usage: header are 100755; docs/commands.md matches the headers;
-#      dram's checkpoint search, its update order and failure record, and the inputs
+#      with a usage: header are 100755; dram's checkpoint search, its update order and failure record, and the inputs
 #      dram apply plans from (tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh);
 #      cabin's SATA disks: disks-setup.sh, sata-disk.sh and the doctor's backup section
 #      (tests/sata-disks.sh)
@@ -473,13 +472,12 @@ if [ "${CHECK_PKGDB:-0}" = 1 ]; then
   fi
 fi
 
-# --- 13) every script answers --help; docs/commands.md is current ----------------------
+# --- 13) every script answers --help ---------------------------------------------------
 # Stub PATH first: no-op ssh/hyprctl/rofi/home-manager/borgmatic/pacman/
 # notify-send, so a script whose help is broken cannot act. `--help` must exit 0
 # with a `usage:` first line; a bogus flag must exit 2 (dram-switch forwards its
-# flags by contract and is excepted). Then docs/commands.md must equal what
-# bin/gen-commands-doc.py renders from the headers.
-sec "13. every script answers --help (stub PATH); docs/commands.md is up to date; tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh, sata-disks.sh (T0)"
+# flags by contract and is excepted). Each script's header is its documentation.
+sec "13. every script answers --help (stub PATH); tests/dram-checkpoint.sh, dram-update.sh, dram-apply.sh, sata-disks.sh (T0)"
 STUB="$(mktemp -d)"
 for b in ssh hyprctl rofi home-manager borgmatic pacman notify-send; do
   printf '#!/bin/sh\nexit 0\n' >"$STUB/$b"
@@ -560,12 +558,6 @@ while read -r mode _ _ f; do
   }
 done < <(git ls-files -s dotfiles/.local/bin bin system install)
 [ "$bad" -eq 0 ] && ok "$n scripts with a usage: header are mode 100755 in the index"
-if out="$(python3 bin/gen-commands-doc.py --check 2>&1)"; then
-  ok "docs/commands.md matches the scripts' headers"
-else
-  fail "docs/commands.md is stale — python3 bin/gen-commands-doc.py:"
-  printf '%s\n' "$out" | head -15 | sed 's/^/      /'
-fi
 
 # --- 14) themes: one schema; the home path is spelled out nowhere; outputs current ----
 # The GTK stylesheets (waybar, swaync, swayosd, nwg-drawer)
@@ -740,7 +732,7 @@ docs_check map reuse
 # docs/catalogue.md is written from the fact box at the top of each module README;
 # decisions/README.md from each record's title and status line and the open decisions of
 # decisions/log.md; the chart in README.md and docs/README.md from docs/map.tsv. Each
-# must equal what its generator writes, as docs/commands.md does in §13.
+# must equal what its generator writes.
 sec "23. generated records pages: docs/catalogue.md, decisions/README.md, the chart in README.md and docs/README.md"
 if out="$(python3 -I bin/gen-catalogue.py --check 2>&1)"; then
   ok "docs/catalogue.md matches the module READMEs' fact boxes"

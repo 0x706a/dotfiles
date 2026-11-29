@@ -129,7 +129,7 @@ STORED_COPY="$BORG/on-$HOST"
 SOPS_HAS="$(grep -c "^  # host: $HOST\$" .sops.yaml)"
 PULL_HAS="$(grep -c "^for entry in .*[ ]$HOST=" bin/pull-backups.sh)"
 SYNC_HITS="$(grep -n -E "$HOST|${ADDR:-NOADDR}" bin/sync-dram-repo.sh | grep -v -E '^[0-9]+:[[:space:]]*#' || true)"
-DOCS_HITS="$(git grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | grep -v '^docs/commands.md$' | paste -sd' ' - || true)"
+DOCS_HITS="$(git grep -l "inventory/$HOST/" -- docs README.md 2>/dev/null | paste -sd' ' - || true)"
 
 present() { if [ -e "$1" ]; then echo "present"; else echo "absent"; fi; }
 sz() { du -sh "$1" 2>/dev/null | cut -f1; }
@@ -187,7 +187,7 @@ do_plan() {
   note "Time Machine keeps what it already has of ~/backups/borg either way."
 
   item "bin/check.sh" "--execute"
-  cmd "bash bin/check.sh     # docs/commands.md and docs that name inventory/$HOST/ may need a follow-up"
+  cmd "bash bin/check.sh     # docs that name inventory/$HOST/ may need a follow-up"
 
   if [ -n "$PEER" ] && [ -n "$PEER_ADDR" ]; then
     item "on $PEER (from this Mac, unrestricted key)" "by hand"

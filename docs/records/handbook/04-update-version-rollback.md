@@ -7,7 +7,7 @@ and the **previous build** is one command away. Every command prints what it
 did; the quoted blocks are from lantern on 2026-10-06 (the Mac for section
 8), except that the `dram update` and `dram rollback` blocks in sections 5 and 6
 are the code's own strings (`dotfiles/.local/bin/dram`). Depth: `docs/operations/releases/README.md` (the model, and what does not map from SteamOS),
-`docs/operations/dram/README.md` (every flag), `docs/commands.md` ("Release" table),
+`docs/operations/dram/README.md` (every flag), `docs/operations/README.md` (Common tasks),
 `bin/release.sh --help`, `bin/push-host.sh --help`.
 
 ## Before you start

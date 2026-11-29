@@ -111,14 +111,12 @@ bin/forget-host.sh HOST --execute                    # asks: type the host name
 
 It `git rm`s `modules/hosts/HOST.nix` and `inventory/HOST/`, drops the three `.sops.yaml`
 lines for HOST, prints the `bin/sync-dram-repo.sh` lines to edit by hand, and runs
-`bin/check.sh`. `check.sh` may fail on two things that are follow-ups, not errors:
-`docs/commands.md` (`python3 bin/gen-commands-doc.py`) and docs that cite a path under
-`inventory/HOST/`. Nothing is committed; do that once the edits are complete, then re-encrypt
+`bin/check.sh`. `check.sh` may fail on a follow-up, not an error: a page that cites a path
+under `inventory/HOST/`. Nothing is committed; do that once the edits are complete, then re-encrypt
 the secrets without HOST's key — with a YubiKey, on any host that has its stub:
 
 ```sh
 # on the Mac
-python3 bin/gen-commands-doc.py
 git commit -am "forget HOST"
 bin/release.sh                                       # every remaining host gets the commit (chapter 4 §8)
 # on a remaining host, at its keyboard, a YubiKey plugged in

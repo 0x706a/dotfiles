@@ -8,7 +8,7 @@ The hosts apply what they receive, and the Mac does not run Home Manager or `dra
 
 | Division | Covers |
 |---|---|
-| [dram CLI](dram/README.md) | `dram` on Arch, the command reference |
+| [dram CLI](dram/README.md) | `dram` on Arch: each subcommand, its shims and its completion |
 | [Releases and pushes](releases/README.md) | builds, releases, channels, the previous build, pushes to the hosts, the `[dram]` repo's sync, host records |
 | [Backups](backups/README.md) | cabin's nightly btrbk backups to its own disk; borgmatic host to host and the Mac's pull, paused until the NAS; the eva drive |
 | [Quality](quality/README.md) | `bin/check.sh`, the tests and their tiers, the register checker, the generators' checks, CI |
@@ -29,6 +29,7 @@ These tables say which command to reach for and what to know before running it.
 |---|---|---|
 | update a host | `dram update`: the keyring, `paccache`, `pacman -Syu` with `[dram]`, `flatpak update`, then the checkout of the channel's target, `dram switch` and `dram doctor --brief`; `sysupdate` runs the same | [dram CLI](dram/README.md#dram-update), handbook [3](../records/handbook/03-cadence.md) and [4](../records/handbook/04-update-version-rollback.md) |
 | see what is pending, and change nothing | `dram update --check`; exit 7 means nothing at all is pending | [dram CLI](dram/README.md#dram-update) |
+| rehearse a risky update first | `tests/upgrade-rehearsal.sh` on cabin: a replica of the host's record from the Arch Linux Archive with the real `[dram]`, then the keyring and `pacman -Syu` as `dram update` runs them, a boot and checks, under KVM; `--dry-run` shows what would move | [tests](../../tests/README.md) |
 | update and clean up | `dram update --clean` also expires Home Manager generations older than 7 days and collects garbage; the `upgrade` alias runs it, in an interactive shell only | [dram CLI](dram/README.md#dram-update) |
 | update and bump the flake's inputs | `dram update --full` also runs `nix flake update`, and puts `flake.lock` back when the new build fails to switch | [dram CLI](dram/README.md#dram-update) |
 | update and leave the user layer | `dram update --no-switch` | [dram CLI](dram/README.md#dram-update) |

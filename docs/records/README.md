@@ -28,7 +28,7 @@ It also keeps the pieces every other directorate relies on: the map that places 
 
 - Every tracked path has a place in `docs/map.tsv`; a path that only the catch-all row matches is reported, and so is a row that places no path, whether it matches nothing or later rows win every path it matches (`bin/check.sh` §22).
 - Every relative link and anchor in a page resolves, and so does each repo path a page puts in backticks or a script names on its `see:` line (§6).
-- A generated page equals what its generator writes: `docs/commands.md` (§13), the catalogue, the decision index and the chart (§23).
+- A generated page equals what its generator writes: the catalogue, the decision index and the chart (§23).
 - Tracked text carries no private word: no address, serial number or mail address, from a list each clone keeps outside the repo (§24).
 - A decision number is permanent: never reused or renumbered, and a superseded one keeps its section in the log.
 

@@ -11,7 +11,7 @@ in this chapter prints a secret.
 
 Reference: `docs/security/identity/secrets.md` (the model and the runbook), `modules/secrets.nix`
 (the sops-nix options), `.sops.yaml` (the recipients), `secrets/README.md`,
-`system/secrets-bootstrap.sh --help`, `docs/commands.md`.
+`system/secrets-bootstrap.sh --help`.
 
 ## Before you start
 
