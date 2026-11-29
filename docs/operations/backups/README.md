@@ -2,8 +2,12 @@
 
 [Operations](../README.md) › Backups
 
-cabin backs up on its own again since 2026-11-28: every night btrbk sends btrfs snapshots of its home directories, its Secure Boot keys, its emulation tree and its recordings to a SATA disk of its own ([decision 0029](../../../decisions/0029-cabin-four-disks.md)).
-Host-to-host backups have been paused since 2026-10-10, until the NAS arrives ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)).
+What backs up each machine, how to run and check it, and how to get a file or a subvolume back.
+Use it on cabin for the nightly btrbk backups and their restore, and on any host to see what protects it until the NAS.
+The steps for a lost file are also [handbook chapter 5](../../records/handbook/05-backup-restore.md).
+
+cabin backs up on its own again since 2026-11-28: every night btrbk sends btrfs snapshots of its home directories, its Secure Boot keys, its emulation tree and its recordings to a SATA disk of its own.
+Host-to-host backups have been paused since 2026-10-10, until the NAS arrives.
 `dram.backup.enable` is off by default, so a host has no borgmatic configuration and no timer, and the Mac pulls nothing.
 Those pieces stay in the repo for the day the NAS arrives, and the eva drive keeps an offline copy by hand.
 
@@ -81,7 +85,7 @@ btrbk's live in `btrbk_snapshots/` at each pool's top level, outside both snappe
 ### What it does not cover
 
 - **The box.** The backup disk sits in the same case as the disks it copies: a fire, a theft or a power fault that kills every disk takes the copy too.
-  The NAS adds a copy off the machine ([decision 0014](../../../decisions/0014-backups-paused-until-nas.md)).
+  The NAS adds a copy off the machine.
 - **Encryption.** The backup disk is unencrypted, as cabin's NVMe disks are, and it holds the Secure Boot keys and `~/.gnupg`.
   A disk that leaves the box (a return, a sale) is erased first: `sudo blkdiscard /dev/disk/by-id/ata-<870 EVO>`.
 - **Within the day.** A file made and lost between two nightly runs is in no backup; snapper's `/home` snapshots and git cover part of that.
@@ -90,26 +94,34 @@ btrbk's live in `btrbk_snapshots/` at each pool's top level, outside both snappe
 
 ### The first run
 
-After `dram apply` has mounted the disk and installed btrbk's files:
-
-```sh
-sudo btrbk dryrun                     # what it would snapshot and send; changes nothing
-sudo btrbk -v run                     # the first run: every subvolume whole
-sudo btrbk list latest                # each source beside its newest backup
-sudo btrbk list backups               # everything on /backup/cabin
-```
-
+Use it once, after `dram apply` has mounted the disk and installed btrbk's files.
 The first run sends each subvolume whole, at what the 870 EVO writes: about 450 MB/s for large files such as recordings, so roughly 40 minutes a terabyte, and slower for a home directory's many small files.
-`sudo btrfs filesystem du -s /home /data/emulation /data/recordings` beforehand says how much it will send, and `watch -n 10 df -h /backup` in a second terminal shows it going.
+`sudo btrfs filesystem du -s /home /data/emulation /data/recordings` beforehand says how much it will send.
+
+1. See what it would snapshot and send, changing nothing.
+   ```sh
+   sudo btrbk dryrun
+   ```
+2. Run it: every subvolume whole.
+   ```sh
+   sudo btrbk -v run
+   ```
+   `watch -n 10 df -h /backup` in a second terminal shows it going.
+   btrbk's `--progress` bar needs mbuffer, which is not installed: its author publishes no location, so it has no verdict in the register yet.
+3. See each source beside its newest backup, and everything on the disk.
+   ```sh
+   sudo btrbk list latest
+   sudo btrbk list backups
+   ```
+4. Prove a backup is good: compare a file with its copy, and check the copy is a received, read-only subvolume.
+   ```sh
+   sudo cmp ~/documents/<a file> /backup/cabin/home.<YYYYMMDDTHHMM>/pj/documents/<a file> && echo same
+   sudo btrfs subvolume show /backup/cabin/home.<YYYYMMDDTHHMM> | grep -E 'Received UUID|Flags'   # a UUID, readonly
+   ```
+
+It worked when step 4 prints `same`, a received UUID and `readonly`.
 Every later night sends only what changed, in seconds to minutes.
-btrbk's `--progress` bar needs mbuffer, which is not installed: its author publishes no location, so it has no verdict in the register yet ([D238](../../../decisions/log.md#d238)).
-
-To prove a backup is good, compare a file with its copy, and check the copy is a received subvolume:
-
-```sh
-sudo cmp ~/documents/<a file> /backup/cabin/home.<YYYYMMDDTHHMM>/pj/documents/<a file> && echo same
-sudo btrfs subvolume show /backup/cabin/home.<YYYYMMDDTHHMM> | grep -E 'Received UUID|Flags'   # a UUID, readonly
-```
+There is nothing to undo: a run adds snapshots and backups, and the retention above prunes them.
 
 `dram doctor`'s backup section then checks it every day: the timer and its last run, the newest backup of each source (a warning after 2 days; listing them needs `sudo -v` first), `/backup` and `/data/bulk` mounted, and their free space (a warning below 15 %).
 
@@ -161,7 +173,7 @@ The Mac keeps a copy of the passphrase in `~/backups/borg/passphrase`.
 ## The eva drive and the old disks
 
 eva is a 4 TB USB SSD, NTFS, labeled `eva`, which Linux, macOS and Windows all read.
-It is tidied by hand and never wiped ([D47](../../../decisions/log.md#d47)).
+It is tidied by hand and never wiped.
 It holds what is kept, not what is played: an archive of ROMs, old Windows builds, the keepers of the old Arch install, and the offline Borg copy.
 
 `system/backup-eva.sh` is that copy, run by hand with the drive plugged in, or through the `backup-eva` alias.
@@ -171,41 +183,89 @@ It prunes to 7 daily, 4 weekly and 6 monthly archives, and compacts.
 It also mirrors this repo's tracked files and `.git` to `<eva>/backup/` in the clear, so they can be browsed without borg; anything git does not track stays out of the mirror.
 The passphrase lives in Proton Pass as "borg eva backup".
 
-The old disks of cabin go once their contents are out ([D50](../../../decisions/log.md#d50)).
+The old disks of cabin go once their contents are out.
 The SSK, the old Windows disk, was wiped on 2026-10-12 and is a spare.
 The Crucial P2 becomes a Borg target once its keepers are copied off.
 
 ## Restore
 
-From btrbk's backups on cabin, as root, since `/backup` is root's alone.
+### A file or folder from btrbk
+
+Use it on cabin, as root, since `/backup` is root's alone.
 Each backup is a read-only subvolume named for its source and the minute it was taken: `home.20261129T0003`.
 
-```sh
-sudo btrbk list backups                                    # every backup, newest last
-sudo ls /backup/cabin/home.<YYYYMMDDTHHMM>/pj/             # browse one
-sudo cp -a /backup/cabin/home.<YYYYMMDDTHHMM>/pj/<path> ~/<path>.restored    # one file or folder
-sudo chown -R "$(id -un):" ~/<path>.restored
-```
+1. List every backup, newest last.
+   ```sh
+   sudo btrbk list backups
+   ```
+2. Browse one.
+   ```sh
+   sudo ls /backup/cabin/home.<YYYYMMDDTHHMM>/pj/
+   ```
+3. Copy the file or folder out beside the current one.
+   ```sh
+   sudo cp -a /backup/cabin/home.<YYYYMMDDTHHMM>/pj/<path> ~/<path>.restored
+   ```
+4. Make it yours.
+   ```sh
+   sudo chown -R "$(id -un):" ~/<path>.restored
+   ```
 
-A whole subvolume comes back with `btrfs send` and `btrfs receive`, then a writable snapshot of what was received, in place of the broken one; `@emulation` here:
+It worked when `~/<path>.restored` holds what was lost.
+To undo it, delete the `.restored` copy: the backup is read-only.
 
-```sh
-sudo systemctl stop btrbk.timer                            # no run in the middle
-sudo umount /data/emulation                                # close what uses it first
-cd /run/btrbk/dram-data                                    # the pool's top level (an automount)
-sudo mv @emulation @emulation.broken-$(date +%F)
-sudo btrfs send /backup/cabin/emulation.<YYYYMMDDTHHMM> | sudo btrfs receive .
-sudo btrfs subvolume snapshot emulation.<YYYYMMDDTHHMM> @emulation
-sudo btrfs subvolume delete emulation.<YYYYMMDDTHHMM>
-cd /; sudo mount /data/emulation; sudo systemctl start btrbk.timer
-```
+### A whole subvolume from btrbk
 
+Use it when a whole subvolume is broken, here `@emulation`.
+It comes back with `btrfs send` and `btrfs receive`, then a writable snapshot of what was received, in place of the broken one.
+
+Do not start while a btrbk run is due or something still uses the subvolume: step 1 stops the timer and step 2 needs the subvolume unmounted.
+
+1. Stop the timer, so no run starts in the middle.
+   ```sh
+   sudo systemctl stop btrbk.timer
+   ```
+2. Unmount the subvolume, after closing what uses it.
+   ```sh
+   sudo umount /data/emulation
+   ```
+3. Go to the pool's top level, an automount.
+   ```sh
+   cd /run/btrbk/dram-data
+   ```
+4. Move the broken subvolume aside; it stays until step 9.
+   ```sh
+   sudo mv @emulation @emulation.broken-$(date +%F)
+   ```
+5. Receive the backup into the top level.
+   ```sh
+   sudo btrfs send /backup/cabin/emulation.<YYYYMMDDTHHMM> | sudo btrfs receive .
+   ```
+6. Make a writable snapshot of it under the subvolume's name, then delete the received copy.
+   ```sh
+   sudo btrfs subvolume snapshot emulation.<YYYYMMDDTHHMM> @emulation
+   sudo btrfs subvolume delete emulation.<YYYYMMDDTHHMM>
+   ```
+7. Mount it again, and start the timer.
+   ```sh
+   cd /; sudo mount /data/emulation; sudo systemctl start btrbk.timer
+   ```
+8. Check it: `findmnt /data/emulation` shows it mounted, and its files are there.
+9. Once the restored subvolume is good, delete the broken one.
+   ```sh
+   sudo btrfs subvolume delete /run/btrbk/dram-data/@emulation.broken-<date>
+   ```
+
+To undo it before step 9, the broken subvolume is still there as `@emulation.broken-<date>`.
 The next night's run may send that subvolume whole again.
-`@home` cannot be unmounted while you are logged in, so it comes back the same way from the Arch ISO: mount `dram-sys` with `mount -o subvolid=5 /dev/disk/by-label/dram-sys /mnt` and `dram-backup` with `mount --mkdir /dev/disk/by-label/dram-backup /backup`, then the `mv`, `send | receive`, `snapshot` and `delete` steps in `/mnt`.
-`@sbctl` likewise, after a reinstall, before `system/secureboot-setup.sh` would make new keys.
-Once the restored subvolume is good, `sudo btrfs subvolume delete` the `.broken` one.
 
-From borg, once host-to-host backups run again:
+`@home` cannot be unmounted while you are logged in, so it comes back the same way from the Arch ISO.
+Mount `dram-sys` with `mount -o subvolid=5 /dev/disk/by-label/dram-sys /mnt` and `dram-backup` with `mount --mkdir /dev/disk/by-label/dram-backup /backup`, then run the `mv`, `send | receive`, `snapshot` and `delete` steps in `/mnt`.
+`@sbctl` comes back likewise after a reinstall, before `system/secureboot-setup.sh` would make new keys.
+
+### From borg
+
+Use it once host-to-host backups run again.
 
 ```sh
 dram backup list                                      # the archives in this host's repository
@@ -238,3 +298,5 @@ On the Mac, `bin/forget-host.sh <host>` removes the host's files from the repo, 
 ## Operating it
 
 Backup and restore are handbook [chapter 5](../../records/handbook/05-backup-restore.md), and the secrets behind them [chapter 8](../../records/handbook/08-secrets.md).
+
+Decided in [0029](../../../decisions/0029-cabin-four-disks.md) (cabin's disks and its btrbk backups), [0014](../../../decisions/0014-backups-paused-until-nas.md) (host-to-host backups paused until the NAS), [D47](../../../decisions/log.md#d47) (eva is never wiped), [D50](../../../decisions/log.md#d50) (the old disks go once emptied) and [D238](../../../decisions/log.md#d238) (the doctor's btrbk checks; no mbuffer).

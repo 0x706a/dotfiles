@@ -2,9 +2,9 @@
 
 [Operations](../README.md) › dram CLI
 
-`dram` updates, applies, themes and checks a host.
-It runs on every Arch host.
-A Windows PC ran `dram.ps1` under the same name until Windows left this repo on 2026-11-28; the tag `windows-final` keeps it ([D222](../../../decisions/log.md#d222)).
+The `dram` command ([glossary](../../glossary.md)) updates, applies, themes and checks a host, and this page is its reference: each subcommand, its flags and what it prints.
+Read it to know what a subcommand will do before running it.
+It runs on every Arch host; the steps that use it are in the [handbook](../../records/handbook/README.md), and a host in trouble starts at [chapter 11](../../records/handbook/11-troubleshooting.md).
 
 | Part | What it does | Code | Copy alone |
 |---|---|---|---|
@@ -78,7 +78,7 @@ The steps run in this order:
 | 1. sudo | one prompt, kept fresh by a loop | the upgrade can outlast a sudo ticket |
 | 2. Keyring | `pacman -Sy archlinux-keyring`, only when `pacman -Qu archlinux-keyring` says it is behind | a stale keyring is the usual cause of "signature is unknown trust" |
 | 3. Cache trim | `paccache -rk2` before the download | the two kept versions are the offline downgrade path |
-| 4. Upgrade | `sudo pacman -Syu`: the official repos and `[dram]` in one transaction; then the record of step 0 is filed under `~/.local/state/dram/builds/<BUILD_ID>.<epoch>/` | the hosts have had no AUR helper since 2026-10-10 ([decision 0013](../../../decisions/0013-software-rules-and-waivers.md)); `dram rollback` returns to that record |
+| 4. Upgrade | `sudo pacman -Syu`: the official repos and `[dram]` in one transaction; then the record of step 0 is filed under `~/.local/state/dram/builds/<BUILD_ID>.<epoch>/` | the hosts have had no AUR helper since 2026-10-10; `dram rollback` returns to that record |
 | 5. Flatpak | `flatpak update`, when Flatpak is installed | [Flatpak](../../toolchain/packaging/flatpak.md) |
 | 6. pacnew | `pacdiff -o` lists unmerged configuration files | `dram pacnew` merges them |
 | 7. Orphans | `pacman -Qqdt`, listed and asked about | nothing is removed without a yes |
@@ -87,14 +87,12 @@ The steps run in this order:
 | 10. Reboot | says so when the running kernel left the disk, the Hyprland binary changed, or `nvidia-utils` changed | |
 | 11. Doctor | `dram doctor --brief`: the warnings only, each with its fix | |
 
-Uncommitted edits to tracked files stop step 0, and the message gives the commit, stash and discard commands.
-When `pacman -Syu` refuses, the run stops at step 4 with the checkout, the build record and the switched build as they were.
+Uncommitted edits to tracked files stop step 0, and the message gives the commit, stash and discard commands; on the builder that is usually `pkgbuilds/BUILDLOG` ([chapter 11](../../records/handbook/11-troubleshooting.md#a-dirty-checkout-blocks-an-update)).
+When `pacman -Syu` refuses, the run stops at step 4 with the checkout, the build record and the switched build as they were, and `dram update --check` prints the reason after `blocked:`.
+A run that stops at any step leaves `~/.local/state/dram/last-update-failed` with the step and the reason, which `dram doctor`, the bar's badge and the welcome toast show until a run goes through ([chapter 11](../../records/handbook/11-troubleshooting.md#a-dram-update-that-stopped)).
 A `checkpoint` release on the way is applied first, and the run ends with "checkpoint vX reached, run dram update again" ([checkpoints](../releases/README.md#checkpoints)).
 The run also refreshes the bar's updates badge (`custom/updates`, signal `SIGRTMIN+8`).
-The Hyprland plugins are `[dram]` packages, so step 4 upgrades them with everything else; cabin rebuilds them when Hyprland moves ([Packaging](../../toolchain/packaging/README.md)).
-
-Omarchy's `omarchy-update` runs the same steps with `--noconfirm`, a btrfs snapshot and a fixed package set.
-Here `pacman -Syu` asks, each `[dram]` PKGBUILD was reviewed when it was vendored, and the rollback is the previous build plus the pacman cache.
+The Hyprland plugins are `[dram]` packages with an unversioned `depends=('hyprland')`, so a Hyprland upgrade never holds up step 4; each plugin carries a build stamp, and Hyprland skips a plugin built for another version, with a note at login, until cabin rebuilds it ([Packaging](../../toolchain/packaging/README.md)).
 
 ## `dram doctor`
 
@@ -109,7 +107,8 @@ dram doctor --supply # only the supply section
 |---|---|
 | systemd | failed system and user units; the error lines of this boot, after known noise is filtered |
 | pacman | unmerged `.pacnew` files, orphans, `checkrebuild`, `arch-audit -u`, pending updates, a reboot needed, a dkms module per kernel, `pacman.conf` options, the maintenance timers and hooks |
-| boot (`--boot`) | `efibootmgr` boots rEFInd first; rEFInd and the fallback loader are on the ESP; a fallback initramfs per kernel; free space on `/boot` |
+| systemd noise | the NvPCR units of systemd 262, which fail on mkinitcpio's UKIs, are left out of the failed units and printed as `[i]` |
+| boot (`--boot`) | on a host `install/arch-install.sh` made: rEFInd or systemd-boot first in `efibootmgr`, with systemd-boot behind rEFInd; Secure Boot enforcing, or Setup Mode named; 400 MB free on `/efi`; and, with `sudo -v` first, a UKI per kernel, `sbctl verify` clean, the Plymouth splash on the UKIs and a verbose fallback, the snapshot boot entries. On an older rEFInd-only install: rEFInd first, rEFInd and the fallback loader on the ESP, a fallback initramfs per kernel, free space on `/boot` |
 | dram | the last `dram update` stopped, or none went through for 10 days; `flake.lock` older than 60 days; the repo dirty, ahead or behind; the running version, build, channel and generation; the checkout is the switched build and not behind its channel; `modules/` or the flake changed after the last switch; `~/.config/themes/current` resolves; leftover `*.bak-*` files |
 | backup | with the `local-backup` role: `btrbk.timer` enabled, its last run and when it last fired, the newest backup of each source in `/backup/<host>` at most two days old (with `sudo -v` first); `/backup` and `/data/bulk` mounted where fstab has them, with 15 % free; then `borgmatic.timer`, its last journal line, the peer reachable, the newest archive at most two days old, `passphrase` and `id_ed25519` at mode 0600; while host-to-host backups are paused it says so as information |
 | secrets | with `dram.secrets.enable`: the last `sops-nix.service` run, the decrypted secret at mode 0400, the age key at 0600 |
@@ -120,7 +119,7 @@ dram doctor --supply # only the supply section
 | emulation | on a host with the `emulation` role: only allow-listed libretro cores, and none downloaded into the home directory |
 | case display | where the case's temperature panel (USB `2022:0522`) is plugged in: `dram-case-display` installed and running |
 | declared state | the drift `dram apply` would fix: missing and undeclared packages, units, `/etc` copies |
-| supply | altered package files, unaccounted foreign packages, the pins, the `[dram]` repo's health, Flatpak remotes, sshd keys-only, nftables loaded ([integrity](../../security/software-supply/integrity.md)) |
+| supply | altered package files, unaccounted foreign packages, the Hyprland plugins' build stamps against the installed Hyprland and the one Arch offers, the pins, the `[dram]` repo's health, Flatpak remotes, sshd keys-only, nftables loaded ([integrity](../../security/software-supply/integrity.md)) |
 
 `dram doctor` exits 1 when a warning fired.
 
@@ -164,7 +163,7 @@ It then prints one `sudo pacman -U /var/cache/pacman/pkg/<file>` line per packag
 A generation that `dram update --clean` expired cannot come back; the message says to check out the commit and run `dram switch`.
 
 With `N` it goes back N Home Manager generations and leaves the checkout alone; `dram switch` goes forward again.
-With `--system N` the current root is kept as `@.broken-<stamp>` ([decision 0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md)).
+With `--system N` the current root is kept as `@.broken-<stamp>`.
 
 ## `dram backup`
 
@@ -175,7 +174,8 @@ dram backup check                  # repository and archive consistency
 dram backup restore ~/.kube/config # the path from the newest archive, into /tmp/dram-restore/
 ```
 
-Backups are paused until the NAS, so on a host without `dram.backup.enable`, `run`, `list` and `check` say so and stop ([Backups](../backups/README.md)).
+`dram backup` drives borgmatic alone; cabin's nightly btrbk backups run as root with `sudo btrbk`, and their restore is on [Backups](../backups/README.md#restore).
+Host-to-host backups are paused until the NAS, so on a host without `dram.backup.enable`, `run`, `list` and `check` say so and stop.
 `restore` prints where the file landed, and copying it back is left to you.
 `check` is `borgmatic check`, which honors the frequencies in `modules/backup.nix`: repository and archives every two weeks, a test extract monthly.
 Inside that window it skips without a word and exits 0, so `borgmatic check --force` is the way to force one.
@@ -188,7 +188,7 @@ dram apply             # install and enable what the roles declare, run the role
 dram apply --prune     # also remove what no role declares, after the host name is typed
 ```
 
-`dram apply` converges the system layer to what the repo declares for this host ([decision 0008](../../../decisions/0008-system-layer-converge.md)), as `dram switch` does for the user layer.
+`dram apply` [converges](../../glossary.md) the system layer to what the repo declares for this host, as `dram switch` does for the user layer.
 
 | Part | Source | What apply does |
 |---|---|---|
@@ -208,7 +208,7 @@ It refuses when the sync databases are newer than the last full upgrade, which w
 Run `dram update` first, then `dram apply`.
 `--prune` keeps base, kernels and headers, firmware, microcode, bootloaders, sbctl, mkinitcpio, systemd, sudo, pacman, glibc, mesa, the NVIDIA driver, dkms, nix, git and openssh.
 The plan stops, before anything changes, when `bin/pkgs.sh list --install` fails or one of `system/units.tsv`, `system/files.tsv` and `system/apply-hooks.tsv` is missing, and `--prune` refuses when the `[dram]` every-host set comes back empty: left out, those packages would count as undeclared.
-`--yes` answers the `auto` hooks; the `ask` hooks (`harden.sh`, `boot-screens-setup.sh`, `dram-builder-setup.sh`) still wait for a person at the terminal.
+`--yes` answers the `auto` hooks; the `ask` hooks still wait for a person at the terminal: `harden.sh`, `secureboot-setup.sh`, `tpm2-enroll.sh`, `fido2-enroll.sh`, `yubikey-setup.sh`, `boot-screens-setup.sh`, `dram-builder-setup.sh`, `virt-setup.sh` and `recording-setup.sh`, each for the roles `system/apply-hooks.tsv` gives it.
 The last run is recorded in `~/.local/state/dram/apply-last`, and `dram doctor` shows the same drift in its declared-state section.
 
 ## `dram harvest`
@@ -227,3 +227,12 @@ On the Mac, `bash bin/check.sh` runs the same checks without Nix ([Quality](../q
 The daily and monthly routine is handbook [chapter 3](../../records/handbook/03-cadence.md).
 Updating, versions and rollback are [chapter 4](../../records/handbook/04-update-version-rollback.md).
 When a command fails, start with [chapter 11](../../records/handbook/11-troubleshooting.md).
+
+## Background
+
+Omarchy's `omarchy-update` runs the same steps with `--noconfirm`, a btrfs snapshot and a fixed package set.
+Here `pacman -Syu` asks, each `[dram]` PKGBUILD was reviewed when it was vendored, and the rollback is the previous build plus the pacman cache.
+A Windows PC ran `dram.ps1` under the same name until Windows left this repo on 2026-11-28; the tag `windows-final` keeps it.
+`dram boot-to` left with it, since its targets were Windows and the bench's systems; the firmware's boot menu and `efibootmgr --bootnext` do the same job.
+
+Decided in [0007](../../../decisions/0007-rename-rice-to-dram.md) (the name), [0008](../../../decisions/0008-system-layer-converge.md) (`dram apply`), [0011](../../../decisions/0011-disk-boot-secure-boot-snapshots.md) (the snapshots and `--system`), [0013](../../../decisions/0013-software-rules-and-waivers.md) (no AUR helper on the hosts since 2026-10-10), [D222](../../../decisions/log.md#d222) and [D223](../../../decisions/log.md#d223) (Windows and `dram boot-to` leave).
