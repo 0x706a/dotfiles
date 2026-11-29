@@ -5,6 +5,59 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 A commit's `Changelog:` trailer picks its group, and `bin/release.sh --help` says how.
 
+## v2026.11.3 (2026-11-29)
+
+Windows leaves cabin, whose SATA SSDs now hold nightly btrbk backups and bulk storage; dram update upgrades before it moves the checkout and says when an upgrade is blocked; a daily canary watches Arch; the Hyprland plugins no longer hold back upgrades; the Mac's terminal and Homebrew are declared; the docs drop their org chart.
+
+### Removed
+- packages: the register's Windows rows leave; manual: rows are what no list declares
+- wsl: the clones and the WSL host form leave with Windows
+- windows: the engine leaves master; the tag windows-final keeps it
+- system, dram: Windows leaves cabin's boot chain; dram boot-to goes
+- dram: the rice state move and the pkgs/ fallbacks go
+
+### Added
+- tests: expect comes with the sysadmin role; D243 and D244 record the rehearsal
+- tests: an upgrade is rehearsed on cabin, on a replica of a host's record, before the host meets it
+- tests: the VM tests run under KVM with the host's CPU where /dev/kvm opens, and under TCG as before elsewhere
+- mac: pj@lodge builds the hosts' terminal for aarch64-darwin, and bin/mac-switch.sh applies it once Nix is on the Mac
+- mac: lodge's Homebrew formulae and casks are declared in packages/brew/Brewfile, each with a register row
+- system: cabin's SATA SSDs mount by label; btrbk backs up to the 870 EVO every night, and the bench goes
+- dram: update --check resolves the upgrade and says what blocks it
+- dram: an update that stops leaves a record the doctor, the bar and the welcome toast show
+- ci: the canary asks for a plugin rebuild once Arch's Hyprland moves on
+- ci: a daily canary tries today's Arch against the recipes and every host's packages
+- bin: check-pkgdeps.py fails a [dram] pin that Arch's repos have moved past
+- gaming: Helldivers 2 on cabin's Arch through Steam, its anti-cheat Easy Anti-Cheat
+- gaming: Hytale on cabin's Arch from Hypixel's Flatpak bundle, pinned by sha256
+- chat: Mumble and Halloy on cabin's Arch
+- bin: check-register.py warns 30 days before a waiver falls due
+- bin: release.sh tags nothing the flake does not evaluate
+
+### Changed
+- bin, docs: the org chart goes; the docs folders are plain topics
+- bin: release.sh lists the commits without a Changelog: trailer
+- bin: docs/catalogue.md and gen-catalogue.py go; each README's fact box is the record
+- bin: docs/commands.md and gen-commands-doc.py go; each script's --help is its reference
+- bin: check-docs.py resolves a path kept at a tag on the history pages only
+- dram: dram-theme switches the terminal's half on the Mac with bash 3.2 and BSD sed
+- gaming: the waived launchers stay on cabin; lantern gets the chat role
+- dram: the doctor checks the Hyprland plugins against the hyprland they were built for and the one Arch offers
+- bin: release.sh's help gives the way to release a security fix past a documentation guard
+- pkgbuilds: BUILDLOG for the second 0.57.2 builds of both Hyprland plugins
+- docs: Vesktop that closes at start needs vesktop --repair
+
+### Fixed
+- dram: the bash completion leaves out update --aur-only, which no longer exists
+- dram: apply stops when the [dram] set or a table cannot be read; --prune refuses an empty [dram] set
+- dram: update runs pacman before it moves the checkout
+- hyprland: hyprfocus takes its settings once it loads
+- pkgbuilds, hyprland: the plugins leave hyprland unpinned and load only when built for the running one
+
+### Security
+- flake: nixpkgs and Home Manager of 2026-11-27
+- bin: a push and the installer's clone carry the branch and only the tags merged into it
+
 ## v2026.11.2 (2026-11-28)
 
 Battle.net on cabin's Arch runs through umu-launcher instead of Lutris, which needs 7zip; dram apply --help and the leftover-package check say what they do.
