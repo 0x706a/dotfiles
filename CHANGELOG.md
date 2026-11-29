@@ -5,6 +5,16 @@ from the commits since the previous tag. On a host `dram changelog` prints the l
 section, `dram changelog vX` one release, `dram changelog --since vX` everything newer.
 How a section is written: `docs/records/changelog.md`.
 
+## v2026.11.1 (2026-11-28)
+
+World of Warcraft and Hearthstone run on cabin's Arch through Lutris, with WowUp for their add-ons; the Hyprland plugins follow hyprland 0.57.2, and dram update no longer skips a checkpoint after a failed run.
+
+### Changed
+- gaming: World of Warcraft and Hearthstone on cabin's Arch
+- pkgbuilds: BUILDLOG for the two Hyprland plugins built against 0.57.2
+- dram: a checkpoint counts from the switched build, not the checkout
+- pkgbuilds: both Hyprland plugins for hyprland 0.57.2
+
 ## v2026.10.32 (2026-10-20)
 
 The [dram] recipes move to pkgbuilds/ and the host records to inventory/, the boot screens become one folder, and each PC shows its own name in the corner of the boot menu, the boot splash, the Windows wallpaper, lock screen and sign-in screen, and the Windows bar.
