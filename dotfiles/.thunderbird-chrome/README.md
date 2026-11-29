@@ -1,6 +1,6 @@
 # thunderbird-chrome
 
-[Design](../../docs/design/README.md) › [Themes](../../docs/design/themes/README.md) › Browser and mail
+[Design](../../docs/design/README.md) › [Themes](../../docs/design/README.md#themes) › Browser and mail
 
 Thunderbird's half of the Letterpress browser and mail chrome: its stylesheet and the seed of its prefs.
 The [librewolf](../.librewolf/README.md) README covers both apps: the look, the palette, the prefs, how to copy them and how they are wired.

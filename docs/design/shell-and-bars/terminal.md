@@ -1,6 +1,6 @@
 # Terminal
 
-[Design](../README.md) › [Shell & bars](README.md) › Terminal
+[Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Terminal
 
 A terminal on an Arch host is three programs: kitty draws the window, bash runs the commands, and starship writes the prompt.
 kitty holds the active theme's 16 colors, and the prompt and most tools print in them, so `dram theme` recolors the whole terminal.

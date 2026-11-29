@@ -39,7 +39,7 @@ A single script carries its facts in its header; this page indexes them and desc
 | `decommission.sh` | a host's local teardown before a reinstall or retirement | [handbook chapter 10](../docs/records/handbook/10-teardown.md) |
 | `disks-setup.sh`, `sata-disk.sh` | mounts cabin's SATA SSDs by label from fstab, and lays one out again | [Disks](../docs/platforms/arch/disks.md) |
 | [`boot-screens/`](boot-screens/README.md) | the boot screens' palette and themes, each PC's name in `host-marks/`, which the three boot setup scripts install, and `gen-boot-assets.py`, run by hand to render their images | [Boot screens](../docs/design/shell-and-bars/boot-screens.md) |
-| `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/shell-and-bars/README.md) |
+| `limits-hyprland.conf` | Hyprland's real-time limits | [Shell & bars](../docs/design/README.md#shell-and-bars) |
 | `harden.sh`, `nftables.conf`, `network-setup.sh`, [`networkmanager/`](networkmanager/README.md) | firewall, sshd, DNS, NetworkManager | [Network](../docs/security/README.md#network) |
 | `secureboot-setup.sh`, `secureboot-test.sh`, `tpm2-enroll.sh` | Secure Boot keys and signing, the enforcement test, lantern's TPM2 unlock | [Boot trust](../docs/security/README.md#boot-trust) |
 | `yubikey-setup.sh`, `fido2-enroll.sh`, `pam-u2f.conf`, `u2f-selftest.py`, `secrets-bootstrap.sh` | the YubiKeys and the secrets | [Identity](../docs/security/README.md#identity) |

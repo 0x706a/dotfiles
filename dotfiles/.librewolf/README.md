@@ -1,6 +1,6 @@
 # librewolf
 
-[Design](../../docs/design/README.md) › [Themes](../../docs/design/themes/README.md) › Browser and mail
+[Design](../../docs/design/README.md) › [Themes](../../docs/design/README.md#themes) › Browser and mail
 
 The Letterpress chrome for LibreWolf and Thunderbird: toolbars, tabs and panes as paper, ink and one accent.
 Two static `userChrome.css` sheets hold the rules, and each theme's generated `browser.css` holds the colors, so a theme switch changes the colors and leaves the rules alone.

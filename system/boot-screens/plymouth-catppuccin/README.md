@@ -1,6 +1,6 @@
 # plymouth-catppuccin
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Boot screens
 
 The Plymouth splash from before Letterpress: three marks in Catppuccin Mocha's colors circling the middle of the screen.
 It is a `script` theme in two text files that draws its marks as text and loads no image.

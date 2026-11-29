@@ -1,6 +1,6 @@
 # swaync
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Notifications
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Notifications
 
 The Letterpress margin notes for swaync: each toast is a slip of paper with a 2 px accent rule down its left edge.
 The control center is a column of the same 340 px down the right of the screen, cut off from the page by one hairline.

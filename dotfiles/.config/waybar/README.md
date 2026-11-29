@@ -1,6 +1,6 @@
 # waybar
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Waybar
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Waybar
 
 The Letterpress masthead for Waybar: a transparent bar closed by one hairline, with words in place of icons.
 Readouts are captions and figures (`цп 8 %`, `бат 85 %`), set in Fraunces, Literata and EB Garamond Italic.

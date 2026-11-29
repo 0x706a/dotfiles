@@ -1,6 +1,6 @@
 # btop
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › [Terminal](../../../docs/design/shell-and-bars/terminal.md#tui-monitors)
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › [Terminal](../../../docs/design/shell-and-bars/terminal.md#tui-monitors)
 
 The seed of btop's config: square hairline boxes on the terminal's own paper, braille graphs in the theme's accent.
 btop rewrites its config when it exits, so the repo keeps only this seed, and `dram theme` copies it into place and links the theme's colors beside it.

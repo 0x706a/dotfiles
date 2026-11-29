@@ -1,6 +1,6 @@
 # refind-catppuccin
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Boot screens
 
 The rEFInd theme from before Letterpress: Catppuccin's theme for rEFInd, in its Mocha flavor only.
 It shows Catppuccin's icons on a flat gray `#222222` screen, and its icons are also the source of the Letterpress icons.

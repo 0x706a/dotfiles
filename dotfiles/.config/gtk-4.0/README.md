@@ -1,6 +1,6 @@
 # gtk-4.0
 
-[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/themes/README.md) › [GTK](../../../docs/design/themes/generators.md#gtk)
+[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/README.md#themes) › [GTK](../../../docs/design/themes/generators.md#gtk)
 
 The seed of GTK 4's `settings.ini`, and the place where `dram theme` links the active theme's `gtk.css` for GTK 4 and libadwaita apps.
 The stylesheet sets libadwaita's color variables and a few chrome rules: 3 px radii, hairline borders and a 4 px window radius.

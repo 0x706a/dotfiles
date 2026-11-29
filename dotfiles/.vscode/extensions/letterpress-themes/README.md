@@ -1,6 +1,6 @@
 # letterpress-themes
 
-[Design](../../../../docs/design/README.md) › [Themes](../../../../docs/design/themes/README.md) › Editor
+[Design](../../../../docs/design/README.md) › [Themes](../../../../docs/design/README.md#themes) › Editor
 
 A VSCodium extension with one color theme per dram theme: paper, ink, one accent and hairlines.
 Its 17 themes are named `Letterpress — <bar name>`, from `Letterpress — Boulevardier` to `Letterpress — Bellini`, and each comes from the same palette files as the desktop, so the editor follows `dram theme`.

@@ -1,6 +1,6 @@
 # Prompt
 
-[Design](../README.md) › [Shell & bars](README.md) › Prompt
+[Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Prompt
 
 starship draws the prompt from one file, `dotfiles/.config/starship.toml`, on the Arch hosts; PowerShell on Windows drew it too until Windows left on 2026-11-28 ([D229](../../../decisions/log.md#d229)).
 It is set in words and named ANSI colors, with no hostname, no OS logo and no icon glyph, so each terminal theme recolors it.

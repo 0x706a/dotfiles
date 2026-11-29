@@ -1,6 +1,6 @@
 # gsimplecal
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Calendar
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Calendar
 
 A month calendar that opens under the bar's clock: gsimplecal, styled as a Letterpress card of paper.
 The month is in Fraunces over a hairline, the days are in Literata, and today has a 1 px accent ring with no fill.

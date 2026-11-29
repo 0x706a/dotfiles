@@ -1,6 +1,6 @@
 # dram-case-display
 
-[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/shell-and-bars/README.md) › Case display
+[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/README.md#shell-and-bars) › Case display
 
 CPU and GPU temperatures on the Antec Flux Pro's case panel, from Arch.
 The panel is a two-field 7-segment display on the PSU shroud, fed over an internal USB header (USB `2022:0522`), with no sensors of its own.

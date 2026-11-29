@@ -1,6 +1,6 @@
 # Keybinds
 
-[Design](../README.md) › [Shell & bars](README.md) › Keybinds
+[Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Keybinds
 
 `SUPER` is the mod key.
 This table is generated from the `-- comment` on each `hl.bind(...)` line in `dotfiles/.config/hypr/hyprland.lua` by `keybind-cheatsheet.sh --markdown`, the same parser behind the live `SUPER+/` cheatsheet.

@@ -1,6 +1,6 @@
 # 0027: The case display runs my own code on both OSes
 
-[Design › Shell & bars](../docs/design/shell-and-bars/README.md) · accepted 2026-10-12 · amended 2026-11-28
+[Design › Shell & bars](../docs/design/README.md#shell-and-bars) · accepted 2026-10-12 · amended 2026-11-28
 
 The temperature panel on cabin's case is driven by a small daemon of my own on Arch and a SYSTEM task on Windows, never by the vendor's app; the cost is a USB protocol to maintain, and a kernel driver of unclear origin on Windows for the CPU reading.
 

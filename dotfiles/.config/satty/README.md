@@ -1,6 +1,6 @@
 # satty
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Screenshots
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Screenshots
 
 The configuration for satty, which annotates screenshots in the theme's inks and writes text in Fraunces.
 A region or window shot from `screenshot.sh` opens in satty, where Ctrl+C copies the result and Ctrl+S saves it.

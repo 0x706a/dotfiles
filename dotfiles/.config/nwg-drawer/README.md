@@ -1,6 +1,6 @@
 # nwg-drawer
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Launchers
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Launchers
 
 The Letterpress app grid for nwg-drawer: a full-screen sheet of paper with the app names set in Literata.
 Its search line is a Fraunces entry on one 1 px accent rule, with no box and no icon, the same line that [rofi](../rofi/README.md) draws.

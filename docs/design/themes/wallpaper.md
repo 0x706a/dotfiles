@@ -1,6 +1,6 @@
 # Wallpaper
 
-[Design](../README.md) › [Themes](README.md) › Wallpaper
+[Design](../README.md) › [Themes](../README.md#themes) › Wallpaper
 
 On the Arch desktops the wallpaper is a quotation set as a printed page, in the colors of the active theme.
 `quote-wallpaper.sh` writes an HTML page for each sheet, and headless Chromium renders it to a PNG at the output's size: an English quote on the leftmost output, a Russian proverb with an English gloss on the second.

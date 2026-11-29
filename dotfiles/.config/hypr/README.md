@@ -1,6 +1,6 @@
 # hypr
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Hyprland
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Hyprland
 
 My Hyprland session in Hyprland's Lua configuration, with its idle timer, lock screen and paper-grain shader.
 Windows sit 18 px from the screen's edge, with a 2 px border in the theme's accent, a soft shadow and no blur.

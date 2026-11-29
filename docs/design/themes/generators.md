@@ -1,6 +1,6 @@
 # Generators
 
-[Design](../README.md) › [Themes](README.md) › Generators
+[Design](../README.md) › [Themes](../README.md#themes) › Generators
 
 Seven Python scripts in `bin/` write the theme files that derive from each theme's hand-written palette, and `bin/check-themes.py` checks the palettes themselves.
 The outputs are committed, so a host only reads them: change a palette on the Mac, run the generators, and commit what they wrote.

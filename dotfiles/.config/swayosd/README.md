@@ -1,6 +1,6 @@
 # swayosd
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › OSD
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › OSD
 
 The Letterpress on-screen display for SwayOSD: a flat slip of paper with one hairline and a thin bar in the accent.
 It shows the new level when a media key changes the volume, the microphone's mute or the screen's brightness.

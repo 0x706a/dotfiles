@@ -1,6 +1,6 @@
 # boot-screens
 
-[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../docs/design/README.md) › [Shell & bars](../../docs/design/README.md#shell-and-bars) › Boot screens
 
 The boot screens' look: the house palette, the rEFInd and Plymouth themes, and the script that renders their images.
 The setup scripts that install them sit one level up in `system/`, and [Boot screens](../../docs/design/shell-and-bars/boot-screens.md) has the design.

@@ -1,6 +1,6 @@
 # plymouth-letterpress
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Boot screens
 
 The boot splash in the house palette: dark paper with the PC's name in the lower-left corner, and a vermilion rule at the middle that grows as the boot goes on.
 It is a Plymouth `script` theme of two text files and three images, shown between rEFInd's menu and the ly greeter.

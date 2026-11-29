@@ -1,6 +1,6 @@
 # host-marks
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Boot screens
 
 Each PC's name, rendered for the corner of its boot screens.
 One folder per name, and one name per PC.

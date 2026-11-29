@@ -1,6 +1,6 @@
 # refind-letterpress
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Boot screens
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Boot screens
 
 A rEFInd theme in the house palette: the boot menu set like a title page.
 Dark paper runs from `#1c140f` down to `#100c09`, the icons are printed in pale ink and gray with each name under its icon, and a 1 px vermilion frame marks the selected entry.

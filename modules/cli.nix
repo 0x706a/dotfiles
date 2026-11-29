@@ -19,7 +19,7 @@ in
 {
   xdg.configFile = {
     # btop is linked PER FILE: btop rewrites btop.conf on exit, so only the template
-    # is tracked; dram-theme seeds the live file from it (docs/design/shell-and-bars/README.md).
+    # is tracked; dram-theme seeds the live file from it (docs/design/themes/switcher.md).
     "btop/btop.conf.default".source = link ".config/btop/btop.conf.default";
     # yazi is linked PER FILE because dram-theme rewrites theme.toml (seeded
     # from the .default) and that live file must not be in the repo. The
@@ -29,7 +29,7 @@ in
     # `ya pkg install` has a REAL ~/.config/yazi/flavors/ dir, which this link
     # would clobber — home-manager refuses, so remove it first (once):
     #   rm -rf ~/.config/yazi/flavors && dram switch
-    # See docs/design/themes/README.md.
+    # See docs/design/themes/generators.md.
     "yazi/yazi.toml".source          = link ".config/yazi/yazi.toml";
     "yazi/init.lua".source           = link ".config/yazi/init.lua";
     "yazi/package.toml".source       = link ".config/yazi/package.toml";

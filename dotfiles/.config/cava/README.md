@@ -1,6 +1,6 @@
 # cava
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › [Terminal](../../../docs/design/shell-and-bars/terminal.md#tui-monitors)
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › [Terminal](../../../docs/design/shell-and-bars/terminal.md#tui-monitors)
 
 The seed of cava's config: thin bars across the terminal, from a faint tint of the theme's accent to the full accent.
 cava has no include, so `dram theme` copies the seed into place and replaces its `[color]` block with the active theme's on each switch.

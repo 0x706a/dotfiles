@@ -48,8 +48,8 @@ A host file sets flags only ([decision 0004](../decisions/0004-module-split.md))
 | `mac.nix` | macOS only: kitty's settings, bash 5 off PATH, yazi, the fonts, `dram-theme`; the rules that keep Apple's bash 3.2 on PATH | [macOS](../docs/platforms/macos/README.md#the-user-layer) |
 | `shell.nix` | the programs and bash: atuin, starship, fzf, eza, zoxide, bat and btop, the CLI staples, the aliases | [Terminal](../docs/design/shell-and-bars/terminal.md) |
 | `cli.nix` | every host, with or without a session: the linked configuration files (`starship.toml`, yazi, btop's template, `~/.ssh/config`), the themes' directory and seed, `EDITOR`, `dram` and its shims | [the dram page](../docs/operations/dram/README.md) |
-| `desktop.nix` | every GUI dotfile and script link, fonts, dconf, the user services, the default applications | [Shell & bars](../docs/design/shell-and-bars/README.md) |
-| `theme.nix` | `dram-theme`, the editor's themes and their first-switch seed | [Themes](../docs/design/themes/README.md) |
+| `desktop.nix` | every GUI dotfile and script link, fonts, dconf, the user services, the default applications | [Shell & bars](../docs/design/README.md#shell-and-bars) |
+| `theme.nix` | `dram-theme`, the editor's themes and their first-switch seed | [Themes](../docs/design/README.md#themes) |
 | `dev.nix` | git signed with SSH, delta, lazygit, direnv, ripgrep, the homelab command-line kit | [Development](../docs/toolchain/development/README.md) |
 | `ml.nix` | role ml: llama-server on loopback | [Development](../docs/toolchain/development/README.md) |
 | `gaming.nix` | role gaming: the Gaming Mode settings | [Profiles](../docs/toolchain/profiles/README.md) |

@@ -1,6 +1,6 @@
 # kitty
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Terminal
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Terminal
 
 The Letterpress terminal for kitty: Monaspace type on a faint paper grain, with the tabs set as a running head.
 Each tab's title starts with its number, as in `№ 2  btop`, and the date in Russian closes the bar at the right.

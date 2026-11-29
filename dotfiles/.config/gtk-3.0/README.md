@@ -1,6 +1,6 @@
 # gtk-3.0
 
-[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/themes/README.md) › [GTK](../../../docs/design/themes/generators.md#gtk)
+[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/README.md#themes) › [GTK](../../../docs/design/themes/generators.md#gtk)
 
 The seed of GTK 3's `settings.ini`: adw-gtk3, Adwaita icons and cursor, and Literata as the UI font.
 The colors come from the theme: `dram theme` links the active theme's `gtk3.css` here as `gtk.css`, the user stylesheet GTK 3 reads at start.

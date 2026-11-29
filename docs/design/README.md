@@ -15,10 +15,10 @@ Windows took the same palette wherever an app let it, until Windows left on 2026
 
 | Topic | Covers |
 |---|---|
-| [Themes](themes/README.md) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper |
+| [Themes](#themes) | the 17 palettes, their generators, `dram theme` with day and night, the wallpaper |
 | [Typography](typography/README.md) | the house fonts, the size of each surface, fontconfig, Russian text |
 | [Iconography](iconography/README.md) | the bar without icons, the pointer, the "pj" seal, the boot icons |
-| [Shell & bars](shell-and-bars/README.md) | Hyprland, Waybar, launchers and notifications, the terminal and the prompt, the boot screens, the keybinds |
+| [Shell and bars](#shell-and-bars) | Hyprland, Waybar, launchers and notifications, the terminal and the prompt, the boot screens, the keybinds |
 
 ## Signature
 
@@ -42,7 +42,36 @@ Four things mark a Letterpress desktop:
    rEFInd, Plymouth and ly keep the house palette, so the screen I debug a broken desktop from looks the same on each host ([Boot screens](shell-and-bars/boot-screens.md)).
    Nothing checks this.
 
-## The themes
+## Themes
+
+Seventeen palettes share the Letterpress design, and one command switches each app in `$HOME` to the chosen one.
+Each palette lives in four hand-written files, and generators turn them into the files each app reads.
+The Arch hosts switch between all 17, and the boot chain keeps a palette of its own.
+
+| Part | What it does | Code | Copy alone |
+|---|---|---|---|
+| [Palettes](../../dotfiles/.config/themes/README.md) | the 17 themes, 15 files each, and the accent contract | `dotfiles/.config/themes/` | yes |
+| [Generators](themes/generators.md) | write the GTK, rofi, kitty, btop, cava, browser, VSCodium and yazi files from the palettes | `bin/gen-*.py`, `bin/check-themes.py` | yes, with Python 3 |
+| [Switcher](themes/switcher.md) | `dram theme`, day and night, the night light | `dotfiles/.local/bin/dram-theme`, `dram-theme-auto`, `nightlight.sh` | yes |
+| [Wallpaper](themes/wallpaper.md) | the quote wallpaper | `dotfiles/.local/bin/quote-wallpaper.sh`, [`dotfiles/.config/quote-wallpaper/`](../../dotfiles/.config/quote-wallpaper/README.md) | yes |
+| [Editor](../../dotfiles/.vscode/extensions/letterpress-themes/README.md) | VSCodium's 17 Letterpress themes as one local extension | `dotfiles/.vscode/extensions/letterpress-themes/` | yes |
+| [Browser and mail](../../dotfiles/.librewolf/README.md) | LibreWolf's and Thunderbird's chrome on paper | `dotfiles/.librewolf/`, `dotfiles/.thunderbird-chrome/` | yes |
+| [yazi](../../dotfiles/.config/yazi/README.md) | the file manager's 17 flavors | `dotfiles/.config/yazi/` | yes |
+
+```text
+themes/<id>/waybar.css, palette.lua, meta.sh, kitty.conf     hand-written
+  └─► bin/gen-*.py ─► themes/<id>/gtk.css, gtk3.css, rofi.rasi, browser.css, btop.theme, cava.theme
+                      the tab lines of themes/<id>/kitty.conf, the yazi flavors, the VSCodium extension
+dram theme <id> ─► ~/.config/themes/current ─► each app reads current/*, and dram theme reloads it
+```
+
+The generators run on the Mac or on a host when a palette changes, and their output is committed: a host only reads it.
+`dram theme` links and reloads, needs no root, and leaves the boot chain alone ([Boot screens](shell-and-bars/boot-screens.md)).
+`dram-theme-auto` moves between washi and washi-day with the sun, and leaves a theme picked by hand where it is.
+The typefaces are the same in every theme ([Typography](typography/README.md)).
+Switching, day and night, the wallpaper, adding a theme and changing one color everywhere: [handbook chapter 6](../records/handbook/06-theme-and-look.md).
+
+### The themes
 
 Each theme is named for a drink on the bar and keeps its palette's name as its id.
 `dram theme` takes either; [Switcher](themes/switcher.md) has the details, and [the theme files](../../dotfiles/.config/themes/README.md) say where each palette came from.
@@ -68,6 +97,32 @@ Each theme is named for a drink on the bar and keeps its palette's name as its i
 | White Russian | `catppuccin-latte` | light, `#eff1f5` | `#1e66f5` |
 
 washi is the house theme: the boot chain's palette comes from it.
+
+## Shell and bars
+
+The surfaces I work in: the Hyprland session, the bar, the launchers and notes, the terminal and its prompt, and the screens before the desktop.
+On the Arch hosts each of them reads the active theme from `~/.config/themes/current`.
+
+| Part | What it does | Code | Copy alone |
+|---|---|---|---|
+| [Hyprland](../../dotfiles/.config/hypr/README.md) | the session: monitors, autostart, motion, the lock screen, the grain shader | `dotfiles/.config/hypr/` | yes, after replacing the monitors |
+| [Keybinds](shell-and-bars/keybinds.md) | each bind, generated from `hyprland.lua` | `dotfiles/.local/bin/keybind-cheatsheet.sh` | with Hyprland |
+| [Waybar](../../dotfiles/.config/waybar/README.md) | the masthead: captions and figures, no icons | `dotfiles/.config/waybar/` | yes |
+| [Launchers](../../dotfiles/.config/rofi/README.md) | rofi's search line and power menu, and the app grid of [nwg-drawer](../../dotfiles/.config/nwg-drawer/README.md) | `dotfiles/.config/rofi/`, `dotfiles/.config/nwg-drawer/` | yes |
+| [Notifications](../../dotfiles/.config/swaync/README.md) | toasts and the control center as margin notes | `dotfiles/.config/swaync/` | yes |
+| [OSD](../../dotfiles/.config/swayosd/README.md) | the volume and brightness bar | `dotfiles/.config/swayosd/` | yes |
+| [Calendar](../../dotfiles/.config/gsimplecal/README.md) | the card under the clock | `dotfiles/.config/gsimplecal/`, `dotfiles/.local/bin/gsimplecal-dram.sh` | yes |
+| [Screenshots](../../dotfiles/.config/satty/README.md) | satty's annotation palette | `dotfiles/.config/satty/` | yes |
+| [Terminal](shell-and-bars/terminal.md) | kitty, the shell's tools, btop and cava | [`dotfiles/.config/kitty/`](../../dotfiles/.config/kitty/README.md), `modules/shell.nix`, `modules/cli.nix` | yes |
+| [Prompt](shell-and-bars/prompt.md) | starship, set in words | `dotfiles/.config/starship.toml` | yes |
+| [Boot screens](shell-and-bars/boot-screens.md) | rEFInd, Plymouth and ly in the house palette | [`system/boot-screens/`](../../system/boot-screens/README.md): [`refind-letterpress/`](../../system/boot-screens/refind-letterpress/README.md), [`plymouth-letterpress/`](../../system/boot-screens/plymouth-letterpress/README.md), `house-palette.sh` | yes |
+| [Case display](../../pkgbuilds/dram-case-display/README.md) | the CPU and GPU temperatures on cabin's case panel | `pkgbuilds/dram-case-display/` | with the same panel |
+
+`modules/desktop.nix` links each configuration into `~/.config`, and `hyprland.lua` starts the session's pieces: Waybar, swaync, swayosd, the wallpaper and the login toast.
+Each piece imports its colors from `themes/current`, so `dram theme` restarts or signals it ([Switcher](themes/switcher.md)).
+The bar's layout is written once, in Waybar's own files.
+The boot screens come before any of this and keep the house palette; applying and recovering them is the [boot chain](../platforms/arch/boot-chain.md).
+The case display is the second status surface beside Waybar: the CPU and GPU temperatures on cabin's case.
 
 ## Decisions
 

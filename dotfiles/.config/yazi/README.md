@@ -1,6 +1,6 @@
 # yazi
 
-[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/themes/README.md) › yazi
+[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/README.md#themes) › yazi
 
 The yazi file manager's configuration, with one generated Letterpress flavor for each of the 17 themes.
 A flavor sets the file list as a printed page: the terminal's own paper, the ink, hairline rules, and one accent ink for the cursor row, the working directory and the mode word.

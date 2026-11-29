@@ -51,28 +51,28 @@ A Python program never hides behind `.sh`: `dram-theme-auto` and `rec` are Pytho
 | `dram` | updates, applies, themes and checks the host | [dram CLI](../../../docs/operations/dram/README.md) |
 | `dram-switch` | shim for `dram switch` | [dram CLI](../../../docs/operations/dram/README.md) |
 | `sysupdate` | shim for `dram update` | [dram CLI](../../../docs/operations/dram/README.md) |
-| `dram-theme` | switches the desktop between the themes | [Design › Themes](../../../docs/design/themes/README.md) |
-| `dram-theme-auto` | follows the sun between `washi` and `washi-day`, and the night light | [Design › Themes](../../../docs/design/themes/README.md) |
-| `codium-themes-install` | registers the Letterpress themes with the editor | [Design › Themes](../../../docs/design/themes/README.md) |
-| `nightlight.sh` | the blue-light filter, by hand | [Design › Themes](../../../docs/design/themes/README.md) |
-| `quote-wallpaper.sh` | renders a quote as the wallpaper | [Design › Themes](../../../docs/design/themes/README.md) |
-| `wallpaper-hotplug.sh` | repaints the wallpaper when a monitor arrives | [Design › Themes](../../../docs/design/themes/README.md) |
-| `wallpaper-menu.sh` | picks a wallpaper for the focused monitor | [Design › Themes](../../../docs/design/themes/README.md) |
-| `gsimplecal-dram.sh` | the calendar under the bar's clock, in the theme | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `waybar-cputemp.sh` | the bar's CPU temperature | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `waybar-date.sh` | the dateline under the bar's clock | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `waybar-fullscreen.sh` | hides the bar over a fullscreen window | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `waybar-toggle.sh` | hides or shows the bar by hand | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `waybar-updates.sh` | the bar's pending-updates badge | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `kb-layout.sh` | keeps the keyboards on one layout | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `keybind-cheatsheet.sh` | the searchable keybind sheet | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `layout-toggle.sh` | flips the window layout | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
+| `dram-theme` | switches the desktop between the themes | [Design › Themes](../../../docs/design/README.md#themes) |
+| `dram-theme-auto` | follows the sun between `washi` and `washi-day`, and the night light | [Design › Themes](../../../docs/design/README.md#themes) |
+| `codium-themes-install` | registers the Letterpress themes with the editor | [Design › Themes](../../../docs/design/README.md#themes) |
+| `nightlight.sh` | the blue-light filter, by hand | [Design › Themes](../../../docs/design/README.md#themes) |
+| `quote-wallpaper.sh` | renders a quote as the wallpaper | [Design › Themes](../../../docs/design/README.md#themes) |
+| `wallpaper-hotplug.sh` | repaints the wallpaper when a monitor arrives | [Design › Themes](../../../docs/design/README.md#themes) |
+| `wallpaper-menu.sh` | picks a wallpaper for the focused monitor | [Design › Themes](../../../docs/design/README.md#themes) |
+| `gsimplecal-dram.sh` | the calendar under the bar's clock, in the theme | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `waybar-cputemp.sh` | the bar's CPU temperature | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `waybar-date.sh` | the dateline under the bar's clock | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `waybar-fullscreen.sh` | hides the bar over a fullscreen window | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `waybar-toggle.sh` | hides or shows the bar by hand | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `waybar-updates.sh` | the bar's pending-updates badge | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `kb-layout.sh` | keeps the keyboards on one layout | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `keybind-cheatsheet.sh` | the searchable keybind sheet | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `layout-toggle.sh` | flips the window layout | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
 | `monitors-pin.sh` | names this host's panels by description for the monitor rules | [Hyprland](../../.config/hypr/README.md#monitors) |
-| `lid.sh` | turns the laptop's panel off and on with the lid while docked | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `ocr-copy.sh` | reads the text in a screen region to the clipboard | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `power-menu.sh` | lock, log out, suspend, reboot, shut down | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `screenshot.sh` | each screenshot bind, with one naming scheme | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
-| `welcome.sh` | the login toast | [Design › Shell and bars](../../../docs/design/shell-and-bars/README.md) |
+| `lid.sh` | turns the laptop's panel off and on with the lid while docked | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `ocr-copy.sh` | reads the text in a screen region to the clipboard | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `power-menu.sh` | lock, log out, suspend, reboot, shut down | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `screenshot.sh` | each screenshot bind, with one naming scheme | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
+| `welcome.sh` | the login toast | [Design › Shell and bars](../../../docs/design/README.md#shell-and-bars) |
 | `gamemode.sh` | turns the desktop's effects off for a game | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `battlenet` | the gaming role's Battle.net, through umu-launcher in `~/games/battlenet` | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |
 | `hytale` | the gaming role's Hytale launcher: installs Hypixel's Flatpak bundle, pinned by sha256, then starts it | [Toolchain › Profiles](../../../docs/toolchain/profiles/README.md) |

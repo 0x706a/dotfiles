@@ -1,6 +1,6 @@
 # 0025: One look on every OS, Windows themed from Arch's palettes
 
-[Design › Themes](../docs/design/themes/README.md) · accepted 2026-10-12 · amended 2026-11-28
+[Design › Themes](../docs/design/README.md#themes) · accepted 2026-10-12 · amended 2026-11-28
 
 Windows takes the Letterpress look from the palette files Arch already uses, through a generator whose output is committed; the cost is a generator to keep in step with every app it themes.
 

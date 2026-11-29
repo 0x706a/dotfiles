@@ -1,6 +1,6 @@
 # Boot screens
 
-[Design](../README.md) › [Shell & bars](README.md) › Boot screens
+[Design](../README.md) › [Shell & bars](../README.md#shell-and-bars) › Boot screens
 
 rEFInd's menu, the Plymouth splash and the ly greeter come before the desktop, and the three share one fixed house palette.
 It is washi's dark paper with its vermilion accent, and `dram theme` does not change it.

@@ -1,6 +1,6 @@
 # rofi
 
-[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/shell-and-bars/README.md) › Launchers
+[Design](../../../docs/design/README.md) › [Shell & bars](../../../docs/design/README.md#shell-and-bars) › Launchers
 
 The Letterpress launcher for rofi: a search line on one accent rule over a list of names, with no icons.
 The entry is set in Fraunces and the results in Monaspace Xenon, and the selected result carries a 2 px accent rule on its left.

@@ -37,7 +37,7 @@ dotfiles/.config/gtk-4.0/gtk-dark.css
 # template if absent (see the seed-if-absent guards in .local/bin/dram-theme).
 dotfiles/.config/cava/config
 dotfiles/.config/VSCodium/User/settings.json
-# Letterpress theme contract (docs/design/themes/README.md): dram-theme rewrites the GTK
+# Letterpress theme contract (docs/design/themes/switcher.md): dram-theme rewrites the GTK
 # theme/dark/cursor/font keys and the satty palette line in these live files;
 # the tracked *.default templates seed them.
 dotfiles/.config/gtk-3.0/settings.ini

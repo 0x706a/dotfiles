@@ -1,6 +1,6 @@
 # Switcher
 
-[Design](../README.md) › [Themes](README.md) › Switcher
+[Design](../README.md) › [Themes](../README.md#themes) › Switcher
 
 `dram theme` moves an Arch desktop to another of the 17 themes by repointing one symlink, `~/.config/themes/current`, and reloading the apps that read through it.
 A theme can be named by its bar name or by its id.

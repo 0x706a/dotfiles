@@ -1,6 +1,6 @@
 # quote-wallpaper
 
-[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/themes/README.md) › Wallpaper
+[Design](../../../docs/design/README.md) › [Themes](../../../docs/design/README.md#themes) › Wallpaper
 
 A wallpaper set like a page: a quote in Fraunces on the theme's paper, drawn by headless Chromium.
 With two or more monitors, the second from the left shows a Russian proverb in EB Garamond with its English gloss.
