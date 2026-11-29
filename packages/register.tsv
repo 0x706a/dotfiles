@@ -100,6 +100,7 @@ eb-garamond	pass-flag	-	ruled 2026-10-11 (D13): accepted with the Origin flag; O
 efibootmgr	pass	-	GPL; Red Hat and GNU; Community 3 of 4
 egl-wayland	pass	-	MIT; NVIDIA (Santa Clara, US); Community 4 of 4
 ethtool	pass	-	GPL-2.0-or-later; kernel.org (Michal Kubecek); Community 3 of 4
+expect	pass-flag	-	ruled 2026-11-29 (D244): a custom licence that is a public-domain notice; Don Libes (US), kept by the Tcl community (core.tcl-lang.org/expect); 5.45.4, depends on tcl alone; Community flag: no release since 2018, stable and widely packaged; the sysadmin role, for the VM tests' prompts
 eza	pass	-	EUPL-1.2; eza-community (cafkafk, Denmark); Community 4 of 4
 fastfetch	fail	-	swapped out 2026-10-10 (D7): Origin: its lead maintainer lists the PRC and made about 98% of the year's commits; dropped; re-adding needs a new decision
 fd	pass	-	MIT / Apache-2.0; David Peter, sharkdp (Stuttgart, Germany); Community 4 of 4

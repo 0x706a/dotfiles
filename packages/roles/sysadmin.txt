@@ -26,6 +26,8 @@ ethtool
 qemu-base
 edk2-ovmf
 swtpm
+# expect: the VM tests answer the installer's and ssh's prompts with it (tests/install-vm.sh and the rest)
+expect
 # virt-manager on top of the VM kit: libvirt (system/virt-setup.sh enables its socket and
 # puts the main user in `libvirt`), dnsmasq for its NAT network, qemu-desktop for the
 # display modules (SPICE, virtio-gpu) a desktop VM needs (2026-10-12; docs/toolchain/development/README.md)

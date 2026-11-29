@@ -2,11 +2,11 @@
 
 [Office of Records](../docs/records/README.md) › [Decisions](README.md) › Log
 
-Every numbered decision behind this repo, D1 to D242, one section each.
+Every numbered decision behind this repo, D1 to D244, one section each.
 A number is permanent: it is never reused or renumbered.
 A superseded decision keeps its section and links the one that replaced it.
 Cite a decision as `D65` in code, comments and commit subjects, and in a page as a relative link to its section, `[D65](decisions/log.md#d65)` from the repository root.
-D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, D226 to D230 the open decisions and records that left with them, D231 to D238 cabin's two SATA disks, its nightly btrbk backups and the bench dropped, the same day, and D239 to D242 the Mac: macOS's waiver, its Homebrew list, its user layer and its login shell.
+D1 to D43 came from rebuilding the Arch hosts on 2026-10-10 and 2026-10-11, D44 to D144 from bringing Windows under this repo on 2026-10-12 and 2026-10-13, D145 to D148 record choices of the same days that had no number, D149 to D151 the games and the add-on client that left cabin-win on 2026-10-19, D152 its Defender and firewall, D153 to D181 the rest of that day's Windows work: `dram.ps1` and the push, the hardening, the shell and the desktop, the apps, and the WSL clone's Windows side, D182 to D192 the same day's later work: the DSC 3 render, Start's pins and a tiling stand-in, the install path and thermos, and the fixes before the first apply, D193 to D206 the privacy and debloat pass, the way back out of dram and a fix from the first apply, D207 and D208 the verdicts on the two kernel anti-cheats found on cabin-win that evening, D209 the rule for names of 2026-10-20 and its record of renames, D210 the same day's names in `system/`, D211 the name of the DSC 3 render, D212 the home of the package recipes and the repo key, D213 the home of the host records, D214 the folder of the boot screens, D215 the PC's name in their corner, D216 to D218 Battle.net and WowUp on cabin's Arch, D219 and D220 Hytale and Helldivers 2 there, D221 the launchers waived for cabin alone, D222 to D225 Windows and its WSL clones leaving cabin, its boot chain, this repo and the register on 2026-11-28, D226 to D230 the open decisions and records that left with them, D231 to D238 cabin's two SATA disks, its nightly btrbk backups and the bench dropped, the same day, D239 to D242 the Mac: macOS's waiver, its Homebrew list, its user layer and its login shell, and D243 and D244 the upgrade rehearsal on cabin and expect for the VM tests, on 2026-11-29.
 The architecture decision records beside this page explain the larger choices, and [the index](README.md) lists them with every open decision.
 Per-package verdicts and the dates of their waivers live in `packages/register.tsv`.
 
@@ -1693,4 +1693,21 @@ kitty starts bash 5 through `dotfiles/.config/kitty/macos/bash`, which falls bac
 `~/.bashrc` sources Nix's profile itself, so a macOS update that resets `/etc/zshrc` and `/etc/bashrc` does not drop Nix from bash's PATH.
 
 Decided 2026-11-28 · Platforms › macOS · [ADR 0030](0030-mac-user-layer.md), `dotfiles/.config/kitty/macos/`, `modules/mac.nix`, `bin/mac-switch.sh`
+
+### D243
+
+An upgrade is rehearsed on cabin before a risky one reaches a host (a kernel, systemd, NVIDIA or Hyprland jump, or after a long absence): `tests/upgrade-rehearsal.sh` installs a replica of the host's record, `inventory/<host>/packages/versions.lock`, with `install/arch-install.sh` from the Arch Linux Archive day the record matches best, adds the real `[dram]` packages from `/srv/dram`, then runs the keyring and `pacman -Syu` as `dram update` does, boots the result and checks it against the boot before.
+The replica is kept per host and day, and each rehearsal runs on an overlay of it; the T2 disk was rejected, since its 12 GiB system pool cannot hold cabin's 25 GiB and its install day would mean downgrading the base system.
+The replica boots Secure Boot firmware in Setup Mode with swtpm, as T3 does, so `sbctl` signs during the upgrade as it does on cabin.
+It proves packages and boot, not the desktop: no NVIDIA, gamescope or Hyprland session runs in the guest.
+The four VM tests run under KVM with the host's CPU where `/dev/kvm` opens, and under TCG as before on the Mac (`tests/lib/vm-host.sh`).
+
+Decided 2026-11-29 · Operations › Quality · `tests/upgrade-rehearsal.sh`, `tests/lib/vm-host.sh`, `tests/lib/rehearsal-plan.py`, `tests/README.md`
+
+### D244
+
+expect joins the sysadmin role, with the Community flag: the VM tests answer the installer's and ssh's prompts with it, and no list installed it on cabin.
+Its licence is a public-domain notice, its author Don Libes (US), and the Tcl community keeps it; it depends on tcl alone, and its last release is of 2018.
+
+Decided 2026-11-29 · Security › Software supply · `packages/roles/sysadmin.txt`, `packages/register.tsv` (`expect`)
 
